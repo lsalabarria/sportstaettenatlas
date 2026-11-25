@@ -94,6 +94,11 @@ Alle mit `uv run sportstaettenatlas …`; `--help` zeigt die Optionen.
 Danach: `git add -A daten webseite && git commit -m "…" && git push` – die Webseite baut
 die GitHub Action (siehe „Auf GitHub einrichten“).
 
+**Bundesland:** Alle Befehle arbeiten für ein Land, Vorgabe `rp` (`--land rp` vor dem Befehl
+oder `SPORTSTAETTENATLAS_LAND=rp`). Was am Land hängt – Name, Landesschlüssel, Postleitzahlen,
+Ausschnitt, Ordner unter `daten/` –, steht an einer Stelle in `src/sportstaettenatlas/hilfen.py`
+(`LAENDER`); ein weiteres Land kommt dort dazu.
+
 **Webseiten für Vereine suchen:** `uv run sportstaettenatlas crawler` sucht für
 Vereine ohne Webseite in OpenStreetMap und Wikidata und rät Domains (`tus-berg.de` …). Jede
 Webseite wird am Impressum geprüft (Name, Ort, Vereinsregister → Punkte); gespeichert wird
@@ -138,11 +143,11 @@ Auswahllisten, mindestens 4 Nachkommastellen bei Koordinaten, `braucht`, `teil_v
 - **Art der Organisation:** `betreiber_typ`/`eigentuemer_typ` widerspricht nicht der Art im Verzeichnis.
 - **Eigentum der Kommune:** Eine Kommune als Eigentümer – die Sportstätte liegt in ihrem Gebiet (höchstens 250 m davor).
 - **Ort:** Die Koordinate liegt in der Gemeinde aus `adresse.ort` oder höchstens 250 m davor (VG250 ist vereinfacht).
-- **Rheinland-Pfalz:** Die Koordinate liegt in einer Gemeinde des Landes.
+- **Lage im Land:** Die Koordinate liegt in einer Gemeinde des Landes.
 - **Kreis-Ordner:** Sportstätte und Sportkomplex liegen im Ordner ihres Kreises (`einordnen` verschiebt).
 - **Gleiche Koordinate:** Höchstens zwei Sportstätten auf genau derselben Koordinate (sonst wohl ein Ersatzwert; im selben Sportkomplex wohl dessen Lage).
 - **Doppelung:** Keine zwei Sportstätten mit ähnlichem Namen näher als 60 m (Regel wie im Formular); im selben Sportkomplex nur bei gleichem Namen.
-- **PLZ:** Die Postleitzahl beginnt wie eine in Rheinland-Pfalz.
+- **PLZ:** Die Postleitzahl beginnt wie eine im Land.
 - **Straße und Hausnummer:** Keine Hausnummer in der Straße, keine Hausnummer ohne Straße.
 - **Sanierung:** Die letzte Sanierung liegt nicht vor dem Baujahr.
 - **Baujahr:** Keine Sportanlage ist älter als ihre Sportstätte (gleiches Jahr ist in Ordnung, fehlende Jahre zählen nicht).
@@ -162,8 +167,8 @@ Auswahllisten, mindestens 4 Nachkommastellen bei Koordinaten, `braucht`, `teil_v
 - **Stützpunkt doppelt:** Eine Sportstätte steht nicht zusätzlich einzeln drin, wenn ihr Sportkomplex schon dazugehört.
 - **Träger des Stützpunkts:** Der Träger steht im Verzeichnis der Organisationen.
 
-Sportstätten und Sportkomplexe unter `daten/outside/<Land>/` liegen außerhalb von
-Rheinland-Pfalz. Für sie entfallen Ort, Rheinland-Pfalz, PLZ, Kreis-Ordner und Eigentum der
+Sportstätten und Sportkomplexe unter `daten/outside/<Land>/` liegen außerhalb des Landes.
+Für sie entfallen Ort, Lage im Land, PLZ, Kreis-Ordner und Eigentum der
 Kommune; `einordnen` lässt sie liegen, und `seite` zeigt sie nicht an.
 Liegt die Lage einer Sportstätte unter `daten/RP/` in keiner Gemeinde des Landes (Ordner
 `ohne-kreis`), zeigt `seite` sie ebenfalls nicht an und meldet sie als Regelverstoß: entweder

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from ...hilfen import ERGEBNISSE
+from ...hilfen import ERGEBNISSE, land
 from .quellen import GEBIETE, RP
 
 ZIEL = ERGEBNISSE / "out"
@@ -16,6 +16,8 @@ ZIEL = ERGEBNISSE / "out"
 
 def cmd_alkis(args):
     """ALKIS laden (Cache in results/raw) → Sportstätten bauen → mit daten/ abgleichen."""
+    if not land().alkis:
+        raise SystemExit(f"Den ALKIS-Abgleich gibt es für {land().name} noch nicht.")
     from ...bestand import OUTSIDE, lies_bestand
     from . import vor_ort, wfs
     from .abgleich import anreichern, aus_bestand
@@ -24,7 +26,7 @@ def cmd_alkis(args):
 
     # zuerst den Bestand lesen: ein Fehler darin soll nicht erst nach dem Download auffallen
     try:
-        # ALKIS deckt nur Rheinland-Pfalz ab: ohne daten/outside/
+        # ALKIS deckt nur das eigene Land ab: ohne daten/outside/
         bestand = [d for d in lies_bestand(Path(args.bestand)) if d["_land"] != OUTSIDE]
     except ValueError as exc:
         raise SystemExit(f"Datenbestand: {exc}") from None

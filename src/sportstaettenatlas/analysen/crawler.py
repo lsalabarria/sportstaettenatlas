@@ -6,8 +6,8 @@
 1. Vereine (Art „Verein“, z. B. „Sportverein im LSB RLP“) ohne `website` aus
    daten/organisationen/; Orte und Lagen ihrer Sportstätten (Eigentümer, Betreiber, Nutzer)
    helfen beim Abgleich.
-2. OpenStreetMap (Overpass: Sportobjekte in RLP mit Webseite, Name oder Betreiber ähnlich)
-   und Wikidata (Sportvereine in RLP mit offizieller Webseite, P856).
+2. OpenStreetMap (Overpass: Sportobjekte im Land mit Webseite, Name oder Betreiber ähnlich)
+   und Wikidata (Sportvereine im Land mit offizieller Webseite, P856).
 3. Domains raten: aus dem Namen „TuS Berg 1926 e.V.“ → tus-berg.de, tusberg.de, …; nur, was
    im DNS existiert.
 
@@ -54,7 +54,7 @@ from .. import modell
 from ..bestand import ROLLEN, lies_organisationen, org_pfad
 from ..bestand.pruefung import abstand_m, aehnlich, norm_name, org_kern, ort_passt
 from ..hilfen import _ROH as KONTAKT_ROH
-from ..hilfen import ERGEBNISSE, KONTAKT, USER_AGENT
+from ..hilfen import ERGEBNISSE, KONTAKT, USER_AGENT, land
 
 ERGEBNIS = ERGEBNISSE / "vereinswebseiten.csv"
 SICHER = ERGEBNISSE / "vereinswebseiten_sicher.csv"
@@ -167,27 +167,36 @@ def kennwoerter(name: str) -> list[str]:
 
 # --- 2. OpenStreetMap und Wikidata ---------------------------------------------------------
 
+# {iso}: Land nach ISO 3166-2 (hilfen.land, z. B. DE-RP)
 OVERPASS_ABFRAGE = """[out:json][timeout:180];
-area["ISO3166-2"="DE-RP"]->.rp;
+area["ISO3166-2"="{iso}"]->.land;
 (
-  nwr(area.rp)["club"="sport"];
-  nwr(area.rp)["leisure"~"^(sports_centre|stadium|pitch|sports_hall|track|ice_rink)$"]["operator"];
-  nwr(area.rp)["building"="sports_hall"]["operator"];
+  nwr(area.land)["club"="sport"];
+  nwr(area.land)["leisure"~"^(sports_centre|stadium|pitch|sports_hall|track|ice_rink)$"]["operator"];
+  nwr(area.land)["building"="sports_hall"]["operator"];
 );
 out tags center;"""
 
 # Sportvereine und Fußballvereine mit offizieller Webseite, deren Ort (P131) oder Sitz (P159)
-# eine Gemeinde in RLP ist (Gemeindeschlüssel P439 beginnt mit 07). Ohne transitive Pfade
-# (P131*, P279*): die liefen beim Abfragedienst in das Zeitlimit.
+# eine Gemeinde im Land ist (Gemeindeschlüssel P439 beginnt mit {schluessel}, z. B. 07). Ohne
+# transitive Pfade (P131*, P279*): die liefen beim Abfragedienst in das Zeitlimit.
 WIKIDATA_ABFRAGE = """SELECT DISTINCT ?item ?itemLabel ?website WHERE {
   VALUES ?art { wd:Q847017 wd:Q476028 }
   ?ort wdt:P439 ?ags .
-  FILTER(STRSTARTS(?ags, "07"))
+  FILTER(STRSTARTS(?ags, "{schluessel}"))
   ?item wdt:P31 ?art ;
         wdt:P856 ?website ;
         (wdt:P131|wdt:P159) ?ort .
   SERVICE wikibase:label { bd:serviceParam wikibase:language "de,en". }
 }"""
+
+
+def overpass_abfrage() -> str:
+    return OVERPASS_ABFRAGE.replace("{iso}", land().iso)
+
+
+def wikidata_abfrage() -> str:
+    return WIKIDATA_ABFRAGE.replace("{schluessel}", land().schluessel)
 
 
 def webseite_aus_tags(tags: dict) -> str | None:
@@ -237,7 +246,7 @@ def _passt_raeumlich(v: Verein, el: dict) -> bool:
 
 
 def wikidata_treffer(vereine: list[Verein], zeilen: list[dict]) -> list[Treffer]:
-    """Sportvereine aus Wikidata (in RLP, mit P856), deren Name dem Verein ähnelt."""
+    """Sportvereine aus Wikidata (im Land, mit P856), deren Name dem Verein ähnelt."""
     out = []
     eintraege = [
         (z["itemLabel"]["value"], z["website"]["value"])
@@ -459,13 +468,13 @@ def hole_osm(neu: bool = False) -> list[dict] | None:
 
     def holen():
         r = requests.post(
-            OVERPASS, data={"data": OVERPASS_ABFRAGE}, headers={"User-Agent": USER_AGENT},
+            OVERPASS, data={"data": overpass_abfrage()}, headers={"User-Agent": USER_AGENT},
             timeout=300,
         )  # fmt: skip
         r.raise_for_status()
         return r.json().get("elements", [])
 
-    return _lade_json("osm_rp.json", holen, neu)
+    return _lade_json(f"osm_{land().kuerzel}.json", holen, neu)
 
 
 def hole_wikidata(neu: bool = False) -> list[dict] | None:
@@ -473,14 +482,14 @@ def hole_wikidata(neu: bool = False) -> list[dict] | None:
 
     def holen():
         r = requests.get(
-            WIKIDATA, params={"query": WIKIDATA_ABFRAGE, "format": "json"},
+            WIKIDATA, params={"query": wikidata_abfrage(), "format": "json"},
             headers={"User-Agent": USER_AGENT, "Accept": "application/sparql-results+json"},
             timeout=120,
         )  # fmt: skip
         r.raise_for_status()
         return r.json()["results"]["bindings"]
 
-    return _lade_json("wikidata_rp.json", holen, neu)
+    return _lade_json(f"wikidata_{land().kuerzel}.json", holen, neu)
 
 
 def suche(

@@ -118,7 +118,7 @@ def test_pruefe(tmp_path):
     )
     assert f"{S3}_meta.json" not in nach
 
-    # ohne Gemeinden entfallen Ort und Rheinland-Pfalz, der Rest bleibt
+    # ohne Gemeinden entfallen Ort und Lage im Land, der Rest bleibt
     ohne = pruefe(bestand, ORGS, None, daten)
     assert not any(m.startswith(("adresse.ort", "lage")) for _, _, m in ohne)
     assert len(ohne) == len(meldungen) - 3

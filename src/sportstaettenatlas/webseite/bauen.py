@@ -36,6 +36,7 @@ from typing import Any
 
 from .. import modell
 from ..bestand import EMAIL, KONTAKT, OUTSIDE, adresse_text
+from ..hilfen import land
 from ..modell import anlagen as anlagen_typen
 from . import app as web
 
@@ -284,7 +285,7 @@ def ohne_outside(
     stuetzpunkte: list[dict] | None,
     weitere: set[str] | frozenset[str] = frozenset(),
 ) -> tuple[list[dict] | None, list[dict] | None, list[dict] | None]:
-    """Was unter daten/outside/ liegt (außerhalb von RLP), kommt nicht auf die Webseite,
+    """Was unter daten/outside/ liegt (außerhalb des Landes), kommt nicht auf die Webseite,
     ebenso die IDs in `weitere` (z. B. Lage in keiner Gemeinde des Landes): Stützpunkte
     verlieren diese Verweise und fallen weg, wenn keiner übrig bleibt."""
     draussen = {
@@ -327,7 +328,7 @@ def schreibe_webseite(
     analysen: dict[str, tuple[str, dict, dict]] | None = None,
     ars_von: Callable | None = None,
     quellenvermerk: str = "",
-    titel: str = "Sportstättenatlas Rheinland-Pfalz",
+    titel: str | None = None,
     leaflet_laden: bool = True,
     organisationen: list[dict] | None = None,
     von_hand: Path | None = None,
@@ -348,6 +349,7 @@ def schreibe_webseite(
               nach `ausgabe` kopiert. Fehlt eine dort, wird sie aus `ausgabe` übernommen oder
               aus der Vorlage angelegt. Ohne Ordner: in `ausgabe` nur beim ersten Mal angelegt.
     """
+    titel = titel or land().titel
     from ..bestand import gebiete as gb
 
     # Lage in keiner Gemeinde des Landes (falsche Koordinate oder eigentlich outside): nicht
@@ -408,8 +410,11 @@ def schreibe_webseite(
                 },
             )
         )
-    # Datenmodell: Felder, Regeln und Beschriftungen für Formular, Popup und Übersicht
-    schreiben.append(("schema.json", "Datenmodell (JSON Schema)", modell.schema()))
+    # Datenmodell: Felder, Regeln und Beschriftungen für Formular, Popup und Übersicht; dazu
+    # das Land (Name für die Gebietsauswahl und Meldungen)
+    schema = modell.schema()
+    schema["atlas"]["land"] = {"kuerzel": land().kuerzel, "name": land().name}
+    schreiben.append(("schema.json", "Datenmodell (JSON Schema)", schema))
     if gebiete:
         schreiben.append(
             (

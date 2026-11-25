@@ -4,6 +4,7 @@ dem Paket."""
 from __future__ import annotations
 
 import os
+from dataclasses import dataclass
 from pathlib import Path
 
 # Arbeitsordner, nicht im Git: raw/ (Downloads), cache/, out/ (Ergebnisse der Analysen).
@@ -11,11 +12,69 @@ from pathlib import Path
 ERGEBNISSE = Path("results")
 
 # Ordner im Repository (Befehle laufen im Wurzelordner)
-LAND = "rp"
 DATEN = Path("daten")  # der gepflegte Datenbestand, im Git
 DOCS = Path("docs")  # erzeugt, nicht im Git (baut die GitHub Action)
 WEBSEITE = Path("webseite")  # von Hand gepflegte Dateien und Analyse-Ergebnisse, im Git
-TITEL = "Sportstättenatlas Rheinland-Pfalz"
+
+
+# --- Bundesland -------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Land:
+    """Alles, was am Bundesland hängt. Die Befehle arbeiten für ein Land (`--land`, Vorgabe
+    SPORTSTAETTENATLAS_LAND oder "rp"); Code liest es über land(), nie als festen Wert."""
+
+    kuerzel: str  # "rp": --land, Cache-Dateien
+    name: str  # "Rheinland-Pfalz": Meldungen, Titel, Webseite
+    schluessel: str  # "07": Anfang von ARS und Gemeindeschlüssel
+    iso: str  # "DE-RP": ISO 3166-2 (OpenStreetMap)
+    plz: tuple[str, ...]  # so beginnen die Postleitzahlen (mit den Rändern zu den Nachbarn)
+    ausschnitt: tuple[int, int, int, int]  # Rechteck (EPSG:25832), etwas größer als das Land
+    alkis: bool = False  # gibt es den ALKIS-Abgleich (analysen/alkis) für das Land?
+
+    @property
+    def ordner(self) -> str:
+        """Ordner unter daten/ und daten/organisationen/ ("RP")."""
+        return self.kuerzel.upper()
+
+    @property
+    def titel(self) -> str:
+        return f"Sportstättenatlas {self.name}"
+
+
+# Postleitzahlen in Rheinland-Pfalz beginnen so (mit den Rändern zu NRW, Hessen, Saarland, Baden)
+_PLZ_RP = ("515", "534", "535", "536", "54", "55", "56", "575", "576", "655", "656", "664", "665",
+           "668", "669", "67", "767", "768")  # fmt: skip
+
+LAENDER = {
+    "rp": Land(
+        kuerzel="rp",
+        name="Rheinland-Pfalz",
+        schluessel="07",
+        iso="DE-RP",
+        plz=_PLZ_RP,
+        ausschnitt=(285_000, 5_420_000, 470_000, 5_650_000),
+        alkis=True,
+    ),
+}
+# ein unbekanntes Kürzel in der Umgebung weist erst die Kommandozeile ab (--land)
+_land = LAENDER.get(os.environ.get("SPORTSTAETTENATLAS_LAND", ""), LAENDER["rp"])
+
+
+def land() -> Land:
+    """Das Land, für das die Befehle gerade arbeiten."""
+    return _land
+
+
+def setze_land(kuerzel: str) -> Land:
+    """Land wählen (Kommandozeile: --land); unbekannte Kürzel sind ein Fehler."""
+    global _land
+    if kuerzel not in LAENDER:
+        raise ValueError(f"Unbekanntes Land: {kuerzel} (bekannt: {', '.join(sorted(LAENDER))})")
+    _land = LAENDER[kuerzel]
+    return _land
+
 
 # Kontakt im User-Agent für Abfragen bei BKG und LVermGeo (freiwillig):
 #   export SPORTSTAETTENATLAS_KONTAKT="name@example.org"

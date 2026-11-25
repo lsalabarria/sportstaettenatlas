@@ -11,6 +11,7 @@ import { BASEMAP, BKG, karte } from "../../karte/karte.js";
 import { esc } from "../../lib/text.js";
 import { abstand, punktIn } from "../../lib/vergleich.js";
 import { geocode } from "../suche.js";
+import { landName } from "../../daten/schema.js";
 
 // --- Karte im Formular ---
 export function starteKarte() {
@@ -72,7 +73,7 @@ export async function bestimmeGemeinde() {
   const f = fc.features.find(x => x.geometry && punktIn(lon, lat, x.geometry));
   const g = f && NACH_S[f.properties.s];
   z.ars = g ? g.s : "";
-  ziel.textContent = g ? `Gemeinde: ${gebietTitel(g)}` : "Liegt außerhalb von Rheinland-Pfalz?";
+  ziel.textContent = g ? `Gemeinde: ${gebietTitel(g)}` : `Liegt außerhalb von ${landName()}?`;
   const ort = F("adresse.ort");
   if (g && ort && !ort.value.trim()) ort.value = g.n;
 }

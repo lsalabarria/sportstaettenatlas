@@ -23,6 +23,7 @@ from datetime import date
 from pathlib import Path
 
 from .. import modell
+from ..hilfen import land
 from .ablage import (
     OUTSIDE,
     _laender,
@@ -49,27 +50,6 @@ FLAECHE_ABWEICHUNG = 0.25  # Fläche gegenüber Länge × Breite: höchstens 25 
 GESCHLOSSEN = ("stillgelegt/geschlossen",)
 KOMPLEX_AB = 2  # so viele Sportstätten braucht ein Sportkomplex mindestens
 KOMPLEX_AUSDEHNUNG_M = 1000  # Sportstätten eines Komplexes höchstens so weit auseinander  # Betriebsstatus ohne Öffnungszeiten
-# Postleitzahlen in Rheinland-Pfalz beginnen so (Ränder zu NRW, Hessen, Saarland, Baden)
-PLZ_RLP = (
-    "515",
-    "534",
-    "535",
-    "536",
-    "54",
-    "55",
-    "56",
-    "575",
-    "576",
-    "655",
-    "656",
-    "664",
-    "665",
-    "668",
-    "669",
-    "67",
-    "767",
-    "768",
-)
 # eine Zahl am Ende der Straße, die keine Hausnummer ist („Bundesstraße 412“, „K 85“)
 STRASSENNUMMER = re.compile(
     r"(bundes|landes|kreis|staats)stra(ss|ß)e\s*\d+$|\b[blk]\s*\d+$|geb(ä|ae)ude\s*\d+$",
@@ -229,7 +209,7 @@ def ort_und_land(st: dict, gemeinden: Gebiete) -> Iterable[str]:
     ars = gemeinden.von(lon, lat)
     if ars is None:
         yield (
-            "lage: liegt in keiner Gemeinde von Rheinland-Pfalz (nicht auf der Karte) – Lage "
+            f"lage: liegt in keiner Gemeinde von {land().name} (nicht auf der Karte) – Lage "
             "korrigieren oder nach daten/outside/<Land>/ verschieben"
         )
         return
@@ -286,8 +266,8 @@ def sportarten_der_anlage(a: dict, st: dict) -> Iterable[str]:
 def adresse(st: dict) -> Iterable[str]:
     a = st.get("adresse") or {}
     plz, strasse = str(a.get("plz") or ""), str(a.get("strasse") or "").strip()
-    if plz and not plz.startswith(PLZ_RLP):
-        yield f"adresse.plz: {plz} ist keine Postleitzahl in Rheinland-Pfalz"
+    if plz and not plz.startswith(land().plz):
+        yield f"adresse.plz: {plz} ist keine Postleitzahl in {land().name}"
     if a.get("hausnummer") and not strasse:
         yield "adresse.hausnummer: angegeben, aber keine Straße"
     if re.search(r"\s\d+\s*[a-z]?$", strasse, re.IGNORECASE) and not STRASSENNUMMER.search(strasse):
@@ -556,7 +536,7 @@ PRUEFUNGEN = (
     "Art der Organisation",
     "Eigentum der Kommune",
     "Ort",
-    "Rheinland-Pfalz",
+    "Lage im Land",
     "Kreis-Ordner",
     "Gleiche Koordinate",
     "Doppelung",
@@ -623,11 +603,11 @@ def pruefe(
         if gebiete_ is None:
             return
         for m in ort_und_land(st, gebiete_):
-            yield ("Rheinland-Pfalz" if m.startswith("lage:") else "Ort"), m
+            yield ("Lage im Land" if m.startswith("lage:") else "Ort"), m
 
     out: list[tuple[str, str, str]] = []
     for st in bestand:
-        draussen = st.get("_land") == OUTSIDE  # außerhalb von RLP: keine Prüfungen des Landes
+        draussen = st.get("_land") == OUTSIDE  # außerhalb des Landes: keine Prüfungen des Landes
         meldungen: list[tuple[str, str]] = [
             *(
                 ("Art der Organisation" if m.split(":")[0].endswith("_typ") else "Organisation", m)

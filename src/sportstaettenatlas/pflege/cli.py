@@ -10,7 +10,7 @@ from ..bestand.cli import (
     kreis_von_bei_bedarf,
     lade_gebiete,
 )
-from ..hilfen import DATEN, LAND
+from ..hilfen import DATEN, land
 
 
 def cmd_bestand(args):
@@ -82,7 +82,7 @@ def cmd_bestand(args):
             elif art == "sportkomplexe":
                 e = schreibe_sportkomplexe(datensaetze, DATEN, kreis_von, args.modus)
             else:
-                e = schreibe_bestand(datensaetze, DATEN, LAND, kreis_von, args.modus)
+                e = schreibe_bestand(datensaetze, DATEN, land().kuerzel, kreis_von, args.modus)
         except ValueError as exc:
             raise SystemExit(str(exc)) from None
         orgs, komplexe, stp = art == "organisationen", art == "sportkomplexe", art == "stuetzpunkte"
@@ -91,7 +91,7 @@ def cmd_bestand(args):
             if orgs
             else f"{DATEN}/stuetzpunkte/"
             if stp
-            else f"{DATEN}/{LAND.upper()}/"
+            else f"{DATEN}/{land().ordner}/"
         )
         print(f"{datei.name} → {ziel} (Modus {args.modus})")
         was = (

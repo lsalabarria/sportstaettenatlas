@@ -4,6 +4,7 @@
 import { esc } from "../lib/text.js";
 import { holeJson } from "../seite.js";
 import { karte } from "./karte.js";
+import { landName } from "../daten/schema.js";
 
 export let GEBIETE = [], GEBIET = null;
 export const NACH_S = {};
@@ -17,7 +18,7 @@ export function gemeindeName(ars) {
   const g = ars && NACH_S[ars.slice(0, 12)];
   return g ? g.n : "";
 }
-export function gebietName() { return GEBIET ? GEBIET.n : "Rheinland-Pfalz"; }
+export function gebietName() { return GEBIET ? GEBIET.n : landName(); }
 export function gebietTitel(e) {
   const b = e.b && !e.n.startsWith(e.b) ? ` (${e.b})` : "";
   return e.n + b;
@@ -123,7 +124,7 @@ export function starteGebietswahl(index) {
   for (const e of GEBIETE) NACH_S[e.s] = e;
   holeJson("gebiete_land.geojson").then(zeigeMaske).catch(() => {});
   const kreise = GEBIETE.filter(e => e.e === "kreis");
-  wahl.kreis.innerHTML = `<option value="">Rheinland-Pfalz (alle)</option>`
+  wahl.kreis.innerHTML = `<option value="">${esc(landName())} (alle)</option>`
     + kreise.map(e => `<option value="${e.s}">${esc(gebietTitel(e))}</option>`).join("");
   wahl.kreis.addEventListener("change", () => setzeGebiet(NACH_S[wahl.kreis.value]));
   wahl.kommune.addEventListener("change", () =>

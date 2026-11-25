@@ -22,6 +22,8 @@ import re
 from collections import defaultdict
 from typing import Any
 
+from ..hilfen import LAENDER
+
 log = logging.getLogger(__name__)
 
 BKG_WFS = "https://sgx.geodatenzentrum.de/wfs_vg250"
@@ -30,9 +32,6 @@ QUELLENVERMERK = "© BKG ({jahr}) dl-de/by-2-0 (Verwaltungsgebiete VG250)"
 EBENEN = {"kreis": "krs", "vg": "vwg", "gemeinde": "gem"}
 EBENEN_TEXT = {"kreis": "Kreise", "vg": "Verbandsgemeinden", "gemeinde": "Gemeinden"}
 STELLEN = {"kreis": 5, "vg": 9, "gemeinde": 12}
-LAENDER = {"rp": "07"}  # Länderkürzel → Landesschlüssel
-# Rechteck zum Abfragen (EPSG:25832), etwas größer als das Land
-AUSSCHNITT = {"rp": (285_000, 5_420_000, 470_000, 5_650_000)}
 
 
 def schluessel(ebene: str, ars: str) -> str:
@@ -50,7 +49,7 @@ def _aufbereiten(gdf, land: str, vereinfachen_m: float = 20) -> dict:
     gdf = gdf.rename(columns={c: c.upper() for c in gdf.columns if c != gdf.geometry.name})
     if gdf.crs is None:
         gdf = gdf.set_crs("EPSG:25832")
-    gdf = gdf[gdf["ARS"].astype(str).str.startswith(LAENDER[land])]
+    gdf = gdf[gdf["ARS"].astype(str).str.startswith(LAENDER[land].schluessel)]
     if "GF" in gdf:  # 4 = Landflächen (2 = Gewässer, z. B. Bodensee) – sonst doppelt
         gf = gdf["GF"].astype(int)
         if (gf == 4).any():
@@ -87,7 +86,7 @@ def _hole_ebene(session, url: str, typ: str, land: str, seite: int = 1000):
     import geopandas as gpd
     import pandas as pd
 
-    xmin, ymin, xmax, ymax = AUSSCHNITT[land]
+    xmin, ymin, xmax, ymax = LAENDER[land].ausschnitt
     teile, start, json_geht = [], 0, True
     while True:
         params = {

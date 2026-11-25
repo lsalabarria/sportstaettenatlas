@@ -81,7 +81,7 @@ def test_outside_ohne_pruefungen_des_landes(tmp_path):
     }
     meldungen = pruefe(bestand, [], {"gemeinde": gemeinden}, daten)
     draussen = [(p, m) for datei, p, m in meldungen if DRAUSSEN in datei]
-    assert not any(p in ("Ort", "Rheinland-Pfalz", "PLZ", "Kreis-Ordner") for p, _ in draussen)
+    assert not any(p in ("Ort", "Lage im Land", "PLZ", "Kreis-Ordner") for p, _ in draussen)
     # ein Sportkomplex mit einer Sportstätte bleibt trotzdem auffällig
     assert any(p == "Kleiner Sportkomplex" for _, p, _ in meldungen)
 

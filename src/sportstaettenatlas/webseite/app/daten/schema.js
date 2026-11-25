@@ -10,6 +10,8 @@ export function setzeSchema(schema) { SCHEMA = schema; }
 // Zuordnungen und Regeln ohne eigenes Feld (modell.schema: "atlas"): Organisationstypen,
 // ALKIS-Typgruppe → Kategorie, Muster für E-Mail-Adressen
 export const ATLAS = () => SCHEMA.atlas || {};
+// Name des Landes, für das die Seite gebaut ist (hilfen.land, in schema.json)
+export const landName = () => (ATLAS().land || {}).name || "dem Land";
 export const enthaeltEmail = x => !!ATLAS().email && new RegExp(ATLAS().email).test(JSON.stringify(x));
 // Felder eines Modells: [[Name, Eigenschaft, Pflicht, Typ]] – Typ ohne „oder leer“, Verweise
 // aufgelöst (z. B. adresse → Adresse mit ref: "Adresse")

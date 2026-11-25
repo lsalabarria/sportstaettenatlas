@@ -13,7 +13,7 @@ from ..bestand.cli import (
     lies_daten,
     pruefe_und_melde,
 )
-from ..hilfen import DATEN, DOCS, TITEL, WEBSEITE
+from ..hilfen import DATEN, DOCS, WEBSEITE, land
 
 
 def cmd_seite(args):
@@ -45,7 +45,7 @@ def cmd_seite(args):
         analysen=analysen,
         ars_von=ars_von,
         quellenvermerk=" | ".join(vermerke),
-        titel=TITEL,
+        titel=land().titel,
         organisationen=organisationen,
         von_hand=WEBSEITE,
         sportkomplexe=lies_sportkomplexe(DATEN),
@@ -61,7 +61,7 @@ def cmd_seite(args):
     if info["ausserhalb"]:
         print(
             f"Nicht auf der Karte: {info['ausserhalb']} Sportstätten, deren Lage in keiner Gemeinde "
-            "von Rheinland-Pfalz liegt (Lage korrigieren oder nach daten/outside/<Land>/ "
+            f"von {land().name} liegt (Lage korrigieren oder nach daten/outside/<Land>/ "
             f"verschieben; Liste in daten/{REGELVERSTOESSE})."
         )
     if not info["leaflet_lokal"]:

@@ -119,6 +119,9 @@ def test_schreibe_webseite(tmp_path):
     # Datenbestand ohne ALKIS-Angaben (die stehen nur im Reiter „Analysen“)
     p = _lies(docs / "daten" / "bestand.geojson")["features"][0]["properties"]
     assert p["id"] == "RP-1" and "alkis" not in p
+    # das Land für Gebietsauswahl und Meldungen der Seite
+    land = _lies(docs / "daten" / "schema.json")["atlas"]["land"]
+    assert land == {"kuerzel": "rp", "name": "Rheinland-Pfalz"}
 
     # von Hand gepflegte Dateien werden nicht überschrieben, veraltete App-Dateien entfernt
     (docs / "konfig.js").write_text("window.KONFIG = {vorschlag_url: 'x'};", encoding="utf-8")

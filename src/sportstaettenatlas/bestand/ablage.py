@@ -23,6 +23,7 @@ from typing import Any
 
 from pydantic import BaseModel
 
+from ..hilfen import land as aktuelles_land
 from ..modell import (
     EMAIL_MUSTER,
     KONTAKT_NAME,
@@ -39,7 +40,7 @@ from ..modell import (
 EMAIL = re.compile(EMAIL_MUSTER)  # Werte mit E-Mail-Adresse
 KONTAKT = re.compile(KONTAKT_NAME, re.IGNORECASE)  # Felder bzw. Spalten mit Kontaktdaten
 OHNE_KREIS = "ohne-kreis"
-# Sportstätten außerhalb von Rheinland-Pfalz: daten/outside/<Land>/<id>/,
+# Sportstätten außerhalb des Landes (hilfen.land): daten/outside/<Land>/<id>/,
 # nicht auf der Webseite, nicht eingeordnet
 OUTSIDE = "outside"
 KreisVon = Callable[[float | None, float | None], str]  # (lon, lat) → Name des Kreis-Ordners
@@ -355,7 +356,7 @@ def _lies_json(datei: Path) -> dict:
         raise ValueError(f"{datei}: kein gültiges JSON ({exc})") from exc
 
 
-# Meldung des Modells, dass die Lage außerhalb von Rheinland-Pfalz liegt
+# Meldung des Modells, dass die Lage außerhalb des Landes liegt
 _AUSSERHALB = re.compile(r"lage\.(lon|lat): zu (groß|klein)")
 
 
@@ -367,7 +368,7 @@ def lies_bestand(ordner: Path, verstoesse: list | None = None) -> Iterator[dict]
     Ein Fehler im Aufbau bricht ab (ValueError). Verstöße gegen die Regeln des Modells
     (modell/, z. B. PLZ mit sechs Ziffern) brechen nicht ab, sondern landen als
     (Datei, Meldung) in `verstoesse`; unter outside/ zählt nicht, dass die Lage außerhalb
-    von Rheinland-Pfalz liegt. Im Ergebnis stehen zusätzlich "_ordner" (Kreis-Ordner) und
+    des Landes liegt. Im Ergebnis stehen zusätzlich "_ordner" (Kreis-Ordner) und
     "_land" (RP, outside …).
     """
     for st_ordner in sorted(p for o in _laender(ordner) for p in _staetten_dirs(o)):
@@ -488,17 +489,17 @@ def falsch_einsortiert(datensaetze, kreis_von: KreisVon) -> list[tuple[str, str,
 # --- Verzeichnis der Organisationen (daten/organisationen/<LAND>/<Ordner der Art>/) -------
 
 ORGANISATIONEN = "organisationen"
-ORG_LAND = "RP"
 
 
 OHNE_ART = "ohne-art"
 
 
 def org_pfad(daten: Path, o: dict) -> Path:
-    """Wo eine Organisation hingehört: daten/organisationen/RP/<Art>/<id>.json. Der Ordner
-    heißt wie die Art (z. B. „sportverein-im-lsb-rlp“, „ortsgemeinde“), ohne Art „ohne-art“."""
+    """Wo eine Organisation hingehört: daten/organisationen/<Land>/<Art>/<id>.json (Land wie
+    hilfen.land, z. B. RP). Der Ordner heißt wie die Art (z. B. „sportverein-im-lsb-rlp“,
+    „ortsgemeinde“), ohne Art „ohne-art“."""
     art = werte.slug(o["typ"]) if o.get("typ") else OHNE_ART
-    return Path(daten) / ORGANISATIONEN / ORG_LAND / art / f"{o['id']}.json"
+    return Path(daten) / ORGANISATIONEN / aktuelles_land().ordner / art / f"{o['id']}.json"
 
 
 def org_dateien(daten: Path) -> list[Path]:
@@ -699,8 +700,8 @@ def komplex_kreis(k: dict, staetten: list[dict], kreis_von: KreisVon) -> str:
 def schreibe_sportkomplex(daten: Path, k: dict, kreis: str, land: str | None = None) -> Path:
     """Einen Sportkomplex in daten/<LAND>/<kreis>/sportkomplexe/ schreiben (neue ID, wenn sie
     fehlt); liegt er noch in einem anderen Kreis, wird die alte Datei entfernt. Ohne `land`:
-    das bisherige ("_land" wie aus lies_sportkomplexe), sonst RP."""
-    land = land or k.get("_land") or ORG_LAND
+    das bisherige ("_land" wie aus lies_sportkomplexe), sonst das von hilfen.land."""
+    land = land or k.get("_land") or aktuelles_land().ordner
     k = {key: v for key, v in k.items() if key not in ("_ordner", "_land")}
     k["id"] = k.get("id") or str(uuid.uuid4())
     pfad = Path(daten) / land / kreis / SPORTKOMPLEXE / f"{k['id']}.json"
@@ -811,7 +812,7 @@ def schreibe_sportkomplexe(
         e.zugeordnet += len(
             ordne_sportkomplex_zu(daten, k["id"], [p.name for p in mitglieder], ordner)
         )
-        vorhanden[k["id"]] = {**k, "_ordner": kreis, "_land": land or ORG_LAND}
+        vorhanden[k["id"]] = {**k, "_ordner": kreis, "_land": land or aktuelles_land().ordner}
     return e
 
 

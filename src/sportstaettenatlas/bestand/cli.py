@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections import Counter
 from pathlib import Path
 
-from ..hilfen import DATEN, LAND
+from ..hilfen import DATEN, land
 
 REGELVERSTOESSE = (
     Path("erzeugt") / "regelverstoesse.csv"
@@ -17,7 +17,7 @@ def lade_gebiete():
     from . import gebiete as gb
 
     try:
-        return gb.lade(LAND)
+        return gb.lade(land().kuerzel)
     except Exception as exc:  # noqa: BLE001 – Netz, Dienst geändert …
         raise SystemExit(f"Verwaltungsgebiete nicht verfügbar ({exc}).") from None
 
