@@ -77,4 +77,5 @@ const SymbolPunkt = L.CircleMarker.extend({
 });
 export const symbolPunkt = (latlng, name, optionen = {}) => new SymbolPunkt(latlng, { ...optionen, symbol: name });
 // Radius der Punkte je Zoomstufe: klein in der Übersicht, mit Symbol, wenn man nah ist
-export const radiusFuerZoom = z => (z >= 15 ? 10 : z >= 14 ? 8 : z >= 12 ? 5 : 4);
+// (ab 14: 20 px Durchmesser, das Symbol etwa 13 px; ab 16: 28 px)
+export const radiusFuerZoom = z => (z >= 16 ? 14 : z >= 15 ? 12 : z >= 14 ? 10 : z >= 12 ? 5 : 4);
