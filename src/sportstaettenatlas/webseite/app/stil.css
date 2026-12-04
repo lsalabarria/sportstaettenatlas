@@ -388,3 +388,11 @@ dialog.wechsel .knoepfe { display: flex; gap: 10px; justify-content: flex-end; m
 .knopf-verwerfen { font: inherit; font-weight: 600; background: var(--weg); color: #fff; border: 0;
   border-radius: 6px; padding: 7px 14px; cursor: pointer; }
 .knopf-verwerfen:hover { background: #7f2222; }
+
+/* --- Symbole (karte/symbole.js) --- */
+svg.sym { width: 1.15em; height: 1.15em; vertical-align: -0.2em; margin-right: 5px; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; color: var(--akzent); }
+.filter label svg.sym { color: #6b6b6b; }
+.tip h3 svg.sym, .details-kopf h3 svg.sym { width: 1.3em; height: 1.3em; vertical-align: -0.25em; }
+.anlagen-tip svg.sym { color: #6b6b6b; margin-right: 3px; }
+.aenderungen .kopf svg.sym { margin: 0; color: var(--leise); align-self: center; }

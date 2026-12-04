@@ -1,5 +1,6 @@
 // Ansicht „Karte“: der Datenbestand des Atlas (daten/) als Punkte mit Filtern und Popups.
 import { ANLAGEN_GRUPPEN, anlagenGruppe, gruppenText } from "../daten/anlagen.js";
+import { radiusFuerZoom, symbol, symbolFuerGruppe, symbolFuerKategorie, symbolFuerTyp, symbolPunkt } from "../karte/symbole.js";
 import { feldText, modellFelder, nurEinheit } from "../daten/schema.js";
 import {
   IN_KOMPLEX, SPORTKOMPLEXE, komplexName, komplexZeile, komplexeNachName,
@@ -82,11 +83,18 @@ export function ansichtBestand(fc) {
       // Sportarten: die der Sportstätte und die ihrer Anlagen
       sp: new Set([...(p.sportarten || []), ...anlagen.flatMap(a => a.sportarten || [])]),
       betreiber: schluesselName(p.betreiber), eigentuemer: schluesselName(p.eigentuemer) };
-    e.layer = info(hervorheben(L.circleMarker([lat, lon], { radius: 4, weight: 1, color: "#fff",
-      fillColor: PUNKT_FARBE, fillOpacity: 0.95 })), () => tipBestand(e));
+    e.layer = info(hervorheben(symbolPunkt([lat, lon], symbolFuerKategorie(kat), { radius: 4, weight: 1,
+      color: "#fff", fillColor: PUNKT_FARBE, fillOpacity: 0.95 })), () => tipBestand(e));
     if (p.ars) arsVon.set(e.layer, p.ars);
     eintraege.push(e);
   }
+  // Nah herangezoomt größere Punkte mit dem Symbol der Kategorie
+  function setzeRadius() {
+    const r = radiusFuerZoom(karte.getZoom());
+    for (const e of eintraege) if (e.layer.options.basisRadius !== r) { e.layer.options.basisRadius = r; e.layer.setRadius(r); }
+  }
+  karte.on("zoomend", setzeRadius);
+  setzeRadius();
   // Zahl der Sportstätten je Kategorie, Sportart und Anlagentyp (ganzes Land)
   const katAlle = zaehle(eintraege.map(e => e.kat));
   const spAlle = zaehle(eintraege.flatMap(e => [...e.sp]));
@@ -160,9 +168,9 @@ export function ansichtBestand(fc) {
         const typen = typenJe[g].sort((a, b) => anAlle[b] - anAlle[a]);
         return `<div class="an-gruppe" data-gruppe="${esc(g)}"><div class="an-kopf">`
           + `<button type="button" class="auf" aria-expanded="false" title="Typen zeigen">▸</button>`
-          + `<label><input type="checkbox" data-ag="${esc(g)}"><b>${esc(text)}</b>${nSpan("g:" + g)}</label></div>`
+          + `<label><input type="checkbox" data-ag="${esc(g)}">${symbol(symbolFuerGruppe(g))}<b>${esc(text)}</b>${nSpan("g:" + g)}</label></div>`
           + `<div class="an-typen" hidden>` + typen.map(t => `<label data-text="${esc(t.toLowerCase())}">`
-            + `<input type="checkbox" data-t="${esc(t)}">${esc(t)}${nSpan("t:" + t)}</label>`).join("")
+            + `<input type="checkbox" data-t="${esc(t)}">${symbol(symbolFuerTyp(t))}${esc(t)}${nSpan("t:" + t)}</label>`).join("")
           + `</div></div>`;
       }).join("") + `</div><div class="knoepfe"><button type="button" data-keine="an">Auswahl aufheben</button></div></details>`;
   }
@@ -174,7 +182,7 @@ export function ansichtBestand(fc) {
       + `<details><summary>Sportstätten nach Kategorie <span id="b-kat-n"></span></summary><div class="knoepfe">`
       + `<button type="button" data-alle="kat">alle</button><button type="button" data-keine="kat">keine</button></div>`
       + kats.map(k => `<label><input type="checkbox" data-k="${esc(k)}" checked>`
-        + `${esc(k)}${nSpan("k:" + k)}</label>`).join("")
+        + `${symbol(symbolFuerKategorie(k))}${esc(k)}${nSpan("k:" + k)}</label>`).join("")
       + `</details>`
       + anlagenFilterHtml()
       + `<details open><summary>Betreiber</summary>`
@@ -368,13 +376,13 @@ export function ansichtBestand(fc) {
     zeile("ID", leer(p.id) ? "" : `<span class="koord">${esc(p.id)}</span>`);
     const n = (p.anlagen || []).length;
     const anlagen = n ? `<div class="anlagen-tip"><h4>${n === 1 ? "1 Sportanlage" : `${n} Sportanlagen`}</h4>`
-      + anlagenNachGruppe(e.anlagen).map(([g, typen]) => `<div><span class="gr">${esc(gruppenText(g))}</span> `
+      + anlagenNachGruppe(e.anlagen).map(([g, typen]) => `<div>${symbol(symbolFuerGruppe(g))}<span class="gr">${esc(gruppenText(g))}</span> `
         + typen.map(([text, k, t, d]) => `<a href="#" data-nur-anlage="${esc(t)}" title="Alle Sportstätten mit `
           + `${esc(t)} zeigen">${k > 1 ? `${k}× ` : ""}${esc(text)}</a>`
           + (d ? ` <span class="details">(${esc(d)})</span>` : "")).join(", ") + `</div>`).join("")
       + `</div>` : `<div class="anlagen-tip leer">Keine Sportanlagen eingetragen</div>`;
     const alle = `<tr><td>Angaben</td><td><a href="#" data-details="${esc(p.id)}">alle Angaben ansehen</a></td></tr>`;
-    return `<div class="tip"><h3>${esc(p.name || p.kategorie || "Sportstätte")}</h3>${anlagen}`
+    return `<div class="tip"><h3>${symbol(symbolFuerKategorie(e.kat), e.kat)}${esc(p.name || p.kategorie || "Sportstätte")}</h3>${anlagen}`
       + `<table class="meta">${z.join("")}${koord(e.lat, e.lon)}${alle}${aendernLink(p.id)}</table></div>`;
   }
 

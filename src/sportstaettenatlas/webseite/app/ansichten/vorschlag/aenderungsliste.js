@@ -14,6 +14,7 @@ import { koWerte } from "./sportkomplexe.js";
 import { spWerte } from "./stuetzpunkte.js";
 import { NEUER_KOMPLEX } from "./hilfen.js";
 import { komplexName } from "../../daten/sportkomplexe.js";
+import { symbol, symbolFuerKategorie, symbolFuerTyp } from "../../karte/symbole.js";
 import { esc, leer } from "../../lib/text.js";
 import { hole, ohneLeere } from "../../lib/vergleich.js";
 
@@ -60,7 +61,8 @@ function staetteBaum(v) {
   const kinder = anlagenKnoten(v.anlagenliste, !!orig);
   const name = s.name || (orig && (orig.p.name || orig.kat)) || s.kategorie || "neue Sportstätte";
   if (!orig && !zeilen.length && !kinder.length) return [];
-  const st = { z: orig ? (zeilen.length || kinder.some(geht) ? "~" : "=") : "+", art: "Sportstätte", name, zeilen, kinder };
+  const st = { z: orig ? (zeilen.length || kinder.some(geht) ? "~" : "=") : "+", art: "Sportstätte", name, zeilen, kinder,
+    sym: symbolFuerKategorie(s.kategorie || (orig && orig.kat)) };
   if (!v.neuer_sportkomplex) return [st];
   const ko = { z: "+", art: "Sportkomplex", name: v.neuer_sportkomplex.name || "neuer Sportkomplex",
     zeilen: z.KO_FELDER.map(f => ({ titel: f.p.title, neu: text(hole(v.neuer_sportkomplex, f.k)), feld: "nk." + f.k })).filter(x => x.neu),
@@ -85,15 +87,15 @@ function anlagenKnoten(liste, mitVorhandenen) {
   for (const a of liste) {
     if (!a.id) {
       if (!a.typ) continue;
-      out.push({ z: "+", art: "Sportanlage", name: anlageKurz(a), anlage: a.nr, n: a.n,
+      out.push({ z: "+", art: "Sportanlage", name: anlageKurz(a), anlage: a.nr, n: a.n, sym: symbolFuerTyp(a.typ),
         zeilen: z.ANLAGE_EINGABEN.filter(e => a[e.k]).map(e => ({ titel: e.titel, neu: a[e.k] })) });
       continue;
     }
     const alt = { ...a.alt, n: 1 };
-    if (a.entfernt) { out.push({ z: MINUS, art: "Sportanlage", name: anlageKurz(alt), anlage: a.nr, zeilen: [] }); continue; }
+    if (a.entfernt) { out.push({ z: MINUS, art: "Sportanlage", name: anlageKurz(alt), anlage: a.nr, zeilen: [], sym: symbolFuerTyp(alt.typ) }); continue; }
     const felder = anlageFelderGeaendert(a);
     if (felder.length) {
-      out.push({ z: "~", art: "Sportanlage", name: anlageKurz(alt), anlage: a.nr,
+      out.push({ z: "~", art: "Sportanlage", name: anlageKurz(alt), anlage: a.nr, sym: symbolFuerTyp(a.typ || alt.typ),
         zeilen: felder.map(([, titel, x, y]) => ({ titel, alt: x, neu: y })) });
     } else gleich++;
   }
@@ -105,9 +107,10 @@ function anlagenGruppiert(anlagen) {
   const n = new Map();
   for (const a of anlagen || []) {
     const k = anlageKurz({ typ: a.typ, bezeichnung: a.bezeichnung, n: 1 });
-    n.set(k, (n.get(k) || 0) + 1);
+    n.set(k, [(n.get(k) || [0])[0] + 1, a.typ]);
   }
-  return [...n].map(([k, x]) => ({ z: "+", art: "Sportanlage", name: (x > 1 ? `${x}× ` : "") + k, n: x, zeilen: [] }));
+  return [...n].map(([k, [x, typ]]) => ({ z: "+", art: "Sportanlage", name: (x > 1 ? `${x}× ` : "") + k, n: x, zeilen: [],
+    sym: symbolFuerTyp(typ) }));
 }
 // Eine neue Sportstätte in einem Sportkomplex oder Stützpunkt
 function neueKnoten(n, ziel, aktiv) {
@@ -115,6 +118,7 @@ function neueKnoten(n, ziel, aktiv) {
   const zeilen = aktiv ? ausgefuellt(s) : (n.fehler || []).length
     ? [{ titel: "noch unvollständig", neu: n.fehler[0] + (n.fehler.length > 1 ? ` (und ${n.fehler.length - 1} weitere)` : "") }] : [];
   return { z: "+", art: "Sportstätte", name: s.name || s.kategorie || "neue Sportstätte", neu: n.ref, ziel, aktiv,
+    sym: symbolFuerKategorie(s.kategorie),
     unvollstaendig: !aktiv && (n.fehler || []).length > 0, zeilen,
     kinder: aktiv ? anlagenKnoten(n.anlagenliste, false) : anlagenGruppiert(n.anlagen) };
 }
@@ -124,7 +128,8 @@ function zuordnung(zeichen, id, ziel) {
   if (zeichen === "+" && ziel === "sportkomplex" && e && e.p.sportkomplex && (!z.koOriginal || e.p.sportkomplex !== z.koOriginal.id)) {
     zeilen.push({ titel: "bisher in", neu: komplexName(e.p.sportkomplex) });
   }
-  return { z: zeichen, art: "Sportstätte", zuordnung: true, name: e ? e.p.name || e.kat : id, zeilen };
+  return { z: zeichen, art: "Sportstätte", zuordnung: true, name: e ? e.p.name || e.kat : id, zeilen,
+    sym: symbolFuerKategorie(e && e.kat) };
 }
 // Sportstätten eines Sportkomplexes oder Stützpunkts: neue, dazukommende, gehende, gleiche
 function staettenKinder(ids, vorher, ziel, aktuell) {
@@ -213,6 +218,7 @@ export function baumHtml(liste, klickbar) {
     const z_ = ziel(k);
     return `<li class="k ${KLASSE[k.z]}${k.aktiv ? " aktiv" : ""}${k.unvollstaendig ? " unvollstaendig" : ""}">`
       + `<div class="kopf${z_ ? " klick" : ""}"${z_}${z_ ? ` tabindex="0" role="button"` : ""}><span class="z" aria-hidden="true">${k.z}</span>`
+      + (k.sym && k.z !== "=" ? symbol(k.sym) : "")
       + (k.z === "=" ? `<span class="w">${esc(k.name)}</span>`
         : `<span class="art">${esc(k.art)}</span> <b>${esc(k.name)}</b>`
           + (k.zuordnung ? ` <small>${k.z === "+" ? "kommt dazu" : "nicht mehr dabei"}</small>` : "")

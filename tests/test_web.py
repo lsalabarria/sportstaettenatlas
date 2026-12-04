@@ -895,13 +895,31 @@ def test_punkt_beim_darueberfahren(oeffne):
     radius = (
         "ANSICHTEN.bestand.eintraege.find(e => e.p.name === 'Sportplatz Berg').layer.getRadius()"
     )
-    assert page.evaluate(radius) == 4
+    assert page.evaluate(radius) == 10  # nah herangezoomt: größer, mit Symbol
     mitte = page.evaluate(
         "(() => { const p = karte.latLngToContainerPoint([50.3512, 7.5938]),"
         " r = karte.getContainer().getBoundingClientRect(); return [r.x + p.x, r.y + p.y]; })()"
     )
-    _maus_bis(page, mitte, f"{radius} === 7")  # größer, mit hellem Ring
-    _maus_bis(page, (5, 300), f"{radius} === 4")
+    _maus_bis(page, mitte, f"{radius} === 12")  # größer, mit hellem Ring
+    _maus_bis(page, (5, 300), f"{radius} === 10")
+    page.evaluate("void karte.setView([50.3512, 7.5938], 11, { animate: false })")
+    _karte_ruhig(page)
+    assert page.evaluate(radius) == 4  # weiter weg: kleiner Punkt ohne Symbol
+
+
+def test_symbole(oeffne):
+    page = oeffne("#ansicht=liste")
+    assert page.evaluate(
+        "[symbolFuerKategorie('Sportplatz'), symbolFuerKategorie('Schwimmsportstätte'),"
+        " symbolFuerTyp('Tennisplatz'), symbolFuerTyp('Golfplatz'), symbolFuerTyp('gibt es nicht'),"
+        " symbolFuerKategorie(undefined)]"
+    ) == ["spielfeld", "bad", "tennis", "golf", "weitere", "weitere"]
+    # jedes Symbol ist ein gültiger Pfad (Path2D wirft sonst nichts, zeichnet aber nichts)
+    assert page.evaluate(
+        "Object.values(PFADE).every(d => /^[MmLlHhVvCcSsQqTtAaZz0-9 .,-]+$/.test(d))"
+    )
+    zeile = page.locator("table.liste tr.zeile", has_text="Sportplatz Berg")
+    expect(zeile.locator("svg.sym")).to_have_count(1)
 
 
 def test_regeln_wie_in_python(oeffne):

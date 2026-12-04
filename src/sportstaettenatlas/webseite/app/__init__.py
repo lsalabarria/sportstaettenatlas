@@ -7,7 +7,8 @@
     lib/            Hilfen ohne Seite und Karte: text.js, vergleich.js (wie bestand/pruefung.py)
     daten/          geladene Daten und ihr Zustand: schema.js (Datenmodell), organisationen.js,
                     sportkomplexe.js, stuetzpunkte.js
-    karte/          karte.js (Karte, Popups), haufen.js, gebiete.js (Auswahl, Umrisse), suche.js
+    karte/          karte.js (Karte, Popups), haufen.js, gebiete.js (Auswahl, Umrisse), suche.js,
+                    symbole.js (Symbole für Kategorien und Anlagentypen, Punkte mit Symbol)
     ansichten/      umschalten.js (welche Ansicht gezeigt wird) und je Ansicht eine Datei:
                     bestand.js (Karte), liste.js, uebersicht.js, analysen.js, vorschlag/ (das
                     Formular in Teilen mit gemeinsamem Zustand, siehe vorschlag/ansicht.js)

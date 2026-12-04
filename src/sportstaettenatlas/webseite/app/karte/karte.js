@@ -38,10 +38,19 @@ export function info(layer, html) {
 }
 // Punkt beim Darüberfahren größer, mit hellem Ring, und vor den anderen
 const HERVOR = { radius: 7, weight: 2.5, color: "#fff" };
+// (mindestens 2 px größer als jetzt; der Radius kann je Zoomstufe wechseln: options.basisRadius)
 export function hervorheben(layer) {
-  const normal = { radius: layer.getRadius(), weight: layer.options.weight, color: layer.options.color };
-  layer.on("mouseover", () => { layer.setStyle(HERVOR); layer.bringToFront(); });
-  layer.on("mouseout", () => layer.setStyle(normal));
+  let normal = null;
+  layer.on("mouseover", () => {
+    normal = { radius: layer.getRadius(), weight: layer.options.weight, color: layer.options.color };
+    layer.setStyle({ ...HERVOR, radius: Math.max(HERVOR.radius, normal.radius + 2) });
+    layer.bringToFront();
+  });
+  layer.on("mouseout", () => {
+    if (!normal) return;
+    layer.setStyle({ ...normal, radius: layer.options.basisRadius || normal.radius });
+    normal = null;
+  });
   return layer;
 }
 // Amtliches Luftbild (DOP20, LVermGeo RLP, dl-de/by-2-0): Bild von etwa 200 × 200 m mit der

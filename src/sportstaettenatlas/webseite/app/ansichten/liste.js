@@ -3,6 +3,7 @@
 // befüllten Angaben der Sportstätte und ihrer Anlagen; von dort geht es zur Karte oder zum
 // Vorschlag. Die Auswahl steht in der Adresse der Seite (#ansicht=liste&teil=anlagen&sportart=…).
 import { ANLAGEN_GRUPPEN, anlagenGruppe } from "../daten/anlagen.js";
+import { symbol, symbolFuerKategorie, symbolFuerTyp } from "../karte/symbole.js";
 import { ORGANISATIONEN, orgArt, orgVon } from "../daten/organisationen.js";
 import { ATLAS, SCHEMA, feldText, modellFelder, nurEinheit, passtFuer } from "../daten/schema.js";
 import {
@@ -109,12 +110,12 @@ export function ansichtListe(bestand) {
       + `<th></th>`;
     const zeile = z.teil === "staetten"
       ? e => `<tr class="zeile${e.p.id === z.id ? " offen" : ""}" data-id="${esc(e.p.id)}">`
-        + `<td>${esc(e.p.name || e.kat)}</td><td class="klein">${esc(e.kat)}</td>`
+        + `<td>${symbol(symbolFuerKategorie(e.kat), e.kat)}${esc(e.p.name || e.kat)}</td><td class="klein">${esc(e.kat)}</td>`
         + `<td class="klein">${esc(e.p.ort || "")}</td><td class="klein">${sportText([...e.sp])}</td>`
         + `<td class="zahl">${e.anlagen.length}</td><td class="zahl">${balkenKlein(SPALTEN.staetten[5][2](e))}</td>`
         + `<td><a data-karte="${esc(e.p.id)}" title="Auf der Karte zeigen">Karte</a></td></tr>`
       : x => `<tr class="zeile${x.e.p.id === z.id && x.a.id === z.anlage ? " offen" : ""}" data-id="${esc(x.e.p.id)}" data-anlage="${esc(x.a.id)}">`
-        + `<td>${esc(x.a.typ)}${x.a.bezeichnung ? ` <span class="klein">(${esc(x.a.bezeichnung)})</span>` : ""}</td>`
+        + `<td>${symbol(symbolFuerTyp(x.a.typ))}${esc(x.a.typ)}${x.a.bezeichnung ? ` <span class="klein">(${esc(x.a.bezeichnung)})</span>` : ""}</td>`
         + `<td class="klein">${esc(x.e.p.name || x.e.kat)}</td><td class="klein">${esc(x.e.p.ort || "")}</td>`
         + `<td class="klein">${sportText(x.sp, x.geerbt)}</td><td class="zahl">${balkenKlein(SPALTEN.anlagen[4][2](x))}</td>`
         + `<td><a data-karte="${esc(x.e.p.id)}" title="Sportstätte auf der Karte zeigen">Karte</a></td></tr>`;
@@ -161,12 +162,12 @@ export function ansichtListe(bestand) {
     const anlagen = e.anlagen.map(a => {
       const za = feldZeilen("Sportanlage", a, f => f.gruppe || "Allgemein", leere, a.typ);
       return `<details class="anlage-details" data-anlage="${esc(a.id)}"${a.id === z.anlage ? " open" : ""}>`
-        + `<summary><b>${esc(a.typ)}</b>${a.bezeichnung ? ` (${esc(a.bezeichnung)})` : ""} <span class="q">${esc(a.id)}</span>`
+        + `<summary>${symbol(symbolFuerTyp(a.typ))}<b>${esc(a.typ)}</b>${a.bezeichnung ? ` (${esc(a.bezeichnung)})` : ""} <span class="q">${esc(a.id)}</span>`
         + `<span class="w">${Math.round(100 * anteilVon(a, FELDER_ANLAGE()))} %</span></summary>`
         + (za.size ? gruppenTabellen(SCHEMA.$defs.Sportanlage.gruppen || [], za) : `<div class="hinweis">Keine weiteren Angaben.</div>`)
         + `</details>`;
     }).join("");
-    return `<div class="details-kopf"><h3>${esc(p.name || e.kat)}</h3>`
+    return `<div class="details-kopf"><h3>${symbol(symbolFuerKategorie(e.kat), e.kat)}${esc(p.name || e.kat)}</h3>`
       + `<button type="button" class="zu" data-zu title="Schließen">×</button></div>`
       + `<div class="knoepfe"><a class="knopf2" href="#" data-karte="${esc(p.id)}">Auf der Karte</a>${vorschlag}</div>`
       + `<label class="hinweis"><input type="checkbox" data-leere${leere ? " checked" : ""}> auch leere Felder zeigen</label>`
