@@ -29,8 +29,7 @@ export const hatAenderungen = () => !!z.form && z.anfang !== undefined && abdruc
 export function bestaetige(aktion, { wohin = "", bleiben } = {}) {
   if (!hatAenderungen()) { aktion(); merkeAnfang(); return; }
   const d = z.el.querySelector("#v-wechsel");
-  let n = 0;
-  try { n = anzahlAenderungen(baum(werte())); } catch { n = 0; }
+  const n = anzahlAenderungen(baum(werte()));
   d.querySelector(".text").textContent = `Sie haben in diesem Vorschlag schon etwas eingetragen`
     + (n ? ` (${n} ${n === 1 ? "Änderung" : "Änderungen"})` : "") + `. Beim Wechsel${wohin ? ` ${wohin}` : ""} `
     + `gehen diese Eingaben verloren.`;
