@@ -19,6 +19,7 @@ import { zeigeTeile } from "./anlagen.js";
 import { setzeLage, starteKarte } from "./karte.js";
 import { pruefe } from "./pruefung.js";
 import { zeigeFormular } from "./pruefschritt.js";
+import { bestaetige, merkeAnfang } from "./wechsel.js";
 import { waehleKomplex } from "./sportkomplexe.js";
 import { waehleStuetzpunkt } from "./stuetzpunkte.js";
 import { bearbeite, neu, zeigeGewaehlt } from "./werte.js";
@@ -36,7 +37,7 @@ export function ansichtVorschlag(bestand) {
     titel: "Vorschlag",
     zeigen() {
       z.el.hidden = false;
-      if (!z.gebaut) { baue(); z.gebaut = true; neu(); }
+      if (!z.gebaut) { baue(); z.gebaut = true; neu(); merkeAnfang(); }
       starteKarte();
       if (z.marke) z.marke.addTo(z.vkarte);
       pruefe();
@@ -44,25 +45,32 @@ export function ansichtVorschlag(bestand) {
     verbergen() { z.el.hidden = true; },
     hat: id => z.NACH_ID.has(id),
     lage: (lat, lon) => setzeLage(lat, lon),  // wie ein Klick in die Karte
-    neu(vorgabe) { zeige("vorschlag").then(() => { neu(vorgabe); pruefe(); z.el.scrollTop = 0; }); },
-    bearbeite(id, art) { zeige("vorschlag").then(() => { bearbeite(id, art); pruefe(); z.el.scrollTop = 0; }); },
+    neu(vorgabe) {
+      zeige("vorschlag").then(() => bestaetige(() => { neu(vorgabe); pruefe(); z.el.scrollTop = 0; },
+        { wohin: "zu einer neuen Sportstätte" }));
+    },
+    bearbeite(id, art) {
+      const e = z.NACH_ID.get(id);
+      zeige("vorschlag").then(() => bestaetige(() => { bearbeite(id, art); pruefe(); z.el.scrollTop = 0; },
+        { wohin: `zu „${e ? e.p.name || e.kat : id}“` }));
+    },
     // Sportkomplex ändern (ID) oder neu, vorbelegt mit Sportstätten; von einer Sportstätte aus:
     // ihr Komplex, sonst ein neuer mit ihr
     komplex(id, vorbelegt = []) {
-      zeige("vorschlag").then(() => {
-        zeigeFormular(); F("art").value = "sportkomplex"; waehleKomplex(id || null, vorbelegt);
+      zeige("vorschlag").then(() => bestaetige(() => {
+        zeigeFormular(); z.unter = null; F("art").value = "sportkomplex"; waehleKomplex(id || null, vorbelegt);
         zeigeTeile(); zeigeGewaehlt(); z.el.querySelector("#v-ausgabe").innerHTML = "";
-        z.el.querySelector("#v-fehler").hidden = true; z.el.scrollTop = 0;
-      });
+        z.el.querySelector("#v-fehler").hidden = true; z.el.scrollTop = 0; pruefe();
+      }, { wohin: "zum Sportkomplex" }));
     },
     // Stützpunkt ändern (ID) oder neu, vorbelegt mit Sportstätten; von einer Sportstätte aus:
     // ihr einziger Stützpunkt, sonst ein neuer mit ihr
     stuetzpunkt(id, vorbelegt = []) {
-      zeige("vorschlag").then(() => {
-        zeigeFormular(); F("art").value = "stuetzpunkt"; waehleStuetzpunkt(id || null, vorbelegt);
+      zeige("vorschlag").then(() => bestaetige(() => {
+        zeigeFormular(); z.unter = null; F("art").value = "stuetzpunkt"; waehleStuetzpunkt(id || null, vorbelegt);
         zeigeTeile(); zeigeGewaehlt(); z.el.querySelector("#v-ausgabe").innerHTML = "";
-        z.el.querySelector("#v-fehler").hidden = true; z.el.scrollTop = 0;
-      });
+        z.el.querySelector("#v-fehler").hidden = true; z.el.scrollTop = 0; pruefe();
+      }, { wohin: "zum Stützpunkt" }));
     },
     stuetzpunktVon(sid) {
       const sp = STP_JE_STAETTE.get(sid) || [];
@@ -74,11 +82,11 @@ export function ansichtVorschlag(bestand) {
     },
     // Organisation ändern oder löschen (Name wie bei den Sportstätten); ohne Namen: neue
     organisation(name) {
-      zeige("vorschlag").then(() => {
-        zeigeFormular(); F("art").value = "organisation"; waehleOrg(name || null);
+      zeige("vorschlag").then(() => bestaetige(() => {
+        zeigeFormular(); z.unter = null; F("art").value = "organisation"; waehleOrg(name || null);
         zeigeTeile(); zeigeGewaehlt(); z.el.querySelector("#v-ausgabe").innerHTML = "";
-        z.el.querySelector("#v-fehler").hidden = true; z.el.scrollTop = 0;
-      });
+        z.el.querySelector("#v-fehler").hidden = true; z.el.scrollTop = 0; pruefe();
+      }, { wohin: name ? `zu „${name}“` : "zu einer neuen Organisation" }));
     },
   };
 }

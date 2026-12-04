@@ -704,6 +704,42 @@ def test_neue_sportstaetten_wechseln_ohne_verlust(oeffne):
     assert d["sportstaetten"] == [T3, "neu-1", "neu-2"]
 
 
+def test_rueckfrage_vor_dem_wechsel(oeffne):
+    page = oeffne("#ansicht=vorschlag")
+    dialog = page.locator("#v-wechsel")
+    # ohne Eingaben: kein Nachfragen
+    page.evaluate(f"ANSICHTEN.vorschlag.bearbeite('{SID}')")
+    expect(page.locator("#v-gewaehlt")).to_contain_text("Sportplatz Berg")
+    expect(dialog).to_be_hidden()
+    page.fill("input[name=zuschauerplaetze]", "120")
+    # Link von außen (Karte, Liste): fragen; „Hier bleiben“ behält alles
+    page.evaluate(f"ANSICHTEN.vorschlag.bearbeite('{T3}')")
+    expect(dialog).to_be_visible()
+    expect(dialog).to_contain_text("„Bolzplatz Tal“")
+    dialog.locator("button[value=bleiben]").click()
+    expect(dialog).to_be_hidden()
+    assert page.input_value("input[name=zuschauerplaetze]") == "120"
+    expect(page.locator("#v-gewaehlt")).to_contain_text("Sportplatz Berg")
+    # andere Art: fragen, bei „Hier bleiben“ bleibt auch die Auswahl
+    page.click("input[name=art][value=organisation]")
+    expect(dialog).to_contain_text("„Organisation“")
+    dialog.locator("button[value=bleiben]").click()
+    assert page.is_checked("input[name=art][value=aenderung]")
+    expect(page.locator("#v-teil-org")).to_be_hidden()
+    # „Verwerfen und wechseln“
+    page.click("input[name=art][value=organisation]")
+    dialog.locator("button[value=verwerfen]").click()
+    expect(page.locator("#v-teil-org")).to_be_visible()
+    # nach dem Übergeben: kein Nachfragen mehr
+    page.fill("input[name='org.name']", "Turnverein Tal")
+    page.select_option("select[name='org.typ']", index=1)
+    _senden(page)
+    _gesendet(page)
+    page.evaluate("ANSICHTEN.vorschlag.neu()")
+    expect(dialog).to_be_hidden()
+    expect(page.locator("#v-teil-staette")).to_be_visible()
+
+
 def test_organisation_aendern(oeffne):
     page = oeffne("#ansicht=vorschlag")
     page.evaluate("ANSICHTEN.vorschlag.organisation('TuS Berg')")

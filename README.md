@@ -228,7 +228,12 @@ neuen Sportstätte. Im Formular selbst sind geänderte Felder markiert, mit dem 
 
 **Prüfschritt:** „Vorschlag prüfen“ zeigt den Vorschlag in Sätzen, als Tabelle bisher/neu und
 als Änderungsliste. „Zurück und bearbeiten“ führt ins Formular, „An LimeSurvey übergeben“ öffnet
-die Umfrage aus `konfig.js`. Sie hat zwei Fragen: `data`
+die Umfrage aus `konfig.js`.
+
+**Nichts geht still verloren:** Wer mit Eingaben zu etwas anderem wechselt (andere Art,
+Sportstätte, Sportkomplex, Stützpunkt oder Organisation, „Formular leeren“, ein Link aus Karte
+oder Liste), wird vorher gefragt („Hier bleiben“ oder „Verwerfen und wechseln“). Nach dem
+Übergeben fragt das Formular nicht mehr. Sie hat zwei Fragen: `data`
 (versteckt) bekommt den ganzen Vorschlag als JSON nach dem Modell `Vorschlag` (Felder in
 [daten/erzeugt/datenmodell.md](daten/erzeugt/datenmodell.md)), `kommentar` die Anmerkung. Ändert sich das
 Datenmodell, bleibt die Umfrage, wie sie ist. Die Umfrage zum Importieren:

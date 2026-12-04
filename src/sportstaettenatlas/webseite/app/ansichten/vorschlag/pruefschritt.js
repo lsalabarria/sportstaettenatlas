@@ -4,6 +4,7 @@
 import { z } from "./zustand.js";
 import { baum, baumHtml, vorherNachher, zusammenfassung } from "./aenderungsliste.js";
 import { VORSCHLAG_FRAGEN } from "./hilfen.js";
+import { merkeAnfang } from "./wechsel.js";
 import { esc } from "../../lib/text.js";
 
 export function zeigePruefschritt(daten, v, u) {
@@ -56,4 +57,5 @@ export function uebergebe() {
   }
   ausgabe.scrollIntoView({ behavior: "smooth", block: "nearest" });
   z.bereit = null;
+  merkeAnfang();  // übergeben: ein Wechsel verliert nichts mehr
 }

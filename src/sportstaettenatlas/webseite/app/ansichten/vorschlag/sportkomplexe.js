@@ -1,5 +1,6 @@
 // Sportkomplexe; Auswahl der Art des Vorschlags.
 import { z } from "./zustand.js";
+import { bestaetige } from "./wechsel.js";
 import { zeigeTeile } from "./anlagen.js";
 import { F } from "./formular.js";
 import { neueStaette, neueStaettenDaten, unvollstaendig } from "./neue_objekte.js";
@@ -25,7 +26,7 @@ export function waehleKomplex(id, vorbelegt = []) {
   g.innerHTML = z.koOriginal ? `<div class="chip">Sie ändern: <b>${esc(z.koOriginal.name)}</b> `
     + `<button type="button">stattdessen einen neuen</button></div>` : "";
   const b = g.querySelector("button");
-  if (b) b.addEventListener("click", () => { waehleKomplex(null); zeigeTeile(); });
+  if (b) b.addEventListener("click", () => bestaetige(() => { waehleKomplex(null); zeigeTeile(); }, { wohin: "zu einem neuen Sportkomplex" }));
   zeigeKoStaetten();
 }
 export function zeigeKoStaetten() {

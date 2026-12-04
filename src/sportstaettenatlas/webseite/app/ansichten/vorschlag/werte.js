@@ -76,6 +76,7 @@ export function zeigeGewaehlt() {
 // Formular neu füllen: für eine neue Sportstätte (eintrag = null) oder eine vorhandene
 export function beginne(art, eintrag, vorgabe) {
   zeigeFormular();
+  z.unter = null;
   z.original = eintrag;
   z.form.reset();
   F("art").value = art;

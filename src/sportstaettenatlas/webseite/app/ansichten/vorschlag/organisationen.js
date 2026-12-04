@@ -1,5 +1,6 @@
 // Organisationen: Suche im Verzeichnis, Nutzung, Änderungen.
 import { z } from "./zustand.js";
+import { bestaetige } from "./wechsel.js";
 import { zeigeTeile } from "./anlagen.js";
 import { F, haeufig } from "./formular.js";
 import { planePruefung } from "./pruefung.js";
@@ -130,7 +131,7 @@ export function waehleOrg(name) {
     + `<b>${esc(z.orgOriginal.o.name)}</b> <span class="q">${esc(nutzungText(z.orgOriginal.o.name))}</span>`
     + ` <button type="button">stattdessen eine neue</button></div>` : "";
   const b = g.querySelector("button");
-  if (b) b.addEventListener("click", () => { waehleOrg(null); zeigeTeile(); planePruefung(); });
+  if (b) b.addEventListener("click", () => bestaetige(() => { waehleOrg(null); zeigeTeile(); planePruefung(); }, { wohin: "zu einer neuen Organisation" }));
 }
 export function orgWerte() {
   const o = {};

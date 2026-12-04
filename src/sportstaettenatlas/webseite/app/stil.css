@@ -379,3 +379,12 @@ td.abgelaufen { color: #b00020; }
 .pruefschritt td.neu { color: var(--neu); background: var(--neu-bg); }
 .pruefschritt p.anmerkung { white-space: pre-wrap; background: #f6f6f4; padding: 8px 10px; border-radius: 6px; margin: 0; }
 .vorschlag .raster[hidden], .pruefschritt[hidden], .pfad-leiste[hidden] { display: none; }
+dialog.wechsel { border: 0; border-radius: 10px; padding: 18px 20px; max-width: 460px;
+  box-shadow: 0 8px 30px rgba(0,0,0,.25); font: inherit; color: var(--text); }
+dialog.wechsel::backdrop { background: rgba(0,0,0,.35); }
+dialog.wechsel h3 { margin: 0 0 8px; font-size: 16px; }
+dialog.wechsel p { margin: 6px 0; }
+dialog.wechsel .knoepfe { display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px; }
+.knopf-verwerfen { font: inherit; font-weight: 600; background: var(--weg); color: #fff; border: 0;
+  border-radius: 6px; padding: 7px 14px; cursor: pointer; }
+.knopf-verwerfen:hover { background: #7f2222; }

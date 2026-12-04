@@ -5,6 +5,7 @@ import { lageAusAdresse } from "./karte.js";
 import { ersetzeOrg, oeffneNeue, staettenSuche, starteUnter, verwerfeUnter, zeigeNk, zeigeNkStaetten, zurueckZumOberbegriff } from "./neue_objekte.js";
 import { fokussiere, zeigeAnlage } from "./markierung.js";
 import { uebergebe, zeigeFormular } from "./pruefschritt.js";
+import { DIALOG, bestaetige } from "./wechsel.js";
 import { orgListeVon, orgZusatz, sucheOrg, waehleOrg, waehleOrgVorschlag, zeigeOrgVorschlaege } from "./organisationen.js";
 import { planePruefung } from "./pruefung.js";
 import { weiter } from "./senden.js";
@@ -265,7 +266,7 @@ export function baue() {
       <aside><div id="v-karte-teil"><div id="v-karte" aria-label="Karte zur Lage"></div>
         <div class="hinweis">Klick in die Karte setzt die Lage, die Markierung lässt sich verschieben. Graue Punkte: vorhandene Sportstätten.</div></div>
         <div id="v-dubletten"></div><div id="v-aenderungen"></div></aside></div>
-      <section id="v-pruefschritt" class="pruefschritt" hidden></section>
+      <section id="v-pruefschritt" class="pruefschritt" hidden></section>${DIALOG}
       <datalist id="v-orte">${optionen(ORTE())}</datalist>
       <datalist id="v-sportarten-liste">${optionen(z.SPORTARTEN)}</datalist>
       <datalist id="v-anlagen-liste"></datalist></div>`;
@@ -273,26 +274,17 @@ export function baue() {
   z.form.addEventListener("input", () => { zeigeArten(); planePruefung(); });
   z.form.addEventListener("change", ev => {
     if (ev.target.name === "art") {
-      const art = F("art").value;
-      if (art === "organisation") { waehleOrg(null); zeigeTeile(); zeigeGewaehlt(); planePruefung(); return; }
-      if (art === "stuetzpunkt") {
-        const e = z.original, sp = e ? STP_JE_STAETTE.get(e.p.id) || [] : [];
-        waehleStuetzpunkt(sp.length === 1 ? sp[0].id : null, e && sp.length !== 1 ? [e.p.id] : []);
-        zeigeTeile(); zeigeGewaehlt(); return;
-      }
-      if (art === "sportkomplex") {
-        const e = z.original;
-        waehleKomplex(e && e.p.sportkomplex ? e.p.sportkomplex : null, e ? [e.p.id] : []);
-        zeigeTeile(); zeigeGewaehlt(); return;
-      }
-      if (art === "neu") neu();
-      else if (z.original && z.original.art !== art) { z.original.art = art; fuelle(ausEintrag(z.original)); }
-      zeigeTeile(); zeigeGewaehlt();
+      // erst nach der Rückfrage (falls Eingaben verloren gingen) wechseln
+      const art = F("art").value, vorher = z.artAnfang || "neu";
+      F("art").value = vorher;
+      bestaetige(() => { F("art").value = art; wechsleArt(art); },
+        { wohin: `zu „${ART_TITEL[art]}“` });
+      return;
     }
     planePruefung();
   });
   z.form.addEventListener("submit", ev => { ev.preventDefault(); weiter(); });
-  z.el.querySelector("#v-leeren").addEventListener("click", () => neu());
+  z.el.querySelector("#v-leeren").addEventListener("click", () => bestaetige(() => neu(), { wohin: "zu einem leeren Formular" }));
   const geo = z.el.querySelector("#v-geocode");
   if (geo) geo.addEventListener("click", lageAusAdresse);
   for (const box of z.el.querySelectorAll("[data-chips]")) {
@@ -321,7 +313,7 @@ export function baue() {
   });
   treffer.addEventListener("click", ev => {
     const li = ev.target.closest("li[data-id]");
-    if (li) bearbeite(li.dataset.id, F("art").value);
+    if (li) bestaetige(() => bearbeite(li.dataset.id, F("art").value), { wohin: `zu „${li.firstChild.textContent}“` });
   });
   const orgSuche = z.el.querySelector("#v-org-suche"), orgTreffer = z.el.querySelector("#v-org-treffer");
   orgSuche.addEventListener("input", () => {
@@ -373,7 +365,7 @@ export function baue() {
     const li = ev.target.closest("li[data-stp]");
     if (!li) return;
     spSuche.value = ""; spTreffer.innerHTML = "";
-    waehleStuetzpunkt(li.dataset.stp); zeigeTeile();
+    bestaetige(() => { waehleStuetzpunkt(li.dataset.stp); zeigeTeile(); }, { wohin: `zu „${li.firstChild.textContent}“` });
   });
   const spStSuche = z.el.querySelector("#v-stp-staette-suche"), spStTreffer = z.el.querySelector("#v-stp-staette-treffer");
   spStSuche.addEventListener("input", () => {
@@ -413,7 +405,7 @@ export function baue() {
     const li = ev.target.closest("li[data-ko]");
     if (!li) return;
     koSuche.value = ""; koTreffer.innerHTML = "";
-    waehleKomplex(li.dataset.ko); zeigeTeile();
+    bestaetige(() => { waehleKomplex(li.dataset.ko); zeigeTeile(); }, { wohin: `zu „${li.firstChild.textContent}“` });
   });
   const stSuche = z.el.querySelector("#v-ko-staette-suche"), stTreffer = z.el.querySelector("#v-ko-staette-treffer");
   stSuche.addEventListener("input", () => {
@@ -439,7 +431,7 @@ export function baue() {
     const li = ev.target.closest("li[data-org]");
     if (!li) return;
     orgSuche.value = ""; orgTreffer.innerHTML = "";
-    waehleOrg(li.dataset.org); zeigeTeile(); planePruefung();
+    bestaetige(() => { waehleOrg(li.dataset.org); zeigeTeile(); planePruefung(); }, { wohin: `zu „${li.dataset.org}“` });
   });
   // neuer Sportkomplex bei einer Sportstätte
   if (z.FELD_KOMPLEX) {
@@ -488,6 +480,26 @@ export function baue() {
   };
   no.addEventListener("input", merke);
   no.addEventListener("change", merke);
+}
+// Art des Vorschlags wechseln (nach der Rückfrage); vorbelegt mit der gewählten Sportstätte
+const ART_TITEL = { neu: "Neue Sportstätte", aenderung: "Sportstätte ändern", organisation: "Organisation",
+  sportkomplex: "Sportkomplex", stuetzpunkt: "Stützpunkt" };
+export function wechsleArt(art) {
+  z.unter = null;
+  if (art === "organisation") { waehleOrg(null); zeigeTeile(); zeigeGewaehlt(); planePruefung(); return; }
+  if (art === "stuetzpunkt") {
+    const e = z.original, sp = e ? STP_JE_STAETTE.get(e.p.id) || [] : [];
+    waehleStuetzpunkt(sp.length === 1 ? sp[0].id : null, e && sp.length !== 1 ? [e.p.id] : []);
+    zeigeTeile(); zeigeGewaehlt(); planePruefung(); return;
+  }
+  if (art === "sportkomplex") {
+    const e = z.original;
+    waehleKomplex(e && e.p.sportkomplex ? e.p.sportkomplex : null, e ? [e.p.id] : []);
+    zeigeTeile(); zeigeGewaehlt(); planePruefung(); return;
+  }
+  if (art === "neu") neu();
+  else if (z.original && z.original.art !== art) { z.original.art = art; fuelle(ausEintrag(z.original)); }
+  zeigeTeile(); zeigeGewaehlt(); planePruefung();
 }
 export function zeigeChips(pfad) {
   const c = z.el.querySelector(`[data-chips="${pfad}"] .chips`);
