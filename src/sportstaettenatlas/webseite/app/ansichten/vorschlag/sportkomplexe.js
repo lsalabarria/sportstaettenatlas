@@ -2,7 +2,8 @@
 import { z } from "./zustand.js";
 import { zeigeTeile } from "./anlagen.js";
 import { F } from "./formular.js";
-import { neueStaette, neueStaettenDaten } from "./neue_objekte.js";
+import { neueStaette, neueStaettenDaten, unvollstaendig } from "./neue_objekte.js";
+import { planePruefung } from "./pruefung.js";
 import { sende } from "./senden.js";
 import { neuChip } from "./stuetzpunkte.js";
 import { regelFehler } from "./hilfen.js";
@@ -38,6 +39,7 @@ export function zeigeKoStaetten() {
   }).join("") || `<span class="hinweis">noch keine</span>`;
   c.querySelectorAll("[data-ko-weg]").forEach(b => b.addEventListener("click", () => {
     z.koStaetten.delete(b.dataset.koWeg); zeigeKoStaetten(); }));
+  planePruefung();
 }
 export function koWerte() {
   const k = {};
@@ -49,6 +51,7 @@ export function weiterKomplex(v) {
   if (!loeschen) {
     for (const f of z.KO_FELDER) fehler.push(...regelFehler(f, hole(k, f.k), f.p.title));
     if (z.koStaetten.size < 2) fehler.push("Sportstätten: mindestens zwei – ein Sportkomplex fasst mehrere zusammen");
+    fehler.push(...unvollstaendig(z.koStaetten));
   }
   if (enthaeltEmail(k)) fehler.push("Bitte keine E-Mail-Adressen eintragen");
   const geaendert = z.koOriginal ? z.KO_FELDER.map(f => f.k).filter(x => (hole(z.koOriginal, x) || "") !== (hole(k, x) || "")) : [];

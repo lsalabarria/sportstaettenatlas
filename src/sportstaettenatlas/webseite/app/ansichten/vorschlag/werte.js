@@ -6,6 +6,7 @@ import { setzeLage } from "./karte.js";
 import { nkWerte, zeigeNkStaetten } from "./neue_objekte.js";
 import { orgWerte } from "./organisationen.js";
 import { planePruefung } from "./pruefung.js";
+import { zeigeFormular } from "./pruefschritt.js";
 import { zeigeArten } from "./sportkomplexe.js";
 import { NEUER_KOMPLEX } from "./hilfen.js";
 import { esc, leer, verbinde } from "../../lib/text.js";
@@ -29,20 +30,21 @@ export function werte() {
     loeschen: !!(F("org-loeschen") && F("org-loeschen").checked),
     anmerkung: (F("anmerkung").value || "").trim() };
 }
-export function fuelle(v) {
-  for (const f of z.FELDER) {
-    const w = hole(v, f.pfad);
-    if (f.p.widget === "karte") continue;
-    if (f.p.widget === "chips" || f.p.widget === "organisationen") { z.chips[f.pfad] = new Set(w || []); zeigeChips(f.pfad); continue; }
-    if (f.p.widget === "ja_nein") {
-      const x = w === "ja" || w === "nein" ? w : "";
-      z.form.querySelectorAll(`input[name="${f.pfad}"]`).forEach(i => { i.checked = i.value === x; });
-      continue;
-    }
-    const e = F(f.pfad);
-    if (e.tagName === "SELECT" && !leer(w) && ![...e.options].some(o => o.value === w)) e.add(new Option(w));
-    e.value = leer(w) ? "" : Array.isArray(w) ? w.join(", ") : w;
+// Ein Feld der Sportstätte auf einen Wert setzen (nicht die Lage)
+export function setzeFeld(f, w) {
+  if (f.p.widget === "karte") return;
+  if (f.p.widget === "chips" || f.p.widget === "organisationen") { z.chips[f.pfad] = new Set(w || []); zeigeChips(f.pfad); return; }
+  if (f.p.widget === "ja_nein") {
+    const x = w === "ja" || w === "nein" ? w : "";
+    z.form.querySelectorAll(`input[name="${f.pfad}"]`).forEach(i => { i.checked = i.value === x; });
+    return;
   }
+  const e = F(f.pfad);
+  if (e.tagName === "SELECT" && !leer(w) && ![...e.options].some(o => o.value === w)) e.add(new Option(w));
+  e.value = leer(w) ? "" : Array.isArray(w) ? w.join(", ") : w;
+}
+export function fuelle(v) {
+  for (const f of z.FELDER) setzeFeld(f, hole(v, f.pfad));
   F("anmerkung").value = v.anmerkung || "";
   z.nkStaetten = new Set();
   for (const f of z.KO_FELDER) F("nk." + f.k).value = "";
@@ -73,6 +75,7 @@ export function zeigeGewaehlt() {
 }
 // Formular neu füllen: für eine neue Sportstätte (eintrag = null) oder eine vorhandene
 export function beginne(art, eintrag, vorgabe) {
+  zeigeFormular();
   z.original = eintrag;
   z.form.reset();
   F("art").value = art;

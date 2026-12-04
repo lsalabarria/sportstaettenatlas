@@ -1,6 +1,7 @@
 // Sportanlagen einer Sportstätte: Liste, Eingabe, Änderungen; welche Teile sichtbar sind.
 import { z } from "./zustand.js";
 import { F, istZahl } from "./formular.js";
+import { zeigePfad } from "./neue_objekte.js";
 import { planePruefung } from "./pruefung.js";
 import { passtFuer } from "../../daten/schema.js";
 import { esc, leer, zahl } from "../../lib/text.js";
@@ -94,16 +95,21 @@ export function anlageZeile(a, anzahl = 1) {
   zeigePassend(tr, mehr);
 }
 // [{ id, typ, bezeichnung, …Angaben als Text (Schlüssel wie ANLAGE_EINGABEN), n, entfernt, alt }]
+// nr: Stelle der Zeile in der Tabelle (für Sprünge aus der Änderungsliste)
+export function zeileWerte(tr, nr = 0) {
+  const w = {};
+  for (const zahlen of [tr, tr.nextElementSibling]) zahlen.querySelectorAll("[data-f]").forEach(i => { w[i.dataset.f] = i.value.trim(); });
+  const a = { ...w, id: tr.dataset.id, n: w.anzahl ? Math.max(1, parseInt(w.anzahl, 10) || 1) : 1,
+    entfernt: tr.classList.contains("entfernt"), alt: JSON.parse(tr.dataset.alt), nr };
+  delete a.anzahl;
+  return a;
+}
 export function anlagenListe() {
   const out = [];
-  for (const tr of z.el.querySelectorAll("#v-anlagen tr.anlage")) {
-    const w = {};
-    for (const zahlen of [tr, tr.nextElementSibling]) zahlen.querySelectorAll("[data-f]").forEach(i => { w[i.dataset.f] = i.value.trim(); });
-    const a = { ...w, id: tr.dataset.id, n: w.anzahl ? Math.max(1, parseInt(w.anzahl, 10) || 1) : 1,
-      entfernt: tr.classList.contains("entfernt"), alt: JSON.parse(tr.dataset.alt) };
-    delete a.anzahl;
+  z.el.querySelectorAll("#v-anlagen tr.anlage").forEach((tr, nr) => {
+    const a = zeileWerte(tr, nr);
     if (a.typ || a.id) out.push(a);
-  }
+  });
   return out;
 }
 // Angabe einer Anlage (Text aus dem Formular) → Wert nach dem Modell
@@ -137,18 +143,21 @@ export const anlageKurz = a => (a.n > 1 ? `${a.n}× ` : "") + a.typ + (a.bezeich
 export const anlageDetailText = a => z.ANLAGE_EINGABEN.filter(e => a[e.k]).map(e => `${e.titel}: ${a[e.k]}`).join("; ");
 export const anlageText = a => anlageKurz(a) + (anlageDetailText(a) ? ` – ${anlageDetailText(a)}` : "");
 // Was sich an den Anlagen ändert (für die Anzeige „Ihre Änderungen“)
+// Geänderte Angaben einer vorhandenen Anlage: [[Schlüssel, Titel, alt, neu]] (wie anlageGeaendert)
+export const anlageTitel = k => k === "typ" ? z.FELD_TYP.p.title : k === "bezeichnung" ? "Name"
+  : z.ANLAGE_EINGABEN.find(e => e.k === k).titel;
+export const anlageFelderGeaendert = a => ["typ", "bezeichnung", ...z.ANLAGE_EINGABEN.map(e => e.k)]
+  .filter(k => (a[k] || "") !== ((a.alt || {})[k] || "")).map(k => [k, anlageTitel(k), (a.alt || {})[k] || "", a[k] || ""]);
 export function anlagenAenderung(liste) {
   const out = [];
-  const titel = k => k === "typ" ? z.FELD_TYP.p.title : k === "bezeichnung" ? "Name"
-    : z.ANLAGE_EINGABEN.find(e => e.k === k).titel;
   for (const a of liste) {
     if (!a.id) { out.push(`neu: ${anlageText(a)}`); continue; }
     const alt = { ...a.alt, n: 1 };
     if (a.entfernt) { out.push(`entfernen [${a.id}]: ${anlageKurz(alt)}`); continue; }
-    const felder = ["typ", "bezeichnung", ...z.ANLAGE_EINGABEN.map(e => e.k)].filter(k => (a[k] || "") !== (alt[k] || ""));  // wie anlageGeaendert
+    const felder = anlageFelderGeaendert(a);
     if (felder.length) {
-      out.push(`ändern [${a.id}] ${anlageKurz(alt)}: ` + felder.map(k =>
-        `${titel(k)} ${alt[k] || "(leer)"} → ${a[k] || "(leer)"}`).join("; "));
+      out.push(`ändern [${a.id}] ${anlageKurz(alt)}: ` + felder.map(([, t, x, y]) =>
+        `${t} ${x || "(leer)"} → ${y || "(leer)"}`).join("; "));
     }
   }
   return out;
@@ -160,15 +169,17 @@ export function zeigeTeile() {
   z.el.querySelector("#v-teil-anlagen").hidden = eigen;
   z.el.querySelector("#v-art").hidden = !!z.unter;
   z.el.querySelector("#v-leeren").hidden = !!z.unter;
-  z.el.querySelector(".knopf-gross").textContent = z.unter ? "Sportstätte übernehmen" : "Weiter zu LimeSurvey →";
-  const ub = z.el.querySelector("#v-unter");
-  ub.hidden = !z.unter;
-  if (z.unter) ub.querySelector("b").textContent = z.unter.ziel === "sportkomplex" ? "den Sportkomplex" : "den Stützpunkt";
+  z.el.querySelector(".knopf-gross").textContent = z.unter ? "Sportstätte übernehmen" : "Vorschlag prüfen →";
+  zeigePfad();
   z.el.querySelector("#v-teil-org").hidden = art !== "organisation";
   z.el.querySelector("#v-teil-komplex").hidden = art !== "sportkomplex";
   z.el.querySelector("#v-teil-stp").hidden = art !== "stuetzpunkt";
   z.el.querySelector("#v-stp-weg").hidden = !z.spOriginal;
-  z.el.querySelector(".vorschlag aside").hidden = eigen;
+  // Karte und Doppelungen nur für eine Sportstätte; die Änderungsliste immer
+  const karteTeil = z.el.querySelector("#v-karte-teil"), warVerborgen = karteTeil.hidden;
+  karteTeil.hidden = eigen;
+  z.el.querySelector("#v-dubletten").hidden = eigen;
+  if (warVerborgen && !eigen && z.vkarte) z.vkarte.invalidateSize();
   z.el.querySelector("#v-org-weg").hidden = !(z.orgOriginal && z.orgOriginal.imVerzeichnis);
   z.el.querySelector("#v-ko-weg").hidden = !z.koOriginal;
 }

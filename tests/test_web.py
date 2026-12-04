@@ -255,7 +255,11 @@ def _gesendet(page) -> dict:
 
 
 def _senden(page) -> None:
-    page.click(".knopf-gross")  # prüft und übergibt ohne Verzögerung
+    """„Vorschlag prüfen“ (bzw. „Sportstätte übernehmen“) und, wenn der Prüfschritt kommt,
+    „An LimeSurvey übergeben“."""
+    page.click(".knopf-gross")  # prüft ohne Verzögerung
+    if page.locator("#v-pruefschritt").is_visible():
+        page.click("#v-uebergeben")
 
 
 def _maus_bis(page, wohin, bedingung: str, versuche: int = 40) -> None:
@@ -603,6 +607,101 @@ def test_neue_sportstaette_im_sportkomplex(oeffne):
     assert n["ref"] == "neu-1" and n["sportstaette"]["name"] == "Halle Tal"
     assert n["anlagen"] == [{"typ": "Einfeldhalle"}]
     assert d["neue_organisationen"] == [{"name": "Hallenverein Tal"}]
+
+
+def test_aenderungsliste_und_markierungen(oeffne):
+    page = oeffne("#ansicht=vorschlag")
+    page.evaluate(f"ANSICHTEN.vorschlag.bearbeite('{SID}')")
+    expect(page.locator("#v-aenderungen")).to_contain_text("noch keine")
+    page.fill("input[name=zuschauerplaetze]", "120")
+    page.locator("#v-anlagen tr.anlage").last.locator(".weg").click()  # Rundlaufbahn entfernen
+    page.click("#v-anlage-dazu")
+    page.locator("#v-anlagen tr.anlage").last.locator("input[data-f=typ]").fill("Kleinspielfeld")
+    liste = page.locator("#v-aenderungen")
+    expect(liste.locator("li.k.tilde").first).to_contain_text("Sportplatz Berg")
+    expect(liste).to_contain_text("Zuschauerplätze:")
+    expect(liste.locator("li.k.minus")).to_contain_text("Rundlaufbahn")
+    expect(liste.locator("li.k.plus")).to_contain_text("Kleinspielfeld")
+    expect(liste.locator("li.k.gleich")).to_contain_text("1 weitere unverändert")
+    # im Formular: geändertes Feld mit dem bisherigen Wert, Anlagen farbig
+    feld = page.locator(".geaendert-feld", has=page.locator("input[name=zuschauerplaetze]"))
+    expect(feld.locator(".vorher")).to_contain_text("bisher:")
+    expect(page.locator("#v-anlagen tr.anlage.neu")).to_have_count(1)
+    expect(page.locator("#v-anlagen tr.anlage.entfernt")).to_have_count(1)
+    # zurücksetzen: der alte Wert, Markierung und Eintrag in der Liste verschwinden
+    feld.locator("[data-zuruecksetzen]").click()
+    assert page.input_value("input[name=zuschauerplaetze]") == ""
+    expect(page.locator(".geaendert-feld input[name=zuschauerplaetze]")).to_have_count(0)
+    expect(liste).not_to_contain_text("Zuschauerplätze:")
+    # Klick in der Liste springt zum Feld
+    page.fill("input[name=name]", "Sportplatz Berg Nord")
+    liste.locator('[data-feld="name"]').click()
+    expect(page.locator("input[name=name]")).to_be_focused()
+
+
+def test_pruefschritt_vor_der_uebergabe(oeffne):
+    page = oeffne("#ansicht=vorschlag")
+    page.evaluate("ANSICHTEN.vorschlag.neu({ lage: { lat: 50.0012, lon: 7.0034 } })")
+    page.fill("input[name=name]", "Neue Halle")
+    page.select_option("select[name=kategorie]", "Sporthalle")
+    page.click("#v-anlage-dazu")
+    page.locator("#v-anlagen tr.anlage").last.locator("input[data-f=typ]").fill("Einfeldhalle")
+    page.fill("textarea[name=anmerkung]", "Quelle: Gemeindeblatt")
+    page.click(".knopf-gross")
+    schritt = page.locator("#v-pruefschritt")
+    expect(schritt).to_be_visible()
+    expect(page.locator("#v-form")).to_be_hidden()
+    expect(schritt.locator("ul.saetze")).to_contain_text(
+        "Sportstätte „Neue Halle“ neu eintragen mit 1 Sportanlage"
+    )
+    expect(schritt).to_contain_text("Quelle: Gemeindeblatt")
+    assert page.evaluate("window.__url") is None  # noch nichts übergeben
+    page.click("#v-zurueck")
+    expect(page.locator("#v-form")).to_be_visible()
+    assert page.input_value("input[name=name]") == "Neue Halle"
+    page.click(".knopf-gross")
+    page.click("#v-uebergeben")
+    d = _gesendet(page)
+    assert d["sportstaette"]["name"] == "Neue Halle"
+    expect(page.locator("#v-form")).to_be_visible()
+    expect(page.locator("#v-ausgabe")).to_contain_text("in einem neuen Tab geöffnet")
+
+
+def test_neue_sportstaetten_wechseln_ohne_verlust(oeffne):
+    page = oeffne("#ansicht=vorschlag")
+    page.evaluate(f"ANSICHTEN.vorschlag.komplexVon('{T3}')")
+    page.fill("input[name='ko.name']", "Sportpark Tal")
+    page.click('[data-neue-staette="sportkomplex"]')
+    pfad = page.locator("#v-unter")
+    expect(pfad).to_contain_text("Sportkomplex „Sportpark Tal“")
+    page.fill("input[name=name]", "Halle Tal")  # noch ohne Kategorie und Lage
+    page.click("#v-unter [data-noch-eine]")  # zur nächsten, die erste bleibt als Entwurf
+    expect(pfad.locator("[data-neu-bearbeiten]")).to_contain_text("Halle Tal")
+    page.fill("input[name=name]", "Bad Tal")
+    expect(page.locator("#v-aenderungen li.k.aktiv")).to_contain_text("Bad Tal")
+    page.click("#v-unter [data-zurueck-oben]")
+    expect(page.locator("#v-teil-komplex")).to_be_visible()
+    staetten = page.locator("#v-ko-staetten")
+    expect(staetten).to_contain_text("Halle Tal (neu)")
+    expect(staetten).to_contain_text("Bad Tal (neu)")
+    expect(staetten.locator(".unvollstaendig")).to_have_count(2)
+    _senden(page)
+    assert "„Halle Tal“ ist noch unvollständig" in page.inner_text("#v-fehler")
+    assert page.evaluate("window.__url") is None
+    # ergänzen: aus der Änderungsliste öffnen, Kategorie und Lage, übernehmen
+    for name, lage in (("Halle Tal", "50.2051, 7.8031"), ("Bad Tal", "50.2155, 7.8163")):
+        page.locator("#v-aenderungen [data-neu-bearbeiten]", has_text=name).click()
+        assert page.input_value("input[name=name]") == name
+        page.select_option("select[name=kategorie]", "Sporthalle")
+        page.evaluate(f"ANSICHTEN.vorschlag.lage({lage})")
+        page.click(".knopf-gross")  # übernehmen
+        expect(page.locator("#v-teil-komplex")).to_be_visible()
+    expect(staetten.locator(".unvollstaendig")).to_have_count(0)
+    _senden(page)
+    d = _gesendet(page)
+    assert modell.pruefe(modell.Vorschlag, d) == []
+    assert [n["sportstaette"]["name"] for n in d["neue_sportstaetten"]] == ["Halle Tal", "Bad Tal"]
+    assert d["sportstaetten"] == [T3, "neu-1", "neu-2"]
 
 
 def test_organisation_aendern(oeffne):

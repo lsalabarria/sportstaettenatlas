@@ -4,10 +4,11 @@
 // Felder, Beschriftungen, Auswahllisten und Regeln kommen aus dem Datenmodell
 // (daten/schema.json, erzeugt aus src/sportstaettenatlas/modell/) – ein neues Feld dort
 // erscheint hier von selbst. Das Formular prüft die Regeln und auf Doppelungen und öffnet
-// dann die LimeSurvey-Umfrage (konfig.js: vorschlag_url): Der ganze Vorschlag steht als JSON
+// dann nach einem Prüfschritt die LimeSurvey-Umfrage (konfig.js: vorschlag_url): Der ganze Vorschlag steht als JSON
 // (Modell „Vorschlag“) in der Frage „data“, die Anmerkung in der Frage „kommentar“.
 // Teile: formular.js (Felder, Aufbau), anlagen.js, stuetzpunkte.js, sportkomplexe.js,
-// organisationen.js, karte.js, werte.js, neue_objekte.js, pruefung.js, senden.js; alle
+// organisationen.js, karte.js, werte.js, neue_objekte.js, pruefung.js, senden.js,
+// aenderungsliste.js (Änderungen als Baum), markierung.js (im Formular), pruefschritt.js; alle
 // lesen und ändern den Zustand z (zustand.js), den ansichtVorschlag anlegt.
 import { z } from "./zustand.js";
 import { starte as starteFormular, F, baue } from "./formular.js";
@@ -17,6 +18,7 @@ import { starte as starteSenden } from "./senden.js";
 import { zeigeTeile } from "./anlagen.js";
 import { setzeLage, starteKarte } from "./karte.js";
 import { pruefe } from "./pruefung.js";
+import { zeigeFormular } from "./pruefschritt.js";
 import { waehleKomplex } from "./sportkomplexe.js";
 import { waehleStuetzpunkt } from "./stuetzpunkte.js";
 import { bearbeite, neu, zeigeGewaehlt } from "./werte.js";
@@ -48,7 +50,7 @@ export function ansichtVorschlag(bestand) {
     // ihr Komplex, sonst ein neuer mit ihr
     komplex(id, vorbelegt = []) {
       zeige("vorschlag").then(() => {
-        F("art").value = "sportkomplex"; waehleKomplex(id || null, vorbelegt);
+        zeigeFormular(); F("art").value = "sportkomplex"; waehleKomplex(id || null, vorbelegt);
         zeigeTeile(); zeigeGewaehlt(); z.el.querySelector("#v-ausgabe").innerHTML = "";
         z.el.querySelector("#v-fehler").hidden = true; z.el.scrollTop = 0;
       });
@@ -57,7 +59,7 @@ export function ansichtVorschlag(bestand) {
     // ihr einziger Stützpunkt, sonst ein neuer mit ihr
     stuetzpunkt(id, vorbelegt = []) {
       zeige("vorschlag").then(() => {
-        F("art").value = "stuetzpunkt"; waehleStuetzpunkt(id || null, vorbelegt);
+        zeigeFormular(); F("art").value = "stuetzpunkt"; waehleStuetzpunkt(id || null, vorbelegt);
         zeigeTeile(); zeigeGewaehlt(); z.el.querySelector("#v-ausgabe").innerHTML = "";
         z.el.querySelector("#v-fehler").hidden = true; z.el.scrollTop = 0;
       });
@@ -73,7 +75,7 @@ export function ansichtVorschlag(bestand) {
     // Organisation ändern oder löschen (Name wie bei den Sportstätten); ohne Namen: neue
     organisation(name) {
       zeige("vorschlag").then(() => {
-        F("art").value = "organisation"; waehleOrg(name || null);
+        zeigeFormular(); F("art").value = "organisation"; waehleOrg(name || null);
         zeigeTeile(); zeigeGewaehlt(); z.el.querySelector("#v-ausgabe").innerHTML = "";
         z.el.querySelector("#v-fehler").hidden = true; z.el.scrollTop = 0;
       });

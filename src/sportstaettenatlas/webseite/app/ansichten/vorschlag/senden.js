@@ -1,14 +1,14 @@
-// Weiter zu LimeSurvey: Vorschlag prüfen, als JSON übergeben.
+// Weiter: Vorschlag prüfen (Regeln), dann der Prüfschritt; von dort als JSON an LimeSurvey.
 import { z } from "./zustand.js";
 import { neueOrgDaten, nkFehler, uebernimmUnter } from "./neue_objekte.js";
 import { orgAenderungen, orgFehler } from "./organisationen.js";
 import { aenderungen, pruefe, regelVerstoesse, vorschlagDaten, zeigeFehlerliste } from "./pruefung.js";
+import { zeigePruefschritt } from "./pruefschritt.js";
 import { weiterKomplex } from "./sportkomplexe.js";
 import { weiterStuetzpunkt } from "./stuetzpunkte.js";
 import { werte } from "./werte.js";
 import { URL_HOECHSTENS, VORSCHLAG_FRAGEN } from "./hilfen.js";
 import { enthaeltEmail } from "../../daten/schema.js";
-import { esc } from "../../lib/text.js";
 import { KONFIG } from "../../seite.js";
 
 // Beim Anlegen der Ansicht (ansichtVorschlag), in dieser Reihenfolge
@@ -40,7 +40,7 @@ export function weiter() {
   const daten = vorschlagDaten(v, geaendert, v.art === "neu" && cb && cb.checked ? z.dubletten.map(d => d.e.p.id) : []);
   sende(daten, v, fehler);
 }
-// Vorschlag als JSON an LimeSurvey (Frage data), Anmerkung in kommentar
+// Vorschlag als JSON für LimeSurvey (Frage data), Anmerkung in kommentar; ohne Fehler zum Prüfschritt
 export function sende(daten, v, fehler) {
   if (!daten.loeschen) {
     const orgs = neueOrgDaten(v, fehler);
@@ -57,18 +57,8 @@ export function sende(daten, v, fehler) {
   }
   zeigeFehlerliste(fehler);
   if (fehler.length) return;
-  const ausgabe = z.el.querySelector("#v-ausgabe");
-  if (u) {
-    ausgabe.innerHTML = `<div class="ok">Die Umfrage wurde in einem neuen Tab geöffnet. Falls nicht: `
-      + `<a href="${esc(u)}" target="_blank" rel="noopener">hier weiter zu LimeSurvey</a>.</div>`;
-    window.open(u, "_blank", "noopener");
-  } else {
-    ausgabe.innerHTML = `<div class="warnung"><b>Der Link zur LimeSurvey-Umfrage ist noch nicht eingetragen</b> `
-      + `(in <code>konfig.js</code>: <code>vorschlag_url</code>). Übertragen würde in der Frage `
-      + `<code>${esc(VORSCHLAG_FRAGEN.data)}</code>:<pre class="umbruch">${esc(JSON.stringify(daten, null, 2))}</pre>`
-      + (v.anmerkung ? `und in <code>${esc(VORSCHLAG_FRAGEN.kommentar)}</code>: ${esc(v.anmerkung)}` : "") + `</div>`;
-    ausgabe.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }
+  z.el.querySelector("#v-ausgabe").innerHTML = "";
+  zeigePruefschritt(daten, v, u);  // erst dort „An LimeSurvey übergeben“
 }
 export function weiterOrg(v) {
   const fehler = orgFehler(v.organisation, v.loeschen);

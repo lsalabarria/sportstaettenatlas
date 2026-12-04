@@ -2,7 +2,9 @@
 import { z } from "./zustand.js";
 import { anlageZeile, zeigeTeile } from "./anlagen.js";
 import { lageAusAdresse } from "./karte.js";
-import { endeUnter, ersetzeOrg, staettenSuche, starteUnter, zeigeNk, zeigeNkStaetten } from "./neue_objekte.js";
+import { ersetzeOrg, oeffneNeue, staettenSuche, starteUnter, verwerfeUnter, zeigeNk, zeigeNkStaetten, zurueckZumOberbegriff } from "./neue_objekte.js";
+import { fokussiere, zeigeAnlage } from "./markierung.js";
+import { uebergebe, zeigeFormular } from "./pruefschritt.js";
 import { orgListeVon, orgZusatz, sucheOrg, waehleOrg, waehleOrgVorschlag, zeigeOrgVorschlaege } from "./organisationen.js";
 import { planePruefung } from "./pruefung.js";
 import { weiter } from "./senden.js";
@@ -183,7 +185,7 @@ export function baue() {
       <p class="unter">Neue Sportstätte mit ihren Sportanlagen eintragen, die Angaben einer Sportstätte
       ändern, ihre Sportanlagen hinzufügen, ändern und entfernen, eine Organisation (Verein, Eigentümer,
       Betreiber), einen Sportkomplex oder einen Stützpunkt eintragen, ändern und löschen. Im nächsten Schritt
-      werden die Angaben an die Umfrage übergeben und dort abgeschickt; nach einer Prüfung erscheinen
+      prüfen Sie alle Änderungen und übergeben sie an die Umfrage, wo sie abgeschickt werden; nach einer Prüfung erscheinen
       sie auf der Karte. Bitte keine personenbezogenen Daten (Namen, private Telefonnummern) eintragen.</p>
       <div class="raster"><form id="v-form" novalidate autocomplete="off">
       <fieldset id="v-art"><legend>Was möchten Sie tun?</legend>
@@ -196,8 +198,7 @@ export function baue() {
           aria-label="Sportstätte suchen"><ul id="v-treffer" class="treffer"></ul></div>
         <div id="v-gewaehlt"></div>
       </fieldset>
-      <div id="v-unter" class="warnung" hidden>Neue Sportstätte für <b></b>: Angaben und Sportanlagen
-        eintragen, dann „Sportstätte übernehmen“. <button type="button" class="knopf2" id="v-unter-ab">Abbrechen</button></div>
+      <div id="v-unter" class="pfad-leiste" hidden></div>
       <div id="v-teil-staette">${abschnitte()}</div>
       <fieldset id="v-teil-anlagen"><legend>Sportanlagen</legend>
         <p class="hinweis">Die einzelnen Anlagen der Sportstätte, z. B. Großspielfeld, Rundlaufbahn, Hallenteil.
@@ -257,13 +258,14 @@ export function baue() {
         <textarea name="anmerkung" rows="3" maxlength="1000" placeholder="Was soll geändert werden, Quelle der Angaben …"></textarea>
       </fieldset>
       <div id="v-fehler" class="fehlerbox" hidden></div>
-      <div class="weiter"><button type="submit" class="knopf-gross">Weiter zu LimeSurvey →</button>
+      <div class="weiter"><button type="submit" class="knopf-gross">Vorschlag prüfen →</button>
         <button type="button" class="knopf2" id="v-leeren">Formular leeren</button></div>
       <div id="v-ausgabe"></div>
       </form>
-      <aside><div id="v-karte" aria-label="Karte zur Lage"></div>
-        <div class="hinweis">Klick in die Karte setzt die Lage, die Markierung lässt sich verschieben. Graue Punkte: vorhandene Sportstätten.</div>
-        <div id="v-aenderungen"></div><div id="v-dubletten"></div></aside></div>
+      <aside><div id="v-karte-teil"><div id="v-karte" aria-label="Karte zur Lage"></div>
+        <div class="hinweis">Klick in die Karte setzt die Lage, die Markierung lässt sich verschieben. Graue Punkte: vorhandene Sportstätten.</div></div>
+        <div id="v-dubletten"></div><div id="v-aenderungen"></div></aside></div>
+      <section id="v-pruefschritt" class="pruefschritt" hidden></section>
       <datalist id="v-orte">${optionen(ORTE())}</datalist>
       <datalist id="v-sportarten-liste">${optionen(z.SPORTARTEN)}</datalist>
       <datalist id="v-anlagen-liste"></datalist></div>`;
@@ -448,10 +450,28 @@ export function baue() {
   }
   // neue Sportstätten für Sportkomplex und Stützpunkt
   z.el.querySelectorAll("[data-neue-staette]").forEach(b => b.addEventListener("click", () => starteUnter(b.dataset.neueStaette)));
-  z.el.querySelector("#v-unter-ab").addEventListener("click", () => endeUnter());
-  z.el.addEventListener("click", ev => {
+  // Pfad, Änderungsliste, Markierungen und Prüfschritt: Klicks (auch per Tastatur auf .klick)
+  const klick = ev => {
     const a = ev.target.closest("[data-neu-bearbeiten]");
-    if (a) { ev.preventDefault(); starteUnter(a.dataset.ziel, a.dataset.neuBearbeiten); }
+    if (a) { ev.preventDefault(); oeffneNeue(a.dataset.ziel, a.dataset.neuBearbeiten); return true; }
+    if (ev.target.closest("[data-zurueck-oben]")) { ev.preventDefault(); zurueckZumOberbegriff(); return true; }
+    if (ev.target.closest("[data-noch-eine]")) { oeffneNeue(z.unter.ziel); return true; }
+    if (ev.target.closest("#v-unter-ab")) { verwerfeUnter(); return true; }
+    const feld = ev.target.closest("[data-feld]");
+    if (feld) { fokussiere(feld.dataset.feld); return true; }
+    const anlage = ev.target.closest("[data-anlage]");
+    if (anlage) { zeigeAnlage(+anlage.dataset.anlage); return true; }
+    const zurueck = ev.target.closest("[data-zuruecksetzen]");
+    if (zurueck) { const m = z.markierungen[+zurueck.dataset.zuruecksetzen]; if (m) { m.zurueck(); zeigeArten(); planePruefung(); } return true; }
+    if (ev.target.closest("#v-zurueck")) { zeigeFormular(); return true; }
+    if (ev.target.closest("#v-uebergeben")) { uebergebe(); return true; }
+    return false;
+  };
+  z.el.addEventListener("keydown", ev => {
+    if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches(".klick")) { ev.preventDefault(); klick(ev); }
+  });
+  z.el.addEventListener("click", ev => {
+    if (klick(ev)) return;
     const statt = ev.target.closest("[data-org-statt]");
     if (statt) {
       ev.preventDefault();

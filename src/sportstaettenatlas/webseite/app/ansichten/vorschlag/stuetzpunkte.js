@@ -2,7 +2,8 @@
 import { z } from "./zustand.js";
 import { zeigeTeile } from "./anlagen.js";
 import { F, zeigeChips } from "./formular.js";
-import { neueStaette, neueStaettenDaten, staettenName } from "./neue_objekte.js";
+import { neueStaette, neueStaettenDaten, staettenName, unvollstaendig } from "./neue_objekte.js";
+import { planePruefung } from "./pruefung.js";
 import { sende } from "./senden.js";
 import { regelFehler } from "./hilfen.js";
 import { enthaeltEmail } from "../../daten/schema.js";
@@ -29,7 +30,8 @@ export function waehleStuetzpunkt(id, vorbelegt = []) {
   if (b) b.addEventListener("click", () => { waehleStuetzpunkt(null); zeigeTeile(); });
   zeigeSpStaetten();
 }
-export const neuChip = (ref, ziel, weg) => `<span class="chip-s neu"><a href="#" data-neu-bearbeiten="${esc(ref)}" `
+export const neuChip = (ref, ziel, weg) => `<span class="chip-s neu${(neueStaette(ref).fehler || []).length ? " unvollstaendig" : ""}">`
+  + `<a href="#" data-neu-bearbeiten="${esc(ref)}" `
   + `data-ziel="${ziel}" title="Angaben ändern">${esc(staettenName(ref))}</a>`
   + `<button type="button" ${weg}="${esc(ref)}" aria-label="entfernen">×</button></span>`;
 export function zeigeSpStaetten() {
@@ -48,6 +50,7 @@ export function zeigeSpStaetten() {
     z.spKomplexe.delete(b.dataset.spKoWeg); zeigeSpStaetten(); }));
   c.querySelectorAll("[data-sp-st-weg]").forEach(b => b.addEventListener("click", () => {
     z.spStaetten.delete(b.dataset.spStWeg); zeigeSpStaetten(); }));
+  planePruefung();
 }
 export function spWerte() {
   const sp = {};
@@ -65,6 +68,7 @@ export function weiterStuetzpunkt(v) {
     for (const f of z.SP_FELDER) fehler.push(...regelFehler(f, sp[f.k], f.p.title));
     if (!z.spStaetten.size && !z.spKomplexe.size) fehler.push("Sportstätten: mindestens eine Sportstätte oder einen Sportkomplex wählen");
     if (sp.gueltig_ab && sp.gueltig_bis && sp.gueltig_bis < sp.gueltig_ab) fehler.push("Gültig bis: liegt vor „Gültig ab“");
+    fehler.push(...unvollstaendig(z.spStaetten));
   }
   if (enthaeltEmail(sp)) fehler.push("Bitte keine E-Mail-Adressen eintragen");
   const gleich = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);

@@ -3,10 +3,10 @@ import { z } from "./zustand.js";
 import { anlageModell, zeigeTeile } from "./anlagen.js";
 import { F, zeigeChips } from "./formular.js";
 import { komplexAuswahl } from "./karte.js";
-import { planePruefung, regelVerstoesse, zeigeFehlerliste } from "./pruefung.js";
+import { planePruefung, regelVerstoesse, sucheDubletten, zeigeFehlerliste } from "./pruefung.js";
 import { zeigeArten, zeigeKoStaetten } from "./sportkomplexe.js";
 import { zeigeSpStaetten } from "./stuetzpunkte.js";
-import { fuelle, zeigeGewaehlt } from "./werte.js";
+import { fuelle, werte, zeigeGewaehlt } from "./werte.js";
 import { NEUER_KOMPLEX, regelFehler } from "./hilfen.js";
 import { ORGANISATIONEN, orgKern, orgVon } from "../../daten/organisationen.js";
 import { PRUEFUNG, enthaeltEmail } from "../../daten/schema.js";
@@ -74,6 +74,9 @@ export function staettenSuche(eing, ul, ohne, waehle) {
 }
 // --- Neue Sportstätten für einen Sportkomplex oder Stützpunkt ---
 // Das Formular der Sportstätte dient dafür; Angaben des Komplexes bzw. Stützpunkts bleiben stehen.
+// Oben zeigt ein Pfad, wo man ist (Sportkomplex › neue Sportstätte); zurück, zu einer anderen neuen
+// Sportstätte oder zu einer weiteren wechseln, ohne etwas zu verlieren: Die Eingaben werden als
+// Entwurf gesichert, auch unvollständig (dann mit ihren Fehlern; Übergeben geht erst ohne).
 export const neueStaette = ref => z.neueStaetten.find(n => n.ref === ref);
 export const staettenName = id => { const n = neueStaette(id), e = z.NACH_ID.get(id);
   return n ? `${n.sportstaette.name || n.sportstaette.kategorie || "?"} (neu)` : e ? e.p.name || e.kat : id; };
@@ -84,9 +87,10 @@ export function starteUnter(ziel, ref = null) {
   F("art").value = "neu";
   fuelle(n ? { ...n.sportstaette, anlagen: n.anlagen } : {});
   F("anmerkung").value = z.unter.anmerkung;
-  z.el.querySelector("#v-dubletten").dataset.bestaetigt = "";
+  z.el.querySelector("#v-dubletten").dataset.bestaetigt = n && n.bestaetigt ? "1" : "";
   zeigeTeile(); zeigeGewaehlt(); zeigeFehlerliste([]);
   z.el.querySelector("#v-ausgabe").innerHTML = "";
+  z.el.scrollTop = 0;
   planePruefung();
 }
 export function endeUnter() {
@@ -99,23 +103,78 @@ export function endeUnter() {
   if (ziel === "sportkomplex") zeigeKoStaetten(); else zeigeSpStaetten();
   planePruefung();
 }
-export function uebernimmUnter(v) {
+// Die gerade bearbeitete neue Sportstätte sichern (auch unvollständig); null, wenn nichts
+// eingetragen ist und es sie noch nicht gab
+export function sichereUnter(v = werte()) {
+  const s = v.sportstaette, anlagenliste = v.anlagenliste.filter(a => !a.entfernt && a.typ);
+  if (!z.unter.ref && !s.name && !s.kategorie && !z.lage && !anlagenliste.length) return null;
   const fehler = [...regelVerstoesse(v), ...orgDublettenFehler(v)];
   if (enthaeltEmail(v)) fehler.push("Bitte keine E-Mail-Adressen eintragen");
-  const cb = z.el.querySelector("#v-keine-doppelung");
-  if (z.dubletten.length && !(cb && cb.checked)) {
+  z.dubletten = sucheDubletten(v);
+  const bestaetigt = z.el.querySelector("#v-dubletten").dataset.bestaetigt === "1";
+  if (z.dubletten.length && !bestaetigt) {
     fehler.push("Mögliche Doppelung prüfen (rechts) und bestätigen, dass es eine andere Sportstätte ist");
   }
-  zeigeFehlerliste(fehler);
-  if (fehler.length) return;
-  const st = ohneLeere(v.sportstaette);
+  const st = ohneLeere(s);
   if (z.unter.ziel === "sportkomplex") delete st.sportkomplex;
-  const anlagen = v.anlagenliste.filter(a => !a.entfernt && a.typ)
-    .flatMap(a => Array.from({ length: a.n }, () => anlageModell(a)));
-  const ref = z.unter.ref || `neu-${++z.neuNr}`, n = { ref, ziel: z.unter.ziel, sportstaette: st, anlagen };
+  const anlagen = anlagenliste.flatMap(a => Array.from({ length: a.n }, () => anlageModell(a)));
+  const ref = z.unter.ref || `neu-${++z.neuNr}`;
+  const n = { ref, ziel: z.unter.ziel, sportstaette: st, anlagen, fehler: [...new Set(fehler)], bestaetigt };
   z.neueStaetten = [...z.neueStaetten.filter(x => x.ref !== ref), n];
   (z.unter.ziel === "sportkomplex" ? z.koStaetten : z.spStaetten).add(ref);
+  z.unter.ref = ref;
+  return n;
+}
+// „Sportstätte übernehmen“: nur vollständig zurück zum Sportkomplex bzw. Stützpunkt
+export function uebernimmUnter(v) {
+  const n = sichereUnter(v);
+  const fehler = n ? n.fehler : regelVerstoesse(v);
+  zeigeFehlerliste(fehler);
+  if (fehler.length) return;
   endeUnter();
+}
+// Zurück zum Sportkomplex bzw. Stützpunkt (Eingaben bleiben als Entwurf)
+export function zurueckZumOberbegriff() {
+  if (!z.unter) return;
+  sichereUnter();
+  endeUnter();
+}
+// Eine neue Sportstätte öffnen (ref) oder eine weitere anlegen; die gerade bearbeitete bleibt
+export function oeffneNeue(ziel, ref = null) {
+  if (z.unter) sichereUnter();
+  starteUnter(ziel, ref);
+}
+// Verwerfen: zurück ohne die Eingaben seit dem Öffnen
+export function verwerfeUnter() { endeUnter(); }
+// Fehler beim Übergeben, solange eine neue Sportstätte unvollständig ist
+export function unvollstaendig(ids) {
+  return z.neueStaetten.filter(n => ids.has(n.ref) && (n.fehler || []).length).map(n =>
+    `Neue Sportstätte „${n.sportstaette.name || n.sportstaette.kategorie || "ohne Name"}“ ist noch unvollständig `
+    + `(${n.fehler[0]}) – rechts in der Liste anklicken und ergänzen`);
+}
+// Pfad oben, während eine neue Sportstätte bearbeitet wird
+export function zeigePfad() {
+  const ub = z.el.querySelector("#v-unter");
+  ub.hidden = !z.unter;
+  if (!z.unter) { ub.innerHTML = ""; z.pfadZuletzt = ""; return; }
+  const ko = z.unter.ziel === "sportkomplex";
+  const name = (ko ? F("ko.name") : F("sp.name"))?.value.trim()
+    || (ko ? z.koOriginal && z.koOriginal.name : z.spOriginal && z.spOriginal.name) || (ko ? "neuer Sportkomplex" : "neuer Stützpunkt");
+  const hier = F("name").value.trim() || F("kategorie").value || "neue Sportstätte";
+  const ids = ko ? z.koStaetten : z.spStaetten;
+  const andere = z.neueStaetten.filter(n => ids.has(n.ref) && n.ref !== z.unter.ref);
+  const html = `<nav class="pfad" aria-label="Ihr Vorschlag"><a href="#" data-zurueck-oben="1">`
+    + `${ko ? "Sportkomplex" : "Stützpunkt"} „${esc(name)}“</a><span aria-hidden="true">›</span>`
+    + `<b>${esc(hier)}</b> <small>(neu, wird bearbeitet)</small></nav>`
+    + `<div class="geschwister">` + (andere.length ? `<span class="hinweis">Weitere neue Sportstätten:</span> ` : "")
+    + andere.map(n => `<a href="#" class="chip-s neu${(n.fehler || []).length ? " unvollstaendig" : ""}" data-neu-bearbeiten="${esc(n.ref)}" `
+      + `data-ziel="${esc(z.unter.ziel)}">${esc(n.sportstaette.name || n.sportstaette.kategorie || "neue Sportstätte")}</a>`).join(" ")
+    + ` <button type="button" class="knopf2" data-noch-eine="1">+ weitere neue Sportstätte</button></div>`
+    + `<p class="hinweis">Ihre Eingaben bleiben erhalten, wenn Sie zurückgehen oder wechseln. `
+    + `<button type="button" class="link" id="v-unter-ab">Eingaben seit dem Öffnen verwerfen</button></p>`;
+  if (html === z.pfadZuletzt) return;
+  z.pfadZuletzt = html;
+  ub.innerHTML = html;
 }
 export const neueStaettenDaten = ids => z.neueStaetten.filter(n => ids.has(n.ref))
   .map(n => ({ ref: n.ref, sportstaette: n.sportstaette, anlagen: n.anlagen }));

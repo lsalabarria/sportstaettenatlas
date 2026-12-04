@@ -186,7 +186,7 @@ liefert den Ordner aus, ohne Server und Datenbank. Lokal ansehen: `seite --vorsc
 | **Karte** | ein Punkt je Sportstätte, herausgezoomt zusammengefasst je Kreis (bis Zoomstufe 9) und je Gemeinde (bis 12), mit dem Umriss beim Darüberfahren; außerhalb von Rheinland-Pfalz grau; Filter nach Sportanlagen (nach Gruppen), Kategorie, Art des Betreibers, Sportarten, Sportkomplex und Stützpunkt (je Ebene oder einzeln); das Fenster einer Sportstätte listet ihre Anlagen und Stützpunkte |
 | **Liste** | alle Sportstätten, Sportanlagen, Sportkomplexe, Stützpunkte bzw. Organisationen (als Eigentümer, Betreiber oder Nutzer), filterbar nach Sportart, Kategorie, Typ, Sportkomplex, Stützpunkt und Text, sortierbar (auch nach Befüllung); ein Klick zeigt alle Angaben, „Karte“ springt zum Punkt |
 | **Übersicht** | Zahlen (auch Olympia-, Bundes- und Landesstützpunkte), filterbar nach Sportart; Befüllung der Angaben von Sportstätten, Sportanlagen, Sportkomplexen und Organisationen nach Abschnitten (Felder nur unter den Einträgen, für die sie gedacht sind), Kategorien und Typen, je Kreis |
-| **Vorschlag** | Formular für neue Sportstätten, Änderungen, Organisationen, Sportkomplexe und Stützpunkte, weiter zu LimeSurvey |
+| **Vorschlag** | Formular für neue Sportstätten, Änderungen, Organisationen, Sportkomplexe und Stützpunkte; Prüfschritt, dann weiter zu LimeSurvey |
 | **Analysen** | der ALKIS-Abgleich; lädt erst beim Öffnen |
 
 Oben lässt sich ein Kreis, eine Verbandsgemeinde oder Gemeinde wählen. Reiter, Gebiet und
@@ -208,7 +208,10 @@ Neues lässt sich im selben Vorschlag mit anlegen:
   Organisation noch nicht im Verzeichnis, bietet das Formular an, sie mit Art und Webseite
   einzutragen (`neue_organisationen`).
 - **Sportstätten** beim Sportkomplex und beim Stützpunkt: „+ neue Sportstätte“ öffnet das
-  Formular der Sportstätte, „Sportstätte übernehmen“ führt zurück (`neue_sportstaetten`).
+  Formular der Sportstätte, „Sportstätte übernehmen“ führt zurück (`neue_sportstaetten`). Oben
+  zeigt ein Pfad, wo man ist (Sportkomplex › neue Sportstätte); zurück, zu einer anderen neuen
+  oder zu einer weiteren wechseln geht jederzeit, die Eingaben bleiben als Entwurf (unvollständige
+  sind mit ⚠ markiert und halten das Übergeben auf, bis sie ergänzt sind).
 - **Sportkomplex** bei einer Sportstätte: „+ neuer Sportkomplex …“ mit Name, Adresse und den
   weiteren Sportstätten (`neuer_sportkomplex`).
 
@@ -217,7 +220,15 @@ entfernt, gleiche Kategorie in 250 m, sehr ähnlicher Name oder gleiche Adresse;
 Organisationen: Name schon im Verzeichnis oder sehr ähnlich). Eine mögliche Doppelung muss
 man bestätigen, bevor der Vorschlag weitergeht.
 
-„Weiter zu LimeSurvey“ öffnet die Umfrage aus `konfig.js`. Sie hat zwei Fragen: `data`
+**Was sich ändert, sieht man laufend:** Rechts steht die Änderungsliste wie bei Git (`+` neu,
+`~` geändert, `−` entfernt), gegliedert nach Sportkomplex bzw. Stützpunkt, Sportstätte und
+Sportanlage, dazu neue Organisationen; ein Klick springt zum Feld, zur Sportanlage oder zur
+neuen Sportstätte. Im Formular selbst sind geänderte Felder markiert, mit dem bisherigen Wert und
+„zurücksetzen“; Sportanlagen grün (neu), gelb (geändert) oder rot durchgestrichen (wird entfernt).
+
+**Prüfschritt:** „Vorschlag prüfen“ zeigt den Vorschlag in Sätzen, als Tabelle bisher/neu und
+als Änderungsliste. „Zurück und bearbeiten“ führt ins Formular, „An LimeSurvey übergeben“ öffnet
+die Umfrage aus `konfig.js`. Sie hat zwei Fragen: `data`
 (versteckt) bekommt den ganzen Vorschlag als JSON nach dem Modell `Vorschlag` (Felder in
 [daten/erzeugt/datenmodell.md](daten/erzeugt/datenmodell.md)), `kommentar` die Anmerkung. Ändert sich das
 Datenmodell, bleibt die Umfrage, wie sie ist. Die Umfrage zum Importieren:
@@ -395,7 +406,8 @@ geprüft, wenn Node.js installiert ist.
 
 `tests/test_web.py` öffnet die Webseite in einem unsichtbaren Browser (Playwright): Jede
 Ansicht lädt ohne JavaScript-Fehler, jede Art von Vorschlag ergibt JSON, das das Modell
-`Vorschlag` annimmt, das Formular lehnt ab, was das Modell ablehnt, dazu Organisationssuche,
+`Vorschlag` annimmt, das Formular lehnt ab, was das Modell ablehnt, Änderungsliste,
+Markierungen und Prüfschritt, Wechsel zwischen neuen Sportstätten ohne Verlust, dazu Organisationssuche,
 Liste und Übersicht. Einmalig den Browser installieren, sonst werden diese Tests übersprungen:
 
 ```bash

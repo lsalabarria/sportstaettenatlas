@@ -2,7 +2,9 @@
 import { z } from "./zustand.js";
 import { anlageGeaendert, anlageModell, anlagenAenderung, detailWert } from "./anlagen.js";
 import { typListe } from "./formular.js";
-import { komplexText, zeigeNeueOrgs } from "./neue_objekte.js";
+import { komplexText, zeigeNeueOrgs, zeigePfad } from "./neue_objekte.js";
+import { zeigeListe } from "./aenderungsliste.js";
+import { markiere } from "./markierung.js";
 import { ausEintrag, werte } from "./werte.js";
 import { regelFehler } from "./hilfen.js";
 import { PRUEFUNG, modellFelder, regelnZwischen } from "../../daten/schema.js";
@@ -15,6 +17,9 @@ export function pruefe() {
   if (!z.form) return;
   const v = werte();
   zeigeNeueOrgs(v);
+  zeigeListe(v);
+  markiere(v);
+  zeigePfad();
   if (["organisation", "sportkomplex", "stuetzpunkt"].includes(v.art)) return;
   z.dubletten = sucheDubletten(v);
   const box = z.el.querySelector("#v-dubletten");
@@ -35,7 +40,6 @@ export function pruefe() {
       ev.preventDefault(); const e = z.NACH_ID.get(a.dataset.zeige);
       if (z.vkarte && e) z.vkarte.setView([e.lat, e.lon], 18); }));
   }
-  zeigeAenderungen(v);
   typListe();
 }
 export function sucheDubletten(v) {
@@ -85,15 +89,6 @@ export function aenderungen(v) {
   if (a.length) out.push(["anlagen", "", a.join("\n")]);
   if (v.neuer_sportkomplex) out.push(["neuer_sportkomplex", "", komplexText(v)]);
   return out;
-}
-export function zeigeAenderungen(v) {
-  const box = z.el.querySelector("#v-aenderungen");
-  if (!z.original) { box.innerHTML = ""; return; }
-  const a = aenderungen(v);
-  box.innerHTML = `<div class="aenderungen"><b>Ihre Änderungen</b>` + (a.length
-    ? `<table class="meta">` + a.map(([k, alt, n]) => `<tr><td>${esc(z.TITEL[k] || k)}</td><td>`
-      + (alt ? `<s>${esc(alt)}</s> → ` : "") + `${esc(n || "(leer)").replace(/\n/g, "<br>")}</td></tr>`).join("") + `</table>`
-    : `<div class="hinweis">noch keine</div>`) + `</div>`;
 }
 export function zeigeFehlerliste(liste) {
   const box = z.el.querySelector("#v-fehler");
