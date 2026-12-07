@@ -11,6 +11,7 @@ import { balken } from "../uebersicht.js";
 import { ANSICHTEN, merkeZustand } from "../umschalten.js";
 import { aendernLink } from "../vorschlag/links.js";
 import { alkisListe, alkisZeilen, mitte } from "./alkis_liste.js";
+import { unterseite } from "./liste.js";
 
 // Sportstätten aus ALKIS, für „Als neue Sportstätte vorschlagen“ (vorschlag/links.js)
 export let ALKIS_STAETTEN = {};
@@ -83,7 +84,7 @@ export function abgleichAlkis() {
   let legende = null, aktualisiere = () => {}, zeigeZahlen = () => {}, startGrenzen = null;
   // Karte oder Liste (alkis_liste.js); die Liste zeigt dieselben Einträge nach Gruppen
   const start = new URLSearchParams(location.hash.slice(1));
-  const seite = document.getElementById("seite-abgleich");
+  const seite = unterseite("alkis");
   let modus = start.get("modus") === "liste" ? "liste" : "karte", liste = null, sichtbarJetzt = false;
   const such = [];
   async function starte() {
@@ -97,7 +98,7 @@ export function abgleichAlkis() {
     baue(ANLAGEN, STAETTEN, atlas, ZUSAMMEN);
     liste = alkisListe(seite, alkisZeilen(STAETTEN, atlas), { start, zurKarte: x => {
       wechsle("karte");
-      if (x.lat != null && x.lon != null) karte.setView([x.lat, x.lon], 17);
+      if (x && x.lat != null && x.lon != null) karte.setView([x.lat, x.lon], 17);
     } });
   }
   function zeigeKarte() {

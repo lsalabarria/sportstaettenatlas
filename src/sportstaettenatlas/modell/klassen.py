@@ -218,10 +218,17 @@ Luxwert = _auswahl("Luxwert", LUXWERTE, int)
 LOESCHGRUENDE = ("abgerissen oder aufgegeben", "Doppelung", "nie vorhanden oder falsch eingetragen")
 Loeschgrund = _auswahl("Loeschgrund", LOESCHGRUENDE)
 # Datenquellen des Datenabgleichs (abgleich/) und Befunde zu ihren Einträgen (Vorschlag „quelle“,
-# daten/abgleich/<quelle>.csv); „keine Sportstätte“ gilt auch für einen falschen Typ in der Quelle
-DATENQUELLEN = ("alkis",)
+# daten/abgleich/<quelle>.csv), je Quelle eigene; die Reihenfolge zählt.
+# ALKIS: „keine Sportstätte“ gilt auch für einen falschen Typ in der Quelle.
+# Schulen: Ausnahmen von der Prüfung „Sportstätte im Umkreis“ (PRUEFUNG.schule_m) – die Schule
+# hat keine eigene, sie nutzt eine weiter entfernte, oder ihre Lage stimmt nicht.
+DATENQUELLEN = ("alkis", "schulen")
 Datenquelle = _auswahl("Datenquelle", DATENQUELLEN)
-BEFUNDE = ("keine Sportstätte", "gibt es nicht mehr", "gehört zu Sportstätte")
+BEFUNDE_ALKIS = ("keine Sportstätte", "gibt es nicht mehr", "gehört zu Sportstätte")
+BEFUNDE_SCHULEN = ("keine eigene Sportstätte", "nutzt Sportstätte", "Lage korrigiert")
+BEFUNDE_JE_QUELLE = {"alkis": BEFUNDE_ALKIS, "schulen": BEFUNDE_SCHULEN}
+BEFUNDE = BEFUNDE_ALKIS + BEFUNDE_SCHULEN
+ZUORDNUNGEN = (BEFUNDE_ALKIS[2], BEFUNDE_SCHULEN[1])  # mit sportstaette_id
 Befund = _auswahl("Befund", BEFUNDE)
 AUSWAHL = (
     Kategorie,
@@ -274,6 +281,8 @@ PRUEFUNG: dict[str, Any] = {
     # seinem Bezugspunkt liegt; ebenso gilt eine Sportstätte der Quelle beim nächsten Lauf als
     # dieselbe (sonst neu)
     "quelle_m": 100,
+    # Datenabgleich Schulen: so weit darf die nächste Sportstätte von der Schule entfernt sein
+    "schule_m": 500,
 }
 # Arten von Kommunen, die zu „Stadt/Gemeinde“ (Ebene unbekannt) passen
 GEMEINDE_EBENEN = (
@@ -1486,14 +1495,20 @@ class Vorschlag(Basis):
         "bei neu und aenderung: neuer Sportkomplex der Sportstätte; weitere vorhandene "
         "Sportstätten des Komplexes in `sportstaetten`",
     )
-    quelle: Datenquelle | None = _field("Datenquelle", "bei quelle: z. B. alkis")
+    quelle: Datenquelle | None = _field("Datenquelle", "bei quelle: z. B. alkis, schulen")
+    eintrag: str | None = _field(
+        "Eintrag in der Quelle", "bei quelle schulen: die Schulnummer (bei alkis keiner)"
+    )
     befund: Befund | None = _field(
-        "Befund", "bei quelle: was am Eintrag der Datenquelle nicht stimmt bzw. wozu er gehört"
+        "Befund",
+        "bei quelle: was am Eintrag der Datenquelle nicht stimmt bzw. wozu er gehört "
+        "(je Quelle eigene, BEFUNDE_JE_QUELLE)",
     )
     bezugspunkt: Bezugspunkt | None = _field(
         "Bezugspunkt",
-        "bei quelle: Punkt des Eintrags in der Datenquelle; der Befund gilt für ihren Eintrag "
-        "in höchstens PRUEFUNG.quelle_m Abstand",
+        "bei quelle alkis: Punkt des Eintrags in der Datenquelle; der Befund gilt für ihren "
+        "Eintrag in höchstens PRUEFUNG.quelle_m Abstand; bei schulen: die richtige Lage "
+        "(Befund „Lage korrigiert“)",
     )
     geaendert: list[str] = _field("Geänderte Felder", default_factory=list)
     gemeinde: str | None = _field("Gemeinde", "Regionalschlüssel der Gemeinde an der Lage")
@@ -1502,6 +1517,30 @@ class Vorschlag(Basis):
         "IDs ähnlicher Sportstätten, die als verschieden bestätigt wurden",
         default_factory=list,
     )
+
+    def _quelle_pruefen(self) -> None:
+        if not (self.quelle and self.befund):
+            raise ValueError("quelle: quelle und befund nötig")
+        if self.befund not in BEFUNDE_JE_QUELLE[self.quelle]:
+            erlaubt = ", ".join(BEFUNDE_JE_QUELLE[self.quelle])
+            raise ValueError(
+                f"quelle {self.quelle}: befund „{self.befund}“ passt nicht ({erlaubt})"
+            )
+        if (self.befund in ZUORDNUNGEN) != bool(self.sportstaette_id):
+            raise ValueError(
+                f"quelle: sportstaette_id genau beim Befund „{self.befund}“ nötig"
+                if self.befund in ZUORDNUNGEN
+                else f"quelle: sportstaette_id nicht beim Befund „{self.befund}“"
+            )
+        if self.quelle == "alkis":
+            if not self.bezugspunkt or self.eintrag:
+                raise ValueError("quelle alkis: bezugspunkt nötig, kein eintrag")
+        elif not self.eintrag:
+            raise ValueError(f"quelle {self.quelle}: eintrag (z. B. Schulnummer) nötig")
+        elif (self.befund == BEFUNDE_SCHULEN[2]) != bool(self.bezugspunkt):
+            raise ValueError(
+                f"quelle {self.quelle}: bezugspunkt genau beim Befund „{BEFUNDE_SCHULEN[2]}“"
+            )
 
     @model_validator(mode="after")
     def _passt_zur_art(self):
@@ -1518,13 +1557,10 @@ class Vorschlag(Basis):
         if self.neuer_sportkomplex is not None and self.art not in ("neu", "aenderung"):
             raise ValueError(f"{self.art}: neuer_sportkomplex nur bei neu und aenderung")
         if self.art == "quelle":
-            if not (self.quelle and self.befund and self.bezugspunkt):
-                raise ValueError("quelle: quelle, befund und bezugspunkt nötig")
-            if (self.befund == BEFUNDE[2]) != bool(self.sportstaette_id):
-                raise ValueError(f"quelle: sportstaette_id genau beim Befund „{BEFUNDE[2]}“")
+            self._quelle_pruefen()
             return self
-        if self.quelle or self.befund or self.bezugspunkt:
-            raise ValueError(f"{self.art}: quelle, befund und bezugspunkt nur bei quelle")
+        if self.quelle or self.befund or self.bezugspunkt or self.eintrag:
+            raise ValueError(f"{self.art}: quelle, befund, eintrag und bezugspunkt nur bei quelle")
         if self.art == "neu" and (self.sportstaette is None or self.anlagen is None):
             raise ValueError("neu: sportstaette und anlagen nötig")
         if self.art == "stuetzpunkt":

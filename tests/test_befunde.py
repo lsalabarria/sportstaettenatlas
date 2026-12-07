@@ -24,6 +24,25 @@ def test_vorschlag_quelle_im_modell():
         modell.Vorschlag, {**basis, "befund": "gibt es nicht mehr", "sportstaette_id": SID}
     )
     assert modell.pruefe(modell.Vorschlag, {**basis, "befund": "falsch"})
+    # Befunde gehören zu ihrer Quelle
+    assert modell.pruefe(modell.Vorschlag, {**basis, "befund": "keine eigene Sportstätte"})
+    schule = {"version": 1, "art": "quelle", "quelle": "schulen", "eintrag": "12345"}
+    assert modell.pruefe(modell.Vorschlag, {**schule, "befund": "keine eigene Sportstätte"}) == []
+    assert (
+        modell.pruefe(
+            modell.Vorschlag, {**schule, "befund": "nutzt Sportstätte", "sportstaette_id": SID}
+        )
+        == []
+    )
+    assert modell.pruefe(modell.Vorschlag, {**schule, "befund": "nutzt Sportstätte"})
+    punkt = {"bezugspunkt": {"lat": 50, "lon": 7}}
+    assert modell.pruefe(modell.Vorschlag, {**schule, "befund": "Lage korrigiert", **punkt}) == []
+    assert modell.pruefe(modell.Vorschlag, {**schule, "befund": "Lage korrigiert"})
+    assert modell.pruefe(
+        modell.Vorschlag, {**schule, "befund": "keine eigene Sportstätte", **punkt}
+    )
+    ohne = {k: v for k, v in schule.items() if k != "eintrag"}
+    assert modell.pruefe(modell.Vorschlag, {**ohne, "befund": "keine eigene Sportstätte"})
     ohne_punkt = {k: v for k, v in basis.items() if k != "bezugspunkt"}
     assert modell.pruefe(modell.Vorschlag, {**ohne_punkt, "befund": "keine Sportstätte"})
     # Felder der Quelle gibt es nur bei dieser Art
@@ -52,17 +71,42 @@ def test_befunde_datei(tmp_path):
     befunde_pfad(tmp_path, "alkis").write_text(text + "2026-01-02;falsch;50;7;;\n", "utf-8")
     with pytest.raises(ValueError, match="Zeile 4"):
         lies_befunde(tmp_path, "alkis")
+    # Schulen: Schulnummer statt Bezugspunkt, lat/lon nur bei „Lage korrigiert“
+    schule = {
+        "datum": "2026-01-01",
+        "schulnummer": "12345",
+        "befund": "nutzt Sportstätte",
+        "sportstaette_id": SID,
+        "lat": None,
+        "lon": None,
+        "vorschlag": "",
+    }
+    ergaenze_befunde(
+        tmp_path,
+        "schulen",
+        [
+            schule,
+            {**schule, "befund": "Lage korrigiert", "sportstaette_id": "", "lat": 50.2, "lon": 7.3},
+        ],
+    )
+    assert lies_befunde(tmp_path, "schulen")[1]["lat"] == 50.2
+    assert lies_befunde(tmp_path, "schulen")[0]["lat"] is None
+    pfad = befunde_pfad(tmp_path, "schulen")
+    pfad.write_text(pfad.read_text("utf-8") + "2026-01-02;12345;Lage korrigiert;;;;\n", "utf-8")
+    with pytest.raises(ValueError, match="Zeile 4"):
+        lies_befunde(tmp_path, "schulen")
 
 
-def test_leere_vorlage_im_repository():
+def test_leere_vorlagen_im_repository():
     from pathlib import Path
 
-    pfad = Path(__file__).parent.parent / "daten" / "abgleich" / "alkis.csv"
-    if not pfad.exists():
+    from sportstaettenatlas.bestand.befunde import SPALTEN
+
+    ordner = Path(__file__).parent.parent / "daten" / "abgleich"
+    if not ordner.exists():
         pytest.skip("kein daten/ im Checkout")
-    assert pfad.read_text("utf-8").splitlines()[0] == ";".join(
-        __import__("sportstaettenatlas.bestand.befunde", fromlist=["SPALTEN"]).SPALTEN
-    )
+    for quelle, spalten in SPALTEN.items():
+        assert (ordner / f"{quelle}.csv").read_text("utf-8").splitlines()[0] == ";".join(spalten)
 
 
 def _staette(i, lat, lon, **props):

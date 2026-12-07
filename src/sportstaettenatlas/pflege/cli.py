@@ -239,7 +239,10 @@ def cmd_vorschlaege(args):
         print(f"  gelöscht: Sportstätte „{name}“ ({sid[:8]}) – {grund}")
     for quelle, z in e.befunde:
         ziel = f" → Sportstätte {z['sportstaette_id'][:8]}" if z["sportstaette_id"] else ""
-        print(f"  Befund {quelle}: {z['befund']} bei {z['lat']}, {z['lon']}{ziel}")
+        wo = f"Schule {z['schulnummer']}" if z.get("schulnummer") else ""
+        if z.get("lat") is not None:
+            wo += f"{' – ' if wo else ''}bei {z['lat']}, {z['lon']}"
+        print(f"  Befund {quelle}: {z['befund']} ({wo}){ziel}")
     for antwort, text in e.kommentare:
         print(f"  Kommentar zu Antwort {antwort}: {text}")
     for w in e.warnungen:

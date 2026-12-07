@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 
 from ..abgleich.alkis import cli as alkis_cli
+from ..abgleich.schulen import cli as schulen_cli
 from ..bestand.cli import (
     REGELVERSTOESSE,
     lade_gebiete,
@@ -37,6 +38,9 @@ def cmd_seite(args):
         titel, dateien, texte, vermerk = alkis
         speichere_ergebnis(WEBSEITE / "abgleich", "alkis", titel, dateien, texte, vermerk)
         print(f"ALKIS-Ergebnis aus results/out nach {WEBSEITE}/abgleich/alkis/ (ins Git).")
+    if schulen := schulen_cli.fuer_webseite(bestand, ars_von):
+        speichere_ergebnis(WEBSEITE / "abgleich", "schulen", *schulen)
+        print(f"Schulen aus results/out nach {WEBSEITE}/abgleich/schulen/ (ins Git).")
     if (WEBSEITE / "analysen" / "alkis").exists():
         print(
             f"Hinweis: {WEBSEITE}/analysen/alkis/ gehört jetzt nach {WEBSEITE}/abgleich/alkis/ "

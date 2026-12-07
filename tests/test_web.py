@@ -179,6 +179,34 @@ ALKIS = (
 )
 
 
+def _schulen():
+    """Ergebnis des Datenabgleichs Schulen (synthetisch): eine Schule neben dem Sportplatz Berg,
+    eine ohne Sportstätte im Umkreis, eine ohne Lage."""
+    from sportstaettenatlas.abgleich.schulen import abgleich as schulabgleich
+
+    def schule(nr, name, lat, lon):
+        return {
+            "schulnummer": nr,
+            "name": name,
+            "schulart": "GS",
+            "strasse": "Am Weg 2",
+            "plz": "56068",
+            "ort": "Berg",
+            "url": "",
+            "lat": lat,
+            "lon": lon,
+            "lage_quelle": "Adresse",
+        }
+
+    schulen = [
+        schule("90001", "Grundschule Berg", 50.3515, 7.5940),
+        schule("90002", "Grundschule Einöde", 50.3300, 7.6500),
+        schule("90003", "Grundschule Ohneort", None, None),
+    ]
+    dateien, _ = schulabgleich.webdaten(schulen, BESTAND, [], lambda lon, lat: GEMEINDE)
+    return ("Schulen", dateien, {})
+
+
 @pytest.fixture(scope="module")
 def url(tmp_path_factory):
     docs = tmp_path_factory.mktemp("docs")
@@ -191,7 +219,7 @@ def url(tmp_path_factory):
         stuetzpunkte=STUETZPUNKTE,
         gebiete=GEBIETE,
         ars_von=gb.Zuordnung(GEBIETE["gemeinde"]).ars,
-        abgleich={"alkis": ALKIS},
+        abgleich={"alkis": ALKIS, "schulen": _schulen()},
     )
     konfig = docs / "konfig.js"
     konfig.write_text(
@@ -353,7 +381,9 @@ def test_reiter_datenabgleich(oeffne):
     assert reiter == ["Karte", "Liste", "Übersicht", "Datenabgleich", "Vorschlag"]
     expect(page.locator("#ansichten [aria-selected=true]")).to_have_text("Datenabgleich")
     expect(page.locator(".panel.filter h1")).to_have_text("ALKIS-Abgleich")
-    expect(page.locator("#abgleichwahl")).to_be_hidden()  # nur eine Quelle: keine Unterreiter
+    # Unterreiter je Quelle; ALKIS zuerst
+    expect(page.locator("#abgleichwahl")).to_be_visible()
+    assert page.locator("#abgleichwahl button").all_inner_texts() == ["ALKIS", "Schulen"]
     page.click("#ansichten [data-ansicht=liste]")
     expect(page.locator(".panel.filter h1")).to_have_count(0)
 
@@ -363,7 +393,7 @@ def test_alkis_als_liste(oeffne):
     page.click("[data-alkis-modus=liste]")
     liste = page.locator("#seite-abgleich")
     expect(liste).to_be_visible()
-    assert page.evaluate("location.hash") == "#ansicht=abgleich&modus=liste"
+    assert page.evaluate("location.hash") == "#ansicht=abgleich&quelle=alkis&modus=liste"
     # Gruppen mit Zahlen; vorgewählt „Nur in ALKIS“ (die synthetische ALKIS-Sportstätte)
     gruppen = liste.locator(".teile button").all_inner_texts()
     assert [g.split()[0] for g in gruppen] == ["Bestätigt", "Lage", "Nicht", "Nur", "Fehler"]
@@ -382,11 +412,11 @@ def test_alkis_als_liste(oeffne):
     assert text.splitlines()[0] == "gruppe;name;typ;gemeinde;hinweis;lat;lon;alkis_id;atlas_id"
     assert text.splitlines()[1].startswith("Nur in ALKIS;")
     # „Karte“ springt zum Eintrag zurück auf die Karte
-    zeile.locator("[data-alkis-karte]").click()
+    zeile.locator("[data-liste-zeile]").click()
     expect(liste).to_be_hidden()
     expect(page.locator(".panel.filter h1")).to_have_text("ALKIS-Abgleich")
     assert page.evaluate("karte.getZoom()") == 17
-    assert page.evaluate("location.hash") == "#ansicht=abgleich"
+    assert page.evaluate("location.hash") == "#ansicht=abgleich&quelle=alkis"
     # Adresse mit Liste und Gruppe öffnet die Liste
     page = oeffne("#ansicht=abgleich&modus=liste&gruppe=bestaetigt")
     expect(page.locator("#seite-abgleich .teile [aria-pressed=true]")).to_contain_text("Bestätigt")
@@ -433,6 +463,63 @@ def test_fehler_in_alkis_melden(oeffne):
     expect(page.locator("#v-art-quelle")).to_be_hidden()
 
 
+def test_schulen_karte_und_liste(oeffne):
+    page = oeffne("#ansicht=abgleich&quelle=schulen")
+    expect(page.locator(".panel.filter h1")).to_have_text("Schulen")
+    assert page.evaluate("location.hash") == "#ansicht=abgleich&quelle=schulen"
+    legende = page.locator(".panel.filter")
+    expect(legende.locator("[data-n='s:nah']")).to_have_text("1")
+    expect(legende.locator("[data-n='s:fehlt']")).to_have_text("1")
+    page.click("[data-schulen-modus=liste]")
+    liste = page.locator("#seite-abgleich [data-quelle=schulen]")
+    expect(liste).to_be_visible()
+    expect(page.locator("#seite-abgleich [data-quelle=alkis]")).to_be_hidden()
+    # vorgewählt: keine Sportstätte im Umkreis
+    expect(liste.locator("tbody tr")).to_have_count(1)
+    expect(liste.locator("tbody tr")).to_contain_text("Grundschule Einöde")
+    expect(liste.locator("tbody tr")).to_contain_text("nächste: Sportplatz Berg")
+    liste.locator(".teile [data-gruppe=nah]").click()
+    expect(liste.locator("tbody tr")).to_contain_text("Grundschule Berg")
+    liste.locator(".teile [data-gruppe=ohne_lage]").click()
+    expect(liste.locator("tbody tr")).to_contain_text("Grundschule Ohneort")
+    assert "gruppe=ohne_lage" in page.evaluate("location.hash")
+    # Wechsel zur ALKIS-Liste: deren Klicks treffen die Schulliste nicht
+    page.click("#abgleichwahl [data-unter=alkis]")
+    expect(liste).to_be_hidden()
+
+
+def test_schule_ausnahme_melden(oeffne):
+    page = oeffne("#ansicht=abgleich&quelle=schulen&modus=liste")
+    page.locator("#seite-abgleich [data-quelle=schulen] [data-schule-ausnahme]").first.click()
+    teil = page.locator("#v-teil-quelle")
+    expect(teil).to_be_visible()
+    expect(teil).to_contain_text("90002")
+    expect(page.locator("#v-quelle-titel")).to_have_text("Ausnahme für eine Schule melden")
+    expect(page.locator("#v-karte-teil")).to_be_hidden()
+    # Lage korrigieren: die Karte erscheint, vorbelegt mit der bisherigen Lage
+    page.check("input[name=quelle-befund][value='Lage korrigiert']")
+    expect(page.locator("#v-karte-teil")).to_be_visible()
+    page.check("input[name=quelle-befund][value='nutzt Sportstätte']")
+    expect(page.locator("#v-karte-teil")).to_be_hidden()
+    page.fill("#v-quelle-suche", "Sportplatz Berg")
+    page.click("#v-quelle-treffer li[data-st]")
+    page.click(".knopf-gross")
+    expect(page.locator("#v-pruefschritt ul.saetze")).to_contain_text(
+        "Ausnahme für die Schule „Grundschule Einöde“: nutzt die Sportstätte „Sportplatz Berg“."
+    )
+    page.click("#v-uebergeben")
+    d = _gesendet(page)
+    assert modell.pruefe(modell.Vorschlag, d) == []
+    assert d == {
+        "version": 1,
+        "art": "quelle",
+        "quelle": "schulen",
+        "befund": "nutzt Sportstätte",
+        "eintrag": "90002",
+        "sportstaette_id": BESTAND[0]["id"],
+    }
+
+
 def test_befund_im_popup(oeffne):
     page = oeffne("#ansicht=abgleich")
     page.evaluate("karte.setView([50.3101, 7.6601], 17)")
@@ -453,7 +540,7 @@ def test_befund_im_popup(oeffne):
 def test_alte_adresse_des_alkis_abgleichs(oeffne):
     page = oeffne("#ansicht=analysen&analyse=alkis")
     expect(page.locator("#ansichten [aria-selected=true]")).to_have_text("Datenabgleich")
-    assert page.evaluate("location.hash") == "#ansicht=abgleich"
+    assert page.evaluate("location.hash") == "#ansicht=abgleich&quelle=alkis"
 
 
 def test_koordinaten_mit_google_maps_und_luftbild(oeffne):

@@ -197,7 +197,7 @@ export function baue() {
         <label><input type="radio" name="art" value="organisation"> Organisation (Verein, Eigentümer, Betreiber …) eintragen, ändern oder löschen</label>
         <label><input type="radio" name="art" value="sportkomplex"> Sportkomplex (mehrere Sportstätten an einem Ort) anlegen, ändern oder auflösen</label>
         <label><input type="radio" name="art" value="stuetzpunkt"> Stützpunkt (Olympia-, Bundes-, Landesstützpunkt) eintragen, ändern oder löschen</label>
-        <label id="v-art-quelle" hidden><input type="radio" name="art" value="quelle"> Befund zu einem Eintrag einer Datenquelle (ALKIS) melden</label></span>
+        <label id="v-art-quelle" hidden><input type="radio" name="art" value="quelle"> Befund zu einem Eintrag einer Datenquelle (ALKIS, Schulen) melden</label></span>
         <div id="v-auswahl" hidden><input type="search" id="v-suche" placeholder="Name, Ort oder ID der Sportstätte suchen"
           aria-label="Sportstätte suchen"><ul id="v-treffer" class="treffer"></ul></div>
         <div id="v-gewaehlt"></div>

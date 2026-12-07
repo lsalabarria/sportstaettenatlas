@@ -20,7 +20,7 @@ from __future__ import annotations
 from ... import modell
 from .webdaten import STATUS
 
-ZUORDNUNG = modell.BEFUNDE[2]
+ZUORDNUNG = modell.BEFUNDE_ALKIS[2]
 STUFE_BESTAETIGT = "bestätigt"  # wie verifikation.STUFE_BESTAETIGT (die braucht pandas)
 
 

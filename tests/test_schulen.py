@@ -1,0 +1,148 @@
+"""Datenabgleich Schulen: Export lesen, Lage mit Zwischenspeicher, Sportstätten im Umkreis und
+Ausnahmen – synthetische Daten, ohne Netz."""
+
+import json
+
+from sportstaettenatlas.abgleich.schulen import abgleich, lage, quelle
+
+SID = "11111111-1111-4111-8111-111111111111"
+HALLE = "22222222-2222-4222-8222-222222222222"
+WEIT = "33333333-3333-4333-8333-333333333333"
+
+
+def test_export_lesen(tmp_path):
+    p = tmp_path / "export.csv"
+    kopf = "Schulart;Schulnummer;Name;Straße;PLZ;Ort;Telefon;URL\n".encode()
+    zeilen = (
+        'GS;10001;"Grundschule Musterdorf";"Am Weg 1";56068;Musterdorf;0000 000;\n'
+        'GY;10002;"Gymnasium Tal";"Talstraße 5 - 7";56070;Tal;0000 001;https://example.org\n'
+        ";;;;;;;\n"
+    ).encode("cp1252")
+    p.write_bytes(kopf + zeilen)
+    s = quelle.lies_export(p)
+    assert [x["schulnummer"] for x in s] == ["10001", "10002"]
+    assert s[1]["strasse"] == "Talstraße 5 - 7" and s[1]["url"] == "https://example.org"
+    assert "telefon" not in s[0]
+    assert lage._strasse(s[1]["strasse"]) == "Talstraße 5"
+
+
+def test_lage_mit_zwischenspeicher(tmp_path):
+    schulen = [
+        {
+            "schulnummer": "1",
+            "name": "A",
+            "strasse": "Am Weg 1",
+            "plz": "56068",
+            "ort": "Musterdorf",
+        },
+        {
+            "schulnummer": "2",
+            "name": "B",
+            "strasse": "Nirgends 9",
+            "plz": "56068",
+            "ort": "Musterdorf",
+        },
+    ]
+    anfragen = []
+
+    def abfrage(params):
+        anfragen.append(params)
+        if params.get("street") == "Am Weg 1":
+            return [{"lat": "50.1", "lon": "7.1"}]
+        return []
+
+    cache = tmp_path / "lage.json"
+    l1 = lage.finde_lagen(schulen, cache, abfrage, pause=0, melde=lambda _: None)
+    assert l1[lage.schluessel(schulen[0])] == {"lat": 50.1, "lon": 7.1, "lage_quelle": "Adresse"}
+    assert l1[lage.schluessel(schulen[1])] is None
+    assert len(anfragen) == 3  # A: Adresse; B: Adresse, dann Name
+    assert anfragen[2] == {"q": "B, 56068 Musterdorf"}
+    # zweiter Lauf: nichts neu anzufragen, auch nicht das Nicht-Gefundene
+    lage.finde_lagen(schulen, cache, abfrage, pause=0, melde=lambda _: None)
+    assert len(anfragen) == 3
+    assert json.loads(cache.read_text("utf-8"))[lage.schluessel(schulen[1])] is None
+
+
+def _staette(sid, lat, lon, kategorie="Sportplatz", **x):
+    return {
+        "id": sid,
+        "name": f"Stätte {sid[:1]}",
+        "kategorie": kategorie,
+        "lage": {"lat": lat, "lon": lon},
+        **x,
+    }
+
+
+def _schule(nr, lat, lon):
+    return {
+        "schulnummer": nr,
+        "name": f"Schule {nr}",
+        "schulart": "GS",
+        "strasse": "Am Weg 1",
+        "plz": "56068",
+        "ort": "Musterdorf",
+        "url": "",
+        "lat": lat,
+        "lon": lon,
+        "lage_quelle": "Adresse",
+    }
+
+
+def _ausnahme(nr, befund, sid="", lat=None, lon=None):
+    return {
+        "datum": "2026-01-01",
+        "schulnummer": nr,
+        "befund": befund,
+        "sportstaette_id": sid,
+        "lat": lat,
+        "lon": lon,
+        "vorschlag": "",
+    }
+
+
+def test_umkreis_und_ausnahmen():
+    bestand = [
+        _staette(SID, 50.0, 7.0),
+        _staette(HALLE, 50.002, 7.0, "Sportplatz", anlagen=[{"typ": "Einfeldhalle"}]),
+        _staette(WEIT, 50.05, 7.0),
+    ]
+    schulen = [
+        _schule("1", 50.001, 7.0),  # zwei im Umkreis, eine Halle
+        _schule("2", 50.03, 7.0),  # keine im Umkreis (nächste ~2,2 km)
+        _schule("3", 50.03, 7.01),  # keine, aber Ausnahme „keine eigene“
+        _schule("4", 50.031, 7.0),  # nutzt eine weiter entfernte
+        _schule("5", None, None),  # ohne Lage
+        _schule("6", 51.0, 7.0),  # Lage von Hand korrigiert
+    ]
+    befunde = [
+        _ausnahme("3", "keine eigene Sportstätte"),
+        _ausnahme("4", "nutzt Sportstätte", WEIT),
+        _ausnahme("6", "Lage korrigiert", lat=50.0, lon=7.0005),
+        _ausnahme("99", "keine eigene Sportstätte"),
+    ]
+    dateien, warnungen = abgleich.webdaten(
+        schulen, bestand, befunde, lambda lon, lat: "071110000000"
+    )
+    p = {
+        f["properties"]["schulnummer"]: f["properties"]
+        for f in dateien["schulen.geojson"]["features"]
+    }
+    assert p["1"]["status"] == "nah" and p["1"]["anzahl_umkreis"] == 2 and p["1"]["halle_nah"]
+    assert [n["id"] for n in p["1"]["naechste"]] == [SID, HALLE]
+    assert p["2"]["status"] == "fehlt" and not p["2"]["halle_nah"]
+    assert p["2"]["naechste_weiter"]["m"] > 500
+    assert p["3"]["status"] == "ausnahme" and p["3"]["befund"] == "keine eigene Sportstätte"
+    assert p["4"]["status"] == "nutzt" and p["4"]["nutzt"]["id"] == WEIT
+    assert p["5"]["status"] == "ohne_lage"
+    assert p["6"]["status"] == "nah" and p["6"]["lage_quelle"] == "von Hand korrigiert"
+    assert dateien["schulen.geojson"]["features"][4]["geometry"] is None
+    z = dateien["zusammenfassung.json"]
+    assert z["je_gemeinde"]["071110000000"] == [2, 1, 1, 1, 0] and z["ohne_gemeinde"] == [
+        0,
+        0,
+        0,
+        0,
+        1,
+    ]
+    assert len(warnungen) == 1 and "99" in warnungen[0]
+    assert abgleich.ist_halle({"kategorie": "Sporthalle"})

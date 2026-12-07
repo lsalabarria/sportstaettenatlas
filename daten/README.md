@@ -21,7 +21,8 @@ stuetzpunkte/                             Stützpunkte des Leistungssports
 outside/                                  Sportstätten außerhalb von Rheinland-Pfalz
 └─ NW/                                    Land (aus dem Gemeindeschlüssel), aufgebaut wie ein Kreis
 abgleich/                                 Befunde zu externen Datenquellen
-└─ alkis.csv                              z. B. „keine Sportstätte“ an einer Stelle in ALKIS
+├─ alkis.csv                              z. B. „keine Sportstätte“ an einer Stelle in ALKIS
+└─ schulen.csv                            Ausnahmen für Schulen, z. B. „keine eigene Sportstätte“
 entfernt.csv                              was gelöscht wurde, mit Datum und Begründung
 ```
 
@@ -188,25 +189,39 @@ der Sportstätte. Organisationen findet die ID oder der Name.
 ## Befunde zu Datenquellen
 
 Der Datenabgleich (Reiter „Datenabgleich“ auf der Webseite) vergleicht den Bestand mit
-externen Quellen, bisher ALKIS. Was an einem Eintrag der Quelle nicht stimmt, steht in
-`abgleich/<quelle>.csv` (Semikolon, UTF-8):
+externen Quellen. Was an einem Eintrag der Quelle nicht stimmt oder wozu er gehört, steht in
+`abgleich/<quelle>.csv` (Semikolon, UTF-8). Ein Befund kommt über einen Vorschlag (Links in
+Karte und Liste des Datenabgleichs, übernommen mit `vorschlaege`) oder als Zeile von Hand dazu.
+Jede Zeile wird beim Lesen wie ein Vorschlag gegen das Modell geprüft. Keine Freitexte – die
+Dateien sind öffentlich. Der Abgleich ändert sie nie; ein Befund verschwindet nur, wenn jemand
+die Zeile löscht. In beiden Dateien: `datum` (wann der Befund dazukam), `befund`,
+`sportstaette_id` (Sportstätte des Atlas, nur wo der Befund eine nennt) und `vorschlag`
+(Antwort-ID in LimeSurvey; leer bei Befunden von Hand).
 
-| Spalte | Inhalt |
+**ALKIS** (`alkis.csv`, dazu `lat`, `lon`: Lage der Fläche in ALKIS):
+
+| `befund` | Bedeutung |
 |---|---|
-| `datum` | wann der Befund dazukam |
-| `befund` | `keine Sportstätte` (auch: falscher Typ in der Quelle), `gibt es nicht mehr` oder `gehört zu Sportstätte` |
-| `lat`, `lon` | Lage des Eintrags in der Quelle (Bezugspunkt) |
-| `sportstaette_id` | nur bei `gehört zu Sportstätte`: die Sportstätte des Atlas |
-| `vorschlag` | Antwort-ID in LimeSurvey; leer bei Befunden von Hand |
+| `keine Sportstätte` | die Fläche ist keine Sportstätte, auch: falscher Typ in ALKIS |
+| `gibt es nicht mehr` | abgerissen oder aufgegeben |
+| `gehört zu Sportstätte` | die Fläche ist die Sportstätte `sportstaette_id` des Atlas |
 
-Ein Befund kommt über einen Vorschlag („Als Fehler in ALKIS melden“ in Karte und Liste des
-Datenabgleichs, übernommen mit `vorschlaege`) oder als Zeile von Hand dazu. Keine Freitexte –
-die Datei ist öffentlich. Gespeichert wird nur die Lage, keine ID der Quelle: Beim nächsten
-`seite` gilt der Befund für die Fläche der Quelle, die höchstens 100 m entfernt am nächsten
-liegt (`PRUEFUNG["quelle_m"]`). Liegt keine so nah, wirkt er nicht mehr, und das Log warnt.
-Die Liste zeigt „keine Sportstätte“ und „gibt es nicht mehr“ in der Gruppe „Fehler in ALKIS“;
-eine zugeordnete Fläche zählt als bestätigt („von Hand zugeordnet“). Die Datei ändert der
-Abgleich nie; ein Befund verschwindet nur, wenn jemand die Zeile löscht.
+Gespeichert wird nur die Lage, keine ID aus ALKIS: Beim nächsten `seite` gilt der Befund für
+die Fläche, die höchstens 100 m entfernt am nächsten liegt (`PRUEFUNG["quelle_m"]`). Liegt keine
+so nah, wirkt er nicht mehr, und das Log warnt. Die Liste zeigt die ersten beiden in der Gruppe
+„Fehler in ALKIS“; eine zugeordnete Fläche zählt als bestätigt („von Hand zugeordnet“).
+
+**Schulen** (`schulen.csv`, dazu `schulnummer` aus der Schuldatenbank; `lat`, `lon` nur bei
+„Lage korrigiert“) – Ausnahmen von der Prüfung „Sportstätte im Umkreis von 500 m“:
+
+| `befund` | Bedeutung |
+|---|---|
+| `keine eigene Sportstätte` | die Schule hat keine (gilt nicht mehr als fehlend) |
+| `nutzt Sportstätte` | sie nutzt die Sportstätte `sportstaette_id`, die weiter entfernt liegt |
+| `Lage korrigiert` | die richtige Lage der Schule (statt der aus OpenStreetMap) |
+
+Eine Schule kann eine Lage-Korrektur und eine der anderen Ausnahmen haben; sonst gilt die
+letzte Zeile. Steht die Schulnummer nicht mehr im Export, warnt das Log.
 
 ## Datenmodell
 

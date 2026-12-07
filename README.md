@@ -89,6 +89,7 @@ Alle mit `uv run sportstaettenatlas …`; `--help` zeigt die Optionen.
 | `pruefen` | Bestand prüfen, ohne die Webseite zu bauen (Liste in `daten/erzeugt/regelverstoesse.csv`) |
 | `seite` | Webseite nach `docs/` (`--vorschau`: lokal ansehen); prüft dabei mit |
 | `-v alkis` | ALKIS-Abgleich (siehe unten) |
+| `schulen` | Schulen der Schuldatenbank lesen und ihre Lage bestimmen (`--export DATEI`, `--neu`; siehe [Schulen](#schulen)) |
 | `crawler` | Webseiten für Vereine ohne Webseite suchen (siehe unten) |
 
 Danach: `git add -A daten webseite && git commit -m "…" && git push` – die Webseite baut
@@ -192,7 +193,7 @@ liefert den Ordner aus, ohne Server und Datenbank. Lokal ansehen: `seite --vorsc
 | **Karte** | ein Punkt je Sportstätte, herausgezoomt zusammengefasst je Kreis (bis Zoomstufe 9) und je Gemeinde (bis 12), mit dem Umriss beim Darüberfahren; außerhalb von Rheinland-Pfalz grau; Filter nach Sportanlagen (nach Gruppen), Kategorie, Art des Betreibers, Sportarten, Sportkomplex und Stützpunkt (je Ebene oder einzeln); das Fenster einer Sportstätte listet ihre Anlagen und Stützpunkte; nah herangezoomt (ab Stufe 14) tragen die Punkte ein Symbol ihrer Kategorie (dieselben Symbole in Filter, Liste und Änderungsliste, `src/sportstaettenatlas/webseite/app/karte/symbole.js`) |
 | **Liste** | alle Sportstätten, Sportanlagen, Sportkomplexe, Stützpunkte bzw. Organisationen (als Eigentümer, Betreiber oder Nutzer), filterbar nach Sportart, Kategorie, Typ, Sportkomplex, Stützpunkt und Text, sortierbar (auch nach Befüllung); ein Klick zeigt alle Angaben, „Karte“ springt zum Punkt |
 | **Übersicht** | Zahlen (auch Olympia-, Bundes- und Landesstützpunkte), filterbar nach Sportart; Diagramme zum Bestand, nur gezählt (Baujahr und letzte Sanierung nach Jahrzehnt, Hallen nach Typ, Spielfelder nach Belag und Flutlicht, Bäder mit Becken und Wasserfläche, Art von Betreiber und Eigentümer je Kategorie, häufigste Organisationen und Sportarten, Sportkomplexe, Stützpunkte nach Sportart), je mit Basis „n von N mit Angabe“; Befüllung der Angaben von Sportstätten, Sportanlagen, Sportkomplexen und Organisationen nach Abschnitten (Felder nur unter den Einträgen, für die sie gedacht sind), Kategorien und Typen, je Kreis |
-| **Datenabgleich** | externe Quellen im Vergleich mit dem Bestand, bisher ALKIS als Karte oder Liste (Gruppen: bestätigt, Lage prüfen, nicht in ALKIS, nur in ALKIS, Fehler in ALKIS); lädt erst beim Öffnen (alte Links `#ansicht=analysen&analyse=alkis` führen hierher) |
+| **Datenabgleich** | externe Quellen im Vergleich mit dem Bestand: Schulen (Sportstätte im Umkreis?) und ALKIS, je als Karte oder Liste (Gruppen: bestätigt, Lage prüfen, nicht in ALKIS, nur in ALKIS, Fehler in ALKIS); lädt erst beim Öffnen (alte Links `#ansicht=analysen&analyse=alkis` führen hierher) |
 | **Analysen** | Auswertungen des Bestands; erscheint erst, wenn es eine gibt |
 | **Vorschlag** | Formular für neue Sportstätten, Änderungen (auch Löschen einer Sportstätte mit Grund), Organisationen, Sportkomplexe und Stützpunkte; Prüfschritt, dann weiter zu LimeSurvey |
 
@@ -209,8 +210,8 @@ Das Formular kennt fünf Arten: **neue Sportstätte** mit ihren Sportanlagen, **
 Adresse, welche Sportstätten dazugehören) oder auflösen und **Stützpunkt** eintragen (Art,
 Sportarten, Träger, Gültigkeit, Sportstätten oder Sportkomplexe), ändern oder löschen.
 Dazu kommt aus dem Datenabgleich der **Befund zu einer Datenquelle** („Als Fehler in ALKIS
-melden“: keine Sportstätte, gibt es nicht mehr, gehört zu einer Sportstätte des Atlas); er
-landet in `daten/abgleich/alkis.csv` (siehe [daten/README.md](daten/README.md#befunde-zu-datenquellen)).
+melden“: keine Sportstätte, gibt es nicht mehr, gehört zu einer Sportstätte des Atlas; bei
+Schulen „Ausnahme melden“); er landet in `daten/abgleich/<quelle>.csv` (siehe [daten/README.md](daten/README.md#befunde-zu-datenquellen)).
 
 Neues lässt sich im selben Vorschlag mit anlegen:
 
@@ -386,6 +387,30 @@ ALKIS kennt Lage, Umriss und einen groben Typ, aber keine Betreiber, Beläge ode
 Ein Bad besteht dort oft aus mehreren Gebäudeteilen, und auch private Becken heißen
 „Hallenbad“.
 
+## Schulen
+
+```bash
+uv run sportstaettenatlas schulen   # Export lesen, Lage über Nominatim (einmalig ~30 min)
+uv run sportstaettenatlas seite     # mit dem Bestand abgleichen, auf die Webseite
+```
+
+Quelle ist der CSV-Export der Schuldatenbank des Bildungsservers
+(https://bildung.rlp.de/schulen/service). Er gehört nach `results/raw/schulen/` (nicht ins Git);
+übernommen werden Schulnummer, Name, Schulart, Adresse und Webseite, nie die Telefonnummer.
+Die Lage kommt aus der Adresse über Nominatim (OpenStreetMap), sonst aus dem Namen der Schule:
+eine Anfrage je Sekunde, alle Antworten in `results/cache/schulen_lage.json`. Ein neuer Lauf
+(z. B. mit einem neuen Export) fragt nur Adressen an, die dort fehlen; `--neu` fragt alles neu
+an. Das Ergebnis steht in `results/out/schulen.csv`, was nicht gefunden wurde in
+`results/out/schulen_ohne_lage.csv`.
+
+`seite` sucht je Schule die Sportstätten des Atlas im Umkreis von 500 m (`PRUEFUNG["schule_m"]`)
+und legt das Ergebnis unter `webseite/abgleich/` ab (Ordner `schulen`). Im Reiter „Datenabgleich“ → Schulen
+sind Schulen ohne Sportstätte im Umkreis rot, ein dunkler Rand heißt: Halle im Umkreis
+(Sporthalle oder eine Anlage, deren Typ eine Halle ist). Klick auf eine Schule zeigt den Umkreis
+und die Sportstätten darin; als Liste nach Status. **Ausnahmen** („Ausnahme melden“, über
+LimeSurvey) stehen in `daten/abgleich/schulen.csv` – keine eigene Sportstätte, nutzt eine weiter
+entfernte Sportstätte, Lage korrigiert (siehe [daten/README.md](daten/README.md#befunde-zu-datenquellen)).
+
 ## Code
 
 Der **Kern** rund um die Daten (`modell`, `bestand`, `pflege`), darauf zwei **Aufsätze**, die
@@ -419,6 +444,7 @@ src/sportstaettenatlas/
   abgleich/          Aufsatz: externe Quellen mit dem Bestand vergleichen – liest daten/ nur
                      (Befehl `alkis`)
     alkis/             ALKIS-Abgleich (Aufbau im Kopf von __init__.py)
+    schulen/           Schulen: Sportstätte im Umkreis? (Befehl `schulen`)
   analysen/          Aufsatz: Auswertungen – lesen daten/ nur (Befehl `crawler`)
     crawler.py         Webseiten für Vereine suchen
   webseite/          Darstellung (Befehl `seite`)

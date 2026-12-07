@@ -18,9 +18,10 @@ der Antwort-ID:
                 ihn; `loeschen` löst ihn auf (Datei weg, Verweise entfernt)
 - stuetzpunkt:  Stützpunkt anlegen, seine geänderten Felder ändern (auch die Listen der
                 Sportstätten und Sportkomplexe) oder löschen
-- quelle:       Befund zu einem Eintrag einer Datenquelle (z. B. ALKIS) – eine Zeile in
-                daten/abgleich/<quelle>.csv (datum, befund, Bezugspunkt, sportstaette_id,
-                Antwort-ID); der Abgleich wendet ihn an. An den Sportstätten ändert sich nichts.
+- quelle:       Befund zu einem Eintrag einer Datenquelle (ALKIS, Schulen) – eine Zeile in
+                daten/abgleich/<quelle>.csv (datum, befund, Bezugspunkt bzw. Schulnummer,
+                sportstaette_id, Antwort-ID); der Abgleich wendet ihn an. An den Sportstätten
+                ändert sich nichts.
 
 Jeder Vorschlag kann weitere neue Objekte mitbringen: `neue_organisationen` (angelegt, wenn
 der Name noch nicht im Verzeichnis steht, sonst eine Warnung), `neue_sportstaetten` bei
@@ -142,7 +143,8 @@ def _titel(v: dict) -> str:
     art = v.get("art", "?")
     if art == "quelle":
         ziel = f" → {v['sportstaette_id'][:8]}" if v.get("sportstaette_id") else ""
-        return f"quelle {v.get('quelle')}: {v.get('befund')}{ziel}"
+        wo = f" {v['eintrag']}" if v.get("eintrag") else ""
+        return f"quelle {v.get('quelle')}{wo}: {v.get('befund')}{ziel}"
     objekt: dict = next(
         (
             v[k]
@@ -507,13 +509,14 @@ class _Uebernahme:
             )
             return
         heute = datetime.datetime.now().astimezone().date().isoformat()
-        p = v["bezugspunkt"]
+        p = v.get("bezugspunkt") or {}
         zeile = {
             "datum": heute,
             "befund": v["befund"],
-            "lat": p["lat"],
-            "lon": p["lon"],
+            "lat": p.get("lat"),
+            "lon": p.get("lon"),
             "sportstaette_id": sid,
+            "schulnummer": v.get("eintrag") or "",
             "vorschlag": a.id,
         }
         self.befunde.append((v["quelle"], zeile))

@@ -463,3 +463,23 @@ def test_befund_zu_alkis(tmp_path):
     assert [st["name"] for st in lies_bestand(daten)] == ["Sportplatz Musterdorf"]
     uebernimm(lies_export(export), daten, _kreis, alle=True)
     assert len(lies_befunde(daten, "alkis")) == 2
+
+
+def test_ausnahme_fuer_schule(tmp_path):
+    from sportstaettenatlas.bestand import lies_befunde
+
+    daten = _bestand(tmp_path)
+    basis = {"version": 1, "art": "quelle", "quelle": "schulen", "eintrag": "12345"}
+    vorschlaege = [
+        ({**basis, "befund": "nutzt Sportstätte", "sportstaette_id": SID}, ""),
+        ({**basis, "befund": "Lage korrigiert", "bezugspunkt": {"lat": 50.35, "lon": 7.59}}, ""),
+    ]
+    e = uebernimm(lies_export(_export(tmp_path, vorschlaege)), daten, _kreis)
+    assert e.titel["1"] == "quelle schulen 12345: nutzt Sportstätte → 11111111"
+    zeilen = lies_befunde(daten, "schulen")
+    assert [(z["schulnummer"], z["befund"], z["sportstaette_id"], z["lat"]) for z in zeilen] == [
+        ("12345", "nutzt Sportstätte", SID, None),
+        ("12345", "Lage korrigiert", "", 50.35),
+    ]
+    kopf = (daten / "abgleich" / "schulen.csv").read_text("utf-8").splitlines()[0]
+    assert kopf == "datum;schulnummer;befund;sportstaette_id;lat;lon;vorschlag"

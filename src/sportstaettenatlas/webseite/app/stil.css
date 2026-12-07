@@ -434,3 +434,4 @@ svg.sym { width: 1.15em; height: 1.15em; vertical-align: -0.2em; margin-right: 5
 .tip h3 svg.sym, .details-kopf h3 svg.sym { width: 1.3em; height: 1.3em; vertical-align: -0.25em; }
 .anlagen-tip svg.sym { color: #6b6b6b; margin-right: 3px; }
 .aenderungen .kopf svg.sym { margin: 0; color: var(--leise); align-self: center; }
+.tip ul.kurz { margin: 0; padding-left: 16px; }

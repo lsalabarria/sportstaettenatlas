@@ -5,7 +5,15 @@ from __future__ import annotations
 
 from pydantic.json_schema import models_json_schema
 
-from .klassen import EMAIL_MUSTER, MELDUNGEN, MODELLE, ORGANISATIONSTYPEN, PRUEFUNG, fuer_von
+from .klassen import (
+    BEFUNDE_JE_QUELLE,
+    EMAIL_MUSTER,
+    MELDUNGEN,
+    MODELLE,
+    ORGANISATIONSTYPEN,
+    PRUEFUNG,
+    fuer_von,
+)
 
 
 def _auswahl_einsetzen(knoten, auswahl: dict):
@@ -43,6 +51,7 @@ def schema() -> dict:
         "email": EMAIL_MUSTER,
         "pruefung": PRUEFUNG,
         "meldungen": MELDUNGEN,
+        "befunde": BEFUNDE_JE_QUELLE,  # Befunde zu Datenquellen, je Quelle
     }
     s["description"] = "Datenmodell des Sportstättenatlas (aus src/sportstaettenatlas/modell/)"
     return s

@@ -4,6 +4,7 @@ import { karte } from "../../karte/karte.js";
 import { esc, leer } from "../../lib/text.js";
 import { zerlegeAdresse } from "../../lib/vergleich.js";
 import { ALKIS_STAETTEN } from "../abgleich/alkis.js";
+import { SCHULEN } from "../abgleich/schulen.js";
 import { ANSICHTEN } from "../umschalten.js";
 
 document.addEventListener("click", ev => {
@@ -58,6 +59,16 @@ document.addEventListener("click", ev => {
   karte.closePopup();
   v.quelle({ quelle: "alkis", name: s.name, typ: s.typ || s.typgruppe || "", adresse: s.adresse,
     lat: Number(s.lat), lon: Number(s.lon) });
+});
+// Links „Ausnahme melden“ (Popups und Liste der Schulen im Datenabgleich)
+document.addEventListener("click", ev => {
+  const a = ev.target.closest("[data-schule-ausnahme]");
+  const v = ANSICHTEN.vorschlag, s = a && SCHULEN[a.dataset.schuleAusnahme];
+  if (!a || !v || !s) return;
+  ev.preventDefault();
+  karte.closePopup();
+  v.quelle({ quelle: "schulen", eintrag: s.schulnummer, name: s.name, typ: s.schulart_text, adresse: s.adresse,
+    lat: s.lat, lon: s.lon });
 });
 // Zeile „Angaben ändern · Sportanlagen ändern“ für Popups (Karte und ALKIS-Abgleich), nur
 // für Sportstätten, die im Datenbestand stehen
