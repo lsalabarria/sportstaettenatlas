@@ -1,5 +1,7 @@
 // Start der Seite: Daten laden, Ansichten anlegen, die gewünschte zeigen (Einstieg).
-import { ANALYSEN, ansichtAnalysen } from "./ansichten/analysen.js";
+import { ABGLEICH } from "./ansichten/abgleich.js";
+import { ANALYSEN } from "./ansichten/analysen.js";
+import { ansichtBereich } from "./ansichten/bereich.js";
 import { ansichtBestand } from "./ansichten/bestand.js";
 import { ansichtListe } from "./ansichten/liste.js";
 import { ansichtUebersicht } from "./ansichten/uebersicht.js";
@@ -43,12 +45,24 @@ karte.on("moveend", () => { const a = ANSICHTEN[AKTIV]; if (a && a.aktualisiere)
     const b = ANSICHTEN.bestand = ansichtBestand(bestand);
     ANSICHTEN.liste = ansichtListe(b);
     ANSICHTEN.uebersicht = ansichtUebersicht(b);
-    ANSICHTEN.vorschlag = ansichtVorschlag(b);
   }
-  // Datenabgleich und Analysen stehen vorerst zusammen im Reiter „Analysen“
-  const namen = [...(abgleich && abgleich.abgleich || []), ...(analysen && analysen.analysen || [])]
-    .map(a => a.name).filter(n => ANALYSEN[n]);
-  if (namen.length) ANSICHTEN.analysen = ansichtAnalysen(namen, hash.get("analyse"));
+  // alte Adressen: der ALKIS-Abgleich stand bis Ende 2026 unter „Analysen“
+  if (hash.get("ansicht") === "analysen" && ABGLEICH[hash.get("analyse")]) {
+    hash.set("ansicht", "abgleich"); hash.set("quelle", hash.get("analyse")); hash.delete("analyse");
+  }
+  // Reiter mit Unterreitern: nur mit Ergebnissen, die die Seite auch darstellen kann
+  const bereiche = [
+    ["abgleich", "Datenabgleich", ABGLEICH, abgleich, "quelle"],
+    ["analysen", "Analysen", ANALYSEN, analysen, "analyse"],
+  ];
+  for (const [ansicht, titel, eintraege, index, schluessel] of bereiche) {
+    const namen = (index && index[ansicht] || []).map(a => a.name).filter(n => eintraege[n]);
+    if (namen.length) {
+      ANSICHTEN[ansicht] = ansichtBereich({ ansicht, titel, eintraege, namen, schluessel,
+        gewuenscht: hash.get(schluessel), wahl: document.getElementById(ansicht + "wahl") });
+    }
+  }
+  if (bestand && bestand.features.length) ANSICHTEN.vorschlag = ansichtVorschlag(ANSICHTEN.bestand);
   setzeStandard(Object.keys(ANSICHTEN)[0]);
   if (!STANDARD) { zeigeFehler("Keine Daten vorhanden (daten/bestand.geojson fehlt)."); return; }
   knoepfe();

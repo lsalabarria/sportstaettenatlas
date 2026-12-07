@@ -3,7 +3,7 @@
 import { karte } from "../../karte/karte.js";
 import { esc, leer } from "../../lib/text.js";
 import { zerlegeAdresse } from "../../lib/vergleich.js";
-import { ALKIS_STAETTEN } from "../analysen.js";
+import { ALKIS_STAETTEN } from "../abgleich/alkis.js";
 import { ANSICHTEN } from "../umschalten.js";
 
 document.addEventListener("click", ev => {

@@ -1,4 +1,4 @@
-"""Dateien des ALKIS-Abgleichs für die Webseite (Reiter „Analysen“ → „ALKIS-Abgleich“).
+"""Dateien des ALKIS-Abgleichs für die Webseite (Reiter „Datenabgleich“ → ALKIS).
 
 `webdaten` liefert sie; `seite` schreibt sie nach webseite/abgleich/alkis/ und docs/daten/abgleich/alkis/.
 """
@@ -29,7 +29,7 @@ NUR_ATLAS = ("nicht in ALKIS", "nah")  # diese Einträge erscheinen als eigene P
 # alle anderen alt_* stecken schon in den zusammengeführten Feldern
 ALT_BEHALTEN = {"alt_bezug", "alt_name", "alt_adresse", "alt_typ", "alt_atlas_id", "alt_id"}
 UEBERFLUESSIG = {"verifikation_sportstaette", "verifikation_anzahl"}
-# Spalten des Abgleichs, die die Karte zu jedem Atlas-Punkt zeigt (Beschriftung: app/ansichten/analysen.js)
+# Spalten des Abgleichs, die die Karte zu jedem Atlas-Punkt zeigt (Beschriftung: app/ansichten/abgleich/alkis.js)
 ATLAS_SPALTEN = (
     "alt_name",
     "alt_typ",

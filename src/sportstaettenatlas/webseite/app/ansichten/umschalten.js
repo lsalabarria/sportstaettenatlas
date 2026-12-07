@@ -1,7 +1,7 @@
 // Umschalten zwischen den Ansichten. Jede Ansicht ist ein Objekt mit titel, zeigen(),
 // verbergen() und optional starte() (einmal, darf Daten laden), aktualisiere() (Karte
 // verschoben), gebietGeaendert(), suchindex() und zustand() (Zusatz für die Adresse, z. B.
-// "analyse=alkis").
+// "quelle=alkis").
 import { GEBIET, beiGebietswechsel } from "../karte/gebiete.js";
 import { esc } from "../lib/text.js";
 import { ladeFehler } from "../seite.js";

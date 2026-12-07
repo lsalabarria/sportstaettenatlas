@@ -135,6 +135,38 @@ GEBIETE = {
 }
 
 
+def _punkt(lon, lat, **props):
+    geometrie = {"type": "Point", "coordinates": [lon, lat]}
+    return {"type": "Feature", "geometry": geometrie, "properties": props}
+
+
+# Ergebnis des ALKIS-Abgleichs (synthetisch): eine ALKIS-Sportstätte mit einer Anlage, der
+# Sportplatz des Bestands ist zugeordnet
+GEMEINDE = "071375001001"
+ALKIS = (
+    "ALKIS-Abgleich",
+    {
+        "sportanlagen.geojson": _ebene(
+            _punkt(7.6501, 50.3001, typ="Großspielfeld", sportstaette_id="ST000001", ars=GEMEINDE)
+        ),
+        "sportstaetten.geojson": _ebene(
+            _punkt(
+                7.6501, 50.3001, sportstaette_id="ST000001", kategorie="Sportplatz", ars=GEMEINDE
+            )
+        ),
+        "atlas_abgleich.geojson": _ebene(
+            _punkt(7.5938, 50.3512, status="zugeordnet", alt_name="Sportplatz Berg", ars=GEMEINDE)
+        ),
+        "zusammenfassung.json": {
+            "status": ["zugeordnet", "nah", "nicht in ALKIS"],
+            "je_gemeinde": {},
+            "ohne_gemeinde": [1, 0, 0],
+        },
+    },
+    {},
+)
+
+
 @pytest.fixture(scope="module")
 def url(tmp_path_factory):
     docs = tmp_path_factory.mktemp("docs")
@@ -147,6 +179,7 @@ def url(tmp_path_factory):
         stuetzpunkte=STUETZPUNKTE,
         gebiete=GEBIETE,
         ars_von=gb.Zuordnung(GEBIETE["gemeinde"]).ars,
+        abgleich={"alkis": ALKIS},
     )
     konfig = docs / "konfig.js"
     konfig.write_text(
@@ -294,11 +327,29 @@ def _karte_ruhig(page) -> None:
 
 @pytest.mark.parametrize(
     "hash_",
-    ["", "#ansicht=liste", "#ansicht=uebersicht", "#ansicht=vorschlag", "#ansicht=analysen"],
+    ["", "#ansicht=liste", "#ansicht=uebersicht", "#ansicht=vorschlag", "#ansicht=abgleich"],
 )
 def test_ansicht_laedt_ohne_fehler(oeffne, hash_):
     page = oeffne(hash_)
     assert page.title()
+
+
+def test_reiter_datenabgleich(oeffne):
+    page = oeffne("#ansicht=abgleich")
+    reiter = page.locator("#ansichten button").all_inner_texts()
+    # ohne Analysen kein Reiter „Analysen“; Datenabgleich vor dem Vorschlag
+    assert reiter == ["Karte", "Liste", "Übersicht", "Datenabgleich", "Vorschlag"]
+    expect(page.locator("#ansichten [aria-selected=true]")).to_have_text("Datenabgleich")
+    expect(page.locator(".panel.filter h1")).to_have_text("ALKIS-Abgleich")
+    expect(page.locator("#abgleichwahl")).to_be_hidden()  # nur eine Quelle: keine Unterreiter
+    page.click("#ansichten [data-ansicht=liste]")
+    expect(page.locator(".panel.filter h1")).to_have_count(0)
+
+
+def test_alte_adresse_des_alkis_abgleichs(oeffne):
+    page = oeffne("#ansicht=analysen&analyse=alkis")
+    expect(page.locator("#ansichten [aria-selected=true]")).to_have_text("Datenabgleich")
+    assert page.evaluate("location.hash") == "#ansicht=abgleich"
 
 
 def test_koordinaten_mit_google_maps_und_luftbild(oeffne):

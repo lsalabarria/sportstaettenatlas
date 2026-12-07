@@ -286,8 +286,8 @@ details.befuellung summary .w { float: right; color: #555; font-variant-numeric:
                border: 0; border-radius: 6px; padding: 10px 20px; cursor: pointer; }
 .knopf-gross:hover { background: #6d1729; }
 .umbruch { word-break: break-all; font-size: 12px; }
-#analysewahl { margin: 0 0 4px; }
-#analysewahl[hidden] { display: none; }
+.unterwahl { margin: 0 0 4px; }
+.unterwahl[hidden] { display: none; }
 .vorschlag pre.umbruch { white-space: pre-wrap; max-height: 320px; overflow: auto; background: #f6f6f4; padding: 8px; }
 /* Liste: Sportstätten und Sportanlagen, rechts alle Angaben */
 .liste-inhalt { max-width: 1500px; }
