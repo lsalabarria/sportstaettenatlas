@@ -48,7 +48,7 @@ def cmd_schulen(args):
         raise SystemExit(str(exc)) from None
     print(f"1/2 {len(schulen)} Schulen aus {pfad}")
     print("2/2 Lage über Nominatim (OpenStreetMap), eine Anfrage je Sekunde …")
-    lagen = lage.finde_lagen(schulen, CACHE, neu=args.neu)
+    lagen = lage.finde_lagen(schulen, CACHE, neu=args.neu, fortschritt=True)
     ZIEL.mkdir(parents=True, exist_ok=True)
     ohne = []
     with (ZIEL / "schulen.csv").open("w", encoding="utf-8", newline="") as f:

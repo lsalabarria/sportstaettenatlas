@@ -51,16 +51,26 @@ def finde_lagen(
     pause: float = PAUSE_S,
     neu: bool = False,
     melde: Callable[[str], None] = print,
+    fortschritt: bool = False,
 ) -> dict[str, dict | None]:
     """Adresse → {lat, lon, lage_quelle} oder None (nicht gefunden), für alle Schulen;
-    schreibt den Zwischenspeicher nach jeder Anfrage fort (ein Abbruch verliert nichts)."""
+    schreibt den Zwischenspeicher nach jeder Anfrage fort (ein Abbruch verliert nichts).
+    Mit `fortschritt` ein Balken (tqdm, auf stderr) mit gefundenen und nicht gefundenen."""
     gespeichert: dict = {} if neu or not cache.exists() else json.loads(cache.read_text("utf-8"))
     offen = list(dict.fromkeys(schluessel(s) for s in schulen if schluessel(s) not in gespeichert))
     nach = {schluessel(s): s for s in schulen}
     if offen:
         melde(f"    {len(offen)} Adressen anfragen (etwa {len(offen) * pause / 60:.0f} min) …")
     letzte = 0.0
-    for i, k in enumerate(offen, 1):
+    balken = None
+    if fortschritt and offen:
+        from tqdm import tqdm
+
+        balken = tqdm(
+            total=len(offen), desc="Lage", unit=" Adr.", dynamic_ncols=True, smoothing=0.05
+        )
+    gefunden = 0
+    for k in offen:
         s = nach[k]
         versuche = [
             (
@@ -87,6 +97,10 @@ def finde_lagen(
         gespeichert[k] = treffer
         cache.parent.mkdir(parents=True, exist_ok=True)
         cache.write_text(json.dumps(gespeichert, ensure_ascii=False, indent=0), "utf-8")
-        if i % 100 == 0:
-            melde(f"    {i}/{len(offen)}")
+        gefunden += treffer is not None
+        if balken is not None:
+            balken.update()
+            balken.set_postfix(gefunden=gefunden, nicht=balken.n - gefunden, refresh=False)
+    if balken is not None:
+        balken.close()
     return {schluessel(s): gespeichert.get(schluessel(s)) for s in schulen}
