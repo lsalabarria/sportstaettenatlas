@@ -1,0 +1,8 @@
+{
+  "titel": "Schulen",
+  "dateien": {
+    "schulen.geojson": "Schulen mit den Sportstätten des Atlas im Umkreis",
+    "zusammenfassung.json": "Schulen je Gemeinde: mit, ohne Sportstätte im Umkreis, Ausnahmen"
+  },
+  "quellenvermerk": "Schulen: Schuldatenbank, Bildungsserver Rheinland-Pfalz (https://bildung.rlp.de/schulen/service) | Lage: © OpenStreetMap-Mitwirkende (ODbL), über Nominatim"
+}

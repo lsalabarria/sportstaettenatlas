@@ -332,8 +332,8 @@ Was das Formular „Vorschlag“ als JSON in die LimeSurvey-Frage „data“ sch
 | Feld | Bezeichnung | Typ | Pflicht | Regeln | Beschreibung |
 |---|---|---|---|---|---|
 | `version` | Version des Formats | Auswahl |  | „1“ |  |
-| `art` | Art | Auswahl | ja | „neu“, „aenderung“, „anlagen“, „organisation“, „sportkomplex“, „stuetzpunkt“ | neu: neue Sportstätte mit Anlagen; aenderung: Angaben einer Sportstätte und, wenn angegeben, ihre Sportanlagen, oder die Sportstätte löschen; anlagen: nur Sportanlagen einer Sportstätte; organisation: Organisation anlegen, ändern oder löschen; sportkomplex: Sportkomplex anlegen, ändern oder auflösen; stuetzpunkt: Stützpunkt anlegen, ändern oder löschen |
-| `sportstaette_id` | Sportstätte | Text |  |  | ID der geänderten Sportstätte |
+| `art` | Art | Auswahl | ja | „neu“, „aenderung“, „anlagen“, „organisation“, „sportkomplex“, „stuetzpunkt“, „quelle“ | neu: neue Sportstätte mit Anlagen; aenderung: Angaben einer Sportstätte und, wenn angegeben, ihre Sportanlagen, oder die Sportstätte löschen; anlagen: nur Sportanlagen einer Sportstätte; organisation: Organisation anlegen, ändern oder löschen; sportkomplex: Sportkomplex anlegen, ändern oder auflösen; stuetzpunkt: Stützpunkt anlegen, ändern oder löschen; quelle: Befund zu einem Eintrag einer Datenquelle (z. B. ALKIS: keine Sportstätte) |
+| `sportstaette_id` | Sportstätte | Text |  |  | ID der geänderten Sportstätte (bei quelle und „gehört zu Sportstätte“: der zugehörigen) |
 | `sportstaette` | Angaben der Sportstätte | Sportstaette |  |  | vollständig, nach der Änderung (bei neu und aenderung) |
 | `anlagen` | Sportanlagen | Liste von Sportanlage |  |  | bei neu alle Anlagen; bei aenderung und anlagen die geänderten (vorhandene mit ihrer Kurz-ID, dem Anfang der UUID) und neuen (ohne ID) |
 | `entfernte_anlagen` | Entfernte Sportanlagen | Liste von Text |  |  | Kurz-IDs |
@@ -350,6 +350,10 @@ Was das Formular „Vorschlag“ als JSON in die LimeSurvey-Frage „data“ sch
 | `neue_organisationen` | Neue Organisationen | Liste von Organisation |  |  | trägt der Vorschlag mit ein, z. B. den Betreiber einer neuen Sportstätte (jede Art); steht der Name schon im Verzeichnis, gibt es nur eine Warnung |
 | `neue_sportstaetten` | Neue Sportstätten | Liste von NeueSportstaette |  |  | bei sportkomplex und stuetzpunkt: neue Sportstätten mit ihren Anlagen; `sportstaetten` bzw. `stuetzpunkt.sportstaetten` nennen sie mit ihrem `ref` |
 | `neuer_sportkomplex` | Neuer Sportkomplex | Sportkomplex |  |  | bei neu und aenderung: neuer Sportkomplex der Sportstätte; weitere vorhandene Sportstätten des Komplexes in `sportstaetten` |
+| `quelle` | Datenquelle | Auswahl [Datenquelle](#auswahllisten) |  |  | bei quelle: z. B. alkis, schulen |
+| `eintrag` | Eintrag in der Quelle | Text |  |  | bei quelle schulen: die Schulnummer (bei alkis keiner) |
+| `befund` | Befund | Auswahl [Befund](#auswahllisten) |  |  | bei quelle: was am Eintrag der Datenquelle nicht stimmt bzw. wozu er gehört (je Quelle eigene, QUELLEN) |
+| `bezugspunkt` | Bezugspunkt | Bezugspunkt |  |  | bei quelle alkis: Punkt des Eintrags in der Datenquelle; der Befund gilt für ihren Eintrag in höchstens PRUEFUNG.quelle_m Abstand; bei schulen: die richtige Lage (Befund „Lage korrigiert“) |
 | `geaendert` | Geänderte Felder | Liste von Text |  |  |  |
 | `gemeinde` | Gemeinde | Text |  |  | Regionalschlüssel der Gemeinde an der Lage |
 | `dubletten_geprueft` | Geprüfte Doppelungen | Liste von Text |  |  | IDs ähnlicher Sportstätten, die als verschieden bestätigt wurden |
@@ -448,3 +452,5 @@ Felder, die nicht hier stehen, gelten für alle Typen.
 | Leuchtmittel | „LED“, „Leuchtröhren“, „Sonstige“ |
 | Luxwert | „100“, „150“, „200“, „300“, „500“, „750“, „1000“ |
 | Loeschgrund | „abgerissen oder aufgegeben“, „Doppelung“, „nie vorhanden oder falsch eingetragen“ |
+| Datenquelle | „alkis“, „schulen“ |
+| Befund | „keine Sportstätte“, „gibt es nicht mehr“, „gehört zu Sportstätte“, „keine eigene Sportstätte“, „nutzt Sportstätte“, „Lage korrigiert“ |
