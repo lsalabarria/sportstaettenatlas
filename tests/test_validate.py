@@ -333,3 +333,10 @@ def test_regelverstoesse_fuer_die_webseite():
     )
     assert w["verstoesse"][0]["meldung"] == "a: an [E-Mail] schreiben"
     assert [r["name"] for r in w["regeln"]] == ["Datenmodell", *PRUEFUNGEN]
+    # außerhalb des Landes und in keiner Gemeinde: nicht auf der Seite
+    weg = [
+        (f"daten/outside/NW/{sid}/{sid}_meta.json", "A", "Ort", "m"),
+        (f"daten/RP/ohne-kreis/{sid}/{sid}_meta.json", "B", "Lage im Land", "m"),
+        ("daten/outside/TH/sportkomplexe/k1.json", "C", "Sportkomplex", "m"),
+    ]
+    assert fuer_webseite(weg, "2026-01-01")["verstoesse"] == []

@@ -15,9 +15,9 @@ const ARTEN = { sportstaette: "Sportstätte", sportanlage: "Sportanlage", sportk
   stuetzpunkt: "Stützpunkt", organisation: "Organisation" };
 // `code` in den Beschreibungen (wie in der README) als <code>
 const mitCode = t => esc(t).replace(/`([^`]+)`/g, "<code>$1</code>");
-// Kreis aus dem Ordner (daten/RP/07111-koblenz/…); außerhalb (outside/, ohne-kreis/) nicht auf der Seite
+// Kreis aus dem Ordner (daten/RP/07111-koblenz/…); Einträge außerhalb des Landes sind schon
+// beim Bauen weggelassen
 const kreisVon = datei => ((/\/(\d{5})[^/]*\//.exec(datei) || [])[1]) || "";
-const nichtAufDerSeite = datei => /\/(outside|ohne-kreis)\//.test(datei);
 
 export function abgleichRegeln() {
   const start = new URLSearchParams(location.hash.slice(1));
@@ -58,7 +58,6 @@ export function abgleichRegeln() {
   function link(v) {
     const ve = ANSICHTEN.vorschlag, ziel = v.ziel;
     if (!ve || !ziel) return "";
-    if (nichtAufDerSeite(v.datei)) return `<span class="q" title="liegt außerhalb des Landes oder in keiner Gemeinde">nur in daten/</span>`;
     switch (ziel.art) {
       case "sportstaette": return ve.hat(ziel.id) ? `<a href="#" data-bearbeiten="${esc(ziel.id)}">ändern</a>` : "";
       case "sportanlage": return ve.hat(ziel.id) ? `<a href="#" data-bearbeiten="${esc(ziel.id)}" data-teil="anlagen">Sportanlagen ändern</a>` : "";

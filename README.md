@@ -135,7 +135,8 @@ umbenannt oder gestrichen, passt `migrieren` die Dateien an, z. B.
 `seite` und `pruefen` schreiben alle Auffälligkeiten nach `daten/erzeugt/regelverstoesse.csv` (Datei,
 Name, Prüfung, Meldung, sortiert; Name einer Sportanlage: Typ, Bezeichnung und ihre Sportstätte); sie brechen nicht ab.
 `seite` zeigt sie auch auf der Webseite (Datenabgleich → Regelverstöße), je Zeile mit einem
-Link, der das Objekt im Formular öffnet; die Beschreibungen der Prüfungen unten stehen genauso
+Link, der das Objekt im Formular öffnet – nur, was auch auf der Seite ist (nichts unter
+`daten/outside/` oder im Ordner `ohne-kreis`); die Beschreibungen der Prüfungen unten stehen genauso
 in `PRUEFUNGEN` (`bestand/pruefung.py`, ein Test vergleicht beide). Die Datei gehört ins Git: Wer nichts
 installiert hat, sieht sie auf GitHub als durchsuchbare Tabelle. Nach jedem Batch mit
 `pruefen` erneuern und mit committen – der Commit zeigt dann, welche Meldungen weg und welche

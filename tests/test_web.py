@@ -221,7 +221,7 @@ def _schulen():
 
 def _regeln():
     """Regelverstöße (synthetisch): Sportstätte, Sportanlage, Organisation, Sportkomplex und
-    eine Sportstätte außerhalb des Landes."""
+    eine Sportstätte außerhalb des Landes (fällt beim Bauen weg)."""
     from sportstaettenatlas.bestand.pruefung import fuer_webseite
 
     kreis = "daten/RP/07137-mayen-koblenz"
@@ -650,8 +650,9 @@ def test_regelverstoesse(oeffne):
     page = oeffne("#ansicht=abgleich&quelle=regeln")
     seite = page.locator("#seite-abgleich [data-unterseite=regeln]")
     expect(seite).to_be_visible()
-    expect(seite.locator("table.regelverstoesse tbody tr")).to_have_count(5)
-    expect(seite).to_contain_text("5 Auffälligkeiten (Stand 2026-12-07)")
+    # die Sportstätte außerhalb des Landes fehlt
+    expect(seite.locator("table.regelverstoesse tbody tr")).to_have_count(4)
+    expect(seite).to_contain_text("4 Auffälligkeiten (Stand 2026-12-07)")
     # Filter nach Prüfung: mit der Beschreibung der Regel
     seite.locator('[data-f="pruefung"]').select_option("Ort")
     expect(seite.locator("table.regelverstoesse tbody tr")).to_have_count(1)
@@ -668,7 +669,6 @@ def test_regelverstoesse(oeffne):
         "Großspielfeld – Sportplatz Berg": "Sportanlagen ändern",
         "TuS Berg": "Organisation ändern",
         "Sportzentrum Berg": "Sportkomplex ändern",
-        "Halle Köln": "nur in daten/",
     }
     seite.locator("[data-komplex-aendern]").click()
     expect(page.locator("#ansichten [aria-selected=true]")).to_have_text("Vorschlag")

@@ -29,6 +29,7 @@ from .. import modell
 from ..hilfen import land
 from ..modell.hinweise import abstand_m, finde_hinweise, norm_name
 from .ablage import (
+    OHNE_KREIS,
     OUTSIDE,
     _laender,
     _staetten_ordner,
@@ -695,8 +696,11 @@ _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+")
 
 def fuer_webseite(zeilen: list[tuple[str, str, str, str]], stand: str) -> dict:
     """Liste der Regelverstöße (Datei, Name, Prüfung, Meldung) und die geprüften Regeln für den
-    Reiter Datenabgleich → Regelverstöße. Eine E-Mail-Adresse in einer Meldung wird
-    unkenntlich gemacht (Kontaktdaten kommen nie auf die Seite)."""
+    Reiter Datenabgleich → Regelverstöße. Nur, was auch auf der Seite ist: ohne Einträge
+    außerhalb des Landes (daten/outside/) und ohne Sportstätten in keiner Gemeinde des Landes
+    (ohne-kreis/) – die stehen weiter in daten/erzeugt/regelverstoesse.csv. Eine
+    E-Mail-Adresse in einer Meldung wird unkenntlich gemacht (Kontaktdaten kommen nie auf die
+    Seite)."""
     regeln = [{"name": DATENMODELL, "beschreibung": DATENMODELL_TEXT, "modell": True}]
     regeln += [{"name": n, "beschreibung": b, "modell": m} for n, (b, m) in PRUEFUNGEN.items()]
     return {
@@ -711,5 +715,6 @@ def fuer_webseite(zeilen: list[tuple[str, str, str, str]], stand: str) -> dict:
                 "ziel": ziel_zu(d),
             }
             for d, name, p, m in zeilen
+            if not {OUTSIDE, OHNE_KREIS} & set(Path(d).parts)
         ],
     }
