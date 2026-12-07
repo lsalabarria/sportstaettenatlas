@@ -76,7 +76,7 @@ def test_webseite_verlinkt_app_und_laedt_daten_nach():
     karte = json.loads(seite.split('<script type="importmap">')[1].split("</script>")[0])["imports"]
     assert set(karte) == {f"./app/{m}" for m in web.module()}
     assert all(v.startswith(k + "?v=") for k, v in karte.items())
-    assert 'id="laden"' in seite and 'id="analysewahl"' in seite
+    assert 'id="laden"' in seite and 'id="analysenwahl"' in seite
     assert "<h1>Atlas &lt;RLP&gt;</h1>" in seite
     assert "__" not in seite.split("<body>")[1].replace("__log", "")
 

@@ -435,3 +435,8 @@ svg.sym { width: 1.15em; height: 1.15em; vertical-align: -0.2em; margin-right: 5
 .anlagen-tip svg.sym { color: #6b6b6b; margin-right: 3px; }
 .aenderungen .kopf svg.sym { margin: 0; color: var(--leise); align-self: center; }
 .tip ul.kurz { margin: 0; padding-left: 16px; }
+.panel .stufe { display: flex; gap: 6px; align-items: center; font-size: 12px; }
+.panel .landwert { margin-top: 4px; }
+.tabelle.versorgung tfoot td { font-weight: 600; border-top: 2px solid #ccc; }
+.kennzahl-wahl { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; margin: 8px 0; font-size: 13px; text-align: left; }
+.kennzahl-wahl select { max-width: 260px; }

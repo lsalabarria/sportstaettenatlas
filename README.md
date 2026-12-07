@@ -91,6 +91,7 @@ Alle mit `uv run sportstaettenatlas …`; `--help` zeigt die Optionen.
 | `-v alkis` | ALKIS-Abgleich (siehe unten) |
 | `schulen` | Schulen der Schuldatenbank lesen und ihre Lage bestimmen (`--export DATEI`, `--neu`; siehe [Schulen](#schulen)) |
 | `crawler` | Webseiten für Vereine ohne Webseite suchen (siehe unten) |
+| `einwohner` | Einwohner je Kreis (BKG, VG250-EW) für die Versorgung je Kreis laden (`--neu`; siehe [Versorgung je Kreis](#versorgung-je-kreis)) |
 
 Danach: `git add -A daten webseite && git commit -m "…" && git push` – die Webseite baut
 die GitHub Action (siehe „Auf GitHub einrichten“).
@@ -194,7 +195,7 @@ liefert den Ordner aus, ohne Server und Datenbank. Lokal ansehen: `seite --vorsc
 | **Liste** | alle Sportstätten, Sportanlagen, Sportkomplexe, Stützpunkte bzw. Organisationen (als Eigentümer, Betreiber oder Nutzer), filterbar nach Sportart, Kategorie, Typ, Sportkomplex, Stützpunkt und Text, sortierbar (auch nach Befüllung); ein Klick zeigt alle Angaben, „Karte“ springt zum Punkt |
 | **Übersicht** | Zahlen (auch Olympia-, Bundes- und Landesstützpunkte), filterbar nach Sportart; Diagramme zum Bestand, nur gezählt (Baujahr und letzte Sanierung nach Jahrzehnt, Hallen nach Typ, Spielfelder nach Belag und Flutlicht, Bäder mit Becken und Wasserfläche, Art von Betreiber und Eigentümer je Kategorie, häufigste Organisationen und Sportarten, Sportkomplexe, Stützpunkte nach Sportart), je mit Basis „n von N mit Angabe“; Befüllung der Angaben von Sportstätten, Sportanlagen, Sportkomplexen und Organisationen nach Abschnitten (Felder nur unter den Einträgen, für die sie gedacht sind), Kategorien und Typen, je Kreis |
 | **Datenabgleich** | externe Quellen im Vergleich mit dem Bestand: Schulen (Sportstätte im Umkreis?) und ALKIS, je als Karte oder Liste (Gruppen: bestätigt, Lage prüfen, nicht in ALKIS, nur in ALKIS, Fehler in ALKIS); lädt erst beim Öffnen (alte Links `#ansicht=analysen&analyse=alkis` führen hierher) |
-| **Analysen** | Auswertungen des Bestands; erscheint erst, wenn es eine gibt |
+| **Analysen** | Auswertungen des Bestands: Versorgung je Kreis (Sportstätten und Sportanlagen je 10.000 Einwohner) als Karte und Tabelle; erscheint erst, wenn es eine gibt |
 | **Vorschlag** | Formular für neue Sportstätten, Änderungen (auch Löschen einer Sportstätte mit Grund), Organisationen, Sportkomplexe und Stützpunkte; Prüfschritt, dann weiter zu LimeSurvey |
 
 Oben lässt sich ein Kreis, eine Verbandsgemeinde oder Gemeinde wählen. Reiter, Gebiet und
@@ -387,6 +388,25 @@ ALKIS kennt Lage, Umriss und einen groben Typ, aber keine Betreiber, Beläge ode
 Ein Bad besteht dort oft aus mehreren Gebäudeteilen, und auch private Becken heißen
 „Hallenbad“.
 
+## Versorgung je Kreis
+
+```bash
+uv run sportstaettenatlas einwohner   # Einwohner je Kreis einmal vom BKG laden
+uv run sportstaettenatlas seite       # zählen, auf die Webseite
+```
+
+Sportstätten und Sportanlagen des Bestands je 10.000 Einwohner und Kreis, auch je Gruppe der
+Sportanlagen (Spielfelder, Hallen und Räume, Bäder …) – nur Ist-Werte, keine Richtwerte, und
+so vollständig wie der Bestand. Die Einwohner kommen aus den Verwaltungsgebieten mit
+Einwohnerzahlen (VG250-EW, Stand 31.12.) des BKG über den offenen WFS `wfs_vg250-ew`
+(dl-de/by-2-0, Einwohnerzahlen © Statistische Ämter des Bundes und der Länder) und liegen in
+`results/cache/einwohner_RP.json`; `--neu` lädt sie neu (einmal im Jahr). `seite` zählt bei
+jedem Lauf neu und legt das Ergebnis unter `webseite/analysen/` ab (Ordner `versorgung`); fehlt
+der Zwischenspeicher (z. B. in der GitHub Action), nimmt es die Einwohner aus dem letzten
+Ergebnis dort. Im Reiter „Analysen“: die Kreise in fünf Stufen einer Farbe (je etwa gleich viele
+Kreise), Kennzahl wählbar, Tooltip mit Anzahl und Landeswert; als Tabelle sortierbar mit
+Landeszeile und CSV.
+
 ## Schulen
 
 ```bash
@@ -445,8 +465,9 @@ src/sportstaettenatlas/
                      (Befehl `alkis`)
     alkis/             ALKIS-Abgleich (Aufbau im Kopf von __init__.py)
     schulen/           Schulen: Sportstätte im Umkreis? (Befehl `schulen`)
-  analysen/          Aufsatz: Auswertungen – lesen daten/ nur (Befehl `crawler`)
+  analysen/          Aufsatz: Auswertungen – lesen daten/ nur (Befehle `crawler`, `einwohner`)
     crawler.py         Webseiten für Vereine suchen
+    versorgung.py      Versorgung je Kreis (je 10.000 Einwohner)
   webseite/          Darstellung (Befehl `seite`)
     bauen.py           docs/ schreiben, Ergebnisse von Abgleich und Analysen in webseite/ ablegen
     app/               die Seite: HTML, Stil, Schrift, Vorlagen und JavaScript als

@@ -9,6 +9,7 @@ from pathlib import Path
 
 from ..abgleich.alkis import cli as alkis_cli
 from ..abgleich.schulen import cli as schulen_cli
+from ..analysen import versorgung
 from ..bestand.cli import (
     REGELVERSTOESSE,
     lade_gebiete,
@@ -45,6 +46,15 @@ def cmd_seite(args):
         print(
             f"Hinweis: {WEBSEITE}/analysen/alkis/ gehört jetzt nach {WEBSEITE}/abgleich/alkis/ "
             f"(git mv {WEBSEITE}/analysen/alkis {WEBSEITE}/abgleich/alkis)"
+        )
+    vorher_v = WEBSEITE / "analysen" / versorgung.NAME / "kreise.json"
+    vorher = json.loads(vorher_v.read_text("utf-8")) if vorher_v.exists() else None
+    if v := versorgung.fuer_webseite(bestand, ars_von, land().kuerzel, vorher):
+        speichere_ergebnis(WEBSEITE / "analysen", versorgung.NAME, *v)
+        print(f"Versorgung je Kreis nach {WEBSEITE}/analysen/{versorgung.NAME}/ (ins Git).")
+    else:
+        print(
+            "Hinweis: keine Einwohner – für die Versorgung je Kreis: uv run sportstaettenatlas einwohner"
         )
     abgleich, vermerke = lade_ergebnisse(WEBSEITE / "abgleich")
     analysen, vermerke_analysen = lade_ergebnisse(WEBSEITE / "analysen")

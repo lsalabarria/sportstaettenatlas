@@ -207,6 +207,20 @@ def _schulen():
     return ("Schulen", dateien, {})
 
 
+def _versorgung():
+    """Versorgung je Kreis (synthetisch): der Kreis Berg mit 20 000 Einwohnern."""
+    from sportstaettenatlas.analysen import versorgung
+
+    ew = {
+        "abruf": "2026-01-15",
+        "kreise": {"07137": {"name": "Kreis Berg", "bez": "Landkreis", "ewz": 20000, "kfl": 800.0}},
+    }
+    dateien = {
+        "kreise.json": versorgung.kennzahlen(BESTAND, gb.Zuordnung(GEBIETE["gemeinde"]).ars, ew)
+    }
+    return (versorgung.TITEL, dateien, versorgung.DATEIEN)
+
+
 @pytest.fixture(scope="module")
 def url(tmp_path_factory):
     docs = tmp_path_factory.mktemp("docs")
@@ -220,6 +234,7 @@ def url(tmp_path_factory):
         gebiete=GEBIETE,
         ars_von=gb.Zuordnung(GEBIETE["gemeinde"]).ars,
         abgleich={"alkis": ALKIS, "schulen": _schulen()},
+        analysen={"versorgung": _versorgung()},
     )
     konfig = docs / "konfig.js"
     konfig.write_text(
@@ -377,8 +392,8 @@ def test_ansicht_laedt_ohne_fehler(oeffne, hash_):
 def test_reiter_datenabgleich(oeffne):
     page = oeffne("#ansicht=abgleich")
     reiter = page.locator("#ansichten button").all_inner_texts()
-    # ohne Analysen kein Reiter „Analysen“; Datenabgleich vor dem Vorschlag
-    assert reiter == ["Karte", "Liste", "Übersicht", "Datenabgleich", "Vorschlag"]
+    # Datenabgleich und Analysen vor dem Vorschlag
+    assert reiter == ["Karte", "Liste", "Übersicht", "Datenabgleich", "Analysen", "Vorschlag"]
     expect(page.locator("#ansichten [aria-selected=true]")).to_have_text("Datenabgleich")
     expect(page.locator(".panel.filter h1")).to_have_text("ALKIS-Abgleich")
     # Unterreiter je Quelle; ALKIS zuerst
@@ -518,6 +533,31 @@ def test_schule_ausnahme_melden(oeffne):
         "eintrag": "90002",
         "sportstaette_id": BESTAND[0]["id"],
     }
+
+
+def test_versorgung_je_kreis(oeffne):
+    page = oeffne("#ansicht=analysen")
+    expect(page.locator("#ansichten [aria-selected=true]")).to_have_text("Analysen")
+    panel = page.locator(".panel.filter")
+    expect(panel.locator("h1")).to_have_text("Versorgung je Kreis")
+    n = len(BESTAND)  # alle synthetischen Sportstätten liegen im Kreis Berg
+    expect(panel.locator(".landwert")).to_contain_text(f"{n / 2:.2f}".replace(".", ","))
+    # Kennzahl wählen, Tabelle zeigen
+    panel.locator("[data-kennzahl]").select_option("spielfeld")
+    assert "kennzahl=spielfeld" in page.evaluate("location.hash")
+    panel.locator("[data-tabelle]").click()
+    tabelle = page.locator("#seite-analysen table.versorgung")
+    expect(tabelle).to_be_visible()
+    kopf = tabelle.locator("thead th").all_inner_texts()
+    assert kopf[:3] == ["Kreis", "Einwohner", "Sportstätten"] and kopf[-2] == "Anlagen: Spielfelder"
+    zeile = tabelle.locator("tbody tr").first
+    expect(zeile).to_contain_text("Kreis Berg")
+    expect(zeile).to_contain_text("20.000")
+    expect(tabelle.locator("tfoot")).to_contain_text("Land gesamt")
+    assert "modus=tabelle" in page.evaluate("location.hash")
+    page.click("#seite-analysen [data-versorgung-modus]")
+    expect(page.locator("#seite-analysen")).to_be_hidden()
+    expect(panel.locator("h1")).to_have_text("Versorgung je Kreis")
 
 
 def test_befund_im_popup(oeffne):

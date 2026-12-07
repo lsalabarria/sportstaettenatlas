@@ -3,6 +3,9 @@ results/ schreiben; Ergebnisse für den Reiter „Analysen“ der Webseite über
 webseite/analysen/<name>/ (im Git) und docs/daten/analysen/<name>/.
 
     crawler.py   Webseiten für Vereine ohne Webseite suchen → results/vereinswebseiten.csv
+    versorgung.py  Sportstätten und Sportanlagen je 10 000 Einwohner und Kreis (Befehl
+                 `einwohner`, Ergebnis über `seite`; im Browser: ANALYSEN in
+                 webseite/app/ansichten/analysen.js)
 
 Externe Datenquellen und ihr Abgleich mit dem Bestand (ALKIS) stehen in abgleich/. Ein Aufsatz
 auf den Kern: importiert aus modell und bestand, nie aus pflege, abgleich oder webseite.
