@@ -192,9 +192,9 @@ def test_weitere_pruefungen(tmp_path):
     meldungen = pruefe(bestand, orgs, {"gemeinde": GEMEINDEN}, daten)
     assert {p for _, p, _ in meldungen} <= set(PRUEFUNGEN)
     for datei, _, m in meldungen:
-        nach.setdefault(datei.rsplit("/", 1)[-1], []).append(m)
+        nach.setdefault(datei.rsplit("/", 1)[-1], set()).add(m)
 
-    assert nach[f"{S1}_meta.json"] == [
+    assert nach[f"{S1}_meta.json"] == {
         "betreiber_typ: „Ortsgemeinde“, im Verzeichnis ist „TuS Berg“ aber „Sonstiger Sportverein“",
         "nutzer: „SV Unbekannt“ steht nicht im Verzeichnis der Organisationen",
         "adresse.plz: 10115 ist keine Postleitzahl in Rheinland-Pfalz",
@@ -202,24 +202,24 @@ def test_weitere_pruefungen(tmp_path):
         "sportarten: „Fussball“ – sonst meist „Fußball“ (3×)",
         "lage: Koordinate teilen sich 3 Sportstätten – Ersatzwert?",
         "eigentuemer: „Ortsgemeinde Berg“, die Sportstätte liegt aber in Koblenz, 7,0 km außerhalb",
-    ]
-    assert nach["a1.json"] == [
+    }
+    assert nach["a1.json"] == {
         "sportarten: „Fussball“ – sonst meist „Fußball“ (3×)",
         "lux: angegeben, aber Flutlicht „nein“",
         "flaeche: 9000 m², Länge × Breite ergibt aber 6000 m²",
-    ]
-    assert nach[f"{S2}_meta.json"] == [
+    }
+    assert nach[f"{S2}_meta.json"] == {
         "adresse.hausnummer: angegeben, aber keine Straße",
         "lage: Koordinate teilen sich 3 Sportstätten – Ersatzwert?",
-    ]
-    assert nach[f"{S3}_meta.json"] == ["lage: Koordinate teilen sich 3 Sportstätten – Ersatzwert?"]
-    assert nach["a2.json"] == [
+    }
+    assert nach[f"{S3}_meta.json"] == {"lage: Koordinate teilen sich 3 Sportstätten – Ersatzwert?"}
+    assert nach["a2.json"] == {
         "oeffnungsstunden: angegeben, aber Betriebsstatus „stillgelegt/geschlossen“"
-    ]
+    }
     assert f"{S4}_meta.json" not in nach
-    assert nach["o4.json"] == ["typ: Art der Organisation fehlt"]
-    assert nach["o1.json"] == ["name: fast gleich wie „TuS Berg“ (o2) – doppelt?"]
-    assert nach["o2.json"] == ["name: fast gleich wie „TuS Berg e.V.“ (o1) – doppelt?"]
+    assert nach["o4.json"] == {"typ: Art der Organisation fehlt"}
+    assert nach["o1.json"] == {"name: fast gleich wie „TuS Berg“ (o2) – doppelt?"}
+    assert nach["o2.json"] == {"name: fast gleich wie „TuS Berg e.V.“ (o1) – doppelt?"}
     assert "o3.json" not in nach
     pruefung = {m: p for _, p, m in meldungen}
     assert pruefung["adresse.plz: 10115 ist keine Postleitzahl in Rheinland-Pfalz"] == "PLZ"

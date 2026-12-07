@@ -136,36 +136,40 @@ installiert hat, sieht sie auf GitHub als durchsuchbare Tabelle. Nach jedem Batc
 `pruefen` erneuern und mit committen – der Commit zeigt dann, welche Meldungen weg und welche
 neu sind. Die Spalte `pruefung` nennt eine der Prüfungen unten
 oder „Datenmodell“. Zu den Regeln des Datenmodells (Pflichtfelder, Formate,
-Auswahllisten, mindestens 4 Nachkommastellen bei Koordinaten, `braucht`, `teil_von`) prüft
-`src/sportstaettenatlas/bestand/pruefung.py`:
+Auswahllisten, mindestens 4 Nachkommastellen bei Koordinaten, `braucht`, `teil_von`) kommen
+die Prüfungen unten. Die mit *(Modell)* stehen als Hinweis-Regeln im Datenmodell
+(`hinweise=[…]` am Feld oder an der Klasse, Regelarten in
+`src/sportstaettenatlas/modell/hinweise.py`, Grenzwerte in `PRUEFUNG`) und landen so in
+`schema.json`. Die übrigen brauchen Verwaltungsgebiete, den ganzen Bestand oder die Dateien und
+stehen in `src/sportstaettenatlas/bestand/pruefung.py`:
 
-- **Organisation:** Betreiber, Eigentümer und Nutzer stehen im Verzeichnis der Organisationen.
-- **Art der Organisation:** `betreiber_typ`/`eigentuemer_typ` widerspricht nicht der Art im Verzeichnis.
+- **Organisation:** Betreiber, Eigentümer und Nutzer stehen im Verzeichnis der Organisationen. *(Modell)*
+- **Art der Organisation:** `betreiber_typ`/`eigentuemer_typ` widerspricht nicht der Art im Verzeichnis. *(Modell)*
 - **Eigentum der Kommune:** Eine Kommune als Eigentümer – die Sportstätte liegt in ihrem Gebiet (höchstens 250 m davor).
 - **Ort:** Die Koordinate liegt in der Gemeinde aus `adresse.ort` oder höchstens 250 m davor (VG250 ist vereinfacht).
 - **Lage im Land:** Die Koordinate liegt in einer Gemeinde des Landes.
 - **Kreis-Ordner:** Sportstätte und Sportkomplex liegen im Ordner ihres Kreises (`einordnen` verschiebt).
 - **Gleiche Koordinate:** Höchstens zwei Sportstätten auf genau derselben Koordinate (sonst wohl ein Ersatzwert; im selben Sportkomplex wohl dessen Lage).
 - **Doppelung:** Keine zwei Sportstätten mit ähnlichem Namen näher als 60 m (Regel wie im Formular); im selben Sportkomplex nur bei gleichem Namen.
-- **PLZ:** Die Postleitzahl beginnt wie eine im Land.
-- **Straße und Hausnummer:** Keine Hausnummer in der Straße, keine Hausnummer ohne Straße.
-- **Sanierung:** Die letzte Sanierung liegt nicht vor dem Baujahr.
-- **Baujahr:** Keine Sportanlage ist älter als ihre Sportstätte (gleiches Jahr ist in Ordnung, fehlende Jahre zählen nicht).
-- **Anlagentyp:** Kein Feld ist befüllt, das nicht zum Typ der Sportanlage passt (`MERKMALE`).
-- **Sportarten:** Die Sportarten einer Anlage stehen auch bei ihrer Sportstätte.
+- **PLZ:** Die Postleitzahl beginnt wie eine im Land (Sportstätten und Sportkomplexe). *(Modell)*
+- **Straße und Hausnummer:** Keine Hausnummer in der Straße, keine Hausnummer ohne Straße. *(Modell)*
+- **Sanierung:** Die letzte Sanierung liegt nicht vor dem Baujahr. *(Modell)*
+- **Baujahr:** Keine Sportanlage ist älter als ihre Sportstätte (gleiches Jahr ist in Ordnung, fehlende Jahre zählen nicht). *(Modell)*
+- **Anlagentyp:** Kein Feld ist befüllt, das nicht zum Typ der Sportanlage passt (`MERKMALE`). *(Modell)*
+- **Sportarten:** Die Sportarten einer Anlage stehen auch bei ihrer Sportstätte. *(Modell)*
 - **Schreibweise der Sportarten:** Keine Varianten wie „Fussball“ neben „Fußball“.
-- **Licht:** Kein Lux-Wert oder Leuchtmittel, wenn Flutlicht „nein“ ist.
-- **Fläche:** Weicht höchstens 25 % von Länge × Breite ab.
-- **Betriebsstatus:** Keine Öffnungsstunden, wenn die Anlage stillgelegt ist.
-- **Organisation ohne Art:** Jede Organisation im Verzeichnis hat eine Art.
+- **Licht:** Kein Lux-Wert oder Leuchtmittel, wenn Flutlicht „nein“ ist. *(Modell)*
+- **Fläche:** Weicht höchstens 25 % von Länge × Breite ab. *(Modell)*
+- **Betriebsstatus:** Keine Öffnungsstunden, wenn die Anlage stillgelegt ist. *(Modell)*
+- **Organisation ohne Art:** Jede Organisation im Verzeichnis hat eine Art. *(Modell)*
 - **Fast gleiche Organisationen:** Keine zwei Einträge mit fast gleichem Namen (ohne Rechtsform wie „e.V.“); zwei Vereine mit LSB-Nummer gelten als verschieden.
 - **Sportkomplex:** Der Sportkomplex in `sportkomplex` gibt es.
-- **Kleiner Sportkomplex:** Zu jedem Sportkomplex gehören mindestens zwei Sportstätten.
-- **Ausdehnung des Sportkomplexes:** Seine Sportstätten liegen höchstens 1 km auseinander.
-- **Stützpunkt abgelaufen:** `gueltig_bis` eines Stützpunkts liegt nicht in der Vergangenheit.
+- **Kleiner Sportkomplex:** Zu jedem Sportkomplex gehören mindestens zwei Sportstätten. *(Modell)*
+- **Ausdehnung des Sportkomplexes:** Seine Sportstätten liegen höchstens 1 km auseinander. *(Modell)*
+- **Stützpunkt abgelaufen:** `gueltig_bis` eines Stützpunkts liegt nicht in der Vergangenheit. *(Modell)*
 - **Stützpunkt-Verweis:** Die Sportstätten und Sportkomplexe eines Stützpunkts gibt es.
-- **Stützpunkt doppelt:** Eine Sportstätte steht nicht zusätzlich einzeln drin, wenn ihr Sportkomplex schon dazugehört.
-- **Träger des Stützpunkts:** Der Träger steht im Verzeichnis der Organisationen.
+- **Stützpunkt doppelt:** Eine Sportstätte steht nicht zusätzlich einzeln drin, wenn ihr Sportkomplex schon dazugehört. *(Modell)*
+- **Träger des Stützpunkts:** Der Träger steht im Verzeichnis der Organisationen. *(Modell)*
 
 Sportstätten und Sportkomplexe unter `daten/outside/<Land>/` liegen außerhalb des Landes.
 Für sie entfallen Ort, Lage im Land, PLZ, Kreis-Ordner und Eigentum der

@@ -18,6 +18,8 @@ Regeln zwischen Feldern (prüft Basis, das Formular ebenso):
   braucht     dieses Feld braucht das genannte (Baukosten → Währung)
   teil_von    Werte müssen auch im genannten Feld stehen (Wettkampfeignung → Sportarten)
   nachkommastellen  Zahl braucht mindestens so viele (Koordinaten: 4, etwa 10 m)
+Hinweise (machen den Datensatz nicht ungültig; regelverstoesse.csv und das Formular melden sie):
+  hinweise    Liste von Regeln aus hinweise.py, am Feld oder an der Klasse (model_config)
 """
 
 from __future__ import annotations
@@ -28,6 +30,8 @@ from typing import Annotated, Any, Literal, cast, get_args
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 from pydantic.fields import FieldInfo
+
+from . import hinweise as h
 
 # --- Auswahllisten ----------------------------------------------------------------------
 
@@ -249,7 +253,26 @@ PRUEFUNG: dict[str, Any] = {
     "komplex_nah_m": 3000,  # Formular: Sportkomplexe in diesem Umkreis zur Auswahl
     # Rechtsform, zählt beim Vergleich von Organisationen nicht (auf den Namen nach norm_name)
     "rechtsform": r"\b(e ?v|g?gmbh|mbh|ag|kg|ug|gbr)\b",
+    # Hinweis-Regeln (hinweise.py): Grenzwerte des Atlas; die Postleitzahlen des Landes ergänzt
+    # bestand/pruefung.profil
+    "flaeche_abweichung": 0.25,  # Fläche gegenüber Länge × Breite höchstens 25 % daneben
+    "komplex_ab": 2,  # so viele Sportstätten braucht ein Sportkomplex mindestens
+    "komplex_ausdehnung_m": 1000,  # Sportstätten eines Komplexes höchstens so weit auseinander
 }
+# Arten von Kommunen, die zu „Stadt/Gemeinde“ (Ebene unbekannt) passen
+GEMEINDE_EBENEN = (
+    "Kreisfreie Stadt",
+    "Ortsgemeinde",
+    "Stadt/Gemeinde",
+    "Verbandsangehörige Stadt",
+    "Verbandsfreie Gemeinde",
+    "Verbandsgemeinde",
+)
+# eine Zahl am Ende der Straße, die keine Hausnummer ist („Bundesstraße 412“, „K 85“)
+STRASSENNUMMER = (
+    r"(bundes|landes|kreis|staats)stra(ss|ß)e\s*\d+$|\b[blk]\s*\d+$|geb(ä|ae)ude\s*\d+$"
+)
+GESCHLOSSEN = ("stillgelegt/geschlossen",)  # Betriebsstatus ohne Öffnungszeiten
 # Meldungen der Regeln zwischen Feldern (zwischen_feldern; im Formular webseite/app/daten/schema.js). {feld}
 # ist in Python der Name des Feldes (die Regelverstöße zählen danach), im Formular sein Titel.
 MELDUNGEN = {
@@ -359,11 +382,25 @@ def zwischen_feldern(modell: type[BaseModel], werte: dict) -> list[tuple[str, st
 
 
 class Adresse(Basis):
-    strasse: str | None = _field("Straße", max_length=150)
+    strasse: str | None = _field(
+        "Straße",
+        max_length=150,
+        hinweise=[
+            h.verdacht(
+                r"\s\d+\s*[a-z]?$",
+                STRASSENNUMMER,
+                "Straße und Hausnummer",
+                "{feld}: „{wert}“ – steht die Hausnummer in der Straße?",
+            )
+        ],
+    )
     hausnummer: str | None = _field(
         "Hausnummer",
         "z. B. 12, 12a oder 2-4",
         max_length=12,
+        hinweise=[
+            h.nur_mit("strasse", "Straße und Hausnummer", "{feld}: angegeben, aber keine Straße")
+        ],
         pattern=r"^\d+\s?[a-zA-Z]?(\s?[-/]\s?\d+\s?[a-zA-Z]?)?$",
     )
     adresszusatz: str | None = _field(
@@ -372,7 +409,12 @@ class Adresse(Basis):
         max_length=150,
         uebersicht=False,
     )
-    plz: str | None = _field("PLZ", "fünf Ziffern", pattern=r"^\d{5}$")
+    plz: str | None = _field(
+        "PLZ",
+        "fünf Ziffern",
+        pattern=r"^\d{5}$",
+        hinweise=[h.beginnt_mit("plz", "PLZ", "{feld}: {wert} ist keine Postleitzahl in {land}")],
+    )
     ort: str | None = _field("Ort", max_length=100, widget="ort")
 
 
@@ -608,6 +650,14 @@ class Sportanlage(Basis):
     model_config = ConfigDict(
         json_schema_extra={
             "gruppen": list(ANLAGE_GRUPPEN),
+            "hinweise": [
+                h.passt_zum_typ(
+                    "typ",
+                    sorted({t for typen, _ in MERKMALE for t in typen}),
+                    "Anlagentyp",
+                    "{feld}: ist befüllt, gehört aber nicht zum Typ „{typ}“",
+                )
+            ],
             "examples": [
                 {
                     "id": "17abb3c4-7493-5549-a6ca-f432ef00fba3",
@@ -650,12 +700,40 @@ class Sportanlage(Basis):
         max_length=100,
     )
     betriebsstatus: Betriebsstatus | None = _general("Betriebsstatus")
-    baujahr: int | None = _general("Baujahr", ge=1800, le=2100, widget="jahr")
+    baujahr: int | None = _general(
+        "Baujahr",
+        ge=1800,
+        le=2100,
+        widget="jahr",
+        hinweise=[
+            h.nicht_vor(
+                "../baujahr",
+                "Baujahr",
+                "{feld}: {wert} liegt vor dem Baujahr der Sportstätte ({bezug})",
+            )
+        ],
+    )
     letzte_sanierung: int | None = _general(
-        "Letzte Sanierung", "Jahr", ge=1800, le=2100, widget="jahr"
+        "Letzte Sanierung",
+        "Jahr",
+        ge=1800,
+        le=2100,
+        widget="jahr",
+        hinweise=[
+            h.nicht_vor("baujahr", "Sanierung", "{feld}: {wert} liegt vor dem Baujahr {bezug}")
+        ],
     )
     # Sportarten
-    sportarten: list[str] = _general("Sportarten", gruppe="Sportarten", default_factory=list)
+    sportarten: list[str] = _general(
+        "Sportarten",
+        gruppe="Sportarten",
+        default_factory=list,
+        hinweise=[
+            h.enthalten_in(
+                "../sportarten", "Sportarten", "{feld}: {fehlt} fehlt bei der Sportstätte"
+            )
+        ],
+    )
     wettkampf: list[str] = _general(
         "Wettkampfeignung",
         "Sportarten, für die die Anlage wettkampfgeeignet ist (müssen unter Sportarten stehen)",
@@ -671,6 +749,14 @@ class Sportanlage(Basis):
         "Fläche",
         "nutzbare Sportfläche, wenn nicht Länge × Breite (z. B. Reitplatz)",
         einheit="m²",
+        hinweise=[
+            h.etwa_produkt(
+                ["laenge", "breite"],
+                "flaeche_abweichung",
+                "Fläche",
+                "{feld}: {wert} m², Länge × Breite ergibt aber {soll} m²",
+            )
+        ],
     )
     bahnlaenge: float | None = _numeric("Bahnlänge", einheit="m")
     bahnen: int | None = _numeric("Bahnen", "Zahl der Lauf-, Schwimm-, Kegel- oder Schießbahnen")
@@ -756,8 +842,25 @@ class Sportanlage(Basis):
     )
     # Licht
     flutlicht: JaNein | None = _yesno("Flutlicht", gruppe="Licht")
-    leuchtmittel: Leuchtmittel | None = _general("Leuchtmittel", gruppe="Licht")
-    lux: Luxwert | None = _general("Beleuchtungsstärke", gruppe="Licht", einheit="lx")
+    leuchtmittel: Leuchtmittel | None = _general(
+        "Leuchtmittel",
+        gruppe="Licht",
+        hinweise=[
+            h.leer_wenn(
+                "flutlicht", ["nein"], "Licht", "{feld}: angegeben, aber Flutlicht „{bezug}“"
+            )
+        ],
+    )
+    lux: Luxwert | None = _general(
+        "Beleuchtungsstärke",
+        gruppe="Licht",
+        einheit="lx",
+        hinweise=[
+            h.leer_wenn(
+                "flutlicht", ["nein"], "Licht", "{feld}: angegeben, aber Flutlicht „{bezug}“"
+            )
+        ],
+    )
     # Nutzung
     oeffnungsstunden: int | None = _numeric(
         "Öffnungsstunden",
@@ -765,6 +868,14 @@ class Sportanlage(Basis):
         gruppe="Nutzung",
         le=8784,
         einheit="h",
+        hinweise=[
+            h.leer_wenn(
+                ["betriebsstatus", "../betriebsstatus"],
+                list(GESCHLOSSEN),
+                "Betriebsstatus",
+                "{feld}: angegeben, aber Betriebsstatus „{bezug}“",
+            )
+        ],
     )
     oeffnungsstunden_schule: int | None = _numeric(
         "davon Schulsport",
@@ -772,6 +883,14 @@ class Sportanlage(Basis):
         gruppe="Nutzung",
         le=8784,
         einheit="h",
+        hinweise=[
+            h.leer_wenn(
+                ["betriebsstatus", "../betriebsstatus"],
+                list(GESCHLOSSEN),
+                "Betriebsstatus",
+                "{feld}: angegeben, aber Betriebsstatus „{bezug}“",
+            )
+        ],
     )
     oeffnungsstunden_verein: int | None = _numeric(
         "davon Vereine",
@@ -779,6 +898,14 @@ class Sportanlage(Basis):
         gruppe="Nutzung",
         le=8784,
         einheit="h",
+        hinweise=[
+            h.leer_wenn(
+                ["betriebsstatus", "../betriebsstatus"],
+                list(GESCHLOSSEN),
+                "Betriebsstatus",
+                "{feld}: angegeben, aber Betriebsstatus „{bezug}“",
+            )
+        ],
     )
     altersempfehlung: str | None = _general(
         "Altersempfehlung",
@@ -903,6 +1030,18 @@ class Sportstaette(Basis):
         max_length=200,
         gruppe="Organisationen",
         widget="organisation",
+        hinweise=[
+            h.im_verzeichnis(
+                "Organisation", "{feld}: „{wert}“ steht nicht im Verzeichnis der Organisationen"
+            ),
+            h.art_wie_verzeichnis(
+                "eigentuemer_typ",
+                "Stadt/Gemeinde",
+                list(GEMEINDE_EBENEN),
+                "Art der Organisation",
+                "{artfeld}: „{art}“, im Verzeichnis ist „{name}“ aber „{art_verzeichnis}“",
+            ),
+        ],
     )
     eigentuemer_typ: Organisationstyp | None = _field(
         "Art des Eigentümers",
@@ -915,6 +1054,18 @@ class Sportstaette(Basis):
         max_length=200,
         gruppe="Organisationen",
         widget="organisation",
+        hinweise=[
+            h.im_verzeichnis(
+                "Organisation", "{feld}: „{wert}“ steht nicht im Verzeichnis der Organisationen"
+            ),
+            h.art_wie_verzeichnis(
+                "betreiber_typ",
+                "Stadt/Gemeinde",
+                list(GEMEINDE_EBENEN),
+                "Art der Organisation",
+                "{artfeld}: „{art}“, im Verzeichnis ist „{name}“ aber „{art_verzeichnis}“",
+            ),
+        ],
     )
     betreiber_typ: Organisationstyp | None = _field(
         "Art des Betreibers",
@@ -935,6 +1086,11 @@ class Sportstaette(Basis):
         default_factory=list,
         gruppe="Organisationen",
         widget="organisationen",
+        hinweise=[
+            h.im_verzeichnis(
+                "Organisation", "{feld}: „{wert}“ steht nicht im Verzeichnis der Organisationen"
+            )
+        ],
     )
     sportarten: list[str] = _field(
         "Sportarten", default_factory=list, gruppe="Sportarten", widget="chips"
@@ -949,7 +1105,15 @@ class Sportstaette(Basis):
         widget="jahr",
     )
     letzte_sanierung: int | None = _field(
-        "Letzte Sanierung", "Jahr", ge=1800, le=2100, gruppe="Gebäude und Energie", widget="jahr"
+        "Letzte Sanierung",
+        "Jahr",
+        ge=1800,
+        le=2100,
+        gruppe="Gebäude und Energie",
+        widget="jahr",
+        hinweise=[
+            h.nicht_vor("baujahr", "Sanierung", "{feld}: {wert} liegt vor dem Baujahr {bezug}")
+        ],
     )
     fassadenmaterial: Fassade | None = _field("Fassadenmaterial", gruppe="Gebäude und Energie")
     funktionsraeume: dict[Funktionsraum, Anzahl] = _field(
@@ -991,6 +1155,20 @@ class Sportkomplex(Basis):
 
     model_config = ConfigDict(
         json_schema_extra={
+            "hinweise": [
+                h.mindestens_mitglieder(
+                    "komplex_ab",
+                    "Sportstätte",
+                    "Sportstätten",
+                    "Kleiner Sportkomplex",
+                    "name: „{name}“ hat {n} – ein Sportkomplex braucht mindestens {mindestens}",
+                ),
+                h.hoechstens_ausdehnung(
+                    "komplex_ausdehnung_m",
+                    "Ausdehnung des Sportkomplexes",
+                    "lage: Sportstätten von „{name}“ liegen bis zu {weit} m auseinander",
+                ),
+            ],
             "examples": [
                 {
                     "id": "b1f3e6a2-4c8d-4e1f-9a7b-2d5c0e8f1a36",
@@ -998,7 +1176,7 @@ class Sportkomplex(Basis):
                     "adresse": {"strasse": "Am Weg", "plz": "56068", "ort": "Koblenz"},
                     "lage": {"lon": 7.5941, "lat": 50.3515},
                 }
-            ]
+            ],
         }
     )
 
@@ -1057,12 +1235,24 @@ class Stuetzpunkt(Basis):
         "Name einer Organisation (Verzeichnis daten/organisationen/)",
         max_length=200,
         widget="organisation",
+        hinweise=[
+            h.im_verzeichnis(
+                "Träger des Stützpunkts",
+                "{feld}: „{wert}“ steht nicht im Verzeichnis der Organisationen",
+            )
+        ],
     )
     anerkannt_von: str | None = _field(
         "Anerkannt von", "z. B. BMI und DOSB, MdI und LSB", max_length=200
     )
     gueltig_ab: date | None = _field("Gültig ab")
-    gueltig_bis: date | None = _field("Gültig bis", "Ende der Anerkennung")
+    gueltig_bis: date | None = _field(
+        "Gültig bis",
+        "Ende der Anerkennung",
+        hinweise=[
+            h.nicht_vor_heute("Stützpunkt abgelaufen", "{feld}: Anerkennung endete am {wert}")
+        ],
+    )
     quelle: str | None = _field(
         "Quelle",
         "Veröffentlichung der Anerkennung, vollständige Adresse mit https://",
@@ -1070,7 +1260,17 @@ class Stuetzpunkt(Basis):
         widget="url",
     )
     sportstaetten: list[str] = _field(
-        "Sportstätten", "IDs der Sportstätten", default_factory=list, formular=False
+        "Sportstätten",
+        "IDs der Sportstätten",
+        default_factory=list,
+        formular=False,
+        hinweise=[
+            h.nicht_doppelt_ueber(
+                "sportkomplexe",
+                "Stützpunkt doppelt",
+                "{feld}: {wert} gehört schon über den Sportkomplex „{komplex}“ dazu",
+            )
+        ],
     )
     sportkomplexe: list[str] = _field(
         "Sportkomplexe",
@@ -1114,7 +1314,9 @@ class Organisation(Basis):
         max_length=200,
     )
     typ: Organisationstyp | None = _field(
-        "Art", "bestimmt auch den Ordner in daten/organisationen/"
+        "Art",
+        "bestimmt auch den Ordner in daten/organisationen/",
+        hinweise=[h.angeben("Organisation ohne Art", "{feld}: Art der Organisation fehlt")],
     )
     ars: str | None = _field(
         "Regionalschlüssel",

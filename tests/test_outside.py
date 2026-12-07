@@ -3,8 +3,9 @@ synthetische Daten."""
 
 import json
 
+from sportstaettenatlas import modell
 from sportstaettenatlas.bestand import einordnen, lies_bestand, lies_sportkomplexe
-from sportstaettenatlas.bestand.pruefung import baujahr, pruefe
+from sportstaettenatlas.bestand.pruefung import pruefe
 from sportstaettenatlas.webseite.bauen import ohne_outside
 
 DRIN = "11111111-1111-4111-8111-111111111111"
@@ -111,7 +112,13 @@ def test_baujahr():
             {"id": "a4"},  # ohne Jahr
         ],
     }
-    assert list(baujahr(st)) == [
-        ("a1", "baujahr: 1985 liegt vor dem Baujahr der Sportstätte (1990)")
-    ]
-    assert list(baujahr({"anlagen": [{"id": "a1", "baujahr": 1985}]})) == []
+    def baujahr(st):
+        return [
+            (a["id"], m)
+            for a in st["anlagen"]
+            for p, m in modell.finde_hinweise(modell.Sportanlage, a, {"oben": st})
+            if p == "Baujahr"
+        ]
+
+    assert baujahr(st) == [("a1", "baujahr: 1985 liegt vor dem Baujahr der Sportstätte (1990)")]
+    assert baujahr({"anlagen": [{"id": "a1", "baujahr": 1985}]}) == []

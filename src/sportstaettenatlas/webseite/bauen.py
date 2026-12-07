@@ -411,9 +411,13 @@ def schreibe_webseite(
             )
         )
     # Datenmodell: Felder, Regeln und Beschriftungen für Formular, Popup und Übersicht; dazu
-    # das Land (Name für die Gebietsauswahl und Meldungen)
+    # das Land (Name für die Gebietsauswahl und Meldungen, Postleitzahlen für den Hinweis „PLZ“)
     schema = modell.schema()
-    schema["atlas"]["land"] = {"kuerzel": land().kuerzel, "name": land().name}
+    schema["atlas"]["land"] = {
+        "kuerzel": land().kuerzel,
+        "name": land().name,
+        "plz": list(land().plz),
+    }
     schreiben.append(("schema.json", "Datenmodell (JSON Schema)", schema))
     if gebiete:
         schreiben.append(

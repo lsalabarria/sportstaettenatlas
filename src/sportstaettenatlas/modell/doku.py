@@ -117,6 +117,8 @@ def _regeln_text(p: dict) -> str:
             out.append(text.format(p[k]))
     if p.get("fuer"):
         out.append("nur für bestimmte Typen ([Felder je Anlagentyp](#felder-je-anlagentyp))")
+    for r in p.get("hinweise") or []:
+        out.append(f"Hinweis „{r['pruefung']}“")
     return "; ".join(out)
 
 

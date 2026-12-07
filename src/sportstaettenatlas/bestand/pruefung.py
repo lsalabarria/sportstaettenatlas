@@ -1,10 +1,13 @@
 """Prüfungen über das Datenmodell hinaus – Auffälligkeiten für daten/regelverstoesse.csv.
 
 Das Datenmodell (modell/) prüft jeden Datensatz für sich: Pflichtfelder, Formate,
-Auswahllisten, Nachkommastellen, `braucht` und `teil_von`. Hier stehen Prüfungen, die mehr
-brauchen – das Verzeichnis der Organisationen, die Verwaltungsgebiete, andere Sportstätten oder
-die Felder je Anlagentyp. Alle laufen offline über den ganzen Bestand (wenige Sekunden) und
-melden nur; sie ändern nichts an den Daten. Die Liste der Prüfungen steht in README.md
+Auswahllisten, Nachkommastellen, `braucht` und `teil_von`. Seine Hinweis-Regeln
+(modell/hinweise.py: Sanierung, Licht, PLZ, Organisation im Verzeichnis, Größe eines
+Sportkomplexes …) wertet `pruefe` hier für jedes Objekt aus – mit dem Verzeichnis der
+Organisationen, der übergeordneten Sportstätte und den Mitgliedern eines Sportkomplexes. Hier
+selbst stehen nur Prüfungen, die mehr brauchen: die Verwaltungsgebiete, andere Sportstätten
+(Doppelungen, gleiche Koordinate, Schreibweisen) und Verweise auf Dateien. Alle laufen offline
+über den ganzen Bestand (wenige Sekunden) und melden nur; sie ändern nichts an den Daten. Die Liste der Prüfungen steht in README.md
 („Prüfungen“).
 
 Ergebnis: Liste (Datei, Meldung); die Meldung beginnt wie die des Modells mit dem Feld.
@@ -24,6 +27,7 @@ from pathlib import Path
 
 from .. import modell
 from ..hilfen import land
+from ..modell.hinweise import abstand_m, finde_hinweise, norm_name
 from .ablage import (
     OUTSIDE,
     _laender,
@@ -44,38 +48,11 @@ from .gebiete import EBENEN, Zuordnung, _ringe, schluessel
 NAH_M = modell.PRUEFUNG["nah_m"]  # Doppelung: höchstens so weit auseinander …
 ORT_TOLERANZ_M = 250  # Ort: VG250 ist generalisiert (1:250 000) – Grenzen weichen so weit ab
 AEHNLICH = modell.PRUEFUNG["aehnlich"]  # … und mindestens so ähnliche Namen (auch im Formular)
-ROLLEN = ("betreiber", "eigentuemer")
 GLEICHE_LAGE_AB = 3  # so viele Sportstätten auf exakt einer Koordinate: wohl ein Ersatzwert
-FLAECHE_ABWEICHUNG = 0.25  # Fläche gegenüber Länge × Breite: höchstens 25 % mehr oder weniger
-GESCHLOSSEN = ("stillgelegt/geschlossen",)
-KOMPLEX_AB = 2  # so viele Sportstätten braucht ein Sportkomplex mindestens
-KOMPLEX_AUSDEHNUNG_M = 1000  # Sportstätten eines Komplexes höchstens so weit auseinander  # Betriebsstatus ohne Öffnungszeiten
-# eine Zahl am Ende der Straße, die keine Hausnummer ist („Bundesstraße 412“, „K 85“)
-STRASSENNUMMER = re.compile(
-    r"(bundes|landes|kreis|staats)stra(ss|ß)e\s*\d+$|\b[blk]\s*\d+$|geb(ä|ae)ude\s*\d+$",
-    re.IGNORECASE,
-)
-# Arten, die mit „Stadt/Gemeinde“ (Ebene unbekannt) zusammenpassen
-GEMEINDE_EBENEN = {
-    "Stadt/Gemeinde",
-    "Kreisfreie Stadt",
-    "Verbandsgemeinde",
-    "Verbandsfreie Gemeinde",
-    "Verbandsangehörige Stadt",
-    "Ortsgemeinde",
-}
 RECHTSFORM = re.compile(modell.PRUEFUNG["rechtsform"])  # nach norm_name; zählt nicht
 
 
 # --- Hilfen ---------------------------------------------------------------------------------
-
-
-def norm_name(s) -> str:
-    """Wie normName in webseite/app/lib/vergleich.js: klein, Umlaute ausgeschrieben, nur a-z, 0-9, Leerzeichen."""
-    t = str(s or "").lower()
-    for a, b in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss")):
-        t = t.replace(a, b)
-    return " ".join(re.sub(r"[^a-z0-9]+", " ", t).split())
 
 
 def aehnlich(a, b) -> float:
@@ -90,15 +67,6 @@ def aehnlich(a, b) -> float:
     x, y = paare(a), paare(b)
     n = sum(x.values()) + sum(y.values())
     return 2 * sum((x & y).values()) / n if n else 0.0
-
-
-def abstand_m(lat1, lon1, lat2, lon2) -> float:
-    r = math.pi / 180
-    h = (
-        math.sin((lat2 - lat1) * r / 2) ** 2
-        + math.cos(lat1 * r) * math.cos(lat2 * r) * math.sin((lon2 - lon1) * r / 2) ** 2
-    )
-    return 12_742_000 * math.asin(math.sqrt(h))
 
 
 def _ort_kern(t: str) -> str:
@@ -131,33 +99,6 @@ def _liste(v) -> list:
 
 
 # --- die Prüfungen --------------------------------------------------------------------------
-
-
-def organisationen_der_staette(st: dict, verzeichnis: dict) -> Iterable[str]:
-    """Betreiber, Eigentümer und Nutzer stehen im Verzeichnis; ihre Art an der Sportstätte
-    widerspricht der im Verzeichnis nicht."""
-    for rolle in (*ROLLEN, "nutzer"):
-        for name in _liste(st.get(rolle)):
-            if not isinstance(name, str) or not name.strip():
-                continue
-            o = verzeichnis.get(org_schluessel(name))
-            if o is None:
-                yield f"{rolle}: „{name}“ steht nicht im Verzeichnis der Organisationen"
-                continue
-            typ, im_verzeichnis = st.get(f"{rolle}_typ"), o.get("typ")
-            if (
-                typ
-                and im_verzeichnis
-                and typ != im_verzeichnis
-                and not (
-                    "Stadt/Gemeinde" in (typ, im_verzeichnis)
-                    and {typ, im_verzeichnis} <= GEMEINDE_EBENEN
-                )
-            ):
-                yield (
-                    f"{rolle}_typ: „{typ}“, im Verzeichnis ist „{o['name']}“ aber "
-                    f"„{im_verzeichnis}“"
-                )
 
 
 def abstand_zum_rand_m(lon: float, lat: float, geom: dict) -> float:
@@ -227,53 +168,6 @@ def ort_und_land(st: dict, gemeinden: Gebiete) -> Iterable[str]:
         )
 
 
-def sanierung(d: dict) -> Iterable[str]:
-    bau, san = d.get("baujahr"), d.get("letzte_sanierung")
-    if isinstance(bau, int) and isinstance(san, int) and san < bau:
-        yield f"letzte_sanierung: {san} liegt vor dem Baujahr {bau}"
-
-
-def baujahr(st: dict) -> Iterable[tuple[str, str]]:
-    """(Anlagen-ID, Meldung) für jede Anlage, die vor ihrer Sportstätte gebaut sein soll;
-    ein gleiches Jahr ist in Ordnung, fehlende Jahre werden übersprungen."""
-    bau = st.get("baujahr")
-    if not isinstance(bau, int):
-        return
-    for a in st.get("anlagen") or []:
-        if isinstance(j := a.get("baujahr"), int) and j < bau:
-            yield a.get("id"), f"baujahr: {j} liegt vor dem Baujahr der Sportstätte ({bau})"
-
-
-def felder_zum_typ(a: dict, bekannte_typen: set[str]) -> Iterable[str]:
-    typ = a.get("typ")
-    if typ not in bekannte_typen:  # unbekannter Typ: alle Felder erlaubt (wie im Formular)
-        return
-    for feld, wert in a.items():
-        if wert in (None, "", [], {}) or feld not in modell.Sportanlage.model_fields:
-            continue
-        fuer = modell.fuer_von(feld)
-        if fuer and typ not in fuer:
-            yield f"{feld}: ist befüllt, gehört aber nicht zum Typ „{typ}“"
-
-
-def sportarten_der_anlage(a: dict, st: dict) -> Iterable[str]:
-    bei_staette = {norm_name(s) for s in _liste(st.get("sportarten"))}
-    fehlen = [s for s in _liste(a.get("sportarten")) if norm_name(s) not in bei_staette]
-    if fehlen:
-        yield f"sportarten: {', '.join(fehlen)} fehlt bei der Sportstätte"
-
-
-def adresse(st: dict) -> Iterable[str]:
-    a = st.get("adresse") or {}
-    plz, strasse = str(a.get("plz") or ""), str(a.get("strasse") or "").strip()
-    if plz and not plz.startswith(land().plz):
-        yield f"adresse.plz: {plz} ist keine Postleitzahl in {land().name}"
-    if a.get("hausnummer") and not strasse:
-        yield "adresse.hausnummer: angegeben, aber keine Straße"
-    if re.search(r"\s\d+\s*[a-z]?$", strasse, re.IGNORECASE) and not STRASSENNUMMER.search(strasse):
-        yield f"adresse.strasse: „{strasse}“ – steht die Hausnummer in der Straße?"
-
-
 def eigentum_der_kommune(st: dict, verzeichnis: dict, gebiete: Gebiete) -> Iterable[str]:
     """Eine Kommune als Eigentümer: die Sportstätte liegt in ihrem Gebiet (Verbandsgemeinde und
     Landkreis: im ganzen Gebiet) oder höchstens ORT_TOLERANZ_M davor."""
@@ -294,34 +188,6 @@ def eigentum_der_kommune(st: dict, verzeichnis: dict, gebiete: Gebiete) -> Itera
         wo = gebiete.name.get(ars, ars)
         weit = f", {_entfernung(d)} außerhalb" if d is not None else ""
         yield f"eigentuemer: „{o['name']}“, die Sportstätte liegt aber in {wo}{weit}"
-
-
-def licht(a: dict) -> Iterable[str]:
-    if a.get("flutlicht") == "nein":
-        for feld in ("lux", "leuchtmittel"):
-            if a.get(feld) not in (None, ""):
-                yield f"{feld}: angegeben, aber Flutlicht „nein“"
-
-
-def flaeche(a: dict) -> Iterable[str]:
-    l, b, f = a.get("laenge"), a.get("breite"), a.get("flaeche")
-    if (
-        isinstance(l, int | float)
-        and isinstance(b, int | float)
-        and isinstance(f, int | float)
-        and min(l, b, f) > 0
-    ):
-        soll = l * b
-        if abs(f - soll) > FLAECHE_ABWEICHUNG * soll:
-            yield f"flaeche: {f:g} m², Länge × Breite ergibt aber {soll:g} m²"
-
-
-def geschlossen_mit_oeffnungszeiten(a: dict, st: dict) -> Iterable[str]:
-    status = a.get("betriebsstatus") or st.get("betriebsstatus")
-    if status in GESCHLOSSEN:
-        for feld in ("oeffnungsstunden", "oeffnungsstunden_schule", "oeffnungsstunden_verein"):
-            if a.get(feld):
-                yield f"{feld}: angegeben, aber Betriebsstatus „{status}“"
 
 
 def gleiche_lage(bestand: list[dict]) -> dict[str, int]:
@@ -439,9 +305,22 @@ def doppelungen(bestand: list[dict]) -> Iterable[tuple[dict, dict, float]]:
                             yield a, b, d
 
 
-def sportkomplexe(bestand: list[dict], komplexe: list[dict]) -> Iterable[tuple[str, str, str]]:
+def profil() -> dict:
+    """Grenzwerte der Hinweis-Regeln (modell.PRUEFUNG) mit den Angaben des Landes
+    (Postleitzahlen, Name); im Formular dasselbe aus schema.json (atlas.pruefung, atlas.land)."""
+    return {**modell.PRUEFUNG, "plz": list(land().plz), "land": land().name}
+
+
+def _finde(verzeichnis: dict):
+    return lambda name: verzeichnis.get(org_schluessel(name))
+
+
+def sportkomplexe(
+    bestand: list[dict], komplexe: list[dict], kontext: dict | None = None
+) -> Iterable[tuple[str, str, str]]:
     """(id einer Sportstätte oder eines Komplexes, Prüfung, Meldung): Verweis auf einen
-    Komplex, den es nicht gibt; Komplex mit zu wenigen Sportstätten; zu weit verstreut."""
+    Komplex, den es nicht gibt; die Hinweis-Regeln des Sportkomplexes (zu wenige Sportstätten,
+    zu weit verstreut, Adresse) mit seinen Sportstätten."""
     nach_id = {k["id"]: k for k in komplexe}
     mitglieder: dict[str, list[dict]] = defaultdict(list)
     for st in bestand:
@@ -453,29 +332,14 @@ def sportkomplexe(bestand: list[dict], komplexe: list[dict]) -> Iterable[tuple[s
         else:
             yield st["id"], "Sportkomplex", f"sportkomplex: {kid} gibt es nicht"
     for k in komplexe:
-        ihre = mitglieder.get(k["id"], [])
-        if len(ihre) < KOMPLEX_AB:
-            yield (
-                k["id"],
-                "Kleiner Sportkomplex",
-                (
-                    f"name: „{k.get('name')}“ hat {len(ihre)} Sportstätte{'n' if len(ihre) != 1 else ''}"
-                    f" – ein Sportkomplex braucht mindestens {KOMPLEX_AB}"
-                ),
-            )
-        lagen = [la for x in ihre if (la := _lage(x))]
-        weit = max(
-            (abstand_m(*a, *b) for a, b in itertools.combinations(lagen, 2)),
-            default=0,
-        )
-        if weit > KOMPLEX_AUSDEHNUNG_M:
-            yield (
-                k["id"],
-                "Ausdehnung des Sportkomplexes",
-                (
-                    f"lage: Sportstätten von „{k.get('name')}“ liegen bis zu {weit:.0f} m auseinander"
-                ),
-            )
+        lagen = [
+            {"lat": la[0], "lon": la[1]} if (la := _lage(x)) else {}
+            for x in mitglieder.get(k["id"], [])
+        ]
+        kontext_ = {"profil": profil(), **(kontext or {}), "mitglieder": lagen}
+        for pruefung, m in finde_hinweise(modell.Sportkomplex, k, kontext_):
+            if not (k.get("_land") == OUTSIDE and pruefung == "PLZ"):
+                yield k["id"], pruefung, m
 
 
 def stuetzpunkte(
@@ -485,31 +349,27 @@ def stuetzpunkte(
     verzeichnis: dict,
     heute: date | None = None,
 ) -> Iterable[tuple[str, str, str]]:
-    """(id des Stützpunkts, Prüfung, Meldung): Anerkennung abgelaufen; Verweis auf eine
-    Sportstätte oder einen Sportkomplex, den es nicht gibt; Sportstätte doppelt (einzeln und
-    über ihren Sportkomplex); Träger nicht im Verzeichnis der Organisationen."""
+    """(id des Stützpunkts, Prüfung, Meldung): Verweis auf eine Sportstätte oder einen
+    Sportkomplex, den es nicht gibt; die Hinweis-Regeln des Stützpunkts (Anerkennung
+    abgelaufen, Sportstätte doppelt über ihren Sportkomplex, Träger nicht im Verzeichnis)."""
     heute = heute or dt.datetime.now(dt.UTC).date()
     ids = {st["id"] for st in bestand}
     komplex_von = {st["id"]: st.get("sportkomplex") for st in bestand}
     namen = {k["id"]: k.get("name") for k in komplexe}
+    kontext = {
+        "profil": profil(),
+        "finde": _finde(verzeichnis),
+        "heute": heute.isoformat(),
+        "komplex_von": komplex_von.get,
+        "komplex_name": lambda kid: namen.get(kid, kid),
+    }
     for sp in stuetzpunkte:
-        bis = str(sp.get("gueltig_bis") or "")
-        if bis and bis < heute.isoformat():
-            yield sp["id"], "Stützpunkt abgelaufen", f"gueltig_bis: Anerkennung endete am {bis}"
         for sid in sp.get("sportstaetten") or []:
             if sid not in ids:
                 yield (
                     sp["id"],
                     "Stützpunkt-Verweis",
                     f"sportstaetten: Sportstätte {sid} gibt es nicht",
-                )
-            elif (kid := komplex_von.get(sid)) in (sp.get("sportkomplexe") or []):
-                yield (
-                    sp["id"],
-                    "Stützpunkt doppelt",
-                    (
-                        f"sportstaetten: {sid} gehört schon über den Sportkomplex „{namen.get(kid, kid)}“ dazu"
-                    ),
                 )
         for kid in sp.get("sportkomplexe") or []:
             if kid not in namen:
@@ -518,12 +378,14 @@ def stuetzpunkte(
                     "Stützpunkt-Verweis",
                     f"sportkomplexe: Sportkomplex {kid} gibt es nicht",
                 )
-        if (t := sp.get("traeger")) and org_schluessel(t) not in verzeichnis:
-            yield (
-                sp["id"],
-                "Träger des Stützpunkts",
-                (f"traeger: „{t}“ steht nicht im Verzeichnis der Organisationen"),
-            )
+        for pruefung, m in finde_hinweise(
+            modell.Stuetzpunkt, {**sp, "gueltig_bis": _text(sp.get("gueltig_bis"))}, kontext
+        ):
+            yield sp["id"], pruefung, m
+
+
+def _text(w):
+    return w.isoformat() if isinstance(w, date) else w
 
 
 # --- alles zusammen -------------------------------------------------------------------------
@@ -582,7 +444,7 @@ def pruefe(
         return str(o / (f"{anlage.get('id')}.json" if anlage else f"{o.name}_meta.json"))
 
     verzeichnis = org_verzeichnis(organisationen)
-    bekannte_typen = {t for typen, _ in modell.MERKMALE for t in typen}
+    kontext = {"profil": profil(), "finde": _finde(verzeichnis)}
     gebiete_ = Gebiete(gebiete) if gebiete else None
     gleich = gleiche_lage(bestand)
     komplexe_je_lage: dict[tuple[float, float] | None, set] = defaultdict(
@@ -610,15 +472,10 @@ def pruefe(
         draussen = st.get("_land") == OUTSIDE  # außerhalb des Landes: keine Prüfungen des Landes
         meldungen: list[tuple[str, str]] = [
             *(
-                ("Art der Organisation" if m.split(":")[0].endswith("_typ") else "Organisation", m)
-                for m in organisationen_der_staette(st, verzeichnis)
+                (p, m)
+                for p, m in finde_hinweise(modell.Sportstaette, st, kontext)
+                if not (draussen and p == "PLZ")
             ),
-            *(
-                ("PLZ" if m.startswith("adresse.plz") else "Straße und Hausnummer", m)
-                for m in adresse(st)
-                if not (draussen and m.startswith("adresse.plz"))
-            ),
-            *(("Sanierung", m) for m in sanierung(st)),
             *(("Schreibweise der Sportarten", m) for m in sportarten(st)),
         ]
         if st["id"] in gleich:
@@ -641,17 +498,10 @@ def pruefe(
                 ),
             ]
         out += [(datei(st), p, m) for p, m in meldungen]
-        anlage = {a.get("id"): a for a in st.get("anlagen") or []}
-        out += [(datei(st, anlage[i]), "Baujahr", m) for i, m in baujahr(st)]
         for a in st.get("anlagen") or []:
             meldungen = [
-                *(("Sanierung", m) for m in sanierung(a)),
-                *(("Anlagentyp", m) for m in felder_zum_typ(a, bekannte_typen)),
-                *(("Sportarten", m) for m in sportarten_der_anlage(a, st)),
+                *finde_hinweise(modell.Sportanlage, a, {**kontext, "oben": st}),
                 *(("Schreibweise der Sportarten", m) for m in sportarten(a)),
-                *(("Licht", m) for m in licht(a)),
-                *(("Fläche", m) for m in flaeche(a)),
-                *(("Betriebsstatus", m) for m in geschlossen_mit_oeffnungszeiten(a, st)),
             ]
             out += [(datei(st, a), p, m) for p, m in meldungen]
     for a, b, d in doppelungen(bestand):
@@ -662,7 +512,7 @@ def pruefe(
     sp_datei = {p.stem: str(p) for p in stuetzpunkt_dateien(daten)}
     for i, pruefung, m in stuetzpunkte(lies_stuetzpunkte(daten), bestand, komplexe, verzeichnis):
         out.append((sp_datei[i], pruefung, m))
-    for i, pruefung, m in sportkomplexe(bestand, komplexe):
+    for i, pruefung, m in sportkomplexe(bestand, komplexe, kontext):
         ziel = komplex_datei.get(i) or datei({"id": i})
         out.append((ziel, pruefung, m))
     if gebiete and gebiete.get("kreis"):
@@ -677,14 +527,10 @@ def pruefe(
                 m = f"Sportkomplex gehört in den Kreis {soll}, die Datei liegt unter {k['_ordner']} (einordnen)"
                 out.append((komplex_datei[k["id"]], "Kreis-Ordner", m))
     for o in organisationen:
-        if not o.get("typ"):
-            out.append(
-                (
-                    org_datei.get(o["id"], o["id"]),
-                    "Organisation ohne Art",
-                    "typ: Art der Organisation fehlt",
-                )
-            )
+        out += [
+            (org_datei.get(o["id"], o["id"]), p, m)
+            for p, m in finde_hinweise(modell.Organisation, o, kontext)
+        ]
     for a, b in fast_gleiche_organisationen(organisationen):
         for x, y in ((a, b), (b, a)):
             m = f"name: fast gleich wie „{y['name']}“ ({y['id']}) – doppelt?"

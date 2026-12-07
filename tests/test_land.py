@@ -4,7 +4,7 @@ import dataclasses
 
 import pytest
 
-from sportstaettenatlas import hilfen
+from sportstaettenatlas import hilfen, modell
 from sportstaettenatlas.analysen import crawler
 from sportstaettenatlas.bestand import org_pfad, pruefung
 from sportstaettenatlas.cli import main
@@ -37,9 +37,12 @@ def test_unbekanntes_land(monkeypatch):
 
 
 def test_prueft_nach_dem_land(testland):
-    meldungen = list(pruefung.adresse({"adresse": {"plz": "55116"}}))
-    assert meldungen == ["adresse.plz: 55116 ist keine Postleitzahl in Testland"]
-    assert list(pruefung.adresse({"adresse": {"plz": "99001"}})) == []
+    def plz(p):
+        st = {"adresse": {"plz": p}}
+        return [m for _, m in modell.finde_hinweise(modell.Sportstaette, st, {"profil": pruefung.profil()})]
+
+    assert plz("55116") == ["adresse.plz: 55116 ist keine Postleitzahl in Testland"]
+    assert plz("99001") == []
 
 
 def test_ordner_und_abfragen_nach_dem_land(testland, tmp_path):
