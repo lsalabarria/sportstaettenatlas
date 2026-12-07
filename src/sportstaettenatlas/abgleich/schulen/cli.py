@@ -11,10 +11,11 @@ from __future__ import annotations
 import csv
 from pathlib import Path
 
-from ...hilfen import ERGEBNISSE
+from ...hilfen import ERGEBNISSE, Kontext
 from .quelle import FELDER, QUELLE, QUELLE_URL
 
 ZIEL = ERGEBNISSE / "out"
+BEREICH, NAME = "abgleich", "schulen"
 EXPORT = ERGEBNISSE / "raw" / "schulen"  # hier liegt der CSV-Export (nicht im Git)
 CACHE = ERGEBNISSE / "cache" / "schulen_lage.json"
 SPALTEN = (*FELDER, "lat", "lon", "lage_quelle")
@@ -84,7 +85,7 @@ def lies_ergebnis(pfad: Path | None = None) -> list[dict] | None:
     return out
 
 
-def fuer_webseite(bestand: list[dict], ars_von=None):
+def fuer_webseite(k: Kontext):
     """(Titel, {Datei: Inhalt}, {Datei: Beschreibung}, Quellenvermerk) – None ohne Ergebnis.
     Gleicht mit dem Bestand ab und wendet die Ausnahmen aus daten/abgleich/schulen.csv an."""
     schulen = lies_ergebnis()
@@ -92,15 +93,15 @@ def fuer_webseite(bestand: list[dict], ars_von=None):
         return None
     from ...bestand import OUTSIDE, lies_befunde
     from ...hilfen import DATEN
-    from .abgleich import webdaten
     from .lage import QUELLENVERMERK
+    from .umkreis import webdaten
 
     try:
         befunde = lies_befunde(DATEN, "schulen")
     except ValueError as exc:
         raise SystemExit(f"Ausnahmen: {exc}") from None
-    staetten = [d for d in bestand if d.get("_land") != OUTSIDE]
-    dateien, warnungen = webdaten(schulen, staetten, befunde, ars_von)
+    staetten = [d for d in k.bestand if d.get("_land") != OUTSIDE]
+    dateien, warnungen = webdaten(schulen, staetten, befunde, k.ars_von)
     for w in warnungen:
         print(f"WARNUNG: Schulen: {w}")
     z = dateien["zusammenfassung.json"]

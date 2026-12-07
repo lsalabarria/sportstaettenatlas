@@ -22,6 +22,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from .. import modell
+from ..hilfen import Kontext
 
 EW_WFS = "https://sgx.geodatenzentrum.de/wfs_vg250-ew"
 QUELLENVERMERK = (
@@ -29,7 +30,7 @@ QUELLENVERMERK = (
     "Ämter des Bundes und der Länder"
 )
 TITEL = "Versorgung je Kreis"
-NAME = "versorgung"
+BEREICH, NAME = "analysen", "versorgung"
 DATEIEN = {"kreise.json": "Je Kreis: Einwohner, Sportstätten, Sportanlagen nach Gruppen"}
 JE = 10_000  # Kennzahlen je so viele Einwohner
 
@@ -165,12 +166,20 @@ def einwohner_aus(vorher: dict | None) -> dict | None:
     }
 
 
-def fuer_webseite(bestand: list[dict], ars_von: Callable, land: str, vorher: dict | None = None):
-    """(Titel, {Datei: Inhalt}, {Datei: Beschreibung}, Quellenvermerk) – None ohne Einwohner."""
-    cache = _cache(land)
-    ew = json.loads(cache.read_text("utf-8")) if cache.exists() else einwohner_aus(vorher)
+def fuer_webseite(k: Kontext):
+    """(Titel, {Datei: Inhalt}, {Datei: Beschreibung}, Quellenvermerk) – None ohne Einwohner
+    (mit Hinweis)."""
+    cache = _cache(k.land)
+    ew = (
+        json.loads(cache.read_text("utf-8"))
+        if cache.exists()
+        else einwohner_aus(k.vorher("kreise.json"))
+    )
     if not ew:
+        print(
+            "Hinweis: keine Einwohner – für die Versorgung je Kreis: uv run sportstaettenatlas einwohner"
+        )
         return None
-    k = kennzahlen(bestand, ars_von, ew)
+    zahlen = kennzahlen(k.bestand, k.ars_von, ew)
     jahr = (ew.get("abruf") or dt.datetime.now().astimezone().date().isoformat())[:4]
-    return TITEL, {"kreise.json": k}, DATEIEN, QUELLENVERMERK.format(jahr=jahr)
+    return TITEL, {"kreise.json": zahlen}, DATEIEN, QUELLENVERMERK.format(jahr=jahr)

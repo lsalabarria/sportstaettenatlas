@@ -62,7 +62,6 @@ _KONFIG_URL = re.compile(r'\b(\w+_url)\s*:\s*"([^"]*)"')
 # Bereiche der Seite mit gespeicherten Ergebnissen (Ordner in webseite/ und docs/daten/)
 BEREICHE = ("abgleich", "analysen")  # Reiter „Datenabgleich“ und „Analysen“
 KOPF = "ergebnis.json"  # Titel, Beschreibungen und Quellenvermerk eines gespeicherten Ergebnisses
-ALTER_KOPF = "analyse.json"  # so hieß KOPF bis zum Umbau in abgleich/ und analysen/
 
 
 # --- Datenbestand für die Karte ---------------------------------------------------------
@@ -273,17 +272,17 @@ def speichere_ergebnis(
 
 def lade_ergebnisse(ordner: Path) -> tuple[dict[str, tuple[str, dict, dict]], list[str]]:
     """Gespeicherte Ergebnisse eines Bereichs (speichere_ergebnis): ({Name: (Titel, Inhalte,
-    Texte)}, Vermerke). Liest auch den Kopf alter Ergebnisse (analyse.json)."""
+    Texte)}, Vermerke)."""
     ergebnisse, vermerke = {}, []
     for unter in sorted(p for p in ordner.glob("*") if p.is_dir()):
-        kopf_datei = next((unter / k for k in (KOPF, ALTER_KOPF) if (unter / k).exists()), None)
-        if kopf_datei is None:
+        kopf_datei = unter / KOPF
+        if not kopf_datei.exists():
             continue
         kopf = json.loads(kopf_datei.read_text("utf-8"))
         inhalte = {
             p.name: json.loads(p.read_text("utf-8"))
             for p in sorted(unter.glob("*.*json"))
-            if p.name not in (KOPF, ALTER_KOPF)
+            if p.name != KOPF
         }
         ergebnisse[unter.name] = (kopf["titel"], inhalte, kopf.get("dateien", {}))
         if kopf.get("quellenvermerk"):

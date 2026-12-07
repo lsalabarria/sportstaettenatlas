@@ -1,7 +1,7 @@
 """Befunde zu Einträgen einer Datenquelle: daten/abgleich/<quelle>.csv (alkis.csv, schulen.csv).
 
 Ein Befund hält fest, was an einem Eintrag der Quelle nicht stimmt oder wozu er gehört; welche
-es je Quelle gibt, steht im Modell (BEFUNDE_JE_QUELLE). Er kommt über einen Vorschlag (Art
+es je Quelle gibt, steht im Modell (QUELLEN). Er kommt über einen Vorschlag (Art
 „quelle“, `vorschlaege`) oder von Hand dazu. Der Abgleich (abgleich/) liest die Datei und wendet
 die Befunde an; er ändert sie nie.
 
@@ -26,7 +26,6 @@ SPALTEN = {
     "alkis": ("datum", "befund", "lat", "lon", "sportstaette_id", "vorschlag"),
     "schulen": ("datum", "schulnummer", "befund", "sportstaette_id", "lat", "lon", "vorschlag"),
 }
-EINTRAG = {"schulen": "schulnummer"}  # Spalte mit der ID des Eintrags (Vorschlag.eintrag)
 
 
 def befunde_pfad(daten: Path, quelle: str) -> Path:
@@ -40,7 +39,7 @@ def als_vorschlag(quelle: str, z: dict) -> dict:
         v["sportstaette_id"] = z["sportstaette_id"]
     if z.get("lat") not in (None, "") and z.get("lon") not in (None, ""):
         v["bezugspunkt"] = {"lat": z["lat"], "lon": z["lon"]}
-    if (k := EINTRAG.get(quelle)) and z.get(k):
+    if (k := modell.QUELLEN[quelle]["eintrag"]) and z.get(k):
         v["eintrag"] = z[k]
     return v
 

@@ -269,9 +269,6 @@ def test_ergebnis_speichern_und_laden(tmp_path):
     assert (docs / "daten" / "abgleich" / "alkis" / "neu.json").exists()
     schreibe_webseite(docs, leaflet_laden=False)
     assert not (docs / "daten" / "abgleich").exists()
-    # alter Kopf (analyse.json, vor dem Umbau) wird noch gelesen
-    (ordner / "alkis" / "ergebnis.json").rename(ordner / "alkis" / "analyse.json")
-    assert lade_ergebnisse(ordner)[0]["alkis"][0] == "ALKIS-Abgleich"
 
 
 def test_von_hand_gepflegt(tmp_path):

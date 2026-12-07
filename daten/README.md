@@ -212,7 +212,9 @@ so nah, wirkt er nicht mehr, und das Log warnt. Die Liste zeigt die ersten beide
 „Fehler in ALKIS“; eine zugeordnete Fläche zählt als bestätigt („von Hand zugeordnet“).
 
 **Schulen** (`schulen.csv`, dazu `schulnummer` aus der Schuldatenbank; `lat`, `lon` nur bei
-„Lage korrigiert“) – Ausnahmen von der Prüfung „Sportstätte im Umkreis von 500 m“:
+„Lage korrigiert“) – Ausnahmen von der Prüfung „Sportstätte im Umkreis von 500 m“. Auf der
+Webseite heißen sie „Ausnahme“, in der Datei und im Code wie bei ALKIS „Befund“ (derselbe Weg
+über Vorschlag und `vorschlaege`):
 
 | `befund` | Bedeutung |
 |---|---|

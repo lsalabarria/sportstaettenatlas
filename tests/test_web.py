@@ -182,7 +182,7 @@ ALKIS = (
 def _schulen():
     """Ergebnis des Datenabgleichs Schulen (synthetisch): eine Schule neben dem Sportplatz Berg,
     eine ohne Sportstätte im Umkreis, eine ohne Lage."""
-    from sportstaettenatlas.abgleich.schulen import abgleich as schulabgleich
+    from sportstaettenatlas.abgleich.schulen import umkreis as schulabgleich
 
     def schule(nr, name, lat, lon):
         return {
@@ -486,9 +486,9 @@ def test_schulen_karte_und_liste(oeffne):
     expect(legende.locator("[data-n='s:nah']")).to_have_text("1")
     expect(legende.locator("[data-n='s:fehlt']")).to_have_text("1")
     page.click("[data-schulen-modus=liste]")
-    liste = page.locator("#seite-abgleich [data-quelle=schulen]")
+    liste = page.locator("#seite-abgleich [data-unterseite=schulen]")
     expect(liste).to_be_visible()
-    expect(page.locator("#seite-abgleich [data-quelle=alkis]")).to_be_hidden()
+    expect(page.locator("#seite-abgleich [data-unterseite=alkis]")).to_be_hidden()
     # vorgewählt: keine Sportstätte im Umkreis
     expect(liste.locator("tbody tr")).to_have_count(1)
     expect(liste.locator("tbody tr")).to_contain_text("Grundschule Einöde")
@@ -505,7 +505,7 @@ def test_schulen_karte_und_liste(oeffne):
 
 def test_schule_ausnahme_melden(oeffne):
     page = oeffne("#ansicht=abgleich&quelle=schulen&modus=liste")
-    page.locator("#seite-abgleich [data-quelle=schulen] [data-schule-ausnahme]").first.click()
+    page.locator("#seite-abgleich [data-unterseite=schulen] [data-schule-ausnahme]").first.click()
     teil = page.locator("#v-teil-quelle")
     expect(teil).to_be_visible()
     expect(teil).to_contain_text("90002")

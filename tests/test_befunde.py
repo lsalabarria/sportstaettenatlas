@@ -216,6 +216,9 @@ def test_neu_seit_und_nahe_befunde():
     dazu, weg = bf.neu_seit(vorher, jetzt)
     assert [f["properties"]["sportstaette_id"] for f in dazu] == ["alkis-3"]
     assert weg == 1  # Fläche 2
+    # dieselbe (fortlaufende) ID an anderer Stelle ist eine neue Fläche
+    verschoben, _ = bf.neu_seit(vorher, {"features": [_staette(1, 50.2, 7.0)]})
+    assert len(verschoben) == 1
     hinweise = bf.nahe_befunden(dazu, [_befund("keine Sportstätte", 50.0503, 7.0)])
     assert len(hinweise) == 1 and "Fläche 3" in hinweise[0]
     assert bf.nahe_befunden(dazu, [_befund("keine Sportstätte", 50.0, 7.0)]) == []

@@ -8,20 +8,16 @@ import { info, karte, koord, nSpan, panelDiv, punktGrenzen, setzeZahlen, svgRend
 import { esc, leer, suchtext, url, verbinde, zahl } from "../../lib/text.js";
 import { fertig, holeJson, zeigeLaden } from "../../seite.js";
 import { balken } from "../uebersicht.js";
-import { ANSICHTEN, merkeZustand } from "../umschalten.js";
-import { abgleichListe, unterseite } from "./liste.js";
+import { ANSICHTEN } from "../umschalten.js";
+import { summeImGebiet, umschalter, unterseite } from "../karte_liste.js";
+import { abgleichListe } from "./liste.js";
 
 // Schulen nach Schulnummer, für „Ausnahme melden“ (vorschlag/links.js)
 export let SCHULEN = {};
 
-// Status (abgleich/schulen/abgleich.py: STATUS) → Farbe und Text in Legende und Liste
-const STATUS = {
-  fehlt: { farbe: "#A32D2D", text: "keine Sportstätte im Umkreis" },
-  nah: { farbe: "#3B6D11", text: "Sportstätte im Umkreis" },
-  nutzt: { farbe: "#185FA5", text: "nutzt eine weiter entfernte (Ausnahme)" },
-  ausnahme: { farbe: "#888780", text: "keine eigene Sportstätte (Ausnahme)" },
-  ohne_lage: { farbe: "#5F5E5A", text: "ohne Lage (nur in der Liste)" },
-};
+// Status (abgleich/schulen/umkreis.py: STATUS) → Farbe; die Texte stehen in zusammenfassung.json
+const FARBEN = { fehlt: "#A32D2D", nah: "#3B6D11", nutzt: "#185FA5", ausnahme: "#888780", ohne_lage: "#5F5E5A" };
+let TEXT = {};
 const GRUPPEN = [
   ["fehlt", "Keine im Umkreis", "Schulen ohne Sportstätte des Atlas im Umkreis"],
   ["nah", "Mit Sportstätte", "Schulen mit mindestens einer Sportstätte im Umkreis"],
@@ -35,11 +31,11 @@ const staette = s => `${esc(s.name)} <span class="q">${esc(verbinde([s.kategorie
 export function abgleichSchulen() {
   const ebene = L.layerGroup(), kreisEbene = L.layerGroup();
   const start = new URLSearchParams(location.hash.slice(1));
-  const seite = unterseite("schulen");
-  let modus = start.get("modus") === "liste" ? "liste" : "karte", liste = null, sichtbarJetzt = false;
+  const seite = unterseite("abgleich", "schulen");
+  let liste = null;
   let legende = null, ZUSAMMEN = null, umkreis = 500;
   const punkte = [];  // { status, halle, ars, layer }
-  const an = Object.fromEntries(Object.keys(STATUS).map(k => [k, true]));
+  const an = Object.fromEntries(Object.keys(FARBEN).map(k => [k, true]));
   const halleAn = { ja: true, nein: true };
   const such = [];
   let erstmals = true;
@@ -50,16 +46,17 @@ export function abgleichSchulen() {
     fertig();
     if (!SCH) throw new Error("Schulen fehlen (abgleich/schulen/schulen.geojson)");
     ZUSAMMEN = ZUS; umkreis = (ZUS && ZUS.umkreis_m) || 500;
+    TEXT = ZUS ? Object.fromEntries(ZUS.schluessel.map((k, i) => [k, ZUS.status[i]])) : {};
     baue(SCH);
     liste = abgleichListe(seite, zeilen(SCH), {
       titel: "Schulen", gruppen: GRUPPEN, standard: "fehlt", start, datei: "schulen",
       spalten: [["name", "Name"], ["schulart", "Schulart"], ["gemeinde", "Gemeinde"], ["hinweis", "Hinweis"]],
-      csv: [["status", x => STATUS[x.gruppe].text], ["schulnummer", x => x.schulnummer], ["name", x => x.name],
+      csv: [["status", x => TEXT[x.gruppe] || x.gruppe], ["schulnummer", x => x.schulnummer], ["name", x => x.name],
         ["schulart", x => x.schulart], ["adresse", x => x.adresse], ["gemeinde", x => x.gemeinde],
         ["hinweis", x => x.hinweis], ["lat", x => x.lat], ["lon", x => x.lon]],
       aktionen: x => (ANSICHTEN.vorschlag ? [`<a href="#" data-schule-ausnahme="${esc(x.schulnummer)}">Ausnahme melden</a>`] : []),
       zurKarte: x => {
-        wechsle("karte");
+        modus.wechsle("karte");
         if (x && x.lat != null) karte.setView([x.lat, x.lon], 16);
       },
     });
@@ -80,7 +77,7 @@ export function abgleichSchulen() {
     });
   }
   function popup(p, lat, lon) {
-    const st = STATUS[p.status] || STATUS.fehlt;
+    const st = { farbe: FARBEN[p.status] || FARBEN.fehlt, text: TEXT[p.status] || p.status };
     const zeile = (t, h) => (leer(h) ? "" : `<tr><td>${t}</td><td>${h}</td></tr>`);
     const umk = (p.naechste || []).map(s => `<li>${staette(s)}</li>`).join("");
     const mehr = p.anzahl_umkreis > (p.naechste || []).length ? `<li class="q">… und ${zahl(p.anzahl_umkreis - p.naechste.length)} weitere</li>` : "";
@@ -107,7 +104,7 @@ export function abgleichSchulen() {
       such.push({ titel: p.name, sub: verbinde(["Schule", p.schulart_text, p.adresse]), ars: p.ars,
         text: suchtext([p.name, p.schulnummer, p.adresse]), grenzen: () => punktGrenzen(lat ?? 49.95, lon ?? 7.45) });
       if (lat == null) { punkte.push({ status: p.status, halle: false, ars: p.ars, layer: null }); continue; }
-      const st = STATUS[p.status] || STATUS.fehlt;
+      const st = { farbe: FARBEN[p.status] || FARBEN.fehlt };
       const m = info(L.circleMarker([lat, lon], { radius: 6, renderer: svgRenderer, fillColor: st.farbe,
         fillOpacity: 0.9, color: p.halle_nah ? "#1a1a1a" : "#fff", weight: p.halle_nah ? 2.5 : 1.5 }), () => popup(p, lat, lon));
       m.on("popupopen", () => { kreisEbene.clearLayers(); L.circle([lat, lon], { radius: umkreis, color: st.farbe,
@@ -121,8 +118,8 @@ export function abgleichSchulen() {
       div.innerHTML = `<h1>Schulen</h1>`
         + `<button type="button" class="knopf2" data-schulen-modus="liste">Als Liste zeigen</button>`
         + `<div class="zusammenfassung"></div><h2>Sportstätte im Umkreis von ${zahl(umkreis)} m</h2>`
-        + Object.entries(STATUS).filter(([k]) => k !== "ohne_lage").map(([k, s]) => `<label><input type="checkbox" data-st="${k}" checked>`
-          + `<span class="swatch" style="border-radius:50%;background:${s.farbe}"></span>${esc(s.text)}${nSpan("s:" + k)}</label>`).join("")
+        + Object.entries(FARBEN).filter(([k]) => k !== "ohne_lage").map(([k, farbe]) => `<label><input type="checkbox" data-st="${k}" checked>`
+          + `<span class="swatch" style="border-radius:50%;background:${farbe}"></span>${esc(TEXT[k] || k)}${nSpan("s:" + k)}</label>`).join("")
         + `<h2>Halle im Umkreis</h2>`
         + `<label><input type="checkbox" data-halle="ja" checked><span class="swatch" style="border-radius:50%;background:#ccc;`
         + `border:2.5px solid #1a1a1a;box-sizing:border-box"></span>ja (dunkler Rand)${nSpan("h:ja")}</label>`
@@ -130,7 +127,7 @@ export function abgleichSchulen() {
         + `border:1.5px solid #fff;box-sizing:border-box"></span>nein${nSpan("h:nein")}</label>`
         + `<hr><span style="color:#666">Klick auf eine Schule zeigt den Umkreis und die Sportstätten darin.`
         + ` Lage der Schulen: OpenStreetMap (Nominatim).</span>`;
-      div.querySelector("[data-schulen-modus]").addEventListener("click", () => wechsle("liste"));
+      div.querySelector("[data-schulen-modus]").addEventListener("click", () => modus.wechsle("liste"));
       div.addEventListener("change", ev => {
         const d = ev.target.dataset;
         if (d.st) an[d.st] = ev.target.checked;
@@ -159,10 +156,7 @@ export function abgleichSchulen() {
     setzeZahlen(div, zaehler);
     const el = div.querySelector(".zusammenfassung");
     if (!ZUSAMMEN || !el) return;
-    const summe = ZUSAMMEN.status.map(() => 0);
-    for (const [ars, w] of Object.entries(ZUSAMMEN.je_gemeinde)) if (imGebiet(ars)) w.forEach((x, i) => { summe[i] += x; });
-    if (!GEBIET) ZUSAMMEN.ohne_gemeinde.forEach((x, i) => { summe[i] += x; });
-    const n = summe.reduce((a, b) => a + b, 0);
+    const [summe, n] = summeImGebiet(ZUSAMMEN);
     el.innerHTML = `<h2>${zahl(n)} Schulen · ${esc(gebietName())}</h2>`
       + balken(ZUSAMMEN.status.map((s, i) => [s, summe[i]]), n, true);
   }
@@ -175,20 +169,15 @@ export function abgleichSchulen() {
     aktualisiere();
   }
   function verbergeKarte() { karte.removeLayer(ebene); karte.removeLayer(kreisEbene); legende.remove(); }
-  function wechsle(neu) {
-    if (neu === modus) return;
-    if (sichtbarJetzt) { if (modus === "liste") liste.verbergen(); else verbergeKarte(); }
-    modus = neu;
-    if (sichtbarJetzt) { if (modus === "liste") liste.zeigen(); else zeigeKarte(); }
-    merkeZustand();
-  }
+  const modus = umschalter({ start, seite: "liste", karte: { zeigen: zeigeKarte, verbergen: verbergeKarte },
+    liste: { zeigen: () => liste.zeigen(), verbergen: () => liste.verbergen() } });
   return {
     starte,
-    zeigen() { sichtbarJetzt = true; if (modus === "liste") liste.zeigen(); else zeigeKarte(); },
-    verbergen() { sichtbarJetzt = false; if (modus === "liste") liste.verbergen(); else verbergeKarte(); },
+    zeigen: modus.zeigen,
+    verbergen: modus.verbergen,
     aktualisiere: () => {},
     gebietGeaendert: () => { aktualisiere(); liste.gebietGeaendert(); },
     suchindex: () => such,
-    zustand: () => (modus === "liste" ? ["modus=liste", liste.zustand()].filter(Boolean).join("&") : ""),
+    zustand: () => modus.zustand(liste && liste.zustand()),
   };
 }

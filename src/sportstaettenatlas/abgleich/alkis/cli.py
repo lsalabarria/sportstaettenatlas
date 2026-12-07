@@ -9,10 +9,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from ...hilfen import ERGEBNISSE, land
+from ...hilfen import ERGEBNISSE, Kontext, land
 from .quellen import GEBIETE, RP
 
 ZIEL = ERGEBNISSE / "out"
+BEREICH, NAME = "abgleich", "alkis"  # Ort des Ergebnisses: webseite/abgleich/alkis/
 
 
 def cmd_alkis(args):
@@ -21,9 +22,9 @@ def cmd_alkis(args):
         raise SystemExit(f"Den ALKIS-Abgleich gibt es für {land().name} noch nicht.")
     from ...bestand import OUTSIDE, lies_bestand
     from . import vor_ort, wfs
-    from .abgleich import anreichern, aus_bestand
     from .klassifikation import Regelwerk
     from .pipeline import baue, schreibe
+    from .zuordnung import anreichern, aus_bestand
 
     # zuerst den Bestand lesen: ein Fehler darin soll nicht erst nach dem Download auffallen
     try:
@@ -59,12 +60,12 @@ def cmd_alkis(args):
     print(f"\nErgebnis in {ZIEL}/. Auf die Webseite bringen: uv run sportstaettenatlas seite")
 
 
-def fuer_webseite(ars_von=None, namen: dict[str, str] | None = None, vorher: dict | None = None):
+def fuer_webseite(k: Kontext):
     """(Titel, {Datei: Inhalt}, {Datei: Beschreibung}, Quellenvermerk) – None ohne Ergebnis.
 
-    Wendet die Befunde aus daten/abgleich/alkis.csv an (befunde.py; `namen`: ID → Name der
-    Sportstätten des Atlas) und vergleicht mit `vorher` (sportstaetten.geojson des letzten
-    Ergebnisses): neue Flächen kommen nach results/out/alkis_neu.csv, Hinweise ins Log."""
+    Wendet die Befunde aus daten/abgleich/alkis.csv an (befunde.py) und vergleicht mit dem
+    letzten Ergebnis (sportstaetten.geojson): neue Flächen kommen nach results/out/alkis_neu.csv,
+    Hinweise ins Log."""
     gpkg = ZIEL / "sportstaetten.gpkg"
     if not gpkg.exists():
         return None
@@ -80,14 +81,15 @@ def fuer_webseite(ars_von=None, namen: dict[str, str] | None = None, vorher: dic
     bericht = pd.read_csv(csv) if csv.exists() else None
     staetten = gpd.read_file(gpkg, layer="sportstaetten")
     anlagen = gpd.read_file(gpkg, layer="sportanlagen")
-    dateien = webdaten.webdaten(staetten, anlagen, bericht, ars_von)
+    dateien = webdaten.webdaten(staetten, anlagen, bericht, k.ars_von)
+    namen = {str(d.get("id")): d.get("name") for d in k.bestand if d.get("name")}
     try:
         befunde = lies_befunde(DATEN, "alkis")
     except ValueError as exc:
         raise SystemExit(f"Befunde: {exc}") from None
     for w in bf.wende_an(dateien, befunde, namen):
         print(f"WARNUNG: ALKIS: {w}")
-    dazu, weg = bf.neu_seit(vorher, dateien["sportstaetten.geojson"])
+    dazu, weg = bf.neu_seit(k.vorher("sportstaetten.geojson"), dateien["sportstaetten.geojson"])
     if dazu:
         ziel = ZIEL / "alkis_neu.csv"
         spalten = ["sportstaette_id", "name", "typ", "lat", "lon", "verifikation_stufe"]

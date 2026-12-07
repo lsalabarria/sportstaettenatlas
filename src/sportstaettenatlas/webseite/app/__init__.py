@@ -4,7 +4,8 @@
     stil.css        Aussehen
     start.js        Einstieg: Daten laden, Ansichten anlegen, die gewünschte zeigen
     seite.js        Einstellungen (konfig.js), Kopfzeile, Laden und Fehler
-    lib/            Hilfen ohne Seite und Karte: text.js, vergleich.js (wie bestand/pruefung.py)
+    lib/            Hilfen ohne Seite und Karte: text.js, vergleich.js (wie bestand/pruefung.py),
+                    csv.js (CSV herunterladen)
     daten/          geladene Daten und ihr Zustand: schema.js (Datenmodell), hinweise.js
                     (Hinweis-Regeln des Modells auswerten), organisationen.js, sportkomplexe.js,
                     stuetzpunkte.js
@@ -13,8 +14,9 @@
     ansichten/      umschalten.js (welche Ansicht gezeigt wird) und je Ansicht eine Datei:
                     bestand.js (Karte), liste.js, uebersicht.js (Diagramme zum Bestand:
                     uebersicht_themen.js), bereich.js (Reiter mit Unterreitern) für
-                    abgleich.js (Datenabgleich, je Quelle abgleich/<name>.js, ALKIS auch als
-                    Liste: abgleich/alkis_liste.js) und analysen.js,
+                    abgleich.js (Datenabgleich, je Quelle abgleich/<name>.js, Listen mit
+                    abgleich/liste.js) und analysen.js (je Analyse analysen/<name>.js);
+                    karte_liste.js: Karte ↔ Liste, eigene Unterseite, Summen je Gebiet,
                     vorschlag/ (das Formular in Teilen mit gemeinsamem Zustand, siehe
                     vorschlag/ansicht.js)
     vorlagen/       konfig.js, Impressum, Datenschutz, Download-Seite

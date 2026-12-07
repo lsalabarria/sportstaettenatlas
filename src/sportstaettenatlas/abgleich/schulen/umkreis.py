@@ -14,23 +14,22 @@ Dazu `halle_nah`: ob unter den Sportstätten im Umkreis (bzw. der genutzten) ein
 
 from __future__ import annotations
 
-import math
 from collections.abc import Callable
 
 from ... import modell
+from ..raum import Raster, je_gemeinde
 from .quelle import SCHULARTEN
 
 STATUS = {
     "nah": "Sportstätte im Umkreis",
     "fehlt": "keine Sportstätte im Umkreis",
-    "nutzt": "nutzt eine weiter entfernte",
-    "ausnahme": "keine eigene Sportstätte",
+    "nutzt": "nutzt eine weiter entfernte (Ausnahme)",
+    "ausnahme": "keine eigene Sportstätte (Ausnahme)",
     "ohne_lage": "ohne Lage",
 }
-KEINE_EIGENE, NUTZT, LAGE = modell.BEFUNDE_SCHULEN
+KEINE_EIGENE, NUTZT, LAGE = modell.QUELLEN["schulen"]["befunde"]
 NAECHSTE_HOECHSTENS = 5  # so viele Sportstätten im Umkreis stehen bei einer Schule
 SUCHE_M = 5000  # so weit wird die nächste Sportstätte gesucht (Hinweis bei „fehlt“)
-_ZELLE = 0.01  # Rastergröße in Grad für die Suche
 
 
 def ist_halle(st: dict) -> bool:
@@ -40,44 +39,23 @@ def ist_halle(st: dict) -> bool:
     return any("halle" in str(a.get("typ") or "").lower() for a in st.get("anlagen") or [])
 
 
-class Raster:
-    """Sportstätten des Bestands nach Rasterzellen, für die Suche im Umkreis."""
-
-    def __init__(self, bestand: list[dict]):
-        self.punkte: dict[str, dict] = {}
-        self.zellen: dict[tuple[int, int], list[dict]] = {}
-        for st in bestand:
-            lage = st.get("lage") or {}
-            if lage.get("lat") is None or lage.get("lon") is None:
-                continue
-            p: dict = {
-                "id": str(st.get("id")),
-                "name": st.get("name") or st.get("kategorie") or "",
-                "kategorie": st.get("kategorie") or "",
-                "lat": float(lage["lat"]),
-                "lon": float(lage["lon"]),
-                "halle": ist_halle(st),
-            }
-            self.punkte[p["id"]] = p
-            self.zellen.setdefault(self._zelle(p["lat"], p["lon"]), []).append(p)
-
-    @staticmethod
-    def _zelle(lat: float, lon: float) -> tuple[int, int]:
-        return math.floor(lat / _ZELLE), math.floor(lon / _ZELLE)
-
-    def umkreis(self, lat: float, lon: float, max_m: float) -> list[tuple[float, dict]]:
-        """(Abstand, Sportstätte) im Umkreis, nach Abstand sortiert."""
-        dlat = max_m / 111_000 / _ZELLE
-        dlon = max_m / (111_000 * max(0.2, math.cos(math.radians(lat)))) / _ZELLE
-        zi, zj = self._zelle(lat, lon)
-        out = []
-        for i in range(zi - math.ceil(dlat), zi + math.ceil(dlat) + 1):
-            for j in range(zj - math.ceil(dlon), zj + math.ceil(dlon) + 1):
-                for p in self.zellen.get((i, j), ()):
-                    d = modell.abstand_m(lat, lon, p["lat"], p["lon"])
-                    if d <= max_m:
-                        out.append((d, p))
-        return sorted(out, key=lambda x: x[0])
+def staetten_raster(bestand: list[dict]) -> tuple[Raster, dict[str, dict]]:
+    """Raster der Sportstätten des Bestands und dieselben nach ID."""
+    punkte: dict[str, dict] = {}
+    for st in bestand:
+        lage = st.get("lage") or {}
+        if lage.get("lat") is None or lage.get("lon") is None:
+            continue
+        p: dict = {
+            "id": str(st.get("id")),
+            "name": st.get("name") or st.get("kategorie") or "",
+            "kategorie": st.get("kategorie") or "",
+            "lat": float(lage["lat"]),
+            "lon": float(lage["lon"]),
+            "halle": ist_halle(st),
+        }
+        punkte[p["id"]] = p
+    return Raster(punkte.values()), punkte
 
 
 def _kurz(d: float, p: dict) -> dict:
@@ -97,7 +75,7 @@ def webdaten(
     ars_von: Callable | None = None,
 ) -> tuple[dict[str, dict], list[str]]:
     """({Datei: Inhalt}, Warnungen): schulen.geojson und zusammenfassung.json."""
-    raster = Raster(bestand)
+    raster, staetten = staetten_raster(bestand)
     max_m = modell.PRUEFUNG["schule_m"]
     je_schule: dict[str, dict] = {}  # Schulnummer → letzter Befund
     warnungen = []
@@ -108,7 +86,7 @@ def webdaten(
                 f"Ausnahme „{z['befund']}“ vom {z['datum']}: Schule {z['schulnummer']} steht nicht im Export"
             )
             continue
-        if z["befund"] == NUTZT and z["sportstaette_id"] not in raster.punkte:
+        if z["befund"] == NUTZT and z["sportstaette_id"] not in staetten:
             warnungen.append(
                 f"Ausnahme für Schule {z['schulnummer']}: Sportstätte {z['sportstaette_id']} fehlt im Bestand"
             )
@@ -119,9 +97,7 @@ def webdaten(
         else:
             je_schule[z["schulnummer"]]["befund"] = z
     features = []
-    status_liste = list(STATUS)
-    je_gemeinde: dict[str, list[int]] = {}
-    ohne = [0] * len(status_liste)
+    gezaehlt: list[tuple[str | None, str]] = []  # (ARS, Status) je Schule
     for s in schulen:
         b = je_schule.get(s["schulnummer"], {})
         lat, lon = s.get("lat"), s.get("lon")
@@ -153,7 +129,7 @@ def webdaten(
                 if befund["befund"] == KEINE_EIGENE:
                     status = "ausnahme"
                 else:  # nutzt Sportstätte
-                    p = raster.punkte[befund["sportstaette_id"]]
+                    p = staetten[befund["sportstaette_id"]]
                     props["nutzt"] = _kurz(modell.abstand_m(lat, lon, p["lat"], p["lon"]), p)
                     status = "nutzt" if not umkreis else status
                     halle = halle or p["halle"]
@@ -162,8 +138,7 @@ def webdaten(
                 props["ars"] = ars
         props["status"] = status
         ars = props.get("ars")
-        zaehler = je_gemeinde.setdefault(ars, [0] * len(status_liste)) if ars else ohne
-        zaehler[status_liste.index(status)] += 1
+        gezaehlt.append((ars, status))
         features.append(
             {
                 "type": "Feature",
@@ -171,12 +146,13 @@ def webdaten(
                 "properties": {k: v for k, v in props.items() if v is not None},
             }
         )
+    je, ohne = je_gemeinde(gezaehlt, list(STATUS))
     dateien = {
         "schulen.geojson": {"type": "FeatureCollection", "features": features},
         "zusammenfassung.json": {
             "status": list(STATUS.values()),
-            "schluessel": status_liste,
-            "je_gemeinde": je_gemeinde,
+            "schluessel": list(STATUS),
+            "je_gemeinde": je,
             "ohne_gemeinde": ohne,
             "umkreis_m": max_m,
         },

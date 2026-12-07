@@ -6,6 +6,7 @@
 import { gemeindeName } from "../../karte/gebiete.js";
 import { esc, leer, suchtext, zahl } from "../../lib/text.js";
 import { ANSICHTEN } from "../umschalten.js";
+import { ATLAS as SCHEMA_ATLAS } from "../../daten/schema.js";
 import { abgleichListe } from "./liste.js";
 export const GRUPPEN = [
   ["bestaetigt", "Bestätigt", "ALKIS-Sportstätte mit Eintrag im Atlas"],
@@ -14,7 +15,6 @@ export const GRUPPEN = [
   ["nur", "Nur in ALKIS", "ALKIS-Sportstätte ohne Eintrag im Atlas – vielleicht neu"],
   ["fehler", "Fehler in ALKIS", "ALKIS-Sportstätte, die laut Befund keine (mehr) ist"],
 ];
-const ZUORDNUNG = "gehört zu Sportstätte";  // wie modell.BEFUNDE
 // Lage einer ALKIS-Sportstätte: lat/lon der Datei, sonst die Mitte ihrer Geometrie
 export function mitte(f) {
   const p = f.properties;
@@ -32,6 +32,7 @@ const einID = v => (leer(v) ? "" : String(Array.isArray(v) ? (v.length === 1 ? v
 // Zeilen aus den Dateien des Abgleichs: { gruppe, name, typ, gemeinde, hinweis, ars, lat, lon,
 // alkis (ID der ALKIS-Sportstätte), atlas (ID im Bestand), text (für die Suche) }
 export function alkisZeilen(STAETTEN, ATLAS) {
+  const ZUORDNUNG = SCHEMA_ATLAS().quellen.alkis.zuordnung;  // Befund „gehört zu Sportstätte“
   const nachId = Object.fromEntries(STAETTEN.features.map(f => [f.properties.sportstaette_id, f.properties]));
   const out = [];
   for (const f of STAETTEN.features) {

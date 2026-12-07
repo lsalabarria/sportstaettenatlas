@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import contextlib
 import datetime as dt
+import functools
 import json
 from pathlib import Path
 
@@ -16,7 +17,17 @@ from ..bestand.cli import (
     lies_daten,
     pruefe_und_melde,
 )
-from ..hilfen import DATEN, DOCS, WEBSEITE, land
+from ..hilfen import DATEN, DOCS, WEBSEITE, Kontext, land
+
+# Ergebnisse des Datenabgleichs und der Analysen, die `seite` neu bildet (hilfen.Kontext);
+# eine neue Quelle oder Analyse kommt hier dazu (im Browser: abgleich.js bzw. analysen.js)
+ERGEBNISSE = (alkis_cli, schulen_cli, versorgung)
+
+
+def _vorher(ordner: Path, datei: str) -> dict | None:
+    """Datei des vorigen Ergebnisses (JSON) oder None."""
+    pfad = ordner / datei
+    return json.loads(pfad.read_text("utf-8")) if pfad.exists() else None
 
 
 def cmd_seite(args):
@@ -32,37 +43,20 @@ def cmd_seite(args):
     gebiete = lade_gebiete()
     pruefe_und_melde(bestand, organisationen, verstoesse, gebiete)
     ars_von = gb.Zuordnung(gebiete["gemeinde"]).ars
-    vorher_pfad = WEBSEITE / "abgleich" / "alkis" / "sportstaetten.geojson"
-    vorher = json.loads(vorher_pfad.read_text("utf-8")) if vorher_pfad.exists() else None
-    namen = {str(d.get("id")): d.get("name") for d in bestand if d.get("name")}
-    if alkis := alkis_cli.fuer_webseite(ars_von, namen, vorher):
-        titel, dateien, texte, vermerk = alkis
-        speichere_ergebnis(WEBSEITE / "abgleich", "alkis", titel, dateien, texte, vermerk)
-        print(f"ALKIS-Ergebnis aus results/out nach {WEBSEITE}/abgleich/alkis/ (ins Git).")
-    if schulen := schulen_cli.fuer_webseite(bestand, ars_von):
-        speichere_ergebnis(WEBSEITE / "abgleich", "schulen", *schulen)
-        print(f"Schulen aus results/out nach {WEBSEITE}/abgleich/schulen/ (ins Git).")
-    if (WEBSEITE / "analysen" / "alkis").exists():
-        print(
-            f"Hinweis: {WEBSEITE}/analysen/alkis/ gehört jetzt nach {WEBSEITE}/abgleich/alkis/ "
-            f"(git mv {WEBSEITE}/analysen/alkis {WEBSEITE}/abgleich/alkis)"
+    for teil in ERGEBNISSE:
+        ordner = WEBSEITE / teil.BEREICH
+        kontext = Kontext(
+            bestand, ars_von, land().kuerzel, functools.partial(_vorher, ordner / teil.NAME)
         )
-    vorher_v = WEBSEITE / "analysen" / versorgung.NAME / "kreise.json"
-    vorher = json.loads(vorher_v.read_text("utf-8")) if vorher_v.exists() else None
-    if v := versorgung.fuer_webseite(bestand, ars_von, land().kuerzel, vorher):
-        speichere_ergebnis(WEBSEITE / "analysen", versorgung.NAME, *v)
-        print(f"Versorgung je Kreis nach {WEBSEITE}/analysen/{versorgung.NAME}/ (ins Git).")
-    else:
-        print(
-            "Hinweis: keine Einwohner – für die Versorgung je Kreis: uv run sportstaettenatlas einwohner"
-        )
+        if ergebnis := teil.fuer_webseite(kontext):
+            speichere_ergebnis(ordner, teil.NAME, *ergebnis)
+            print(f"{ergebnis[0]}: Ergebnis nach {ordner / teil.NAME}/ (ins Git).")
     abgleich, vermerke = lade_ergebnisse(WEBSEITE / "abgleich")
     analysen, vermerke_analysen = lade_ergebnisse(WEBSEITE / "analysen")
-    analysen.pop("alkis", None)  # alter Ort, siehe Hinweis
     vermerke += vermerke_analysen
     vermerke.append(gb.QUELLENVERMERK.format(jahr=dt.datetime.now(dt.UTC).year))
     if not abgleich:
-        print(f"Hinweis: kein Ergebnis in {WEBSEITE}/abgleich – der ALKIS-Abgleich fehlt.")
+        print(f"Hinweis: kein Ergebnis in {WEBSEITE}/abgleich – der Datenabgleich fehlt.")
 
     info = schreibe_webseite(
         DOCS,

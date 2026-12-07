@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING
 
+from ..raum import ars_oder_none, je_gemeinde
 from .kategorien import kategorie
 
 if TYPE_CHECKING:
@@ -119,16 +120,10 @@ def zusammenfassung(bericht, ars_von: Callable | None = None) -> dict | None:
     zeilen = _zeilen(bericht)
     if not zeilen:
         return None
-    status = list(STATUS)
-    je_gemeinde: dict[str, list[int]] = {}
-    ohne = [0] * len(status)
-    for r in zeilen:
-        if r["status"] not in STATUS:
-            continue
-        ars = ars_von(r["lon"], r["lat"]) if ars_von else None
-        zaehler = je_gemeinde.setdefault(ars, [0] * len(status)) if ars else ohne
-        zaehler[status.index(r["status"])] += 1
-    return {"status": list(STATUS.values()), "je_gemeinde": je_gemeinde, "ohne_gemeinde": ohne}
+    je, ohne = je_gemeinde(
+        ((ars_oder_none(ars_von, r["lon"], r["lat"]), r["status"]) for r in zeilen), list(STATUS)
+    )
+    return {"status": list(STATUS.values()), "je_gemeinde": je, "ohne_gemeinde": ohne}
 
 
 def _ars_setzen(fc: dict, ars_von: Callable, erben: dict | None = None) -> None:

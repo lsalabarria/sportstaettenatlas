@@ -12,16 +12,18 @@ wirkt der Befund nicht (Warnung im Log), und die Fläche erscheint wieder wie vo
   Zusammenfassung zählt sie als „in ALKIS“.
 
 `neu_seit` vergleicht mit dem vorigen Ergebnis (webseite/abgleich/alkis/): welche Flächen
-neu sind und wie viele verschwunden.
+neu sind und wie viele verschwunden – nur über die Lage, denn die IDs der ALKIS-Sportstätten
+sind fortlaufend nummeriert (pipeline.py) und verschieben sich, wenn eine Fläche dazukommt.
 """
 
 from __future__ import annotations
 
 from ... import modell
+from ..raum import Raster
+from .stufen import STUFE_BESTAETIGT
 from .webdaten import STATUS
 
-ZUORDNUNG = modell.BEFUNDE_ALKIS[2]
-STUFE_BESTAETIGT = "bestätigt"  # wie verifikation.STUFE_BESTAETIGT (die braucht pandas)
+ZUORDNUNG = modell.QUELLEN["alkis"]["zuordnung"]
 
 
 def _punkt(f: dict) -> tuple[float, float] | None:
@@ -45,16 +47,13 @@ def _punkt(f: dict) -> tuple[float, float] | None:
     return (min(lats) + max(lats)) / 2, (min(lons) + max(lons)) / 2
 
 
-def _naechste(punkte: list, lat: float, lon: float, max_m: float) -> tuple[int, float] | None:
-    """Index und Abstand des nächsten Punkts höchstens max_m entfernt (None: keiner)."""
-    best = None
-    for i, p in enumerate(punkte):
-        if p is None:
-            continue
-        d = modell.abstand_m(lat, lon, p[0], p[1])
-        if d <= max_m and (best is None or d < best[1]):
-            best = (i, d)
-    return best
+def _raster(features: list[dict]) -> Raster:
+    """Raster der Flächen; jeder Eintrag kennt seinen Index in `features`."""
+    eintraege = []
+    for i, f in enumerate(features):
+        if (p := _punkt(f)) is not None:
+            eintraege.append({"lat": p[0], "lon": p[1], "i": i})
+    return Raster(eintraege)
 
 
 def _ort(z: dict) -> str:
@@ -65,19 +64,19 @@ def wende_an(dateien: dict, befunde: list[dict], namen: dict[str, str] | None = 
     """Befunde in die Dateien von webdaten.webdaten eintragen (ändert `dateien`).
     `namen`: ID → Name der Sportstätten des Atlas. Liefert Warnungen fürs Log."""
     staetten = dateien.get("sportstaetten.geojson", {}).get("features", [])
-    punkte = [_punkt(f) for f in staetten]
+    raster = _raster(staetten)
     max_m = modell.PRUEFUNG["quelle_m"]
     warnungen = []
     treffer: dict[int, dict] = {}  # Sportstätte → Befund (spätere Zeilen gelten)
     for z in befunde:
-        n = _naechste(punkte, z["lat"], z["lon"], max_m)
+        n = raster.naechste(z["lat"], z["lon"], max_m)
         if n is None:
             warnungen.append(
                 f"Befund „{z['befund']}“ vom {z['datum']} bei {_ort(z)}: keine ALKIS-Sportstätte "
                 f"im Umkreis von {max_m} m – er wirkt nicht mehr (prüfen, ob ALKIS das korrigiert hat)"
             )
             continue
-        treffer[n[0]] = z
+        treffer[n[1]["i"]] = z
     zugeordnet: dict[str, str] = {}  # ALKIS-ID → Atlas-ID
     for i, z in treffer.items():
         p = staetten[i]["properties"]
@@ -120,44 +119,35 @@ def _atlas_zuordnen(dateien: dict, ids: set[str]) -> None:
 
 
 def neu_seit(vorher: dict | None, jetzt: dict) -> tuple[list[dict], int]:
-    """Sportstätten in `jetzt`, die es im vorigen Ergebnis nicht gab (weder dieselbe ID noch
-    eine Fläche im Umkreis von quelle_m), und die Zahl der verschwundenen. Ohne vorheriges
-    Ergebnis: nichts."""
+    """Sportstätten in `jetzt` ohne Fläche des vorigen Ergebnisses im Umkreis von quelle_m, und
+    die Zahl der vorigen ohne Fläche in `jetzt` im Umkreis. Ohne vorheriges Ergebnis: nichts."""
     if not vorher:
         return [], 0
     max_m = modell.PRUEFUNG["quelle_m"]
-    alt = vorher.get("features", [])
-    neu = jetzt.get("features", [])
+    alt, neu = vorher.get("features", []), jetzt.get("features", [])
+    r_alt, r_neu = _raster(alt), _raster(neu)
 
-    def fehlt(f: dict, ids: set, punkte: list) -> bool:
-        if f["properties"].get("sportstaette_id") in ids:
-            return False
+    def fehlt(f: dict, raster: Raster) -> bool:
         p = _punkt(f)
-        return p is not None and _naechste(punkte, p[0], p[1], max_m) is None
+        return p is not None and raster.naechste(p[0], p[1], max_m) is None
 
-    ids_alt = {f["properties"].get("sportstaette_id") for f in alt}
-    ids_neu = {f["properties"].get("sportstaette_id") for f in neu}
-    p_alt, p_neu = [_punkt(f) for f in alt], [_punkt(f) for f in neu]
-    dazu = [f for f in neu if fehlt(f, ids_alt, p_alt)]
-    weg = sum(fehlt(f, ids_neu, p_neu) for f in alt)
-    return dazu, weg
+    return [f for f in neu if fehlt(f, r_alt)], sum(fehlt(f, r_neu) for f in alt)
 
 
 def nahe_befunden(flaechen: list[dict], befunde: list[dict]) -> list[str]:
     """Warnungen für neue Flächen, die nah an einem Befund liegen (er gilt dann vielleicht
     für die neue Fläche)."""
     max_m = modell.PRUEFUNG["quelle_m"]
+    raster = Raster(befunde)
     out = []
     for f in flaechen:
         p = _punkt(f)
-        if p is None:
+        if p is None or (n := raster.naechste(p[0], p[1], max_m)) is None:
             continue
-        for z in befunde:
-            if modell.abstand_m(z["lat"], z["lon"], p[0], p[1]) <= max_m:
-                name = f["properties"].get("name") or f["properties"].get("typ") or "ohne Namen"
-                out.append(
-                    f"neue ALKIS-Fläche „{name}“ bei {p[0]:.5f}, {p[1]:.5f} liegt nah am Befund "
-                    f"„{z['befund']}“ vom {z['datum']} – prüfen, ob er noch passt"
-                )
-                break
+        z = n[1]
+        name = f["properties"].get("name") or f["properties"].get("typ") or "ohne Namen"
+        out.append(
+            f"neue ALKIS-Fläche „{name}“ bei {p[0]:.5f}, {p[1]:.5f} liegt nah am Befund "
+            f"„{z['befund']}“ vom {z['datum']} – prüfen, ob er noch passt"
+        )
     return out

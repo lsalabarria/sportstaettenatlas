@@ -41,11 +41,17 @@ def test_kennzahlen():
     assert ["halle", "Hallen und Räume"] in k["gruppen"]
 
 
+def _kontext(bestand, vorher=None):
+    from sportstaettenatlas.hilfen import Kontext
+
+    return Kontext(bestand, _ars, "RP", lambda datei: vorher if datei == "kreise.json" else None)
+
+
 def test_einwohner_aus_dem_letzten_ergebnis(tmp_path, monkeypatch):
     monkeypatch.setattr(versorgung, "_cache", lambda land: tmp_path / "fehlt.json")
-    assert versorgung.fuer_webseite([], _ars, "RP") is None
+    assert versorgung.fuer_webseite(_kontext([])) is None
     vorher = versorgung.kennzahlen([], _ars, EW)
-    titel, dateien, texte, vermerk = versorgung.fuer_webseite([_st(7.5, 50.0)], _ars, "RP", vorher)
+    titel, dateien, texte, vermerk = versorgung.fuer_webseite(_kontext([_st(7.5, 50.0)], vorher))
     assert titel == "Versorgung je Kreis" and "kreise.json" in texte
     assert dateien["kreise.json"]["land"]["sportstaetten"] == 1
     assert dateien["kreise.json"]["einwohner_abruf"] == "2026-01-15"
@@ -54,7 +60,5 @@ def test_einwohner_aus_dem_letzten_ergebnis(tmp_path, monkeypatch):
     cache = tmp_path / "ew.json"
     cache.write_text(json.dumps({**EW, "abruf": "2027-02-01"}), "utf-8")
     monkeypatch.setattr(versorgung, "_cache", lambda land: cache)
-    assert (
-        versorgung.fuer_webseite([], _ars, "RP", vorher)[1]["kreise.json"]["einwohner_abruf"]
-        == "2027-02-01"
-    )
+    ergebnis = versorgung.fuer_webseite(_kontext([], vorher))
+    assert ergebnis[1]["kreise.json"]["einwohner_abruf"] == "2027-02-01"

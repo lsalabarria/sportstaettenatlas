@@ -71,7 +71,7 @@ from ..bestand import (
     schreibe_stuetzpunkt,
     sportkomplexe_einordnen,
 )
-from ..modell import Vorschlag, pruefe, werte
+from ..modell import QUELLEN, Vorschlag, pruefe, werte
 
 UEBERNOMMEN = "vorschlaege_uebernommen.txt"
 _NAMENSRAUM = uuid.UUID("5d0c7a52-6b8e-4c1f-9a3e-2f4b8c6d1e07")
@@ -516,9 +516,10 @@ class _Uebernahme:
             "lat": p.get("lat"),
             "lon": p.get("lon"),
             "sportstaette_id": sid,
-            "schulnummer": v.get("eintrag") or "",
             "vorschlag": a.id,
         }
+        if spalte := QUELLEN[v["quelle"]]["eintrag"]:  # z. B. schulnummer
+            zeile[spalte] = v.get("eintrag") or ""
         self.befunde.append((v["quelle"], zeile))
         self.e.befunde.append((v["quelle"], zeile))
 

@@ -1,5 +1,6 @@
 // Befund zu einem Eintrag einer Datenquelle (Vorschlag „quelle“). Welche Befunde es je Quelle
-// gibt, steht im Modell (schema.json: atlas.befunde, aus BEFUNDE_JE_QUELLE).
+// gibt und welcher eine Sportstätte nennt bzw. eine Lage setzt, steht im Modell (schema.json:
+// atlas.quellen, aus modell.QUELLEN); hier nur die Texte.
 // - ALKIS: keine Sportstätte (auch: falscher Typ), gibt es nicht mehr, gehört zu einer Sportstätte
 //   des Atlas. Übergeben werden Befund und Bezugspunkt (Lage der ALKIS-Sportstätte); der nächste
 //   Abgleich wendet ihn an (bis 100 m um den Punkt).
@@ -16,22 +17,27 @@ import { sende } from "./senden.js";
 import { ATLAS } from "../../daten/schema.js";
 import { esc, verbinde } from "../../lib/text.js";
 
-export const BEFUNDE = quelle => ((ATLAS().befunde || {})[quelle] || []);
-// je Quelle: Name, Überschrift, Erklärung je Befund (nach der Reihenfolge im Modell), welcher
-// Befund eine Sportstätte des Atlas nennt bzw. eine Lage setzt
-const QUELLEN = {
-  alkis: { name: "ALKIS", titel: "Fehler in ALKIS melden", zuordnung: 2, erklaerung: [
-    "Die Fläche ist keine Sportstätte, oder ALKIS führt sie unter einem falschen Typ.",
-    "Die Sportstätte gab es, sie ist aber abgerissen oder aufgegeben.",
-    "Die Sportstätte steht im Atlas, nur weiter weg oder unter anderem Namen."] },
-  schulen: { name: "Schuldatenbank", titel: "Ausnahme für eine Schule melden", zuordnung: 1, lage: 2, erklaerung: [
-    "Die Schule hat keine eigene Sportstätte (z. B. Sport findet anderswo oder gar nicht statt).",
-    "Die Schule nutzt eine Sportstätte, die weiter entfernt liegt.",
-    "Die Schule liegt woanders – bitte in der Karte die richtige Lage setzen."] },
+const modellQuelle = q => ((ATLAS().quellen || {})[q] || { befunde: [] });
+// je Quelle: Name, Überschrift, Erklärung je Befund
+const TEXTE = {
+  alkis: { name: "ALKIS", titel: "Fehler in ALKIS melden", art: "Befund zu ALKIS",
+    satz: (name, b, ziel) => (ziel ? `ALKIS-Fläche „${name}“ gehört zur Sportstätte „${ziel}“ im Atlas.`
+      : `ALKIS-Fläche „${name}“ als Fehler in ALKIS melden: ${b}.`), erklaerung: {
+    "keine Sportstätte": "Die Fläche ist keine Sportstätte, oder ALKIS führt sie unter einem falschen Typ.",
+    "gibt es nicht mehr": "Die Sportstätte gab es, sie ist aber abgerissen oder aufgegeben.",
+    "gehört zu Sportstätte": "Die Sportstätte steht im Atlas, nur weiter weg oder unter anderem Namen." } },
+  schulen: { name: "Schuldatenbank", titel: "Ausnahme für eine Schule melden", art: "Ausnahme Schule",
+    satz: (name, b, ziel) => (ziel ? `Ausnahme für die Schule „${name}“: nutzt die Sportstätte „${ziel}“.`
+      : `Ausnahme für die Schule „${name}“: ${b}.`), erklaerung: {
+    "keine eigene Sportstätte": "Die Schule hat keine eigene Sportstätte (z. B. Sport findet anderswo oder gar nicht statt).",
+    "nutzt Sportstätte": "Die Schule nutzt eine Sportstätte, die weiter entfernt liegt.",
+    "Lage korrigiert": "Die Schule liegt woanders – bitte in der Karte die richtige Lage setzen." } },
 };
-const info = () => QUELLEN[z.quelle && z.quelle.quelle] || QUELLEN.alkis;
-const istZuordnung = b => !!b && b === BEFUNDE(z.quelle.quelle)[info().zuordnung];
-const istLage = b => !!b && info().lage !== undefined && b === BEFUNDE(z.quelle.quelle)[info().lage];
+const quelle = () => (z.quelle && z.quelle.quelle) || "alkis";
+const info = () => TEXTE[quelle()] || { name: quelle(), titel: "Befund melden", art: "Befund", erklaerung: {},
+  satz: (name, b, ziel) => `Befund zu „${name}“: ${b}${ziel ? ` – „${ziel}“` : ""}.` };
+const istZuordnung = b => !!b && b === modellQuelle(quelle()).zuordnung;
+const istLage = b => !!b && b === modellQuelle(quelle()).lage;
 
 export function teilHtml() {
   return `<fieldset id="v-teil-quelle" hidden><legend id="v-quelle-titel">Befund zu einer Datenquelle</legend>
@@ -64,9 +70,9 @@ export function waehleQuelle(eintrag) {
   z.quelle = eintrag; z.quelleZiel = null;
   const q = info();
   z.el.querySelector("#v-quelle-titel").textContent = q.titel;
-  z.el.querySelector("#v-quelle-befunde").innerHTML = BEFUNDE(eintrag.quelle).map((b, i) =>
+  z.el.querySelector("#v-quelle-befunde").innerHTML = modellQuelle(eintrag.quelle).befunde.map(b =>
     `<label><input type="radio" name="quelle-befund" value="${esc(b)}"> <b>${esc(b)}</b> `
-    + `<span class="hinweis">${esc(q.erklaerung[i] || "")}</span></label>`).join("");
+    + `<span class="hinweis">${esc(q.erklaerung[b] || "")}</span></label>`).join("");
   zeigeQuelle();
 }
 const befund = () => (z.form && z.form.querySelector('[name="quelle-befund"]:checked') || {}).value || "";
@@ -102,7 +108,7 @@ export function quelleDaten() {
   if (!q) return null;
   const d = { version: 1, art: "quelle", quelle: q.quelle, befund: b };
   if (q.eintrag) d.eintrag = q.eintrag;
-  if (q.quelle === "alkis") d.bezugspunkt = { lat: zahl6(q.lat), lon: zahl6(q.lon) };
+  if (!modellQuelle(q.quelle).eintrag) d.bezugspunkt = { lat: zahl6(q.lat), lon: zahl6(q.lon) };  // Befund am Bezugspunkt
   else if (istLage(b) && z.lage) d.bezugspunkt = { lat: zahl6(z.lage[0]), lon: zahl6(z.lage[1]) };
   if (istZuordnung(b) && z.quelleZiel) d.sportstaette_id = z.quelleZiel;
   return d;
@@ -124,14 +130,6 @@ export function quelleBaum() {
   if (ziel) zeilen.push({ titel: "Sportstätte im Atlas", neu: ziel });
   if (istLage(b) && z.lage) zeilen.push({ titel: "Lage", neu: `${z.lage[0].toFixed(5)}, ${z.lage[1].toFixed(5)}` });
   const name = q.name || q.typ || "Eintrag";
-  let satz;
-  if (q.quelle === "schulen") {
-    satz = !b ? "" : ziel ? `Ausnahme für die Schule „${name}“: nutzt die Sportstätte „${ziel}“.`
-      : `Ausnahme für die Schule „${name}“: ${b}.`;
-  } else {
-    satz = !b ? "" : ziel ? `ALKIS-Fläche „${name}“ gehört zur Sportstätte „${ziel}“ im Atlas.`
-      : `ALKIS-Fläche „${name}“ als Fehler in ALKIS melden: ${b}.`;
-  }
-  return [{ z: "+", art: q.quelle === "schulen" ? "Ausnahme Schule" : "Befund zu ALKIS", name, zeilen, kinder: [], satz }];
+  return [{ z: "+", art: info().art, name, zeilen, kinder: [], satz: b ? info().satz(name, b, ziel) : "" }];
 }
 export const weiterQuelle = v => sende(quelleDaten() || {}, v, quelleFehler());

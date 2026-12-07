@@ -1,25 +1,19 @@
 // Liste einer Quelle des Datenabgleichs (ALKIS, Schulen): je Gruppe die Einträge des gewählten
-// Gebiets, mit Suche, Sortierung, CSV-Download und Aktionen je Zeile. Jede Quelle bekommt in
-// #seite-abgleich ein eigenes Element (unterseite), damit sich ihre Klicks nicht kreuzen.
+// Gebiets, mit Suche, Sortierung, CSV-Download und Aktionen je Zeile. Sie steht auf einer
+// eigenen Unterseite (karte_liste.js: unterseite).
 import { gebietName, imGebiet } from "../../karte/gebiete.js";
+import { ladeCsv } from "../../lib/csv.js";
 import { esc, suchtext, zahl } from "../../lib/text.js";
 import { merkeZustand } from "../umschalten.js";
 
 const SCHRITT = 200;  // so viele Zeilen auf einmal, „weitere zeigen“ lädt nach
 
-export function unterseite(name) {
-  const seite = document.getElementById("seite-abgleich");
-  const el = document.createElement("div");
-  el.dataset.quelle = name; el.hidden = true;
-  seite.appendChild(el);
-  return el;
-}
-
-// zeilen: [{ gruppe, ars, gemeinde, text (Suche), lat, lon, …Spalten }]
+// seite: Unterseite (karte_liste.js); zeilen: [{ gruppe, ars, gemeinde, text (Suche), lat, lon, …Spalten }]
 // o: { titel (Überschrift), gruppen [[schlüssel, Titel, Erklärung]], standard (Gruppe), spalten
-// [[schlüssel, Titel]], csv [[Kopf, x => Wert]], datei (Name ohne .csv), modus (Wert von
-// data-<modus>-modus für „Auf der Karte zeigen“), aktionen(x, i) → HTML, zurKarte(x), start }
-export function abgleichListe(el, zeilen, o) {
+// [[schlüssel, Titel]], csv [[Kopf, x => Wert]], datei (Name ohne .csv), aktionen(x) → [HTML],
+// zurKarte(x; null: nur zur Karte), start (Parameter der Adresse) }
+export function abgleichListe(seite, zeilen, o) {
+  const el = seite.el;
   const { gruppen, standard, spalten, start } = o;
   const z = { gruppe: gruppen.some(g => g[0] === start.get("gruppe")) ? start.get("gruppe") : standard,
     q: start.get("q") || "", sort: start.get("sort") || "", ab: start.get("ab") === "1" };
@@ -54,13 +48,7 @@ export function abgleichListe(el, zeilen, o) {
     merkeZustand();
   }
   function csv() {
-    const feld = v => { const t = String(v ?? ""); return /[;"\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
-    const text = [o.csv.map(([k]) => k).join(";"), ...auswahl().map(x => o.csv.map(([, f]) => feld(f(x))).join(";"))].join("\r\n");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob(["﻿" + text], { type: "text/csv;charset=utf-8" }));
-    a.download = `${o.datei}_${z.gruppe}.csv`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    ladeCsv(`${o.datei}_${z.gruppe}.csv`, [o.csv.map(([k]) => k), ...auswahl().map(x => o.csv.map(([, f]) => f(x)))]);
   }
   el.addEventListener("input", ev => {
     if (ev.target.dataset.f !== "q") return;
@@ -81,8 +69,8 @@ export function abgleichListe(el, zeilen, o) {
     if (k) { ev.preventDefault(); o.zurKarte(zeilen[Number(k.dataset.listeZeile)]); }
   });
   return {
-    zeigen() { el.parentElement.hidden = false; el.hidden = false; zeichne(); },
-    verbergen() { el.hidden = true; el.parentElement.hidden = true; },
+    zeigen() { seite.zeigen(); zeichne(); },
+    verbergen() { seite.verbergen(); },
     gebietGeaendert() { if (!el.hidden) { zeigen = SCHRITT; zeichne(); } },
     zustand: () => [["gruppe", z.gruppe !== standard ? z.gruppe : ""], ["q", z.q], ["sort", z.sort], ["ab", z.sort && z.ab ? "1" : ""]]
       .filter(([, v]) => v).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&"),

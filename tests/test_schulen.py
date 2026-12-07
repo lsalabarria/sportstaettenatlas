@@ -3,7 +3,8 @@ Ausnahmen – synthetische Daten, ohne Netz."""
 
 import json
 
-from sportstaettenatlas.abgleich.schulen import abgleich, lage, quelle
+from sportstaettenatlas.abgleich.schulen import lage, quelle
+from sportstaettenatlas.abgleich.schulen import umkreis as abgleich
 
 SID = "11111111-1111-4111-8111-111111111111"
 HALLE = "22222222-2222-4222-8222-222222222222"

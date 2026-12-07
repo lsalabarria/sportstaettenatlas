@@ -6,12 +6,13 @@ import {
   bboxVon, info, karte, koord, nSpan, panelDiv, punktGrenzen, setzeZahlen, svgRenderer,
 } from "../../karte/karte.js";
 import { esc, leer, suchtext, url, verbinde, wertText, zaehle, zahl } from "../../lib/text.js";
+import { ATLAS as SCHEMA_ATLAS } from "../../daten/schema.js";
 import { fertig, holeJson, zeigeLaden } from "../../seite.js";
 import { balken } from "../uebersicht.js";
-import { ANSICHTEN, merkeZustand } from "../umschalten.js";
+import { ANSICHTEN } from "../umschalten.js";
 import { aendernLink } from "../vorschlag/links.js";
 import { alkisListe, alkisZeilen, mitte } from "./alkis_liste.js";
-import { unterseite } from "./liste.js";
+import { summeImGebiet, umschalter, unterseite } from "../karte_liste.js";
 
 // Sportstätten aus ALKIS, für „Als neue Sportstätte vorschlagen“ (vorschlag/links.js)
 export let ALKIS_STAETTEN = {};
@@ -84,8 +85,8 @@ export function abgleichAlkis() {
   let legende = null, aktualisiere = () => {}, zeigeZahlen = () => {}, startGrenzen = null;
   // Karte oder Liste (alkis_liste.js); die Liste zeigt dieselben Einträge nach Gruppen
   const start = new URLSearchParams(location.hash.slice(1));
-  const seite = unterseite("alkis");
-  let modus = start.get("modus") === "liste" ? "liste" : "karte", liste = null, sichtbarJetzt = false;
+  const seite = unterseite("abgleich", "alkis");
+  let liste = null;
   const such = [];
   async function starte() {
     zeigeLaden("ALKIS-Daten werden geladen (einige MB) …");
@@ -97,7 +98,7 @@ export function abgleichAlkis() {
     const atlas = ATLAS || { type: "FeatureCollection", features: [] };
     baue(ANLAGEN, STAETTEN, atlas, ZUSAMMEN);
     liste = alkisListe(seite, alkisZeilen(STAETTEN, atlas), { start, zurKarte: x => {
-      wechsle("karte");
+      modus.wechsle("karte");
       if (x && x.lat != null && x.lon != null) karte.setView([x.lat, x.lon], 17);
     } });
   }
@@ -111,18 +112,8 @@ export function abgleichAlkis() {
     zeigeZahlen();
   }
   function verbergeKarte() { karte.removeLayer(ebene); legende.remove(); }
-  function wechsle(neu) {
-    if (neu === modus) return;
-    if (sichtbarJetzt) { if (modus === "liste") liste.verbergen(); else verbergeKarte(); }
-    modus = neu;
-    if (sichtbarJetzt) { if (modus === "liste") liste.zeigen(); else zeigeKarte(); }
-    merkeZustand();
-  }
-  // Umschalter: Knopf in der Legende der Karte und oben in der Liste
-  document.addEventListener("click", ev => {
-    const k = ev.target.closest("[data-alkis-modus]");
-    if (k) { ev.preventDefault(); wechsle(k.dataset.alkisModus); }
-  });
+  const modus = umschalter({ start, seite: "liste", karte: { zeigen: zeigeKarte, verbergen: verbergeKarte },
+    liste: { zeigen: () => liste.zeigen(), verbergen: () => liste.verbergen() } });
   function baue(ANLAGEN, STAETTEN, ATLAS, ZUSAMMEN) {
     const farbe = gruppe => FARBEN[gruppe] || "#D85A30";
     // Rohspalten des Atlas (alt_*) erscheinen nicht im Tooltip; ihre Werte
@@ -165,7 +156,7 @@ export function abgleichAlkis() {
     // Befund aus daten/abgleich/alkis.csv (abgleich/alkis/befunde.py)
     function befund(s) {
       if (leer(s.befund)) return "";
-      const text = s.befund === "gehört zu Sportstätte"
+      const text = s.befund === SCHEMA_ATLAS().quellen.alkis.zuordnung
         ? `von Hand zugeordnet${leer(s.alt_name) ? "" : ` zu „${esc(s.alt_name)}“`}` : `Fehler in ALKIS: ${esc(s.befund)}`;
       return `<tr><td>Befund</td><td>${text}${s.befund_datum ? ` <span class="q">(${esc(s.befund_datum)})</span>` : ""}</td></tr>`;
     }
@@ -357,7 +348,7 @@ export function abgleichAlkis() {
         + `<br>ab Zoom ${ZOOM_FLAECHEN}: Umrisse und Sportstätten-Flächen</span>`;
       div.innerHTML = h;
       // das Panel lässt Klicks nicht bis zum Dokument durch (Karte): Umschalter hier
-      div.querySelector("[data-alkis-modus]").addEventListener("click", () => wechsle("liste"));
+      div.querySelector("[data-alkis-modus]").addEventListener("click", () => modus.wechsle("liste"));
       div.addEventListener("change", ev => {
         const d = ev.target.dataset;
         if (d.g) gruppen[d.g].an = ev.target.checked;
@@ -407,12 +398,7 @@ export function abgleichAlkis() {
     // Wie viele Atlas-Einträge findet das Kataster? (für das gewählte Gebiet)
     function zeigeZusammenfassung(el) {
       if (!el || !ZUSAMMEN) return;
-      const summe = ZUSAMMEN.status.map(() => 0);
-      for (const [ars, werte] of Object.entries(ZUSAMMEN.je_gemeinde)) {
-        if (imGebiet(ars)) werte.forEach((w, i) => { summe[i] += w; });
-      }
-      if (!GEBIET) ZUSAMMEN.ohne_gemeinde.forEach((w, i) => { summe[i] += w; });
-      const n = summe.reduce((a, b) => a + b, 0);
+      const [summe, n] = summeImGebiet(ZUSAMMEN);
       el.innerHTML = `<h2>Atlas-Einträge im Kataster · ${esc(gebietName())}</h2>`
         + balken(ZUSAMMEN.status.map((s, i) => [s, summe[i]]), n, true)
         + `<div class="hinweis">${zahl(n)} Einträge des Atlas; „in der Nähe“ = nächste `
@@ -422,11 +408,11 @@ export function abgleichAlkis() {
   let erstmals = true;
   return {
     starte,
-    zeigen() { sichtbarJetzt = true; if (modus === "liste") liste.zeigen(); else zeigeKarte(); },
-    verbergen() { sichtbarJetzt = false; if (modus === "liste") liste.verbergen(); else verbergeKarte(); },
-    aktualisiere: () => { if (modus === "karte") aktualisiere(); },
+    zeigen: modus.zeigen,
+    verbergen: modus.verbergen,
+    aktualisiere: () => { if (modus.modus() === "karte") aktualisiere(); },
     gebietGeaendert: () => { aktualisiere(); zeigeZahlen(); liste.gebietGeaendert(); },
     suchindex: () => such,
-    zustand: () => (modus === "liste" ? ["modus=liste", liste.zustand()].filter(Boolean).join("&") : ""),
+    zustand: () => modus.zustand(liste && liste.zustand()),
   };
 }

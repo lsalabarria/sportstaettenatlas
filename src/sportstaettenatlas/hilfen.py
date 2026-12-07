@@ -6,6 +6,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 # Arbeitsordner, nicht im Git: raw/ (Downloads), cache/, out/ (Ergebnisse der Analysen).
 # Nicht zu verwechseln mit daten/, dem gepflegten Datenbestand.
@@ -98,3 +99,23 @@ def datum_text(s):
     roh = s.where(werte.isna()).map(lambda v: None if pd.isna(v) else str(v))
     erg = text.where(werte.notna(), roh).astype("object")
     return pd.Series([None if pd.isna(v) else v for v in erg], index=s.index, dtype="object")
+
+
+# --- Ergebnisse für die Webseite ----------------------------------------------------------
+
+
+@dataclass
+class Kontext:
+    """Was `seite` jedem Ergebnis des Datenabgleichs und der Analysen mitgibt (fuer_webseite):
+    den Bestand, die Gemeinde zu einer Lage (lon, lat → ARS), das Land und das vorige Ergebnis
+    (Dateiname → Inhalt aus webseite/<bereich>/<name>/ oder None)."""
+
+    bestand: list
+    ars_von: Any
+    land: str
+    vorher: Any = lambda datei: None
+
+
+# Jedes Ergebnis (abgleich/<quelle>/cli.py, analysen/<name>.py) hat BEREICH ("abgleich" oder
+# "analysen"), NAME (Ordner) und fuer_webseite(kontext) → (Titel, {Datei: Inhalt},
+# {Datei: Beschreibung}, Quellenvermerk) oder None, wenn es (noch) keins gibt.

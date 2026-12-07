@@ -222,13 +222,29 @@ Loeschgrund = _auswahl("Loeschgrund", LOESCHGRUENDE)
 # ALKIS: „keine Sportstätte“ gilt auch für einen falschen Typ in der Quelle.
 # Schulen: Ausnahmen von der Prüfung „Sportstätte im Umkreis“ (PRUEFUNG.schule_m) – die Schule
 # hat keine eigene, sie nutzt eine weiter entfernte, oder ihre Lage stimmt nicht.
-DATENQUELLEN = ("alkis", "schulen")
-Datenquelle = _auswahl("Datenquelle", DATENQUELLEN)
+# Je Quelle: ihre Befunde, welcher davon eine Sportstätte des Atlas nennt (`zuordnung`, mit
+# sportstaette_id), welcher eine Lage setzt (`lage`, mit bezugspunkt) und wie die Spalte mit der
+# ID ihres Eintrags heißt (`eintrag`; ohne: der Befund hängt am Bezugspunkt). Python (bestand/,
+# pflege/, abgleich/) und die Webseite (schema.json: atlas.quellen) lesen das von hier.
 BEFUNDE_ALKIS = ("keine Sportstätte", "gibt es nicht mehr", "gehört zu Sportstätte")
 BEFUNDE_SCHULEN = ("keine eigene Sportstätte", "nutzt Sportstätte", "Lage korrigiert")
-BEFUNDE_JE_QUELLE = {"alkis": BEFUNDE_ALKIS, "schulen": BEFUNDE_SCHULEN}
-BEFUNDE = BEFUNDE_ALKIS + BEFUNDE_SCHULEN
-ZUORDNUNGEN = (BEFUNDE_ALKIS[2], BEFUNDE_SCHULEN[1])  # mit sportstaette_id
+QUELLEN: dict[str, dict] = {
+    "alkis": {
+        "befunde": BEFUNDE_ALKIS,
+        "zuordnung": BEFUNDE_ALKIS[2],
+        "lage": None,
+        "eintrag": None,
+    },
+    "schulen": {
+        "befunde": BEFUNDE_SCHULEN,
+        "zuordnung": BEFUNDE_SCHULEN[1],
+        "lage": BEFUNDE_SCHULEN[2],
+        "eintrag": "schulnummer",
+    },
+}
+DATENQUELLEN = tuple(QUELLEN)
+Datenquelle = _auswahl("Datenquelle", DATENQUELLEN)
+BEFUNDE = tuple(b for q in QUELLEN.values() for b in q["befunde"])
 Befund = _auswahl("Befund", BEFUNDE)
 AUSWAHL = (
     Kategorie,
@@ -1502,7 +1518,7 @@ class Vorschlag(Basis):
     befund: Befund | None = _field(
         "Befund",
         "bei quelle: was am Eintrag der Datenquelle nicht stimmt bzw. wozu er gehört "
-        "(je Quelle eigene, BEFUNDE_JE_QUELLE)",
+        "(je Quelle eigene, QUELLEN)",
     )
     bezugspunkt: Bezugspunkt | None = _field(
         "Bezugspunkt",
@@ -1521,26 +1537,22 @@ class Vorschlag(Basis):
     def _quelle_pruefen(self) -> None:
         if not (self.quelle and self.befund):
             raise ValueError("quelle: quelle und befund nötig")
-        if self.befund not in BEFUNDE_JE_QUELLE[self.quelle]:
-            erlaubt = ", ".join(BEFUNDE_JE_QUELLE[self.quelle])
+        q = QUELLEN[self.quelle]
+        if self.befund not in q["befunde"]:
+            erlaubt = ", ".join(q["befunde"])
             raise ValueError(
                 f"quelle {self.quelle}: befund „{self.befund}“ passt nicht ({erlaubt})"
             )
-        if (self.befund in ZUORDNUNGEN) != bool(self.sportstaette_id):
-            raise ValueError(
-                f"quelle: sportstaette_id genau beim Befund „{self.befund}“ nötig"
-                if self.befund in ZUORDNUNGEN
-                else f"quelle: sportstaette_id nicht beim Befund „{self.befund}“"
-            )
-        if self.quelle == "alkis":
+        if (self.befund == q["zuordnung"]) != bool(self.sportstaette_id):
+            raise ValueError(f"quelle: sportstaette_id genau beim Befund „{q['zuordnung']}“")
+        if not q["eintrag"]:  # der Befund hängt am Bezugspunkt
             if not self.bezugspunkt or self.eintrag:
-                raise ValueError("quelle alkis: bezugspunkt nötig, kein eintrag")
-        elif not self.eintrag:
-            raise ValueError(f"quelle {self.quelle}: eintrag (z. B. Schulnummer) nötig")
-        elif (self.befund == BEFUNDE_SCHULEN[2]) != bool(self.bezugspunkt):
-            raise ValueError(
-                f"quelle {self.quelle}: bezugspunkt genau beim Befund „{BEFUNDE_SCHULEN[2]}“"
-            )
+                raise ValueError(f"quelle {self.quelle}: bezugspunkt nötig, kein eintrag")
+            return
+        if not self.eintrag:
+            raise ValueError(f"quelle {self.quelle}: eintrag ({q['eintrag']}) nötig")
+        if (self.befund == q["lage"]) != bool(self.bezugspunkt):
+            raise ValueError(f"quelle {self.quelle}: bezugspunkt genau beim Befund „{q['lage']}“")
 
     @model_validator(mode="after")
     def _passt_zur_art(self):

@@ -6,8 +6,9 @@ regeln.toml,        Zuordnung von ALKIS-Nutzungen und Gebäudefunktionen zu Type
 klassifikation.py
 kategorien.py       Kategorie des Atlas ↔ Typgruppe
 pipeline.py         Sportstätten (Flächen) und Sportanlagen (Gebäude, Plätze) bauen
-abgleich.py         Sportstätten aus daten/ den ALKIS-Flächen zuordnen, Bericht
+zuordnung.py        Sportstätten aus daten/ den ALKIS-Flächen zuordnen, Bericht
 vor_ort.py          was ALKIS dort führt, wo nur daten/ eine Sportstätte kennt
+stufen.py           Namen der Verifikationsstufen (ohne pandas)
 verifikation.py     Verifikationsstufe und zusammengeführte Felder mit Herkunft
 webdaten.py         Dateien für die Webseite
 befunde.py          Befunde aus daten/abgleich/alkis.csv anwenden, neue Flächen finden

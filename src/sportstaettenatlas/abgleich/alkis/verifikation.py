@@ -20,11 +20,14 @@ from __future__ import annotations
 
 import pandas as pd
 
-QUELLE_ALKIS = "ALKIS"
-QUELLE_ALT = "Sportstättenatlas RLP"
-STUFE_NUR_ALKIS = "nur ALKIS"
-STUFE_BESTAETIGT = "bestätigt"
-STUFE_UNBESTIMMT = "nur ALKIS – unbestimmt"
+from .stufen import (
+    QUELLE_ALKIS,
+    QUELLE_ALT,
+    STUFE_BESTAETIGT,
+    STUFE_NUR_ALKIS,
+    STUFE_UNBESTIMMT,
+)
+
 TYP_UNBESTIMMT = "sportanlage_unbestimmt"
 
 # Feld → Kandidaten in Prioritätsreihenfolge (Spalte, Quelle)

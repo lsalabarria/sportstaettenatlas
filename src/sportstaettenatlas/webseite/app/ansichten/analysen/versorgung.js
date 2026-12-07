@@ -5,8 +5,10 @@
 // Ansicht (siehe bereich.js).
 import { GEBIET, ladeUmrisse } from "../../karte/gebiete.js";
 import { karte, panelDiv } from "../../karte/karte.js";
+import { ladeCsv } from "../../lib/csv.js";
 import { esc, zahl } from "../../lib/text.js";
 import { fertig, holeJson, zeigeLaden } from "../../seite.js";
+import { umschalter, unterseite } from "../karte_liste.js";
 import { merkeZustand } from "../umschalten.js";
 
 // Sequentiell, eine Farbe, hell → dunkel (dataviz: blaue Rampe, Stufen 100/250/400/550/700)
@@ -16,8 +18,7 @@ const dezimal = (x, n = 1) => (x == null ? "–" : x.toLocaleString("de-DE", { m
 
 export function analyseVersorgung() {
   const start = new URLSearchParams(location.hash.slice(1));
-  const seite = document.getElementById("seite-analysen");
-  let modus = start.get("modus") === "tabelle" ? "tabelle" : "karte", sichtbarJetzt = false;
+  const unter = unterseite("analysen", "versorgung"), seite = unter.el;
   let D = null, UMRISSE = null, ebene = null, legende = null;
   let kennzahl = start.get("kennzahl") || "sportstaetten";
   const sort = { k: start.get("sort") || "", ab: start.get("ab") === "1" };
@@ -50,7 +51,7 @@ export function analyseVersorgung() {
     seite.addEventListener("click", ev => {
       const th = ev.target.closest("th[data-sort]");
       if (th) { sort.ab = sort.k === th.dataset.sort ? !sort.ab : false; sort.k = th.dataset.sort; zeichneTabelle(); return; }
-      if (ev.target.closest("[data-versorgung-modus]")) wechsle("karte");
+      if (ev.target.closest("[data-versorgung-modus]")) modus.wechsle("karte");
       if (ev.target.closest("[data-csv]")) csv();
     });
     seite.addEventListener("change", ev => { if (ev.target.dataset.kennzahl !== undefined) setzeKennzahl(ev.target.value); });
@@ -101,14 +102,14 @@ export function analyseVersorgung() {
         + `<div class="stufen"></div><div class="landwert hinweis"></div>`
         + `<hr><span style="color:#666">Ist-Werte aus dem Atlas, so vollständig wie der Bestand; fünf Stufen mit je `
         + `etwa gleich vielen Kreisen. Einwohner: BKG VG250-EW (Stand 31.12.).</span>`;
-      div.querySelector("[data-tabelle]").addEventListener("click", () => wechsle("tabelle"));
+      div.querySelector("[data-tabelle]").addEventListener("click", () => modus.wechsle("tabelle"));
       div.querySelector("[data-kennzahl]").addEventListener("change", ev => setzeKennzahl(ev.target.value));
       return div;
     };
   }
   function setzeKennzahl(k) {
     kennzahl = k;
-    if (modus === "karte") zeichneKarte(); else zeichneTabelle();
+    if (modus.modus() === "karte") zeichneKarte(); else zeichneTabelle();
     merkeZustand();
   }
   const SPALTEN = () => [["name", "Kreis"], ["einwohner", "Einwohner"], ["sportstaetten", "Sportstätten"],
@@ -152,14 +153,8 @@ export function analyseVersorgung() {
     merkeZustand();
   }
   function csv() {
-    const kopf = ["ars", "kreis", "einwohner", "sportstaetten", "sportanlagen", ...D.gruppen.map(([g]) => g)];
-    const zeilen = D.kreise.map(z => [z.s, z.name, z.einwohner, z.sportstaetten, z.sportanlagen, ...D.gruppen.map(([g]) => z.gruppen[g] || 0)]);
-    const text = [kopf, ...zeilen].map(r => r.map(v => (/[;"\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v)).join(";")).join("\r\n");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob(["﻿" + text], { type: "text/csv;charset=utf-8" }));
-    a.download = "versorgung_kreise.csv";
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    ladeCsv("versorgung_kreise.csv", [["ars", "kreis", "einwohner", "sportstaetten", "sportanlagen", ...D.gruppen.map(([g]) => g)],
+      ...D.kreise.map(z => [z.s, z.name, z.einwohner, z.sportstaetten, z.sportanlagen, ...D.gruppen.map(([g]) => z.gruppen[g] || 0)])]);
   }
   function zeigeKarte() {
     if (!legende) baueLegende();
@@ -168,22 +163,17 @@ export function analyseVersorgung() {
     if (ebene && !GEBIET && ebene.getLayers().length) karte.fitBounds(ebene.getBounds(), { padding: [20, 20] });
   }
   function verbergeKarte() { if (ebene) karte.removeLayer(ebene); if (legende) legende.remove(); }
-  function wechsle(neu) {
-    if (neu === modus) return;
-    if (sichtbarJetzt) { if (modus === "tabelle") seite.hidden = true; else verbergeKarte(); }
-    modus = neu;
-    if (sichtbarJetzt) { if (modus === "tabelle") { seite.hidden = false; zeichneTabelle(); } else zeigeKarte(); }
-    merkeZustand();
-  }
+  const modus = umschalter({ start, seite: "tabelle", karte: { zeigen: zeigeKarte, verbergen: verbergeKarte },
+    liste: { zeigen: () => { unter.zeigen(); zeichneTabelle(); }, verbergen: unter.verbergen } });
   return {
     starte,
-    zeigen() { sichtbarJetzt = true; if (modus === "tabelle") { seite.hidden = false; zeichneTabelle(); } else zeigeKarte(); },
-    verbergen() { sichtbarJetzt = false; if (modus === "tabelle") seite.hidden = true; else verbergeKarte(); },
+    zeigen: modus.zeigen,
+    verbergen: modus.verbergen,
     aktualisiere: () => {},
-    gebietGeaendert: () => { if (sichtbarJetzt && modus === "karte") zeichneKarte(); },
+    gebietGeaendert: () => { if (modus.sichtbar() && modus.modus() === "karte") zeichneKarte(); },
     suchindex: () => [],
     zustand: () => [kennzahl !== "sportstaetten" ? `kennzahl=${encodeURIComponent(kennzahl)}` : "",
-      modus === "tabelle" ? "modus=tabelle" : "", modus === "tabelle" && sort.k ? `sort=${sort.k}` : "",
-      modus === "tabelle" && sort.k && sort.ab ? "ab=1" : ""].filter(Boolean).join("&"),
+      modus.zustand([sort.k ? `sort=${sort.k}` : "", sort.k && sort.ab ? "ab=1" : ""].filter(Boolean).join("&"))]
+      .filter(Boolean).join("&"),
   };
 }

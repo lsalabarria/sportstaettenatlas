@@ -11,6 +11,7 @@ from ..bestand.cli import (
     lade_gebiete,
 )
 from ..hilfen import DATEN, land
+from ..modell import QUELLEN
 
 
 def cmd_bestand(args):
@@ -239,7 +240,8 @@ def cmd_vorschlaege(args):
         print(f"  gelöscht: Sportstätte „{name}“ ({sid[:8]}) – {grund}")
     for quelle, z in e.befunde:
         ziel = f" → Sportstätte {z['sportstaette_id'][:8]}" if z["sportstaette_id"] else ""
-        wo = f"Schule {z['schulnummer']}" if z.get("schulnummer") else ""
+        spalte = QUELLEN[quelle]["eintrag"]
+        wo = f"{spalte} {z[spalte]}" if spalte and z.get(spalte) else ""
         if z.get("lat") is not None:
             wo += f"{' – ' if wo else ''}bei {z['lat']}, {z['lon']}"
         print(f"  Befund {quelle}: {z['befund']} ({wo}){ziel}")
