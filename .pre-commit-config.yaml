@@ -34,3 +34,9 @@ repos:
         language: system
         files: ^(src/sportstaettenatlas/webseite/app/.*\.js|eslint\.config\.js)$
         pass_filenames: false
+      - id: datenmodell-doku
+        name: daten/erzeugt/datenmodell.md zum Modell (sportstaettenatlas modell)
+        entry: uv run sportstaettenatlas modell
+        language: system
+        files: ^src/sportstaettenatlas/modell/
+        pass_filenames: false

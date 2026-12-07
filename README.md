@@ -426,7 +426,11 @@ sortierte Importe), die Typen (mypy, Einstellungen in `pyproject.toml`) und die 
 Webseite (ESLint: undefinierte und unbenutzte Namen, doppelte Schlüssel … – keine Stilregeln;
 Einstellungen in `eslint.config.js`, braucht Node.js). Dieselben
 Prüfungen laufen auf Wunsch vor jedem Commit (`.pre-commit-config.yaml`); ruff behebt dabei,
-was sicher geht, und der Commit muss dann noch einmal mit den Korrekturen:
+was sicher geht, und der Commit muss dann noch einmal mit den Korrekturen. Ändert sich etwas
+unter `src/sportstaettenatlas/modell/`, erzeugt der Hook `datenmodell-doku`
+`daten/erzeugt/datenmodell.md` (und, wenn Graphviz da ist, das Diagramm) neu; dann ebenso die
+erzeugten Dateien mit `git add` aufnehmen und noch einmal committen – sonst scheitert in der CI
+`test_datenmodell_im_repository_ist_aktuell`:
 
 ```bash
 npm install                               # einmal: ESLint nach node_modules/
