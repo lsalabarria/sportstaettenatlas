@@ -1,7 +1,7 @@
 {
   "titel": "Versorgung je Kreis",
   "dateien": {
-    "kreise.json": "Je Kreis: Einwohner, Sportstätten, Sportanlagen nach Gruppen"
+    "einwohner.json": "Einwohner je Kreis (BKG, VG250-EW)"
   },
   "quellenvermerk": "Einwohner: © BKG (2026) dl-de/by-2-0 (VG250-EW, Stand 31.12.); Einwohnerzahlen © Statistische Ämter des Bundes und der Länder"
 }
