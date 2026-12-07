@@ -3,16 +3,14 @@ import { esc } from "./lib/text.js";
 
 export const KONFIG = window.KONFIG || {};
 
-// Kopf- und Fußzeile: oben nur „Sportstätte vorschlagen“ (öffnet das Formular), damit die
-// Unterreiter in der zweiten Zeile Platz haben; die übrigen Links aus konfig.js stehen unten
-// rechts. „Bug melden“ öffnet ein neues Ticket auf GitHub (konfig.js: fehler_url).
-export function kopfzeile(mitVorschlag) {
-  const k = KONFIG, el = document.getElementById("links"), fuss = document.getElementById("fusslinks");
+// Kopf- und Fußzeile: oben nur der Titel (Vorschläge über den Reiter „Vorschlag“), die Links
+// aus konfig.js unten rechts, damit die Unterreiter in der zweiten Zeile Platz haben. „Bug
+// melden“ öffnet ein neues Ticket auf GitHub (konfig.js: fehler_url).
+export function kopfzeile() {
+  const k = KONFIG, fuss = document.getElementById("fusslinks");
   const link = (u, text, extra = "") => u ? `<a href="${esc(u)}"${extra}`
     + `${/^https?:/.test(u) ? ' target="_blank" rel="noopener"' : ""}>${text}</a>` : "";
   if (k.titel) { document.querySelector("#kopf h1").textContent = k.titel; document.title = k.titel; }
-  el.innerHTML = mitVorschlag
-    ? `<a href="#ansicht=vorschlag" class="knopf" data-vorschlag-neu>Sportstätte vorschlagen</a>` : "";
   fuss.innerHTML = link("daten/", "Daten herunterladen") + link(k.fehler_url, "Bug melden", " data-fehler")
     + link(k.impressum_url, "Impressum") + link(k.datenschutz_url, "Datenschutz");
   // Adresse der Seite und Browser in die Ticket-Vorlage übernehmen (Felder in

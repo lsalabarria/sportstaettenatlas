@@ -66,7 +66,7 @@ karte.on("moveend", () => { const a = ANSICHTEN[AKTIV]; if (a && a.aktualisiere)
   setzeStandard(Object.keys(ANSICHTEN)[0]);
   if (!STANDARD) { zeigeFehler("Keine Daten vorhanden (daten/bestand.geojson fehlt)."); return; }
   knoepfe();
-  kopfzeile(!!ANSICHTEN.vorschlag);
+  kopfzeile();
   fertig();
   const g = hash.get("gebiet");
   if (g && NACH_S[g]) setzeGebiet(NACH_S[g], false);

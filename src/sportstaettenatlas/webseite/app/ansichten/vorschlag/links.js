@@ -42,13 +42,12 @@ document.addEventListener("click", ev => {
 });
 // Links in Popups: „ändern“, „als Vorschlag übernehmen“, „hier vorschlagen“
 document.addEventListener("click", ev => {
-  const a = ev.target.closest("[data-bearbeiten],[data-vorschlag-alkis],[data-vorschlag-hier],[data-vorschlag-neu]");
+  const a = ev.target.closest("[data-bearbeiten],[data-vorschlag-alkis],[data-vorschlag-hier]");
   const v = ANSICHTEN.vorschlag;
   if (!a || !v) return;
   ev.preventDefault();
   karte.closePopup();
   if (a.dataset.bearbeiten) v.bearbeite(a.dataset.bearbeiten, a.dataset.teil);
-  else if (a.dataset.vorschlagNeu !== undefined) v.neu();
   else if (a.dataset.vorschlagHier) {
     const [lat, lon] = a.dataset.vorschlagHier.split(",").map(Number);
     v.neu({ lage: { lat, lon } });
