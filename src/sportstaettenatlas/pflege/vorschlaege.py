@@ -80,6 +80,10 @@ class Ergebnis:
     warnungen: list[str] = field(default_factory=list)
     kommentare: list[tuple[str, str]] = field(default_factory=list)
     neue_ids: list[str] = field(default_factory=list)
+    # Antwort → IDs der Sportstätten, Anlagen, Organisationen, Sportkomplexe und Stützpunkte,
+    # die sie geändert, angelegt oder gelöscht hat (für regelfolgen.py)
+    beruehrt: dict[str, set[str]] = field(default_factory=dict)
+    titel: dict[str, str] = field(default_factory=dict)  # Antwort → „Art „Name““
 
 
 def lies_export(pfad: Path) -> list[Antwort]:
@@ -120,6 +124,23 @@ def _text(w) -> str:
     return str(w)
 
 
+def _titel(v: dict) -> str:
+    """Kurz, wofür eine Antwort ist: Art und Name (für die Ausgabe)."""
+    art = v.get("art", "?")
+    objekt: dict = next(
+        (
+            v[k]
+            for k in ("sportstaette", "organisation", "sportkomplex", "stuetzpunkt")
+            if isinstance(v.get(k), dict)
+        ),
+        {},
+    )
+    name = objekt.get("name") or ""
+    return (
+        f"{art}{' „' + str(name) + '“' if name else ''}{' (löschen)' if v.get('loeschen') else ''}"
+    )
+
+
 class _Uebernahme:
     """Hält die berührten Sportstätten und Organisationen und merkt sich je Feld, welche
     Vorschläge es gesetzt haben – für die Kennzeichnung „a|b“."""
@@ -155,6 +176,22 @@ class _Uebernahme:
             + "|".join(_text(x) for _, x in werte_)
             + "“ eingetragen"
         )
+
+    def abdruck(self) -> dict[str, str]:
+        """Stand aller berührten Objekte (ID → JSON), um zu sehen, was eine Antwort ändert."""
+        out = {}
+        for d in (self.staetten, self.orgs, self.komplexe, self.stuetzpunkte):
+            for k, o in d.items():
+                out[k] = json.dumps(o, sort_keys=True, ensure_ascii=False, default=str)
+                for x in (o or {}).get("anlagen") or []:  # Anlagen einzeln (eigene Dateien)
+                    out[str(x.get("id"))] = json.dumps(
+                        x, sort_keys=True, ensure_ascii=False, default=str
+                    )
+        return out
+
+    def geaendert_seit(self, vorher: dict[str, str]) -> set[str]:
+        jetzt = self.abdruck()
+        return {k for k in jetzt.keys() | vorher.keys() if jetzt.get(k) != vorher.get(k)}
 
     def staette(self, sid: str) -> dict | None:
         if sid not in self.staetten and sid in self.vorhanden:
@@ -458,6 +495,7 @@ def uebernimm(
             e.warnungen.append(f"Antwort {a.id}: passt nicht zum Modell – " + "; ".join(fehler))
             continue
         art = v["art"]
+        vorher = u.abdruck()
         u.neue_organisationen(a, v)
         u.neue_sportstaetten(a, v)
         {
@@ -468,6 +506,8 @@ def uebernimm(
             "stuetzpunkt": u.stuetzpunkt,
         }.get(art, u.organisation)(a, v)
         e.uebernommen[art] += 1
+        e.beruehrt[a.id] = u.geaendert_seit(vorher)
+        e.titel[a.id] = _titel(v)
         if a.kommentar:
             e.kommentare.append((a.id, a.kommentar))
         neu_uebernommen.append(a.id)

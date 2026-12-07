@@ -201,14 +201,34 @@ def cmd_vorlage(args):
 
 
 def cmd_vorschlaege(args):
-    """Vorschläge aus einem LimeSurvey-Export in daten/ übernehmen (vorschlaege.py)."""
+    """Vorschläge aus einem LimeSurvey-Export in daten/ übernehmen (vorschlaege.py); vorher
+    in einer Kopie, um zu zeigen, welche Regelverstöße das neu erzeugt (regelfolgen.py)."""
     from .vorschlaege import UEBERNOMMEN, lies_export, uebernimm
 
     try:
         antworten = lies_export(Path(args.export))
     except ValueError as exc:
         raise SystemExit(str(exc)) from None
-    e = uebernimm(antworten, DATEN, kreis_von_bei_bedarf(), probe=args.probe, alle=args.alle)
+    kreis_von = kreis_von_bei_bedarf()
+    folgen = None
+    if not args.ohne_pruefung:
+        from .regelfolgen import regelfolgen
+
+        try:
+            gebiete = lade_gebiete()
+        except SystemExit as exc:
+            print(f"{exc} Ort, Lage im Land, Eigentum und Kreis-Ordner werden nicht verglichen.")
+            gebiete = None
+        try:
+            folgen = regelfolgen(antworten, DATEN, kreis_von, gebiete, alle=args.alle)
+        except ValueError as exc:  # Fehler im Aufbau von daten/ (wie bei pruefen)
+            raise SystemExit(f"Datenbestand: {exc}") from None
+    weg = folgen.mit_neuen() if folgen and args.ohne_neue_verstoesse else set()
+    if args.probe and folgen:
+        e = folgen.ergebnis  # dieselbe Übernahme, nur in der Kopie
+    else:
+        rest = [a for a in antworten if a.id not in weg]
+        e = uebernimm(rest, DATEN, kreis_von, probe=args.probe, alle=args.alle)
     arten = ", ".join(f"{n}× {art}" for art, n in e.uebernommen.items()) or "keine"
     print(f"{len(antworten)} Antworten im Export; übernommen: {arten}")
     if e.uebersprungen:
@@ -219,6 +239,15 @@ def cmd_vorschlaege(args):
         print(f"  Kommentar zu Antwort {antwort}: {text}")
     for w in e.warnungen:
         print(f"WARNUNG: {w}")
+    if folgen:
+        from .regelfolgen import text
+
+        print("\n".join(text(folgen)))
+    if weg:
+        print(
+            f"Nicht übernommen (neue Regelverstöße, --ohne-neue-verstoesse): Antwort "
+            f"{', '.join(sorted(weg, key=lambda x: (len(x), x)))} – korrigieren, dann erneut"
+        )
     if args.probe:
         print("(--probe: nichts geschrieben)")
 
@@ -300,6 +329,16 @@ def befehle(sub) -> None:
     sp.add_argument("export", help="CSV-Export der Umfrage")
     sp.add_argument("--probe", action="store_true", help="nur zeigen, nichts schreiben")
     sp.add_argument("--alle", action="store_true", help="auch schon übernommene Antworten")
+    sp.add_argument(
+        "--ohne-neue-verstoesse",
+        action="store_true",
+        help="Antworten überspringen, die neue Regelverstöße erzeugen (bleiben für später)",
+    )
+    sp.add_argument(
+        "--ohne-pruefung",
+        action="store_true",
+        help="Regelverstöße vorher/nachher nicht vergleichen (schneller)",
+    )
     sp.set_defaults(func=cmd_vorschlaege)
 
     sp = sub.add_parser("vorlage", help="Vorlagen für CSV-Dateien zum Einlesen schreiben")

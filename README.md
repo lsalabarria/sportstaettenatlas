@@ -79,7 +79,7 @@ Alle mit `uv run sportstaettenatlas …`; `--help` zeigt die Optionen.
 | Befehl | macht |
 |---|---|
 | `bestand DATEI.csv …` | CSV-Dateien in `daten/` übernehmen, auch Einträge entfernen (`--probe`, `--modus`; Regeln: [CSV einlesen](daten/README.md#csv-einlesen)) |
-| `vorschlaege EXPORT.csv` | Vorschläge aus einem LimeSurvey-Export in `daten/` übernehmen (`--probe`, `--alle`; siehe [Vorschläge](#vorschläge)) |
+| `vorschlaege EXPORT.csv` | Vorschläge aus einem LimeSurvey-Export in `daten/` übernehmen; zeigt, welche Regelverstöße das neu erzeugt (`--probe`, `--alle`, `--ohne-neue-verstoesse`, `--ohne-pruefung`; siehe [Vorschläge](#vorschläge)) |
 | `vorlage` | Vorlagen für eigene CSV-Dateien nach `results/vorlagen/` |
 | `organisationen` | Stand des Verzeichnisses; `--gebiete` legt alle Landkreise, Städte, Verbands- und Ortsgemeinden an, `--aus-bestand` fehlende Eigentümer, Betreiber und Nutzer |
 | `einordnen` | Sportstätten und Sportkomplexe in den Ordner ihres Kreises, Organisationen in den ihrer Art verschieben |
@@ -246,7 +246,19 @@ Feld verschieden, steht dort „a|b“ mit einer Warnung – von Hand auflösen;
 Werte als Regelverstoß, bis sie aufgelöst sind. Übernommene Antwort-IDs stehen in
 `daten/vorschlaege_uebernommen.txt` und werden beim nächsten Export übersprungen. Kommentare
 zeigt der Befehl nur an, gespeichert werden sie nicht. Liegt eine geänderte Lage danach in
-einem anderen Kreis, verschiebt `einordnen` die Sportstätte. Ein vorgeschlagener Sportkomplex
+einem anderen Kreis, verschiebt `einordnen` die Sportstätte.
+
+**Neue Regelverstöße vorher sehen:** Das Formular prüft die Regeln des Modells, aber nicht alle
+Prüfungen über den Bestand (z. B. Betreiber im Verzeichnis, Größe eines Sportkomplexes,
+Doppelungen zwischen Vorschlägen eines Exports). Darum übernimmt `vorschlaege` die Antworten
+zuerst in eine Kopie von `daten/`, prüft vorher und nachher wie `pruefen` und zeigt den
+Unterschied: je Antwort die neuen und geänderten Meldungen an dem, was sie geändert hat, dann
+Folgen an anderer Stelle (mit „vermutlich durch Antwort …“, wenn die Meldung ein geändertes
+Objekt nennt, etwa eine gelöschte Organisation), dann die Zahl der behobenen
+([src/sportstaettenatlas/pflege/regelfolgen.py](src/sportstaettenatlas/pflege/regelfolgen.py)).
+`--ohne-neue-verstoesse` übernimmt Antworten mit eigenen neuen Meldungen nicht (sie bleiben für
+später); `--ohne-pruefung` lässt den Vergleich weg. Ohne Verwaltungsgebiete entfallen Ort, Lage
+im Land, Eigentum und Kreis-Ordner. Ein vorgeschlagener Sportkomplex
 wird angelegt und bei seinen Sportstätten eingetragen; Sportstätten, die ein Vorschlag aus
 einem Komplex nimmt, verlieren ihn, ein aufgelöster Komplex verschwindet ganz. Ein Stützpunkt
 wird angelegt, geändert (die geänderten Felder) oder gelöscht. Was ein Vorschlag mit anlegt,
@@ -367,6 +379,7 @@ src/sportstaettenatlas/
     einlesen.py        CSV-Dateien lesen (Spalten über das Modell), Vorlagen
     entfernen.py       Einträge entfernen (Tabelle art, id, begruendung)
     vorschlaege.py     Vorschläge aus dem Formular übernehmen
+    regelfolgen.py     Regelverstöße vor und nach der Übernahme vergleichen
     kommunen.py        Gebietskörperschaften als Organisationen
     atlas_export.py    Export des bisherigen Atlas lesen
   analysen/          Auswertungen – lesen daten/ nur (Befehle `alkis`, `crawler`)

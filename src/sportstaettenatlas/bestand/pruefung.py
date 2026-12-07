@@ -692,6 +692,21 @@ def pruefe(
     return out
 
 
+def alle_meldungen(daten: Path, gebiete: dict | None) -> list[tuple[str, str, str]]:
+    """Alles, was `pruefen` meldet – Regeln des Modells (Prüfung „Datenmodell“) und die
+    Prüfungen hier –, für den Bestand unter `daten`, ohne etwas zu schreiben: sortierte Liste
+    (Datei, Prüfung, Meldung). Für den Vergleich vor und nach einer Übernahme."""
+    from .ablage import lies_bestand, lies_organisationen
+
+    verstoesse: list = []
+    bestand = list(lies_bestand(daten, verstoesse))
+    organisationen = lies_organisationen(daten, verstoesse)
+    lies_sportkomplexe(daten, verstoesse)
+    lies_stuetzpunkte(daten, verstoesse)
+    alle = {(str(d), DATENMODELL, m) for d, m in verstoesse}
+    return sorted(alle | set(pruefe(bestand, organisationen, gebiete, daten)))
+
+
 def name_zu(datei: str | Path, cache: dict | None = None) -> str:
     """Lesbarer Name zu einer Datei aus der Liste der Regelverstöße, damit niemand die UUID
     nachschlagen muss: Sportstätte, Sportkomplex, Stützpunkt und Organisation mit ihrem Namen,
