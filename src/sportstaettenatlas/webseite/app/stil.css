@@ -16,9 +16,11 @@ body { font: 13.5px/1.5 var(--schrift); display: flex; flex-direction: column; c
 #kopf { background: #fff; border-bottom: 3px solid var(--akzent); z-index: 1001; padding: 8px 18px 0; }
 #kopf .zeile { display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; }
 #kopf h1 { font-size: 19px; margin: 0 auto 4px 0; font-weight: 700; letter-spacing: -0.015em; }
-#links a { color: #333; text-decoration: none; font-size: 14px; margin-left: 16px; }
-#links a:hover { text-decoration: underline; }
-#links a.knopf { background: var(--akzent); color: #fff; padding: 6px 14px; border-radius: 6px;
+#fuss { display: flex; justify-content: flex-end; align-items: center; gap: 16px; padding: 3px 18px;
+  border-top: 1px solid var(--linie); background: #fff; font-size: 12.5px; z-index: 1001; }
+#fusslinks a { color: #555; text-decoration: none; margin-left: 16px; }
+#fusslinks a:hover { text-decoration: underline; color: var(--text); }
+#links a.knopf { background: var(--akzent); color: #fff; padding: 6px 14px; border-radius: 6px; text-decoration: none; font-size: 14px;
   font-weight: 600; }
 #links a.knopf:hover { background: #6d1729; text-decoration: none; }
 #ansichten { display: flex; gap: 2px; margin-right: auto; }
