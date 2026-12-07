@@ -7,5 +7,5 @@
     kommunen.py      Gebietskörperschaften als Organisationen anlegen
     atlas_export.py  Export des bisherigen Sportstättenatlas lesen
 
-Importiert aus modell und bestand, nie aus analysen oder webseite.
+Importiert aus modell und bestand, nie aus abgleich, analysen oder webseite.
 """

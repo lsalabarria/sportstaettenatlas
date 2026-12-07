@@ -42,7 +42,7 @@ class Regelwerk:
     def laden(cls, pfad: Path | None = None) -> Regelwerk:
         if pfad is None:
             text = (
-                resources.files("sportstaettenatlas.analysen.alkis")
+                resources.files("sportstaettenatlas.abgleich.alkis")
                 .joinpath("regeln.toml")
                 .read_text("utf-8")
             )

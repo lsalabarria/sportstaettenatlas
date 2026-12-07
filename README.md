@@ -28,7 +28,7 @@ Was im Datenbestand steht, alle Felder und wie man Daten ändert oder einliest:
 daten/      Datenbestand (im Git, von Hand gepflegt): Sportstätten, Sportkomplexe, Stützpunkte,
             Organisationen – siehe daten/README.md
 webseite/   für die Webseite, was sich nicht aus daten/ erzeugen lässt (im Git): konfig.js,
-            Impressum, Datenschutz und unter analysen/ das Ergebnis des ALKIS-Abgleichs
+            Impressum, Datenschutz und unter abgleich/ das Ergebnis des ALKIS-Abgleichs
 docs/       Webseite (von `seite` erzeugt, nicht im Git; auf GitHub baut sie die Action)
 results/    Arbeitsordner: Downloads, Zwischenspeicher, Ergebnis des ALKIS-Abgleichs (nicht im Git)
 src/        Code (siehe „Code“)
@@ -37,7 +37,7 @@ src/        Code (siehe „Code“)
 ```
 CSV-Dateien ──bestand──▶ daten/ ────────────────────────────────────────────┐
                             │                                                ├──seite──▶ docs/ ──▶ GitHub Pages
-ALKIS (WFS) ──alkis──▶ results/out/ ──seite──▶ webseite/analysen/ ───────────┘
+ALKIS (WFS) ──alkis──▶ results/out/ ──seite──▶ webseite/abgleich/ ───────────┘
 ```
 
 ## Installation
@@ -340,7 +340,7 @@ in den Bestand.
    `--gebiet koblenz-innenstadt`.
 2. **Bauen:** Eine Sportfläche wird zur Sportstätte, die Gebäude und Plätze darauf zu ihren
    Sportanlagen. Welche ALKIS-Werte als was gelten, steht in
-   `src/sportstaettenatlas/analysen/alkis/regeln.toml`, welche Typgruppe zu welcher Kategorie
+   `src/sportstaettenatlas/abgleich/alkis/regeln.toml`, welche Typgruppe zu welcher Kategorie
    des Atlas passt in `kategorien.py`.
 3. **Abgleichen:** Jede Sportstätte aus `daten/` wird der ALKIS-Fläche zugeordnet, in der sie
    liegt oder die ihr am nächsten ist (bis 100 m); die unter `daten/outside/` nicht, ALKIS
@@ -361,7 +361,7 @@ Orte ab.
 
 Das Ergebnis steht in `results/out/` (`sportstaetten.gpkg` zum Öffnen in QGIS,
 `abgleich_altbestand.csv` mit einer Zeile je Sportstätte des Bestands). `seite` legt die
-Dateien für die Webseite daraus in `webseite/analysen/alkis/` ab (ohne Kontaktdaten); erst
+Dateien für die Webseite daraus in `webseite/abgleich/alkis/` ab (ohne Kontaktdaten); erst
 mit diesem Ordner im Git zeigt auch die Seite auf GitHub den neuen Stand. Nur nach einem
 Lauf für ganz Rheinland-Pfalz einchecken, nicht nach `--gebiet koblenz-innenstadt`. Auf der Webseite
 zeigt der Reiter „Analysen“ ALKIS-Flächen und -Anlagen, die Sportstätten des Bestands ohne
@@ -374,8 +374,11 @@ Ein Bad besteht dort oft aus mehreren Gebäudeteilen, und auch private Becken he
 
 ## Code
 
-Vier Teile, jeder mit klarer Aufgabe. Ein Teil importiert nur aus den Teilen darüber;
-`tests/test_aufbau.py` meldet, wenn jemand das verletzt.
+Der **Kern** rund um die Daten (`modell`, `bestand`, `pflege`), darauf zwei **Aufsätze**, die
+`daten/` nur lesen (`abgleich`: externe Quellen wie ALKIS mit dem Bestand vergleichen;
+`analysen`: Auswertungen), und die **Webseite**, die Bestand und Ergebnisse der Aufsätze zeigt.
+Ein Teil importiert nur aus den Teilen darüber, die Aufsätze nicht voneinander und der Kern nie
+aus Aufsätzen oder Webseite; `tests/test_aufbau.py` meldet, wenn jemand das verletzt.
 
 ```
 src/sportstaettenatlas/
@@ -399,11 +402,13 @@ src/sportstaettenatlas/
     regelfolgen.py     Regelverstöße vor und nach der Übernahme vergleichen
     kommunen.py        Gebietskörperschaften als Organisationen
     atlas_export.py    Export des bisherigen Atlas lesen
-  analysen/          Auswertungen – lesen daten/ nur (Befehle `alkis`, `crawler`)
+  abgleich/          Aufsatz: externe Quellen mit dem Bestand vergleichen – liest daten/ nur
+                     (Befehl `alkis`)
     alkis/             ALKIS-Abgleich (Aufbau im Kopf von __init__.py)
+  analysen/          Aufsatz: Auswertungen – lesen daten/ nur (Befehl `crawler`)
     crawler.py         Webseiten für Vereine suchen
   webseite/          Darstellung (Befehl `seite`)
-    bauen.py           docs/ schreiben, Analysen in webseite/ ablegen
+    bauen.py           docs/ schreiben, Ergebnisse von Abgleich und Analysen in webseite/ ablegen
     app/               die Seite: HTML, Stil, Schrift, Vorlagen und JavaScript als
                        ES-Module in lib/, daten/, karte/, ansichten/ (siehe app/__init__.py)
   cli.py             verteilt auf die Befehle der Teile (jeder Teil hat seine cli.py)

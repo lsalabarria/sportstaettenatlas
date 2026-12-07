@@ -1,4 +1,4 @@
-from sportstaettenatlas.analysen.alkis.klassifikation import Regelwerk
+from sportstaettenatlas.abgleich.alkis.klassifikation import Regelwerk
 
 R = Regelwerk.laden()
 

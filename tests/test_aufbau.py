@@ -1,11 +1,14 @@
 """Aufbau des Pakets: jeder Teil importiert nur, was unter ihm liegt.
 
     hilfen   ← alle
-    modell   ← bestand ← pflege
-                       ← analysen ← webseite (zeigt Ergebnisse der Analysen)
+    Kern:      modell ← bestand ← pflege
+    Aufsätze:                    abgleich (externe Quellen)  ┐  unabhängig voneinander;
+                                 analysen (Auswertungen)     ┘  nur modell und bestand
+    Ausgabe:   webseite (zeigt den Bestand und die Ergebnisse der Aufsätze)
     cli.py (oben) darf alles
 
-Pflege verändert daten/; Analysen und Webseite lesen nur – sie importieren nie aus pflege.
+Pflege verändert daten/; Aufsätze und Webseite lesen nur – sie importieren nie aus pflege, und
+der Kern nie aus den Aufsätzen oder der Webseite.
 """
 
 import ast
@@ -17,8 +20,9 @@ ERLAUBT = {
     "modell": {"hilfen"},
     "bestand": {"hilfen", "modell"},
     "pflege": {"hilfen", "modell", "bestand"},
+    "abgleich": {"hilfen", "modell", "bestand"},
     "analysen": {"hilfen", "modell", "bestand"},
-    "webseite": {"hilfen", "modell", "bestand", "analysen"},
+    "webseite": {"hilfen", "modell", "bestand", "abgleich", "analysen"},
 }
 
 
@@ -72,5 +76,5 @@ def test_alle_teile_vorhanden():
     # Ordner ohne Python-Dateien (z. B. nur noch __pycache__ nach dem Verschieben) zählen nicht
     teile = {p.name for p in PAKET.iterdir() if p.is_dir() and any(p.rglob("*.py"))}
     assert teile == {
-        "modell", "bestand", "pflege", "analysen", "webseite"
+        "modell", "bestand", "pflege", "abgleich", "analysen", "webseite"
     }  # fmt: skip

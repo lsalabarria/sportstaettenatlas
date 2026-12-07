@@ -1,8 +1,8 @@
 import xml.etree.ElementTree as ET
 
-from sportstaettenatlas.analysen.alkis.klassifikation import Regelwerk
-from sportstaettenatlas.analysen.alkis.quellen import GEBIETE, RP
-from sportstaettenatlas.analysen.alkis.wfs import fes_filter, getfeature_params, kacheln
+from sportstaettenatlas.abgleich.alkis.klassifikation import Regelwerk
+from sportstaettenatlas.abgleich.alkis.quellen import GEBIETE, RP
+from sportstaettenatlas.abgleich.alkis.wfs import fes_filter, getfeature_params, kacheln
 
 
 def test_getfeature_params_bbox():

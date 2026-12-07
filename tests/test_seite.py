@@ -10,10 +10,10 @@ import pytest
 
 from sportstaettenatlas.webseite import app as web
 from sportstaettenatlas.webseite.bauen import (
-    lade_analysen,
+    lade_ergebnisse,
     oeffentlich,
     schreibe_webseite,
-    speichere_analyse,
+    speichere_ergebnis,
 )
 
 
@@ -116,6 +116,7 @@ def test_schreibe_webseite(tmp_path):
     assert "GitHub Pages" in (docs / "datenschutz.html").read_text(encoding="utf-8")
     assert "unpkg.com/leaflet" in (docs / "index.html").read_text(encoding="utf-8")
     assert not (docs / "daten" / "analysen").exists()  # ohne Analysen kein Reiter
+    assert not (docs / "daten" / "abgleich").exists()
     # Datenbestand ohne ALKIS-Angaben (die stehen nur im Reiter „Analysen“)
     p = _lies(docs / "daten" / "bestand.geojson")["features"][0]["properties"]
     assert p["id"] == "RP-1" and "alkis" not in p
@@ -203,7 +204,8 @@ def test_webseite_mit_bestand_gebieten_und_analyse(tmp_path):
         docs,
         bestand=bestand,
         gebiete=gebiete,
-        analysen={"alkis": analyse},
+        abgleich={"alkis": analyse},
+        analysen={"versorgung": ("Versorgung", {"kreise.json": {"n": 2}}, {})},
         ars_von=ars_von,
         quellenvermerk="Q",
         leaflet_laden=False,
@@ -230,38 +232,46 @@ def test_webseite_mit_bestand_gebieten_und_analyse(tmp_path):
     assert "schrift/inter-400.woff" in (docs / "app" / "stil.css").read_text(encoding="utf-8")
     land = _lies(daten / "gebiete_land.geojson")["features"]  # für die Maske der Karte
     assert len(land) == 1 and land[0]["geometry"]["type"] == "MultiPolygon"
-    # Analyse: eigener Ordner, Verzeichnis für den Reiter, Kontaktdaten entfernt
-    assert _lies(daten / "analysen" / "index.json") == {
-        "analysen": [
+    # Abgleich und Analysen: je eigener Ordner und Verzeichnis, Kontaktdaten entfernt
+    assert _lies(daten / "abgleich" / "index.json") == {
+        "abgleich": [
             {"name": "alkis", "titel": "ALKIS-Abgleich", "dateien": analyse[2]},
         ]
     }
-    assert _lies(daten / "analysen/alkis/punkte.geojson")["features"][0]["properties"] == {
+    assert _lies(daten / "abgleich/alkis/punkte.geojson")["features"][0]["properties"] == {
         "name": "A"
     }
+    assert _lies(daten / "analysen" / "index.json") == {
+        "analysen": [{"name": "versorgung", "titel": "Versorgung", "dateien": {}}]
+    }
+    assert _lies(daten / "analysen/versorgung/kreise.json") == {"n": 2}
     download = (daten / "index.html").read_text(encoding="utf-8")
-    assert "bestand.geojson" in download and "analysen/alkis/punkte.geojson" in download
+    assert "bestand.geojson" in download and "abgleich/alkis/punkte.geojson" in download
     assert "Punkte der Analyse" in download
 
 
-def test_analyse_speichern_und_laden(tmp_path):
-    ordner = tmp_path / "webseite" / "analysen"
+def test_ergebnis_speichern_und_laden(tmp_path):
+    ordner = tmp_path / "webseite" / "abgleich"
     inhalte = {"punkte.geojson": _fc({"name": "A", "email": "a.b@example.org"}), "n.json": {"n": 1}}
-    speichere_analyse(ordner, "alkis", "ALKIS-Abgleich", inhalte, {"n.json": "Zahl"}, "Quelle X")
+    speichere_ergebnis(ordner, "alkis", "ALKIS-Abgleich", inhalte, {"n.json": "Zahl"}, "Quelle X")
     # Kontaktdaten kommen nicht ins Git
     assert _lies(ordner / "alkis/punkte.geojson")["features"][0]["properties"] == {"name": "A"}
-    analysen, vermerke = lade_analysen(ordner)
+    ergebnisse, vermerke = lade_ergebnisse(ordner)
     assert vermerke == ["Quelle X"]
-    titel, geladen, texte = analysen["alkis"]
+    titel, geladen, texte = ergebnisse["alkis"]
     assert titel == "ALKIS-Abgleich" and texte == {"n.json": "Zahl"}
     assert sorted(geladen) == ["n.json", "punkte.geojson"]
     # neu speichern ersetzt den ganzen Ordner; die Webseite zeigt nur, was übergeben wird
-    speichere_analyse(ordner, "alkis", "ALKIS-Abgleich", {"neu.json": {}}, {})
-    assert sorted(p.name for p in (ordner / "alkis").iterdir()) == ["analyse.json", "neu.json"]
+    speichere_ergebnis(ordner, "alkis", "ALKIS-Abgleich", {"neu.json": {}}, {})
+    assert sorted(p.name for p in (ordner / "alkis").iterdir()) == ["ergebnis.json", "neu.json"]
     docs = tmp_path / "docs"
-    schreibe_webseite(docs, analysen=lade_analysen(ordner)[0], leaflet_laden=False)
+    schreibe_webseite(docs, abgleich=lade_ergebnisse(ordner)[0], leaflet_laden=False)
+    assert (docs / "daten" / "abgleich" / "alkis" / "neu.json").exists()
     schreibe_webseite(docs, leaflet_laden=False)
-    assert not (docs / "daten" / "analysen").exists()
+    assert not (docs / "daten" / "abgleich").exists()
+    # alter Kopf (analyse.json, vor dem Umbau) wird noch gelesen
+    (ordner / "alkis" / "ergebnis.json").rename(ordner / "alkis" / "analyse.json")
+    assert lade_ergebnisse(ordner)[0]["alkis"][0] == "ALKIS-Abgleich"
 
 
 def test_von_hand_gepflegt(tmp_path):

@@ -6,8 +6,8 @@ from pathlib import Path
 import pandas as pd
 
 from sportstaettenatlas import modell
-from sportstaettenatlas.analysen.alkis import kategorien
-from sportstaettenatlas.analysen.alkis.webdaten import (
+from sportstaettenatlas.abgleich.alkis import kategorien
+from sportstaettenatlas.abgleich.alkis.webdaten import (
     _kategorie_setzen,
     atlas_geojson,
     zusammenfassung,

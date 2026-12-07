@@ -1,8 +1,8 @@
-// Reiter „Analysen“: Auswertungen, deren Code in src/sportstaettenatlas/analysen/ liegt.
-// Jede Analyse liefert ihre Dateien nach docs/daten/analysen/<name>/ und steht in
-// docs/daten/analysen/index.json. Hier steht, wie sie auf der Karte erscheint: ein
-// Eintrag in ANALYSEN mit Titel und einer Funktion, die ein Objekt wie eine Ansicht
-// liefert (starte, zeigen, verbergen, aktualisiere, gebietGeaendert, suchindex).
+// Reiter „Analysen“: Ergebnisse des Datenabgleichs (Code in src/sportstaettenatlas/abgleich/,
+// Dateien in docs/daten/abgleich/<name>/, Verzeichnis docs/daten/abgleich/index.json) und der
+// Analysen (analysen/, docs/daten/analysen/ ebenso). Hier steht, wie sie auf der Karte
+// erscheinen: ein Eintrag in ANALYSEN mit Titel und einer Funktion, die ein Objekt wie eine
+// Ansicht liefert (starte, zeigen, verbergen, aktualisiere, gebietGeaendert, suchindex).
 import { GEBIET, gebietName, imGebiet } from "../karte/gebiete.js";
 import {
   bboxVon, info, karte, koord, nSpan, panelDiv, punktGrenzen, setzeZahlen, svgRenderer,
@@ -51,13 +51,13 @@ export function ansichtAnalysen(namen, gewuenscht) {
 
 // ---------- Analyse „ALKIS-Abgleich“: Kataster und Atlas im Vergleich --------------------
 // Zeigt Sportstätten und -anlagen aus ALKIS mit ihrer Verifikationsstufe und die
-// Atlas-Einträge ohne passende ALKIS-Fläche. Code: analysen/alkis/.
+// Atlas-Einträge ohne passende ALKIS-Fläche. Code: abgleich/alkis/.
 const FARBEN = {
   halle: "#534AB7", becken: "#185FA5", spielfeld: "#3B6D11", leichtathletik: "#993C1D",
   eis: "#0F6E56", spezial: "#854F0B", sportgelegenheit: "#888780", zubehoer: "#B4B2A9",
   unbestimmt: "#5F5E5A",  // ALKIS-Sammelbegriff "Sportanlage"
 };
-// Felder der Atlas-Einträge im Popup (Spalten aus analysen/alkis/webdaten.py: ATLAS_SPALTEN)
+// Felder der Atlas-Einträge im Popup (Spalten aus abgleich/alkis/webdaten.py: ATLAS_SPALTEN)
 const ATLAS_FELDER = {
   alt_name: "Name", alt_typ: "Typ", alt_anlagentypen: "Anlagen", alt_adresse: "Adresse",
   alkis_nutzung_vor_ort: "ALKIS-Nutzung hier", alkis_gebaeude_vor_ort: "ALKIS-Gebäude hier",
@@ -120,7 +120,7 @@ function analyseAlkis() {
     zeigeLaden("ALKIS-Daten werden geladen (einige MB) …");
     const [ANLAGEN, STAETTEN, ATLAS, ZUSAMMEN] = await Promise.all(["sportanlagen.geojson",
       "sportstaetten.geojson", "atlas_abgleich.geojson", "zusammenfassung.json"]
-      .map(n => holeJson("analysen/alkis/" + n)));
+      .map(n => holeJson("abgleich/alkis/" + n)));
     fertig();
     if (!ANLAGEN || !STAETTEN) throw new Error("ALKIS-Daten fehlen (sportanlagen.geojson)");
     baue(ANLAGEN, STAETTEN, ATLAS || { type: "FeatureCollection", features: [] }, ZUSAMMEN);

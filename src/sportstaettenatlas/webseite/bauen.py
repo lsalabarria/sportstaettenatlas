@@ -8,9 +8,12 @@
     docs/daten/bestand.geojson          Datenbestand aus daten/ (bestand_geojson)
     docs/daten/gebiete.json,            Kreise, Verbandsgemeinden, Gemeinden zur Auswahl
     docs/daten/gebiete_*.geojson        (Umrisse werden erst bei Bedarf geladen)
-    docs/daten/analysen/index.json      Verzeichnis der Analysen (Reiter „Analysen“)
-    docs/daten/analysen/<name>/         Dateien einer Analyse, z. B. alkis/ (lädt erst beim Öffnen),
-                                        aus webseite/analysen/<name>/ (speichere_analyse)
+    docs/daten/abgleich/index.json      Verzeichnis der Ergebnisse des Datenabgleichs (Reiter
+                                        „Datenabgleich“), docs/daten/analysen/index.json ebenso
+                                        für die Analysen (Reiter „Analysen“)
+    docs/daten/abgleich/<name>/,        Dateien eines Ergebnisses, z. B. abgleich/alkis/ (lädt erst
+    docs/daten/analysen/<name>/         beim Öffnen), aus webseite/abgleich/<name>/ bzw.
+                                        webseite/analysen/<name>/ (speichere_ergebnis)
     docs/vendor/leaflet/                Kartenbibliothek, lokal (keine Anfragen an Dritt-CDNs)
     docs/daten/sportkomplexe.json       Sportkomplexe (komplex_kurz)
     docs/daten/stuetzpunkte.json        Stützpunkte
@@ -56,7 +59,10 @@ VON_HAND = (
 )  # nie überschreiben; konfig.js zuerst
 # In konfig.js: impressum_url: "…" (Kommentare zählen nicht)
 _KONFIG_URL = re.compile(r'\b(\w+_url)\s*:\s*"([^"]*)"')
-ANALYSE = "analyse.json"  # Titel, Beschreibungen und Quellenvermerk einer gespeicherten Analyse
+# Bereiche der Seite mit gespeicherten Ergebnissen (Ordner in webseite/ und docs/daten/)
+BEREICHE = ("abgleich", "analysen")  # Reiter „Datenabgleich“ und „Analysen“
+KOPF = "ergebnis.json"  # Titel, Beschreibungen und Quellenvermerk eines gespeicherten Ergebnisses
+ALTER_KOPF = "analyse.json"  # so hieß KOPF bis zum Umbau in abgleich/ und analysen/
 
 
 # --- Datenbestand für die Karte ---------------------------------------------------------
@@ -230,27 +236,29 @@ def _anzahl(obj) -> int | None:
     return None
 
 
-def _analysen(ordner: Path, analysen: dict) -> tuple[dict, list[tuple[str, str, dict]]]:
-    """Verzeichnis der Analysen (für index.json) und ihre Dateien (Pfad, Beschreibung, Inhalt).
-
-    Der Ordner `ordner` (docs/daten/analysen) wird vorher geleert: keine Reste früherer Läufe.
-    """
-    if ordner.exists():
-        shutil.rmtree(ordner)
+def _bereich(
+    daten: Path, bereich: str, ergebnisse: dict
+) -> tuple[dict, list[tuple[str, str, dict]]]:
+    """Verzeichnis eines Bereichs (für index.json) und die Dateien seiner Ergebnisse (Pfad,
+    Beschreibung, Inhalt). Der Ordner daten/<bereich> wird vorher geleert: keine Reste früherer
+    Läufe."""
+    if (daten / bereich).exists():
+        shutil.rmtree(daten / bereich)
     verzeichnis, dateien = {}, []
-    for name, (titel, inhalte, texte) in analysen.items():
+    for name, (titel, inhalte, texte) in ergebnisse.items():
         verzeichnis[name] = {"name": name, "titel": titel, "dateien": texte}
         for datei, inhalt in inhalte.items():
-            dateien.append((f"analysen/{name}/{datei}", texte.get(datei, ""), inhalt))
+            dateien.append((f"{bereich}/{name}/{datei}", texte.get(datei, ""), inhalt))
     return verzeichnis, dateien
 
 
-def speichere_analyse(
+def speichere_ergebnis(
     ordner: Path, name: str, titel: str, inhalte: dict, texte: dict, quellenvermerk: str = ""
 ) -> None:
-    """Ergebnis einer Analyse für die Webseite nach `ordner/name/` (webseite/analysen/, im Git).
+    """Ergebnis eines Abgleichs oder einer Analyse für die Webseite nach `ordner/name/`
+    (webseite/abgleich/ bzw. webseite/analysen/, im Git).
 
-    Dazu `analyse.json` mit Titel, Beschreibungen und Quellenvermerk. Kontaktdaten werden
+    Dazu `ergebnis.json` mit Titel, Beschreibungen und Quellenvermerk. Kontaktdaten werden
     vorher entfernt (`oeffentlich`), der Ordner vorher geleert.
     """
     ziel = ordner / name
@@ -260,23 +268,27 @@ def speichere_analyse(
     for datei, obj in inhalte.items():
         _schreibe_json(ziel / datei, oeffentlich(obj)[0] if "features" in obj else obj)
     kopf = {"titel": titel, "dateien": texte, "quellenvermerk": quellenvermerk}
-    (ziel / ANALYSE).write_text(json.dumps(kopf, ensure_ascii=False, indent=2) + "\n", "utf-8")
+    (ziel / KOPF).write_text(json.dumps(kopf, ensure_ascii=False, indent=2) + "\n", "utf-8")
 
 
-def lade_analysen(ordner: Path) -> tuple[dict[str, tuple[str, dict, dict]], list[str]]:
-    """Gespeicherte Analysen (speichere_analyse): ({Name: (Titel, Inhalte, Texte)}, Vermerke)."""
-    analysen, vermerke = {}, []
-    for kopf_datei in sorted(ordner.glob(f"*/{ANALYSE}")):
+def lade_ergebnisse(ordner: Path) -> tuple[dict[str, tuple[str, dict, dict]], list[str]]:
+    """Gespeicherte Ergebnisse eines Bereichs (speichere_ergebnis): ({Name: (Titel, Inhalte,
+    Texte)}, Vermerke). Liest auch den Kopf alter Ergebnisse (analyse.json)."""
+    ergebnisse, vermerke = {}, []
+    for unter in sorted(p for p in ordner.glob("*") if p.is_dir()):
+        kopf_datei = next((unter / k for k in (KOPF, ALTER_KOPF) if (unter / k).exists()), None)
+        if kopf_datei is None:
+            continue
         kopf = json.loads(kopf_datei.read_text("utf-8"))
         inhalte = {
             p.name: json.loads(p.read_text("utf-8"))
-            for p in sorted(kopf_datei.parent.glob("*.*json"))
-            if p.name != ANALYSE
+            for p in sorted(unter.glob("*.*json"))
+            if p.name not in (KOPF, ALTER_KOPF)
         }
-        analysen[kopf_datei.parent.name] = (kopf["titel"], inhalte, kopf.get("dateien", {}))
+        ergebnisse[unter.name] = (kopf["titel"], inhalte, kopf.get("dateien", {}))
         if kopf.get("quellenvermerk"):
             vermerke.append(kopf["quellenvermerk"])
-    return analysen, vermerke
+    return ergebnisse, vermerke
 
 
 def ohne_outside(
@@ -327,6 +339,7 @@ def schreibe_webseite(
     gebiete: dict | None = None,
     analysen: dict[str, tuple[str, dict, dict]] | None = None,
     ars_von: Callable | None = None,
+    abgleich: dict[str, tuple[str, dict, dict]] | None = None,
     quellenvermerk: str = "",
     titel: str | None = None,
     leaflet_laden: bool = True,
@@ -339,8 +352,9 @@ def schreibe_webseite(
 
     bestand:  Datensätze aus daten/ (bestand.lies_bestand)
     gebiete:  Verwaltungsgebiete (gebiete.lade) für die Gebietsauswahl
-    analysen: {Name: (Titel, {Datei: Inhalt}, {Datei: Beschreibung})}, z. B. aus
-              lade_analysen. Was hier fehlt, fehlt auch auf der Seite.
+    abgleich, analysen: Ergebnisse des Datenabgleichs bzw. der Analysen, je {Name: (Titel,
+              {Datei: Inhalt}, {Datei: Beschreibung})}, z. B. aus lade_ergebnisse. Was hier
+              fehlt, fehlt auch auf der Seite.
     ars_von:  (lon, lat) → Regionalschlüssel der Gemeinde, für Datensätze aus `bestand`
     organisationen: Verzeichnis der Organisationen (Eigentümer, Betreiber, Nutzer) (bestand.lies_organisationen)
     sportkomplexe: Sportkomplexe (bestand.lies_sportkomplexe)
@@ -441,8 +455,10 @@ def schreibe_webseite(
     elif (daten / "gebiete.json").exists():
         (daten / "gebiete.json").unlink()  # sonst zeigt die Karte eine veraltete Auswahl
 
-    verzeichnis, analyse_dateien = _analysen(daten / "analysen", analysen or {})
-    schreiben += analyse_dateien
+    verzeichnisse = {}
+    for bereich, ergebnisse in zip(BEREICHE, (abgleich, analysen), strict=True):
+        verzeichnisse[bereich], dateien = _bereich(daten, bereich, ergebnisse or {})
+        schreiben += dateien
 
     entfernt: Counter = Counter()
     liste = []
@@ -452,9 +468,10 @@ def schreibe_webseite(
             entfernt += weg
         (daten / pfad).parent.mkdir(parents=True, exist_ok=True)
         liste.append((pfad, text, _anzahl(obj), _schreibe_json(daten / pfad, obj)))
-    if verzeichnis:
-        (daten / "analysen").mkdir(exist_ok=True)
-        _schreibe_json(daten / "analysen" / "index.json", {"analysen": list(verzeichnis.values())})
+    for bereich, verzeichnis in verzeichnisse.items():
+        if verzeichnis:
+            (daten / bereich).mkdir(exist_ok=True)
+            _schreibe_json(daten / bereich / "index.json", {bereich: list(verzeichnis.values())})
 
     lokal = leaflet_laden and leaflet_lokal(ausgabe / "vendor" / "leaflet")
     web.kopiere_app(ausgabe / "app")

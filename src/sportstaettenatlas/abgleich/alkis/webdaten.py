@@ -1,6 +1,6 @@
 """Dateien des ALKIS-Abgleichs für die Webseite (Reiter „Analysen“ → „ALKIS-Abgleich“).
 
-`webdaten` liefert sie; `seite` schreibt sie nach docs/daten/analysen/alkis/.
+`webdaten` liefert sie; `seite` schreibt sie nach webseite/abgleich/alkis/ und docs/daten/abgleich/alkis/.
 """
 
 from __future__ import annotations

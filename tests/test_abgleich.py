@@ -5,7 +5,7 @@ import pytest
 gpd = pytest.importorskip("geopandas")
 from shapely.geometry import Point, box
 
-from sportstaettenatlas.analysen.alkis.abgleich import je_objekt
+from sportstaettenatlas.abgleich.alkis.abgleich import je_objekt
 
 CRS = "EPSG:25832"
 X, Y = 399_000, 5_578_000
@@ -32,7 +32,7 @@ def test_je_objekt_punkt_geht_an_einen_kandidaten():
 
 def test_anreichern_mit_bestand():
     """Datenbestand → Abgleich, Gebietsfilter, Herkunft und Verifikation."""
-    from sportstaettenatlas.analysen.alkis import abgleich
+    from sportstaettenatlas.abgleich.alkis import abgleich
 
     st = _kandidaten().rename(columns={"kandidat_id": "sportstaette_id"})
     st["name"] = [None, None]
@@ -97,8 +97,8 @@ def test_anreichern_mit_bestand():
 
 
 def test_atlas_bericht(tmp_path):
-    from sportstaettenatlas.analysen.alkis import abgleich
-    from sportstaettenatlas.analysen.alkis.abgleich import je_objekt
+    from sportstaettenatlas.abgleich.alkis import abgleich
+    from sportstaettenatlas.abgleich.alkis.abgleich import je_objekt
 
     st = _kandidaten().rename(columns={"kandidat_id": "sportstaette_id"})
     an = gpd.GeoDataFrame(
@@ -130,7 +130,7 @@ def test_atlas_bericht(tmp_path):
 
 
 def test_alkis_vor_ort_beschreibung():
-    from sportstaettenatlas.analysen.alkis.vor_ort import beschreibe
+    from sportstaettenatlas.abgleich.alkis.vor_ort import beschreibe
 
     p = Point(X + 50, Y + 50)
     nutzung = gpd.GeoDataFrame(
@@ -153,8 +153,8 @@ def test_alkis_vor_ort_beschreibung():
 def test_alkis_vor_ort_zwischenspeicher(tmp_path, monkeypatch):
     import pandas as pd
 
-    from sportstaettenatlas.analysen.alkis import vor_ort
-    from sportstaettenatlas.analysen.alkis.quellen import RP
+    from sportstaettenatlas.abgleich.alkis import vor_ort
+    from sportstaettenatlas.abgleich.alkis.quellen import RP
 
     anfragen = []
 
@@ -177,7 +177,7 @@ def test_alkis_vor_ort_zwischenspeicher(tmp_path, monkeypatch):
 
 
 def test_nachbarflaechen_werden_mitbestaetigt():
-    from sportstaettenatlas.analysen.alkis.abgleich import nachbarn_mitbestaetigen
+    from sportstaettenatlas.abgleich.alkis.abgleich import nachbarn_mitbestaetigen
 
     st = gpd.GeoDataFrame(
         {"sportstaette_id": ["ST1", "ST2", "ST3", "ST4"]},

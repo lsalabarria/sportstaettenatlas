@@ -1,6 +1,6 @@
 import pandas as pd
 
-from sportstaettenatlas.analysen.alkis.verifikation import (
+from sportstaettenatlas.abgleich.alkis.verifikation import (
     FELDER_ANLAGE,
     FELDER_STAETTE,
     verifiziere,

@@ -23,11 +23,11 @@ karte.on("moveend", () => { const a = ANSICHTEN[AKTIV]; if (a && a.aktualisiere)
 
 // ---------- Start -----------------------------------------------------------------------
 (async function start() {
-  let bestand, gebiete, analysen, schema, organisationen, komplexe, stuetzpunkte;
+  let bestand, gebiete, abgleich, analysen, schema, organisationen, komplexe, stuetzpunkte;
   try {
-    [bestand, gebiete, analysen, schema, organisationen, komplexe, stuetzpunkte] = await Promise.all(["bestand.geojson",
-      "gebiete.json", "analysen/index.json", "schema.json", "organisationen.json",
-      "sportkomplexe.json", "stuetzpunkte.json"].map(holeJson));
+    [bestand, gebiete, abgleich, analysen, schema, organisationen, komplexe, stuetzpunkte] = await Promise.all([
+      "bestand.geojson", "gebiete.json", "abgleich/index.json", "analysen/index.json", "schema.json",
+      "organisationen.json", "sportkomplexe.json", "stuetzpunkte.json"].map(holeJson));
   } catch (fehler) {
     ladeFehler(fehler);
     throw fehler;
@@ -45,7 +45,9 @@ karte.on("moveend", () => { const a = ANSICHTEN[AKTIV]; if (a && a.aktualisiere)
     ANSICHTEN.uebersicht = ansichtUebersicht(b);
     ANSICHTEN.vorschlag = ansichtVorschlag(b);
   }
-  const namen = (analysen && analysen.analysen || []).map(a => a.name).filter(n => ANALYSEN[n]);
+  // Datenabgleich und Analysen stehen vorerst zusammen im Reiter „Analysen“
+  const namen = [...(abgleich && abgleich.abgleich || []), ...(analysen && analysen.analysen || [])]
+    .map(a => a.name).filter(n => ANALYSEN[n]);
   if (namen.length) ANSICHTEN.analysen = ansichtAnalysen(namen, hash.get("analyse"));
   setzeStandard(Object.keys(ANSICHTEN)[0]);
   if (!STANDARD) { zeigeFehler("Keine Daten vorhanden (daten/bestand.geojson fehlt)."); return; }

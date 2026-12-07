@@ -6,7 +6,7 @@ import contextlib
 import datetime as dt
 from pathlib import Path
 
-from ..analysen.alkis import cli as alkis_cli
+from ..abgleich.alkis import cli as alkis_cli
 from ..bestand.cli import (
     REGELVERSTOESSE,
     lade_gebiete,
@@ -21,7 +21,7 @@ def cmd_seite(args):
     from ..bestand import gebiete as gb
     from ..bestand import lies_sportkomplexe, lies_stuetzpunkte
     from ..modell import schreibe_doku
-    from .bauen import lade_analysen, schreibe_webseite, speichere_analyse
+    from .bauen import lade_ergebnisse, schreibe_webseite, speichere_ergebnis
 
     bestand, organisationen, verstoesse = lies_daten()
     for hinweis in schreibe_doku(DATEN):
@@ -31,17 +31,26 @@ def cmd_seite(args):
     ars_von = gb.Zuordnung(gebiete["gemeinde"]).ars
     if alkis := alkis_cli.fuer_webseite(ars_von):
         titel, dateien, texte, vermerk = alkis
-        speichere_analyse(WEBSEITE / "analysen", "alkis", titel, dateien, texte, vermerk)
-        print(f"ALKIS-Ergebnis aus results/out nach {WEBSEITE}/analysen/alkis/ (ins Git).")
-    analysen, vermerke = lade_analysen(WEBSEITE / "analysen")
+        speichere_ergebnis(WEBSEITE / "abgleich", "alkis", titel, dateien, texte, vermerk)
+        print(f"ALKIS-Ergebnis aus results/out nach {WEBSEITE}/abgleich/alkis/ (ins Git).")
+    if (WEBSEITE / "analysen" / "alkis").exists():
+        print(
+            f"Hinweis: {WEBSEITE}/analysen/alkis/ gehört jetzt nach {WEBSEITE}/abgleich/alkis/ "
+            f"(git mv {WEBSEITE}/analysen/alkis {WEBSEITE}/abgleich/alkis)"
+        )
+    abgleich, vermerke = lade_ergebnisse(WEBSEITE / "abgleich")
+    analysen, vermerke_analysen = lade_ergebnisse(WEBSEITE / "analysen")
+    analysen.pop("alkis", None)  # alter Ort, siehe Hinweis
+    vermerke += vermerke_analysen
     vermerke.append(gb.QUELLENVERMERK.format(jahr=dt.datetime.now(dt.UTC).year))
-    if not analysen:
-        print(f"Hinweis: keine Analyse in {WEBSEITE}/analysen – der Reiter „Analysen“ fehlt.")
+    if not abgleich:
+        print(f"Hinweis: kein Ergebnis in {WEBSEITE}/abgleich – der ALKIS-Abgleich fehlt.")
 
     info = schreibe_webseite(
         DOCS,
         bestand=bestand,
         gebiete=gebiete,
+        abgleich=abgleich,
         analysen=analysen,
         ars_von=ars_von,
         quellenvermerk=" | ".join(vermerke),

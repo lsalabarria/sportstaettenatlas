@@ -5,7 +5,7 @@ import pytest
 gpd = pytest.importorskip("geopandas")
 from shapely.geometry import box
 
-from sportstaettenatlas.analysen.alkis.pipeline import baue
+from sportstaettenatlas.abgleich.alkis.pipeline import baue
 
 CRS = "EPSG:25832"
 X, Y = 399_000, 5_578_000
@@ -83,8 +83,8 @@ def test_freizeitanlage_nur_mit_bestand():
     """Eine "Freizeitanlage" zählt nur, wenn eine Sportstätte aus daten/ darin liegt."""
     from shapely.geometry import Point
 
-    from sportstaettenatlas.analysen.alkis.klassifikation import Regelwerk
-    from sportstaettenatlas.analysen.alkis.pipeline import sportflaechen
+    from sportstaettenatlas.abgleich.alkis.klassifikation import Regelwerk
+    from sportstaettenatlas.abgleich.alkis.pipeline import sportflaechen
 
     nutzung = gpd.GeoDataFrame(
         {
@@ -112,7 +112,7 @@ def test_webdaten_mit_datumsspalte():
 
     import pandas as pd
 
-    from sportstaettenatlas.analysen.alkis.webdaten import geojson
+    from sportstaettenatlas.abgleich.alkis.webdaten import geojson
 
     erg = baue(_nutzung(), _gebaeude())
     an = erg.sportanlagen.copy()

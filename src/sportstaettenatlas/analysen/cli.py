@@ -1,10 +1,9 @@
-"""Befehle der Analysen: ALKIS-Abgleich (`alkis`) und die Suche nach Webseiten von Vereinen
-(`crawler`). Analysen lesen daten/ nur; ihre Ergebnisse landen in results/."""
+"""Befehle der Analysen: die Suche nach Webseiten von Vereinen (`crawler`). Analysen lesen
+daten/ nur; ihre Ergebnisse landen in results/."""
 
 from __future__ import annotations
 
 from . import crawler
-from .alkis import cli as alkis_cli
 
 
 def befehle(sub) -> None:
@@ -16,4 +15,3 @@ def befehle(sub) -> None:
     )
     crawler.argumente(sp)
     sp.set_defaults(func=lambda a: crawler.ausfuehren(a))
-    alkis_cli.befehle(sub)

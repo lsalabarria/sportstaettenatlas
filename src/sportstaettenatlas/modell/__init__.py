@@ -7,7 +7,8 @@
     export.py    Schema für die Webseite (schema.json)
     doku.py      Feldtabellen und Diagramm (Befehl `modell`)
 
-Dieses Paket importiert nichts aus den anderen Teilen (bestand, pflege, analysen, webseite).
+Dieses Paket importiert nichts aus den anderen Teilen (bestand, pflege, abgleich, analysen,
+webseite).
 """
 
 from .doku import (  # noqa: F401

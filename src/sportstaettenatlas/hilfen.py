@@ -31,7 +31,7 @@ class Land:
     iso: str  # "DE-RP": ISO 3166-2 (OpenStreetMap)
     plz: tuple[str, ...]  # so beginnen die Postleitzahlen (mit den Rändern zu den Nachbarn)
     ausschnitt: tuple[int, int, int, int]  # Rechteck (EPSG:25832), etwas größer als das Land
-    alkis: bool = False  # gibt es den ALKIS-Abgleich (analysen/alkis) für das Land?
+    alkis: bool = False  # gibt es den ALKIS-Abgleich (abgleich/alkis) für das Land?
 
     @property
     def ordner(self) -> str:

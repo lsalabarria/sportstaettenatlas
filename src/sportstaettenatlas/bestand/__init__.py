@@ -2,7 +2,7 @@
 Verwaltungsgebiete als Bezug (gebiete.py).
 
 Die Funktionen aus ablage.py stehen auch direkt hier (`from sportstaettenatlas.bestand import
-lies_bestand`). Importiert nur aus modell, nie aus pflege, analysen oder webseite.
+lies_bestand`). Importiert nur aus modell, nie aus pflege, abgleich, analysen oder webseite.
 """
 
 from .ablage import *
