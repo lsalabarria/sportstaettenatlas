@@ -109,6 +109,34 @@ def test_sportkomplex_verkleinern_und_behoben(tmp_path):
     assert f.mit_neuen() == set()  # Folge an anderer Stelle: blockiert keine Antwort
 
 
+def test_sportstaette_loeschen_verkleinert_ihren_komplex(tmp_path):
+    daten = _bestand(tmp_path)
+    schreibe_bestand(
+        [{"id": S2, "name": "Halle Musterdorf", "kategorie": "Sporthalle",
+          "lage": {"lon": 7.5941, "lat": 50.3515}}],
+        daten, "RP", _kreis,
+    )  # fmt: skip
+    komplex = {
+        "version": 1,
+        "art": "sportkomplex",
+        "sportkomplex": {"name": "Sportzentrum Musterdorf"},
+        "sportstaetten": [SID, S2],
+    }
+    uebernimm(lies_export(_export(tmp_path, [(komplex, "")])), daten, _kreis)
+    weg = {
+        "version": 1,
+        "art": "aenderung",
+        "sportstaette_id": S2,
+        "loeschen": True,
+        "loeschgrund": "abgerissen oder aufgegeben",
+    }
+    f = _folgen(tmp_path, daten, [(komplex, ""), (weg, "")])
+    (klein,) = _neue(f, "Kleiner Sportkomplex")
+    assert "hat 1 Sportstätte" in klein.meldung
+    assert f.ergebnis.titel["2"] == "aenderung (löschen) „Halle Musterdorf“"
+    assert len(list(lies_bestand(daten))) == 2  # nur in der Kopie gelöscht
+
+
 def test_behoben(tmp_path):
     daten = _bestand(tmp_path)
     falsch = {**NEU, "sportstaette": {**NEU["sportstaette"], "adresse": {"plz": "12345"}}}

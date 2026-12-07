@@ -7,6 +7,7 @@
 import { z } from "./zustand.js";
 import { anlageFelderGeaendert, anlageKurz, anlageModell } from "./anlagen.js";
 import { F } from "./formular.js";
+import { wegZielName } from "./loeschen.js";
 import { neueStaette, orgNamen } from "./neue_objekte.js";
 import { orgWerte } from "./organisationen.js";
 import { aenderungen } from "./pruefung.js";
@@ -49,6 +50,12 @@ export function baum(v) {
 function staetteBaum(v) {
   const orig = z.original, s = v.sportstaette;
   if (v.art !== "neu" && !orig) return [];
+  if (v.weg) {  // löschen: nur die Sportstätte mit dem Grund
+    const zeilen = v.weg.grund ? [{ titel: "Grund", neu: v.weg.grund + (v.weg.doppelung_von
+      ? ` – „${wegZielName(v.weg.doppelung_von)}“ bleibt` : "") }] : [];
+    return [{ z: MINUS, art: "Sportstätte", name: orig.p.name || orig.kat, zeilen, kinder: [],
+      grund: zeilen.length ? zeilen[0].neu : "", sym: symbolFuerKategorie(orig.kat) }];
+  }
   const zeilen = [];
   if (orig) {
     for (const [k, alt, neu] of aenderungen(v)) {
@@ -258,7 +265,9 @@ function satz(k) {
     return `${k.art} ${name} neu eintragen` + (teile.length ? " mit " + teile.map(([t, verb]) =>
       verb === "aufnehmen" ? `${t} aus dem Bestand` : t).join(" und ") : "") + ".";
   }
-  if (k.z === MINUS) return `${k.art} ${name} ${k.art === "Sportkomplex" ? "auflösen" : "löschen"}.`;
+  if (k.z === MINUS) {
+    return `${k.art} ${name} ${k.art === "Sportkomplex" ? "auflösen" : "löschen"}${k.grund ? ` (${k.grund})` : ""}.`;
+  }
   const was = [...(k.zeilen.length ? [k.zeilen.map(x => x.titel).join(", ") + " ändern"] : []),
     ...teile.map(([t, verb]) => `${t} ${verb === "neu" ? "hinzufügen" : verb}`)];
   return `${k.art} ${name}: ${was.join("; ") || "keine Änderung"}.`;

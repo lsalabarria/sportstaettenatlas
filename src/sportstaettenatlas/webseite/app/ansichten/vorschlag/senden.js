@@ -7,6 +7,7 @@ import { zeigePruefschritt } from "./pruefschritt.js";
 import { weiterKomplex } from "./sportkomplexe.js";
 import { weiterStuetzpunkt } from "./stuetzpunkte.js";
 import { werte } from "./werte.js";
+import { wegDaten, wegFehler } from "./loeschen.js";
 import { URL_HOECHSTENS, VORSCHLAG_FRAGEN } from "./hilfen.js";
 import { enthaeltEmail } from "../../daten/schema.js";
 import { KONFIG } from "../../seite.js";
@@ -24,6 +25,7 @@ export function weiter() {
   if (v.art === "organisation") return weiterOrg(v);
   if (v.art === "sportkomplex") return weiterKomplex(v);
   if (v.art === "stuetzpunkt") return weiterStuetzpunkt(v);
+  if (v.weg) return sende(wegDaten(v.weg), v, wegFehler(v.weg));  // Sportstätte löschen
   if (v.art !== "neu" && !z.original) fehler.push("Welche Sportstätte soll geändert werden? (oben auswählen)");
   fehler.push(...regelVerstoesse(v));
   if (enthaeltEmail(v)) fehler.push("Bitte keine E-Mail-Adressen eintragen");

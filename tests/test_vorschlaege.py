@@ -358,3 +358,72 @@ def test_verschachtelte_vorschlaege(tmp_path):
     assert sp["sportstaetten"] == [SID, bestand["Tennishalle"]["id"]]
     alt = bestand["Sportpark Am Weg"]
     assert [(a["id"], a.get("baujahr")) for a in alt["anlagen"]] == [(A1, 1995)]
+
+
+def test_sportstaette_loeschen(tmp_path):
+    from sportstaettenatlas.bestand import lies_stuetzpunkte, schreibe_stuetzpunkt
+
+    daten = _bestand(tmp_path)
+    zweite = "22222222-2222-4222-8222-222222222222"
+    schreibe_bestand(
+        [
+            {
+                "id": zweite,
+                "name": "Sportplatz Musterdorf (doppelt)",
+                "kategorie": "Sportplatz",
+                "lage": {"lon": 7.5939, "lat": 50.3512},
+            }
+        ],
+        daten,
+        "RP",
+        _kreis,
+    )
+    schreibe_stuetzpunkt(
+        daten,
+        {
+            "id": "s1",
+            "name": "Landesstützpunkt",
+            "art": "Landesstützpunkt",
+            "sportstaetten": [zweite],
+        },
+    )
+    weg = {
+        **AENDERUNG,
+        "sportstaette_id": zweite,
+        "loeschen": True,
+        "loeschgrund": "Doppelung",
+        "doppelung_von": SID,
+    }
+    # Probe: nichts gelöscht
+    e = uebernimm(lies_export(_export(tmp_path, [(weg, "")])), daten, _kreis, probe=True)
+    assert [x[0] for x in e.geloescht] == [zweite]
+    assert len(list(lies_bestand(daten))) == 2
+    e = uebernimm(lies_export(_export(tmp_path, [(weg, "")])), daten, _kreis)
+    assert [st["id"] for st in lies_bestand(daten)] == [SID]
+    # der Stützpunkt nennt jetzt die Sportstätte, die bleibt
+    assert lies_stuetzpunkte(daten)[0]["sportstaetten"] == [SID]
+    assert any("nennt „Sportplatz Musterdorf (doppelt)“ nicht mehr" in w for w in e.warnungen)
+    protokoll = (daten / "entfernt.csv").read_text("utf-8")
+    assert (
+        f"Sportstätte;{zweite};Sportplatz Musterdorf (doppelt);Vorschlag 1: Doppelung: „Sportplatz Musterdorf“ ({SID}) bleibt"
+        in protokoll
+    )
+    # abgerissen: mit ihren Anlagen weg
+    abriss = {**AENDERUNG, "loeschen": True, "loeschgrund": "abgerissen oder aufgegeben"}
+    e = uebernimm(lies_export(_export(tmp_path, [(weg, ""), (abriss, "")])), daten, _kreis)
+    assert list(lies_bestand(daten)) == []
+    assert "(mit 2 Sportanlagen)" in (daten / "entfernt.csv").read_text("utf-8")
+    # zugleich ändern und löschen: bleibt, mit Warnung
+    daten2 = _bestand(tmp_path / "zwei")
+    aendern = {
+        **AENDERUNG,
+        "sportstaette": {
+            "name": "Neuer Name",
+            "kategorie": "Sportplatz",
+            "lage": {"lon": 7.5938, "lat": 50.3512},
+        },
+        "geaendert": ["name"],
+    }
+    e = uebernimm(lies_export(_export(tmp_path, [(aendern, ""), (abriss, "")])), daten2, _kreis)
+    assert [st["name"] for st in lies_bestand(daten2)] == ["Neuer Name"]
+    assert any("soll weg, ein anderer Vorschlag ändert sie" in w for w in e.warnungen)

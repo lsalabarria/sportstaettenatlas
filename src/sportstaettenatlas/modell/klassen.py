@@ -214,6 +214,9 @@ Spielfeldart = _auswahl("Spielfeldart", SPIELFELDER)
 Kleinfeldart = _auswahl("Kleinfeldart", KLEINFELDER)
 Leuchtmittel = _auswahl("Leuchtmittel", LEUCHTMITTEL)
 Luxwert = _auswahl("Luxwert", LUXWERTE, int)
+# Warum eine Sportstätte gelöscht werden soll (Vorschlag); die Reihenfolge zählt (Doppelung: 2.)
+LOESCHGRUENDE = ("abgerissen oder aufgegeben", "Doppelung", "nie vorhanden oder falsch eingetragen")
+Loeschgrund = _auswahl("Loeschgrund", LOESCHGRUENDE)
 AUSWAHL = (
     Kategorie,
     Betriebsstatus,
@@ -233,6 +236,7 @@ AUSWAHL = (
     Kleinfeldart,
     Leuchtmittel,
     Luxwert,
+    Loeschgrund,
 )
 Anzahl = Annotated[int, Field(ge=0, le=10_000)]
 
@@ -1384,7 +1388,7 @@ class Vorschlag(Basis):
         _field(
             "Art",
             "neu: neue Sportstätte mit Anlagen; aenderung: Angaben einer Sportstätte und, wenn "
-            "angegeben, ihre Sportanlagen; anlagen: nur Sportanlagen einer Sportstätte; organisation: Organisation anlegen, "
+            "angegeben, ihre Sportanlagen, oder die Sportstätte löschen; anlagen: nur Sportanlagen einer Sportstätte; organisation: Organisation anlegen, "
             "ändern oder löschen; sportkomplex: Sportkomplex anlegen, ändern oder auflösen; "
             "stuetzpunkt: Stützpunkt anlegen, ändern oder löschen",
             pflicht=True,
@@ -1428,9 +1432,18 @@ class Vorschlag(Basis):
     )
     loeschen: bool = _field(
         "Löschen",
-        "die Organisation aus dem Verzeichnis entfernen, den Sportkomplex auflösen bzw. den "
+        "die Sportstätte mit ihren Sportanlagen löschen (bei aenderung, mit loeschgrund), die "
+        "Organisation aus dem Verzeichnis entfernen, den Sportkomplex auflösen bzw. den "
         "Stützpunkt löschen",
         default=False,
+    )
+    loeschgrund: Loeschgrund | None = _field(
+        "Grund des Löschens", "bei einer Sportstätte: warum es sie nicht (mehr) gibt"
+    )
+    doppelung_von: str | None = _field(
+        "Doppelung von",
+        "beim Grund „Doppelung“: ID der Sportstätte, die bleibt",
+        pattern=UUID_MUSTER,
     )
     neue_organisationen: list[Organisation] = _field(
         "Neue Organisationen",
@@ -1501,6 +1514,18 @@ class Vorschlag(Basis):
             return self
         if self.art != "neu" and not self.sportstaette_id:
             raise ValueError(f"{self.art}: sportstaette_id nötig")
+        if self.loeschen:
+            if self.art != "aenderung":
+                raise ValueError(f"{self.art}: loeschen nur bei aenderung")
+            if not self.loeschgrund:
+                raise ValueError("aenderung: zum Löschen loeschgrund nötig")
+            if self.loeschgrund == LOESCHGRUENDE[1] and not self.doppelung_von:
+                raise ValueError("aenderung: bei Doppelung doppelung_von nötig")
+            if self.doppelung_von and self.doppelung_von == self.sportstaette_id:
+                raise ValueError("aenderung: doppelung_von ist die Sportstätte selbst")
+            return self
+        if self.loeschgrund or self.doppelung_von:
+            raise ValueError("loeschgrund und doppelung_von nur beim Löschen")
         if self.art == "aenderung" and self.sportstaette is None:
             raise ValueError("aenderung: sportstaette nötig")
         if self.art == "anlagen" and self.anlagen is None:

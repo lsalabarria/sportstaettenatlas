@@ -6,6 +6,7 @@ import { ersetzeOrg, oeffneNeue, staettenSuche, starteUnter, verwerfeUnter, zeig
 import { fokussiere, zeigeAnlage } from "./markierung.js";
 import { uebergebe, zeigeFormular } from "./pruefschritt.js";
 import { DIALOG, bestaetige } from "./wechsel.js";
+import { starte as starteLoeschen, teilHtml as loeschenHtml } from "./loeschen.js";
 import { orgListeVon, orgZusatz, sucheOrg, waehleOrg, waehleOrgVorschlag, zeigeOrgVorschlaege } from "./organisationen.js";
 import { planePruefung } from "./pruefung.js";
 import { weiter } from "./senden.js";
@@ -199,6 +200,7 @@ export function baue() {
           aria-label="Sportstätte suchen"><ul id="v-treffer" class="treffer"></ul></div>
         <div id="v-gewaehlt"></div>
       </fieldset>
+      ${loeschenHtml()}
       <div id="v-unter" class="pfad-leiste" hidden></div>
       <div id="v-teil-staette">${abschnitte()}</div>
       <fieldset id="v-teil-anlagen"><legend>Sportanlagen</legend>
@@ -440,6 +442,7 @@ export function baue() {
       id => z.nkStaetten.has(id) || (z.original && z.original.p.id === id),
       id => { z.nkStaetten.add(id); zeigeNkStaetten(); planePruefung(); });
   }
+  starteLoeschen();
   // neue Sportstätten für Sportkomplex und Stützpunkt
   z.el.querySelectorAll("[data-neue-staette]").forEach(b => b.addEventListener("click", () => starteUnter(b.dataset.neueStaette)));
   // Pfad, Änderungsliste, Markierungen und Prüfschritt: Klicks (auch per Tastatur auf .klick)

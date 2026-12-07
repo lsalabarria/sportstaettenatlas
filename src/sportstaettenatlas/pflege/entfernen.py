@@ -157,7 +157,7 @@ class _Bestand:
             pfad.unlink()
 
 
-def _protokolliere(daten: Path, zeilen: list[list[str]]) -> None:
+def protokolliere(daten: Path, zeilen: list[list[str]]) -> None:
     pfad = Path(daten) / PROTOKOLL
     neu = not pfad.exists()
     with pfad.open("a", newline="", encoding="utf-8") as f:
@@ -209,7 +209,7 @@ def entferne(eintraege: list[dict], daten: Path, probe: bool = False) -> Ergebni
         e.entfernt.append((art, oid, name))
         protokoll.append([heute, art, oid, name, z["begruendung"]])
     if protokoll and not probe:
-        _protokolliere(daten, protokoll)
+        protokolliere(daten, protokoll)
     return e
 
 

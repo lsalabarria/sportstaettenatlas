@@ -6,7 +6,10 @@ der Antwort-ID:
 
 - neu:          neue Sportstätte mit ihren Anlagen
 - aenderung:    die geänderten Felder (`geaendert`) der Sportstätte; ein Feld, das dort steht,
-                aber fehlt, wird geleert; dazu, wenn angegeben, ihre Anlagen wie bei „anlagen“
+                aber fehlt, wird geleert; dazu, wenn angegeben, ihre Anlagen wie bei „anlagen“.
+                Mit `loeschen` wird die Sportstätte mit ihren Anlagen gelöscht (Grund in
+                `loeschgrund`, mit Datum nach daten/entfernt.csv wie bei `entfernen`);
+                Stützpunkte verlieren sie, bei einer Doppelung nennen sie die, die bleibt
 - anlagen:      die genannten Anlagen (vorhandene über die Kurz-ID, ganz ersetzt), neue dazu,
                 `entfernte_anlagen` gelöscht
 - organisation: Organisation anlegen, die geänderten Felder ändern oder löschen
@@ -29,7 +32,9 @@ Antwort-IDs stehen in daten/vorschlaege_uebernommen.txt und werden beim nächste
 
 from __future__ import annotations
 
+import datetime
 import json
+import shutil
 import uuid
 from collections import Counter
 from collections.abc import Callable
@@ -84,6 +89,7 @@ class Ergebnis:
     # die sie geändert, angelegt oder gelöscht hat (für regelfolgen.py)
     beruehrt: dict[str, set[str]] = field(default_factory=dict)
     titel: dict[str, str] = field(default_factory=dict)  # Antwort → „Art „Name““
+    geloescht: list[tuple[str, str, str]] = field(default_factory=list)  # (ID, Name, Grund)
 
 
 def lies_export(pfad: Path) -> list[Antwort]:
@@ -157,6 +163,7 @@ class _Uebernahme:
         self.orgs: dict[str, dict | None] = {}  # id → Organisation; None: löschen
         self.komplexe: dict[str, dict | None] = {}  # id → Sportkomplex; None: auflösen
         self.stuetzpunkte: dict[str, dict | None] = {}  # id → Stützpunkt; None: löschen
+        self.geloescht: dict[str, tuple[str, str, int]] = {}  # Sportstätte → (Name, Grund, Anlagen)
         self._mitglieder: dict[str, set[str]] | None = None  # Komplex → Sportstätten in daten/
         self._verzeichnis: dict[str, dict] | None = None  # Name → Organisation (mit neuen)
         self.gesetzt: dict[tuple[str, str], list[tuple[str, object]]] = {}
@@ -187,6 +194,7 @@ class _Uebernahme:
                     out[str(x.get("id"))] = json.dumps(
                         x, sort_keys=True, ensure_ascii=False, default=str
                     )
+        out |= {sid: "gelöscht" for sid in self.geloescht}
         return out
 
     def geaendert_seit(self, vorher: dict[str, str]) -> set[str]:
@@ -194,6 +202,8 @@ class _Uebernahme:
         return {k for k in jetzt.keys() | vorher.keys() if jetzt.get(k) != vorher.get(k)}
 
     def staette(self, sid: str) -> dict | None:
+        if sid in self.geloescht:
+            return None
         if sid not in self.staetten and sid in self.vorhanden:
             self.staetten[sid] = _lies_ordner(self.vorhanden[sid])
         return self.staetten.get(sid)
@@ -271,6 +281,9 @@ class _Uebernahme:
         )
 
     def aendern(self, a: Antwort, v: dict) -> None:
+        if v.get("loeschen"):
+            self.loesche_staette(a, v)
+            return
         st = self.staette(v["sportstaette_id"])
         if st is None:
             self.e.warnungen.append(f"Antwort {a.id}: Sportstätte {v['sportstaette_id']} fehlt")
@@ -280,6 +293,50 @@ class _Uebernahme:
             self.anlagen(a, v)
         if v.get("neuer_sportkomplex"):
             self._neuer_komplex(a, v, st["id"])
+
+    def loesche_staette(self, a: Antwort, v: dict) -> None:
+        """Sportstätte mit ihren Anlagen löschen; Stützpunkte verlieren sie (bei einer Doppelung
+        nennen sie stattdessen die Sportstätte, die bleibt)."""
+        sid, bleibt = v["sportstaette_id"], v.get("doppelung_von")
+        st = self.staette(sid)
+        if st is None:
+            self.e.warnungen.append(f"Antwort {a.id}: Sportstätte {sid} fehlt")
+            return
+        name = st.get("name") or ""
+        ids = {sid, *(str(x.get("id")) for x in st.get("anlagen") or [])}
+        if any(z in ids for z, _ in self.gesetzt):
+            self.e.warnungen.append(
+                f"Antwort {a.id}: Sportstätte „{name}“ ({sid[:8]}) soll weg, ein anderer "
+                "Vorschlag ändert sie – bleibt, bitte von Hand prüfen"
+            )
+            return
+        grund = v["loeschgrund"]
+        if bleibt:
+            andere = self.staette(bleibt)
+            if andere is None:
+                self.e.warnungen.append(
+                    f"Antwort {a.id}: Sportstätte {bleibt}, die bleiben soll, fehlt – "
+                    f"„{name}“ nicht gelöscht"
+                )
+                return
+            grund += f": „{andere.get('name') or ''}“ ({bleibt}) bleibt"
+        self.staetten.pop(sid, None)
+        self.neu.discard(sid)
+        self.geloescht[sid] = (name, f"Vorschlag {a.id}: {grund}", len(st.get("anlagen") or []))
+        self.e.geloescht.append((sid, name, grund))
+        alle = {x["id"]: x for x in lies_stuetzpunkte(self.daten)} | self.stuetzpunkte
+        for spid, sp in alle.items():
+            if sp is None or sid not in (sp.get("sportstaetten") or []):
+                continue
+            self.stuetzpunkte[spid] = sp
+            liste = [x for x in sp["sportstaetten"] if x != sid]
+            if bleibt and bleibt not in liste:
+                liste.insert(sp["sportstaetten"].index(sid), bleibt)
+            self.setze(spid, sp, "sportstaetten", liste, a.id, f"Stützpunkt {sp.get('name')}")
+            self.e.warnungen.append(
+                f"Antwort {a.id}: Stützpunkt „{sp.get('name')}“ nennt „{name}“ nicht mehr"
+                + (" (stattdessen die Sportstätte, die bleibt)" if bleibt else "")
+            )
 
     def _felder(self, a: Antwort, st: dict, neu: dict, geaendert: list[str] | None) -> None:
         if geaendert is None:  # ohne Liste: alle angegebenen Felder, die Adresse je Teil
@@ -366,7 +423,8 @@ class _Uebernahme:
         out = {
             sid
             for sid in self._mitglieder.get(kid, set())
-            if sid not in self.staetten or self.staetten[sid].get("sportkomplex") == kid
+            if sid not in self.geloescht
+            and (sid not in self.staetten or self.staetten[sid].get("sportkomplex") == kid)
         }
         return out | {sid for sid, st in self.staetten.items() if st.get("sportkomplex") == kid}
 
@@ -432,6 +490,18 @@ class _Uebernahme:
     # --- schreiben ---
 
     def schreibe(self, kreis_von: Callable) -> None:
+        from .entfernen import protokolliere
+
+        heute = datetime.datetime.now().astimezone().date().isoformat()
+        protokoll = []
+        for sid, (name, grund, n) in self.geloescht.items():
+            if sid not in self.vorhanden:  # in diesem Export erst angelegt
+                continue
+            shutil.rmtree(self.vorhanden[sid])
+            mit = f" (mit {n} Sportanlage{'n' if n != 1 else ''})" if n else ""
+            protokoll.append([heute, "Sportstätte", sid, name, grund + mit])
+        if protokoll:
+            protokolliere(self.daten, protokoll)
         for sid, st in self.staetten.items():
             if sid in self.neu:
                 schreibe_bestand([st], self.daten, "RP", kreis_von, modus="neu")

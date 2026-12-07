@@ -787,6 +787,56 @@ def test_neue_regelverstoesse_anlagen_und_organisation(oeffne):
     expect(page.locator("#v-regelfolgen")).to_contain_text("keine neuen Auffälligkeiten")
 
 
+def test_sportstaette_loeschen(oeffne):
+    page = oeffne("#ansicht=vorschlag")
+    weg = page.locator("#v-teil-weg")
+    expect(weg).to_be_hidden()  # nur beim Ändern einer vorhandenen Sportstätte
+    page.evaluate(f"ANSICHTEN.vorschlag.bearbeite('{T3}')")
+    expect(weg).to_be_visible()
+    page.check("input[name=st-loeschen]")
+    expect(page.locator("#v-teil-staette")).to_be_hidden()
+    expect(page.locator("#v-teil-anlagen")).to_be_hidden()
+    page.click(".knopf-gross")
+    assert "Grund des Löschens: bitte wählen" in page.inner_text("#v-fehler")
+    page.select_option("select[name=st-loeschgrund]", "Doppelung")
+    page.click(".knopf-gross")
+    assert "die Sportstätte wählen, die bleibt" in page.inner_text("#v-fehler")
+    page.fill("#v-weg-suche", "Sportplatz Berg")
+    page.click("#v-weg-treffer li[data-st]")
+    expect(page.locator("#v-weg-ziel")).to_contain_text("Sportplatz Berg")
+    page.click(".knopf-gross")
+    expect(page.locator("#v-pruefschritt ul.saetze")).to_contain_text(
+        "Sportstätte „Bolzplatz Tal“ löschen (Doppelung – „Sportplatz Berg“ bleibt)."
+    )
+    expect(page.locator("#v-regelfolgen")).to_contain_text("keine neuen Auffälligkeiten")
+    page.click("#v-uebergeben")
+    d = _gesendet(page)
+    assert modell.pruefe(modell.Vorschlag, d) == []
+    assert d == {
+        "version": 1,
+        "art": "aenderung",
+        "sportstaette_id": T3,
+        "loeschen": True,
+        "loeschgrund": "Doppelung",
+        "doppelung_von": SID,
+    }
+    # abgerissen, im Sportkomplex: der Komplex hat danach nur noch eine Sportstätte
+    page.evaluate("window.__url = null")
+    page.evaluate(f"ANSICHTEN.vorschlag.bearbeite('{SID}')")
+    page.check("input[name=st-loeschen]")
+    page.select_option("select[name=st-loeschgrund]", "abgerissen oder aufgegeben")
+    expect(page.locator("#v-weg-doppelung")).to_be_hidden()
+    page.click(".knopf-gross")
+    expect(page.locator("#v-regelfolgen")).to_contain_text("Kleiner Sportkomplex")
+    page.fill("#v-begruendung", "Abgerissen 2025")
+    page.click("#v-uebergeben")
+    d = _gesendet(page)
+    assert (d["loeschgrund"], "doppelung_von" in d) == ("abgerissen oder aufgegeben", False)
+    # Häkchen weg: wieder ein normales Ändern
+    page.uncheck("input[name=st-loeschen]")
+    expect(page.locator("#v-teil-staette")).to_be_visible()
+
+
 def test_neue_sportstaetten_wechseln_ohne_verlust(oeffne):
     page = oeffne("#ansicht=vorschlag")
     page.evaluate(f"ANSICHTEN.vorschlag.komplexVon('{T3}')")

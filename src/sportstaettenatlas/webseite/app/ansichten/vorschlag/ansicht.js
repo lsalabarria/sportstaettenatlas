@@ -7,7 +7,8 @@
 // dann nach einem Prüfschritt die LimeSurvey-Umfrage (konfig.js: vorschlag_url): Der ganze Vorschlag steht als JSON
 // (Modell „Vorschlag“) in der Frage „data“, die Anmerkung in der Frage „kommentar“.
 // Teile: formular.js (Felder, Aufbau), anlagen.js, stuetzpunkte.js, sportkomplexe.js,
-// organisationen.js, karte.js, werte.js, neue_objekte.js, pruefung.js, senden.js,
+// organisationen.js, karte.js, werte.js, neue_objekte.js, loeschen.js (Sportstätte löschen),
+// pruefung.js, senden.js,
 // aenderungsliste.js (Änderungen als Baum), markierung.js (im Formular), pruefschritt.js; alle
 // lesen und ändern den Zustand z (zustand.js), den ansichtVorschlag anlegt.
 import { z } from "./zustand.js";

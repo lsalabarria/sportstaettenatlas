@@ -192,7 +192,7 @@ liefert den Ordner aus, ohne Server und Datenbank. Lokal ansehen: `seite --vorsc
 | **Karte** | ein Punkt je Sportstätte, herausgezoomt zusammengefasst je Kreis (bis Zoomstufe 9) und je Gemeinde (bis 12), mit dem Umriss beim Darüberfahren; außerhalb von Rheinland-Pfalz grau; Filter nach Sportanlagen (nach Gruppen), Kategorie, Art des Betreibers, Sportarten, Sportkomplex und Stützpunkt (je Ebene oder einzeln); das Fenster einer Sportstätte listet ihre Anlagen und Stützpunkte; nah herangezoomt (ab Stufe 14) tragen die Punkte ein Symbol ihrer Kategorie (dieselben Symbole in Filter, Liste und Änderungsliste, `src/sportstaettenatlas/webseite/app/karte/symbole.js`) |
 | **Liste** | alle Sportstätten, Sportanlagen, Sportkomplexe, Stützpunkte bzw. Organisationen (als Eigentümer, Betreiber oder Nutzer), filterbar nach Sportart, Kategorie, Typ, Sportkomplex, Stützpunkt und Text, sortierbar (auch nach Befüllung); ein Klick zeigt alle Angaben, „Karte“ springt zum Punkt |
 | **Übersicht** | Zahlen (auch Olympia-, Bundes- und Landesstützpunkte), filterbar nach Sportart; Diagramme zum Bestand, nur gezählt (Baujahr und letzte Sanierung nach Jahrzehnt, Hallen nach Typ, Spielfelder nach Belag und Flutlicht, Bäder mit Becken und Wasserfläche, Art von Betreiber und Eigentümer je Kategorie, häufigste Organisationen und Sportarten, Sportkomplexe, Stützpunkte nach Sportart), je mit Basis „n von N mit Angabe“; Befüllung der Angaben von Sportstätten, Sportanlagen, Sportkomplexen und Organisationen nach Abschnitten (Felder nur unter den Einträgen, für die sie gedacht sind), Kategorien und Typen, je Kreis |
-| **Vorschlag** | Formular für neue Sportstätten, Änderungen, Organisationen, Sportkomplexe und Stützpunkte; Prüfschritt, dann weiter zu LimeSurvey |
+| **Vorschlag** | Formular für neue Sportstätten, Änderungen (auch Löschen einer Sportstätte mit Grund), Organisationen, Sportkomplexe und Stützpunkte; Prüfschritt, dann weiter zu LimeSurvey |
 | **Analysen** | der ALKIS-Abgleich; lädt erst beim Öffnen |
 
 Oben lässt sich ein Kreis, eine Verbandsgemeinde oder Gemeinde wählen. Reiter, Gebiet und
@@ -274,7 +274,11 @@ später); `--ohne-pruefung` lässt den Vergleich weg. Ohne Verwaltungsgebiete en
 im Land, Eigentum und Kreis-Ordner. Ein vorgeschlagener Sportkomplex
 wird angelegt und bei seinen Sportstätten eingetragen; Sportstätten, die ein Vorschlag aus
 einem Komplex nimmt, verlieren ihn, ein aufgelöster Komplex verschwindet ganz. Ein Stützpunkt
-wird angelegt, geändert (die geänderten Felder) oder gelöscht. Was ein Vorschlag mit anlegt,
+wird angelegt, geändert (die geänderten Felder) oder gelöscht. Eine Sportstätte, die ein
+Vorschlag löscht (Grund: abgerissen oder aufgegeben, Doppelung oder nie vorhanden), verschwindet
+mit ihren Sportanlagen und steht mit Datum und Grund in `daten/entfernt.csv` (wie bei
+`entfernen`); Stützpunkte nennen sie nicht mehr, bei einer Doppelung stattdessen die Sportstätte,
+die bleibt. Ändert ein anderer Vorschlag desselben Exports sie, bleibt sie (Warnung). Was ein Vorschlag mit anlegt,
 kommt zuerst: neue Organisationen (steht der Name schon im Verzeichnis, nur eine Warnung) und
 neue Sportstätten (die Listen des Sportkomplexes bzw. Stützpunkts bekommen ihre IDs).
 

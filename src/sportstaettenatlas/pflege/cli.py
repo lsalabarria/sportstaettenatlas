@@ -235,6 +235,8 @@ def cmd_vorschlaege(args):
         print(f"  {e.uebersprungen} schon früher übernommen (siehe {DATEN}/{UEBERNOMMEN}; --alle)")
     for sid in e.neue_ids:
         print(f"  neue Sportstätte: {sid}")
+    for sid, name, grund in e.geloescht:
+        print(f"  gelöscht: Sportstätte „{name}“ ({sid[:8]}) – {grund}")
     for antwort, text in e.kommentare:
         print(f"  Kommentar zu Antwort {antwort}: {text}")
     for w in e.warnungen:

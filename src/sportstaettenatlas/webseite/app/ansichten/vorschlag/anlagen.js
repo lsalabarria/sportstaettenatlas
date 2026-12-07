@@ -1,6 +1,7 @@
 // Sportanlagen einer Sportstätte: Liste, Eingabe, Änderungen; welche Teile sichtbar sind.
 import { z } from "./zustand.js";
 import { F, istZahl } from "./formular.js";
+import { zeigeWeg } from "./loeschen.js";
 import { zeigePfad } from "./neue_objekte.js";
 import { planePruefung } from "./pruefung.js";
 import { passtFuer } from "../../daten/schema.js";
@@ -182,4 +183,5 @@ export function zeigeTeile() {
   if (warVerborgen && !eigen && z.vkarte) z.vkarte.invalidateSize();
   z.el.querySelector("#v-org-weg").hidden = !(z.orgOriginal && z.orgOriginal.imVerzeichnis);
   z.el.querySelector("#v-ko-weg").hidden = !z.koOriginal;
+  zeigeWeg();  // Sportstätte löschen: dann ohne Angaben und Sportanlagen
 }

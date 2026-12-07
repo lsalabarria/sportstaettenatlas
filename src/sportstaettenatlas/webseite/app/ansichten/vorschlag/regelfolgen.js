@@ -90,6 +90,7 @@ function neueStaetten(ids, kontext) {
 
 function fuerStaette(v) {
   const neue = neueOrgs(v), id = z.original ? z.original.p.id : "+neu";
+  if (v.weg) return komplexe(new Map([[id, { kid: null }]]));  // löschen: nur ihr Sportkomplex verliert sie
   const alt = z.original ? { ...ausEintrag(z.original), anlagen: anlagenVorher(v) } : null;
   const st = { ...(v.art === "anlagen" && alt ? alt : v.sportstaette), anlagen: anlagenNachher(v) };
   const wo = name(z.original ? "Sportstätte" : "Neue Sportstätte", st.name || st.kategorie || "ohne Name");

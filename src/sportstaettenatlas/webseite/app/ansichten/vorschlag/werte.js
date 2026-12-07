@@ -3,6 +3,7 @@ import { z } from "./zustand.js";
 import { anlageZeile, anlagenListe, zeigeTeile } from "./anlagen.js";
 import { F, istZahl, zeigeChips } from "./formular.js";
 import { setzeLage } from "./karte.js";
+import { wegWerte } from "./loeschen.js";
 import { nkWerte, zeigeNkStaetten } from "./neue_objekte.js";
 import { orgWerte } from "./organisationen.js";
 import { planePruefung } from "./pruefung.js";
@@ -28,6 +29,7 @@ export function werte() {
   return { art: F("art").value, sportstaette: s, anlagenliste: anlagenListe(), organisation: orgWerte(),
     neuer_sportkomplex: nkWerte(),
     loeschen: !!(F("org-loeschen") && F("org-loeschen").checked),
+    weg: wegWerte(),  // Sportstätte löschen: { grund, doppelung_von } oder null
     anmerkung: (F("anmerkung").value || "").trim() };
 }
 // Ein Feld der Sportstätte auf einen Wert setzen (nicht die Lage)
@@ -78,6 +80,7 @@ export function beginne(art, eintrag, vorgabe) {
   zeigeFormular();
   z.unter = null;
   z.begruendung = "";
+  z.wegZiel = null;
   z.original = eintrag;
   z.form.reset();
   F("art").value = art;
