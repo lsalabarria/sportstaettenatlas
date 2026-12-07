@@ -112,6 +112,7 @@ def test_baujahr():
             {"id": "a4"},  # ohne Jahr
         ],
     }
+
     def baujahr(st):
         return [
             (a["id"], m)

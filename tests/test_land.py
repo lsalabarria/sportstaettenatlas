@@ -39,7 +39,12 @@ def test_unbekanntes_land(monkeypatch):
 def test_prueft_nach_dem_land(testland):
     def plz(p):
         st = {"adresse": {"plz": p}}
-        return [m for _, m in modell.finde_hinweise(modell.Sportstaette, st, {"profil": pruefung.profil()})]
+        return [
+            m
+            for _, m in modell.finde_hinweise(
+                modell.Sportstaette, st, {"profil": pruefung.profil()}
+            )
+        ]
 
     assert plz("55116") == ["adresse.plz: 55116 ist keine Postleitzahl in Testland"]
     assert plz("99001") == []
