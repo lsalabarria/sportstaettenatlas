@@ -332,7 +332,7 @@ Was das Formular „Vorschlag“ als JSON in die LimeSurvey-Frage „data“ sch
 | Feld | Bezeichnung | Typ | Pflicht | Regeln | Beschreibung |
 |---|---|---|---|---|---|
 | `version` | Version des Formats | Auswahl |  | „1“ |  |
-| `art` | Art | Auswahl | ja | „neu“, „aenderung“, „anlagen“, „organisation“, „sportkomplex“, „stuetzpunkt“ | neu: neue Sportstätte mit Anlagen; aenderung: Angaben einer Sportstätte und, wenn angegeben, ihre Sportanlagen; anlagen: nur Sportanlagen einer Sportstätte; organisation: Organisation anlegen, ändern oder löschen; sportkomplex: Sportkomplex anlegen, ändern oder auflösen; stuetzpunkt: Stützpunkt anlegen, ändern oder löschen |
+| `art` | Art | Auswahl | ja | „neu“, „aenderung“, „anlagen“, „organisation“, „sportkomplex“, „stuetzpunkt“ | neu: neue Sportstätte mit Anlagen; aenderung: Angaben einer Sportstätte und, wenn angegeben, ihre Sportanlagen, oder die Sportstätte löschen; anlagen: nur Sportanlagen einer Sportstätte; organisation: Organisation anlegen, ändern oder löschen; sportkomplex: Sportkomplex anlegen, ändern oder auflösen; stuetzpunkt: Stützpunkt anlegen, ändern oder löschen |
 | `sportstaette_id` | Sportstätte | Text |  |  | ID der geänderten Sportstätte |
 | `sportstaette` | Angaben der Sportstätte | Sportstaette |  |  | vollständig, nach der Änderung (bei neu und aenderung) |
 | `anlagen` | Sportanlagen | Liste von Sportanlage |  |  | bei neu alle Anlagen; bei aenderung und anlagen die geänderten (vorhandene mit ihrer Kurz-ID, dem Anfang der UUID) und neuen (ohne ID) |
@@ -344,7 +344,9 @@ Was das Formular „Vorschlag“ als JSON in die LimeSurvey-Frage „data“ sch
 | `sportstaetten` | Sportstätten des Sportkomplexes | Liste von Text |  |  | IDs aller Sportstätten nach der Änderung (mindestens zwei) |
 | `stuetzpunkt_id` | Stützpunkt | Text |  |  | ID des geänderten oder gelöschten Stützpunkts (fehlt bei einem neuen) |
 | `stuetzpunkt` | Angaben des Stützpunkts | Stuetzpunkt |  |  | vollständig, nach der Änderung, mit Sportstätten und Sportkomplexen |
-| `loeschen` | Löschen | boolean |  |  | die Organisation aus dem Verzeichnis entfernen, den Sportkomplex auflösen bzw. den Stützpunkt löschen |
+| `loeschen` | Löschen | boolean |  |  | die Sportstätte mit ihren Sportanlagen löschen (bei aenderung, mit loeschgrund), die Organisation aus dem Verzeichnis entfernen, den Sportkomplex auflösen bzw. den Stützpunkt löschen |
+| `loeschgrund` | Grund des Löschens | Auswahl [Loeschgrund](#auswahllisten) |  |  | bei einer Sportstätte: warum es sie nicht (mehr) gibt |
+| `doppelung_von` | Doppelung von | Text |  | Muster `^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$` | beim Grund „Doppelung“: ID der Sportstätte, die bleibt |
 | `neue_organisationen` | Neue Organisationen | Liste von Organisation |  |  | trägt der Vorschlag mit ein, z. B. den Betreiber einer neuen Sportstätte (jede Art); steht der Name schon im Verzeichnis, gibt es nur eine Warnung |
 | `neue_sportstaetten` | Neue Sportstätten | Liste von NeueSportstaette |  |  | bei sportkomplex und stuetzpunkt: neue Sportstätten mit ihren Anlagen; `sportstaetten` bzw. `stuetzpunkt.sportstaetten` nennen sie mit ihrem `ref` |
 | `neuer_sportkomplex` | Neuer Sportkomplex | Sportkomplex |  |  | bei neu und aenderung: neuer Sportkomplex der Sportstätte; weitere vorhandene Sportstätten des Komplexes in `sportstaetten` |
@@ -445,3 +447,4 @@ Felder, die nicht hier stehen, gelten für alle Typen.
 | Kleinfeldart | „Fußball“, „Hockey“, „Basketball“, „Streetball“, „Sonstige“ |
 | Leuchtmittel | „LED“, „Leuchtröhren“, „Sonstige“ |
 | Luxwert | „100“, „150“, „200“, „300“, „500“, „750“, „1000“ |
+| Loeschgrund | „abgerissen oder aufgegeben“, „Doppelung“, „nie vorhanden oder falsch eingetragen“ |
