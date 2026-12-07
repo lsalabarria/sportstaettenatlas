@@ -146,3 +146,34 @@ def test_umkreis_und_ausnahmen():
     ]
     assert len(warnungen) == 1 and "99" in warnungen[0]
     assert abgleich.ist_halle({"kategorie": "Sporthalle"})
+
+
+def test_lage_bei_stoerung_des_dienstes(tmp_path):
+    schulen = [
+        {
+            "schulnummer": str(i),
+            "name": f"S{i}",
+            "strasse": f"Weg {i}",
+            "plz": "56068",
+            "ort": "Ort",
+        }
+        for i in range(5)
+    ]
+    fehler = {"Weg 0": 1}  # erste Adresse: einmal 503, dann Antwort
+
+    def abfrage(params):
+        if fehler.get(params.get("street"), 0) > 0:
+            fehler[params["street"]] -= 1
+            raise lage.Voruebergehend("HTTP 503")
+        if params.get("street") == "Weg 0":
+            return [{"lat": "50", "lon": "7"}]
+        raise lage.Voruebergehend("HTTP 503")  # alle anderen: der Dienst ist weg
+
+    meldungen = []
+    cache = tmp_path / "lage.json"
+    l = lage.finde_lagen(schulen, cache, abfrage, pause=0, melde=meldungen.append)
+    assert l[lage.schluessel(schulen[0])]["lat"] == 50.0
+    gespeichert = json.loads(cache.read_text("utf-8"))
+    assert list(gespeichert) == [lage.schluessel(schulen[0])]  # ohne Antwort: nicht gespeichert
+    assert any("Abbruch" in m for m in meldungen)
+    assert any("3 Adressen ohne Antwort" in m for m in meldungen)
