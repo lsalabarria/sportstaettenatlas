@@ -11,8 +11,9 @@
     karte/          karte.js (Karte, Popups), haufen.js, gebiete.js (Auswahl, Umrisse), suche.js,
                     symbole.js (Symbole für Kategorien und Anlagentypen, Punkte mit Symbol)
     ansichten/      umschalten.js (welche Ansicht gezeigt wird) und je Ansicht eine Datei:
-                    bestand.js (Karte), liste.js, uebersicht.js, analysen.js, vorschlag/ (das
-                    Formular in Teilen mit gemeinsamem Zustand, siehe vorschlag/ansicht.js)
+                    bestand.js (Karte), liste.js, uebersicht.js (Diagramme zum Bestand:
+                    uebersicht_themen.js), analysen.js, vorschlag/ (das Formular in Teilen mit
+                    gemeinsamem Zustand, siehe vorschlag/ansicht.js)
     vorlagen/       konfig.js, Impressum, Datenschutz, Download-Seite
     schrift/        Schrift Inter (WOFF, lateinische Zeichen) mit ihrer Lizenz (OFL.txt)
 

@@ -383,6 +383,34 @@ def test_uebersicht_zeigt_bestand_und_befuellung(oeffne):
     assert 'data-f="komplex"' in page.evaluate("komplexAuswahlHtml('')")
 
 
+def test_uebersicht_themen_des_bestands(oeffne):
+    page = oeffne("#ansicht=uebersicht")
+    themen = page.locator("#seite-uebersicht .themen")
+    titel = themen.locator(".thema > h3").all_inner_texts()
+    # keine Hallen und keine Bäder im Testbestand: diese Themen fehlen
+    assert titel == [
+        "Baujahr und Sanierung",
+        "Spielfelder",
+        "Betreiber und Eigentümer",
+        "Sportarten",
+        "Sportkomplexe und Stützpunkte",
+    ]
+    expect(themen).to_contain_text("Basis: 0 von 3 Sportanlagen mit Angabe „Baujahr“")
+    expect(themen).to_contain_text("Basis: 0 von 1 Spielfeldern mit Angabe „Bodenbelag“")
+    # Art des Betreibers je Kategorie: TuS Berg (Verein) betreibt den Sportplatz
+    betreiber = themen.locator(".thema:has(h3:text-is('Betreiber und Eigentümer')) .legende").first
+    expect(betreiber).to_contain_text("Vereine 1 (33 %)")
+    expect(betreiber).to_contain_text("ohne Angabe 2 (67 %)")
+    expect(themen).to_contain_text("Fußball")
+    # Stützpunkte nach Sportart, die Legende zählt je Ebene
+    stp = themen.locator(".thema:has(h3:text-is('Sportkomplexe und Stützpunkte'))")
+    expect(stp.locator(".legende")).to_contain_text("Bundesstützpunkte 1")
+    expect(stp).to_contain_text("Sportzentrum Berg")
+    # Sportart wählen: die Themen folgen
+    page.select_option("[data-u-sport]", "Tennis")
+    expect(betreiber).to_contain_text("ohne Angabe 1 (100 %)")
+
+
 def test_liste_filtert_nach_sportart(oeffne):
     page = oeffne("#ansicht=liste")
     assert page.locator("table.liste tr.zeile").count() == 3

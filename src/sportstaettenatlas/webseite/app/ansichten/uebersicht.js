@@ -12,7 +12,7 @@ import {
   GEBIET, GEBIETE, NACH_S, gebietName, gebietTitel, imGebiet, setzeGebiet,
 } from "../karte/gebiete.js";
 import { esc, leer, prozent, zaehle, zahl } from "../lib/text.js";
-import { ARTEN, artText } from "./bestand.js";
+import { themenHtml } from "./uebersicht_themen.js";
 
 function feldTests(modell, gruppe) {
   const out = [];
@@ -132,12 +132,6 @@ export function ansichtUebersicht(bestand) {
     // Sportkomplexe mit mindestens einer Sportstätte im Gebiet: Name → Zahl dieser Sportstätten
     const imKomplex = liste.filter(e => e.p.sportkomplex);
     const jeKomplex = sortiert(zaehle(imKomplex.map(e => komplexName(e.p.sportkomplex))));
-    const angegeben = rolle => liste.map(e => e.p[rolle + "_typ"]).filter(v => !leer(v));
-    const artBalken = rolle => {
-      const z = angegeben(rolle);
-      return z.length ? `<h4>Art des ${rolle === "betreiber" ? "Betreibers" : "Eigentümers"} (angegeben)</h4>`
-        + balken(sortiert(zaehle(z)), z.length, false) : "";
-    };
     // Teil 1: was im Bestand steht
     let h = `<div class="inhalt"><div class="u-kopf"><h2>Übersicht: ${esc(gebietName())}${sport ? ` · ${esc(sport)}` : ""}</h2>${sportWahlHtml}</div>`
       + `<section class="teil"><h2 class="teil-titel">Bestand</h2>`
@@ -154,11 +148,6 @@ export function ansichtUebersicht(bestand) {
       + STP_EBENEN.map(stpKachel).join("")
       + `</div><div class="spalten"><div><h3>Sportstätten</h3>`
       + `<h4>Nach Kategorie</h4>` + balken(sortiert(zaehle(liste.map(e => e.kat))), n, false)
-      + `<h4>Betreiber</h4>` + balken(ARTEN.map(a => [artText(a), liste.filter(e => e.art === a).length])
-        .filter(z => z[1]), n, true)
-      + `<div class="hinweis">Art angegeben bei ${zahl(angegeben("betreiber").length)} Sportstätten (bei der Sportstätte oder im Verzeichnis der Organisationen)</div>`
-      + artBalken("betreiber") + artBalken("eigentuemer")
-      + (jeKomplex.length ? `<h4>Größte Sportkomplexe</h4>` + balken(jeKomplex.slice(0, 10), 0, false) : "")
       + `</div><div><h3>Sportanlagen</h3>`
       + `<h4>Nach Gruppe</h4>` + balken(ANLAGEN_GRUPPEN.map(([g, text]) =>
         [text, anlagen.filter(a => anlagenGruppe(a.typ) === g).length]).filter(z => z[1])
@@ -166,7 +155,7 @@ export function ansichtUebersicht(bestand) {
       + `<h4>Häufigste Typen</h4>` + balken(sortiert(zaehle(anlagen.map(a => a.typ))).slice(0, 12), 0, false, "Sportanlagen")
       + `<h4>Sportanlagen je Sportstätte</h4>` + balken(sortiert(zaehle(liste.map(e =>
         e.anlagen.length >= 5 ? "5 und mehr" : String(e.anlagen.length)))).sort((a, b) => a[0].localeCompare(b[0])), 0, false)
-      + `</div></div></section>`;
+      + `</div></div>` + themenHtml(liste, stp) + `</section>`;
     // Teil 2: wie vollständig die Angaben sind
     const komplexe = [...new Set(imKomplex.map(e => e.p.sportkomplex))].map(komplexAngaben).filter(Boolean);
     const alleOrgs = !GEBIET && !sport, orgs = orgsDerAuswahl(liste, alleOrgs);
