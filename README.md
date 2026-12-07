@@ -194,7 +194,7 @@ liefert den Ordner aus, ohne Server und Datenbank. Lokal ansehen: `seite --vorsc
 | **Karte** | ein Punkt je Sportstätte, herausgezoomt zusammengefasst je Kreis (bis Zoomstufe 9) und je Gemeinde (bis 12), mit dem Umriss beim Darüberfahren; außerhalb von Rheinland-Pfalz grau; Filter nach Sportanlagen (nach Gruppen), Kategorie, Art des Betreibers, Sportarten, Sportkomplex und Stützpunkt (je Ebene oder einzeln); das Fenster einer Sportstätte listet ihre Anlagen und Stützpunkte; nah herangezoomt (ab Stufe 14) tragen die Punkte ein Symbol ihrer Kategorie (dieselben Symbole in Filter, Liste und Änderungsliste, `src/sportstaettenatlas/webseite/app/karte/symbole.js`) |
 | **Liste** | alle Sportstätten, Sportanlagen, Sportkomplexe, Stützpunkte bzw. Organisationen (als Eigentümer, Betreiber oder Nutzer), filterbar nach Sportart, Kategorie, Typ, Sportkomplex, Stützpunkt und Text, sortierbar (auch nach Befüllung); ein Klick zeigt alle Angaben, „Karte“ springt zum Punkt |
 | **Übersicht** | Zahlen (auch Olympia-, Bundes- und Landesstützpunkte), filterbar nach Sportart; Diagramme zum Bestand, nur gezählt (Baujahr und letzte Sanierung nach Jahrzehnt, Hallen nach Typ, Spielfelder nach Belag und Flutlicht, Bäder mit Becken und Wasserfläche, Art von Betreiber und Eigentümer je Kategorie, häufigste Organisationen und Sportarten, Sportkomplexe, Stützpunkte nach Sportart), je mit Basis „n von N mit Angabe“; Befüllung der Angaben von Sportstätten, Sportanlagen, Sportkomplexen und Organisationen nach Abschnitten (Felder nur unter den Einträgen, für die sie gedacht sind), Kategorien und Typen, je Kreis |
-| **Datenabgleich** | externe Quellen im Vergleich mit dem Bestand: Schulen (Sportstätte im Umkreis?) und ALKIS, je als Karte oder Liste (Gruppen: bestätigt, Lage prüfen, nicht in ALKIS, nur in ALKIS, Fehler in ALKIS); lädt erst beim Öffnen (alte Links `#ansicht=analysen&analyse=alkis` führen hierher) |
+| **Datenabgleich** | externe Quellen im Vergleich mit dem Bestand: Schulen (Sportstätte im Umkreis?) und ALKIS, je als Karte oder Liste (Gruppen: bestätigt, Lage prüfen, nicht in ALKIS, nur in ALKIS, Fehler in ALKIS, unklar); lädt erst beim Öffnen (alte Links `#ansicht=analysen&analyse=alkis` führen hierher) |
 | **Analysen** | Auswertungen des Bestands: Versorgung je Kreis (Sportstätten und Sportanlagen je 10.000 Einwohner) als Karte und Tabelle; erscheint erst, wenn es eine gibt |
 | **Vorschlag** | Formular für neue Sportstätten, Änderungen (auch Löschen einer Sportstätte mit Grund), Organisationen, Sportkomplexe und Stützpunkte; Prüfschritt, dann weiter zu LimeSurvey |
 
@@ -374,10 +374,11 @@ zeigt der Reiter „Datenabgleich“ ALKIS-Flächen und -Anlagen, die Sportstät
 passende Fläche und je Gebiet, wie viele im Kataster stehen. Von dort führt „Als neue
 Sportstätte vorschlagen“ ins Formular. „Als Liste zeigen“ listet dieselben Einträge des gewählten
 Gebiets nach Gruppen – bestätigt (ALKIS-Sportstätte mit Eintrag im Atlas), Lage prüfen (nächste
-ALKIS-Sportstätte 100–200 m entfernt), nicht in ALKIS, nur in ALKIS, Fehler in ALKIS – mit Suche,
+ALKIS-Sportstätte 100–200 m entfernt), nicht in ALKIS, nur in ALKIS, Fehler in ALKIS, unklar – mit Suche,
 Sortierung, CSV-Download, „Karte“ und den Vorschlägen.
 
-**Befunde:** „Als Fehler in ALKIS melden“ schickt einen Vorschlag; übernommen steht er in
+**Befunde:** „Befund zu ALKIS melden“ (keine Sportstätte, gibt es nicht mehr, gehört zu einer
+Sportstätte des Atlas, unklar) schickt einen Vorschlag; übernommen steht er in
 `daten/abgleich/alkis.csv`. `seite` wendet die Befunde an (`abgleich/alkis/befunde.py`): Jeder
 gilt für die ALKIS-Sportstätte, die höchstens 100 m von seinem Punkt am nächsten liegt; liegt
 keine so nah, warnt das Log. Dabei vergleicht `seite` mit dem letzten Ergebnis in

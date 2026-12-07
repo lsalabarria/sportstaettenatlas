@@ -223,22 +223,25 @@ Loeschgrund = _auswahl("Loeschgrund", LOESCHGRUENDE)
 # Schulen: Ausnahmen von der Prüfung „Sportstätte im Umkreis“ (PRUEFUNG.schule_m) – die Schule
 # hat keine eigene, sie nutzt eine weiter entfernte, oder ihre Lage stimmt nicht.
 # Je Quelle: ihre Befunde, welcher davon eine Sportstätte des Atlas nennt (`zuordnung`, mit
-# sportstaette_id), welcher eine Lage setzt (`lage`, mit bezugspunkt) und wie die Spalte mit der
-# ID ihres Eintrags heißt (`eintrag`; ohne: der Befund hängt am Bezugspunkt). Python (bestand/,
+# sportstaette_id), welcher eine Lage setzt (`lage`, mit bezugspunkt), welcher die Frage offen
+# lässt (`offen`: geprüft, aber nicht eindeutig – der Eintrag bleibt meldbar) und wie die Spalte
+# mit der ID ihres Eintrags heißt (`eintrag`; ohne: der Befund hängt am Bezugspunkt). Python (bestand/,
 # pflege/, abgleich/) und die Webseite (schema.json: atlas.quellen) lesen das von hier.
-BEFUNDE_ALKIS = ("keine Sportstätte", "gibt es nicht mehr", "gehört zu Sportstätte")
+BEFUNDE_ALKIS = ("keine Sportstätte", "gibt es nicht mehr", "gehört zu Sportstätte", "unklar")
 BEFUNDE_SCHULEN = ("keine eigene Sportstätte", "nutzt Sportstätte", "Lage korrigiert")
 QUELLEN: dict[str, dict] = {
     "alkis": {
         "befunde": BEFUNDE_ALKIS,
         "zuordnung": BEFUNDE_ALKIS[2],
         "lage": None,
+        "offen": BEFUNDE_ALKIS[3],
         "eintrag": None,
     },
     "schulen": {
         "befunde": BEFUNDE_SCHULEN,
         "zuordnung": BEFUNDE_SCHULEN[1],
         "lage": BEFUNDE_SCHULEN[2],
+        "offen": None,
         "eintrag": "schulnummer",
     },
 }

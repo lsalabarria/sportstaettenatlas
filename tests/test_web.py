@@ -165,6 +165,18 @@ ALKIS = (
                 verifikation_stufe="nur ALKIS",
                 ars=GEMEINDE,
             ),
+            # Befund „unklar“: bleibt meldbar
+            _punkt(
+                7.6701,
+                50.3201,
+                sportstaette_id="ST000003",
+                name="Schulhof",
+                typ="Sportplatz",
+                befund="unklar",
+                befund_datum="2026-01-03",
+                verifikation_stufe="nur ALKIS",
+                ars=GEMEINDE,
+            ),
         ),
         "atlas_abgleich.geojson": _ebene(
             _punkt(7.5938, 50.3512, status="zugeordnet", alt_name="Sportplatz Berg", ars=GEMEINDE)
@@ -411,7 +423,14 @@ def test_alkis_als_liste(oeffne):
     assert page.evaluate("location.hash") == "#ansicht=abgleich&quelle=alkis&modus=liste"
     # Gruppen mit Zahlen; vorgewählt „Nur in ALKIS“ (die synthetische ALKIS-Sportstätte)
     gruppen = liste.locator(".teile button").all_inner_texts()
-    assert [g.split()[0] for g in gruppen] == ["Bestätigt", "Lage", "Nicht", "Nur", "Fehler"]
+    assert [g.split()[0] for g in gruppen] == [
+        "Bestätigt",
+        "Lage",
+        "Nicht",
+        "Nur",
+        "Fehler",
+        "Unklar",
+    ]
     zeile = liste.locator("tbody tr").first
     expect(zeile).to_contain_text("Sportplatz")
     expect(zeile).to_contain_text("Bergland")  # Gemeinde
@@ -560,6 +579,28 @@ def test_versorgung_je_kreis(oeffne):
     expect(panel.locator("h1")).to_have_text("Versorgung je Kreis")
 
 
+def test_alkis_unklar(oeffne):
+    page = oeffne("#ansicht=abgleich&quelle=alkis&modus=liste&gruppe=unklar")
+    liste = page.locator("#seite-abgleich [data-unterseite=alkis]")
+    expect(liste.locator("tbody tr")).to_have_count(1)
+    zeile = liste.locator("tbody tr").first
+    expect(zeile).to_contain_text("Schulhof")
+    expect(zeile).to_contain_text("unklar (2026-01-03)")
+    zeile.locator("[data-alkis-befund]").click()
+    teil = page.locator("#v-teil-quelle")
+    expect(teil).to_be_visible()
+    expect(page.locator("#v-quelle-titel")).to_have_text("Befund zu ALKIS melden")
+    page.check("input[name=quelle-befund][value='unklar']")
+    page.click(".knopf-gross")
+    expect(page.locator("#v-pruefschritt ul.saetze")).to_contain_text(
+        "ALKIS-Fläche „Schulhof“: unklar, ob es eine Sportstätte ist."
+    )
+    page.click("#v-uebergeben")
+    d = _gesendet(page)
+    assert modell.pruefe(modell.Vorschlag, d) == []
+    assert d["befund"] == "unklar" and d["bezugspunkt"] == {"lat": 50.3201, "lon": 7.6701}
+
+
 def test_befund_im_popup(oeffne):
     page = oeffne("#ansicht=abgleich")
     page.evaluate("karte.setView([50.3101, 7.6601], 17)")
@@ -574,7 +615,7 @@ def test_befund_im_popup(oeffne):
     fehler = [t for t in texte if "Fehler in ALKIS: keine Sportstätte" in t]
     assert fehler and "2026-01-02" in fehler[0] and "data-alkis-befund" not in fehler[0]
     offen = [t for t in texte if "data-alkis-befund" in t]
-    assert offen and "Als Fehler in ALKIS melden" in offen[0]
+    assert offen and "Befund zu ALKIS melden" in offen[0]
 
 
 def test_alte_adresse_des_alkis_abgleichs(oeffne):
@@ -723,8 +764,14 @@ def test_nach_sportkomplex_filtern(oeffne):
     page.locator("details:has(#b-ko-n) summary").click()
     page.locator('input[data-ko="*"]').check()
     assert page.locator("#b-zahl").inner_text() == "2 von 3 Sportstätten"
+    # gewählte Sportkomplexe: schwarzer Umriss um ihre Sportstätten, mit Namen
+    umriss = page.locator('path[stroke="#111"]')
+    expect(umriss).to_have_count(1)
+    umriss.hover()
+    expect(page.locator(".leaflet-tooltip")).to_contain_text("Sportzentrum Berg")
     page.locator('input[data-ko=""]').check()
     assert page.locator("#b-zahl").inner_text() == "3 Sportstätten"
+    expect(umriss).to_have_count(0)
     # im Popup: „alle auf der Karte“ zeigt nur die Sportstätten des Komplexes
     page.evaluate(
         f"ANSICHTEN.bestand.zeigeEintrag(ANSICHTEN.bestand.eintraege.find(e => e.p.id === '{SID}'))"

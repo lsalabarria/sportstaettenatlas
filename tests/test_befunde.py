@@ -13,6 +13,7 @@ SID = "11111111-1111-4111-8111-111111111111"
 def test_vorschlag_quelle_im_modell():
     basis = {"version": 1, "art": "quelle", "quelle": "alkis", "bezugspunkt": {"lat": 50, "lon": 7}}
     assert modell.pruefe(modell.Vorschlag, {**basis, "befund": "keine Sportstätte"}) == []
+    assert modell.pruefe(modell.Vorschlag, {**basis, "befund": "unklar"}) == []
     assert (
         modell.pruefe(
             modell.Vorschlag, {**basis, "befund": "gehört zu Sportstätte", "sportstaette_id": SID}

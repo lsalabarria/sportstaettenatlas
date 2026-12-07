@@ -453,4 +453,4 @@ Felder, die nicht hier stehen, gelten für alle Typen.
 | Luxwert | „100“, „150“, „200“, „300“, „500“, „750“, „1000“ |
 | Loeschgrund | „abgerissen oder aufgegeben“, „Doppelung“, „nie vorhanden oder falsch eingetragen“ |
 | Datenquelle | „alkis“, „schulen“ |
-| Befund | „keine Sportstätte“, „gibt es nicht mehr“, „gehört zu Sportstätte“, „keine eigene Sportstätte“, „nutzt Sportstätte“, „Lage korrigiert“ |
+| Befund | „keine Sportstätte“, „gibt es nicht mehr“, „gehört zu Sportstätte“, „unklar“, „keine eigene Sportstätte“, „nutzt Sportstätte“, „Lage korrigiert“ |

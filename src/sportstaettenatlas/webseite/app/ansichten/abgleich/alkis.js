@@ -156,16 +156,18 @@ export function abgleichAlkis() {
     // Befund aus daten/abgleich/alkis.csv (abgleich/alkis/befunde.py)
     function befund(s) {
       if (leer(s.befund)) return "";
-      const text = s.befund === SCHEMA_ATLAS().quellen.alkis.zuordnung
-        ? `von Hand zugeordnet${leer(s.alt_name) ? "" : ` zu „${esc(s.alt_name)}“`}` : `Fehler in ALKIS: ${esc(s.befund)}`;
+      const q = SCHEMA_ATLAS().quellen.alkis;
+      const text = s.befund === q.zuordnung ? `von Hand zugeordnet${leer(s.alt_name) ? "" : ` zu „${esc(s.alt_name)}“`}`
+        : s.befund === q.offen ? "unklar, ob es eine Sportstätte ist (geprüft)" : `Fehler in ALKIS: ${esc(s.befund)}`;
       return `<tr><td>Befund</td><td>${text}${s.befund_datum ? ` <span class="q">(${esc(s.befund_datum)})</span>` : ""}</td></tr>`;
     }
     function tipStaette(s) {
-      const offen = ANSICHTEN.vorschlag && leer(s.befund) && s.verifikation_stufe !== "bestätigt";
+      const offen = ANSICHTEN.vorschlag && s.verifikation_stufe !== "bestätigt"
+        && (leer(s.befund) || s.befund === SCHEMA_ATLAS().quellen.alkis.offen);  // „unklar“ bleibt meldbar
       return `<table class="meta">${verifikation(s)}${befund(s)}${zeilen(s)}${koord(s.lat, s.lon)}`
         + (offen ? `<tr><td>Vorschlag</td><td><a href="#" data-vorschlag-alkis=`
           + `"${esc(s.sportstaette_id)}">Als neue Sportstätte vorschlagen</a> · <a href="#" data-alkis-befund=`
-          + `"${esc(s.sportstaette_id)}">Als Fehler in ALKIS melden</a></td></tr>` : "")
+          + `"${esc(s.sportstaette_id)}">Befund zu ALKIS melden</a></td></tr>` : "")
         + `</table>`;
     }
     function tipAnlage(p) {

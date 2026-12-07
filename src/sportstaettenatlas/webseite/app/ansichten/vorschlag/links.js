@@ -50,7 +50,7 @@ document.addEventListener("click", ev => {
       anmerkung: `Aus ALKIS übernommen (${s.typ || s.typgruppe || "Sportstätte"}).` });
   }
 });
-// Links „Als Fehler in ALKIS melden“ (Popups und Liste des Datenabgleichs)
+// Links „Befund zu ALKIS melden“ (Popups und Liste des Datenabgleichs)
 document.addEventListener("click", ev => {
   const a = ev.target.closest("[data-alkis-befund]");
   const v = ANSICHTEN.vorschlag, s = a && ALKIS_STAETTEN[a.dataset.alkisBefund];

@@ -205,6 +205,7 @@ die Zeile löscht. In beiden Dateien: `datum` (wann der Befund dazukam), `befund
 | `keine Sportstätte` | die Fläche ist keine Sportstätte, auch: falscher Typ in ALKIS |
 | `gibt es nicht mehr` | abgerissen oder aufgegeben |
 | `gehört zu Sportstätte` | die Fläche ist die Sportstätte `sportstaette_id` des Atlas |
+| `unklar` | geprüft, aber nicht eindeutig, ob es eine Sportstätte ist (Liste: Gruppe „Unklar“; lässt sich erneut melden) |
 
 Gespeichert wird nur die Lage, keine ID aus ALKIS: Beim nächsten `seite` gilt der Befund für
 die Fläche, die höchstens 100 m entfernt am nächsten liegt (`PRUEFUNG["quelle_m"]`). Liegt keine

@@ -13,7 +13,7 @@ import {
 } from "../karte/gebiete.js";
 import { haufen } from "../karte/haufen.js";
 import {
-  hervorheben, info, karte, koord, nSpan, panelDiv, punktGrenzen, setzeZahlen,
+  hervorheben, info, karte, koord, nSpan, panelDiv, punktGrenzen, setzeZahlen, svgRenderer,
 } from "../karte/karte.js";
 import { esc, leer, schluesselName, suchtext, url, verbinde, zaehle, zahl } from "../lib/text.js";
 import { AKTIV, zeige } from "./umschalten.js";
@@ -62,6 +62,31 @@ function anlagenNachGruppe(liste) {
   }
   const reihe = ANLAGEN_GRUPPEN.map(x => x[0]);
   return [...g].sort((a, b) => reihe.indexOf(a[0]) - reihe.indexOf(b[0]));
+}
+
+// Umriss um eine Gruppe von Punkten [lat, lon]: konvexe Hülle von Kreisen (radiusM) um jeden
+// Punkt – auch für einen oder zwei Punkte eine Fläche, die alle mit etwas Abstand umschließt.
+export function gruppenUmriss(punkte, radiusM = 40) {
+  const ecken = [];
+  for (const [lat, lon] of punkte) {
+    const dLat = radiusM / 111320, dLon = radiusM / (111320 * Math.cos(lat * Math.PI / 180));
+    for (let i = 0; i < 16; i++) {
+      const w = i * Math.PI / 8;
+      ecken.push([lat + dLat * Math.sin(w), lon + dLon * Math.cos(w)]);
+    }
+  }
+  ecken.sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+  const kreuz = (o, a, b) => (a[1] - o[1]) * (b[0] - o[0]) - (a[0] - o[0]) * (b[1] - o[1]);
+  const haelfte = liste => {
+    const h = [];
+    for (const q of liste) {
+      while (h.length >= 2 && kreuz(h[h.length - 2], h[h.length - 1], q) <= 0) h.pop();
+      h.push(q);
+    }
+    h.pop();
+    return h;
+  };
+  return [...haelfte(ecken), ...haelfte(ecken.slice().reverse())];
 }
 
 export function ansichtBestand(fc) {
@@ -118,6 +143,27 @@ export function ansichtBestand(fc) {
     if (stpWahl && !stpPasst(e.p.id, stpWahl)) return false;
     return true;
   }
+  // Sportkomplexe: ist einer (oder „nur in einem Sportkomplex“) gewählt, umrandet ein schwarzer
+  // Umriss die Sportstätten jedes gezeigten Komplexes – so sieht man, was zusammengehört
+  const komplexEbene = L.layerGroup();
+  karte.on("zoomend", () => { if (karte.hasLayer(komplexEbene)) zeichneKomplexe(); });
+  function zeichneKomplexe() {
+    komplexEbene.clearLayers();
+    if (!komplexWahl) return;
+    const gruppen = new Map();
+    for (const e of eintraege) {
+      if (!e.an || !e.p.sportkomplex) continue;
+      if (!gruppen.has(e.p.sportkomplex)) gruppen.set(e.p.sportkomplex, []);
+      gruppen.get(e.p.sportkomplex).push([e.lat, e.lon]);
+    }
+    // Abstand des Umrisses: mindestens 40 m, beim Herauszoomen etwa 14 Pixel
+    const mitte = karte.getCenter().lat, mpp = 40075016 * Math.cos(mitte * Math.PI / 180) / (256 * 2 ** karte.getZoom());
+    const radius = Math.max(40, 14 * mpp);
+    for (const [id, punkte] of gruppen) {
+      L.polygon(gruppenUmriss(punkte, radius), { renderer: svgRenderer, color: "#111", weight: 2.5, fillColor: "#111", fillOpacity: 0.05 })
+        .bindTooltip(esc(komplexName(id)), { sticky: true }).addTo(komplexEbene);
+    }
+  }
   let zahlEl = null;
   function aktualisiere() {
     let n = 0, gebiet = 0;
@@ -129,6 +175,7 @@ export function ansichtBestand(fc) {
     }
     if (zahlEl) zahlEl.textContent = n === gebiet ? `${zahl(n)} Sportstätten`
       : `${zahl(n)} von ${zahl(gebiet)} Sportstätten`;
+    zeichneKomplexe();
     return n;
   }
   // Zahlen im Filter: Sportstätten im gewählten Gebiet
@@ -199,6 +246,7 @@ export function ansichtBestand(fc) {
       + `<details><summary>Sportkomplexe <span id="b-ko-n"></span></summary>`
         + `<label><input type="radio" name="b-ko" data-ko="" checked>alle, mit und ohne Sportkomplex</label>`
         + `<label><input type="radio" name="b-ko" data-ko="${IN_KOMPLEX}">nur in einem Sportkomplex${nSpan("ko:" + IN_KOMPLEX)}</label>`
+        + `<div class="hinweis">Gewählte Sportkomplexe sind auf der Karte schwarz umrandet.</div>`
         + `<input type="search" placeholder="Sportkomplex suchen" aria-label="Sportkomplex suchen">`
         + `<div class="ko-liste">` + komplexeNachName().map(k => `<label data-text="${esc(k.name.toLowerCase())}">`
           + `<input type="radio" name="b-ko" data-ko="${esc(k.id)}">${esc(k.name)}${nSpan("ko:" + k.id)}</label>`).join("")
@@ -401,13 +449,13 @@ export function ansichtBestand(fc) {
     titel: "Karte",
     eintraege,
     zeigen() {
-      ebene.addTo(karte); panel.addTo(karte); aktualisiere();
+      komplexEbene.addTo(karte); ebene.addTo(karte); panel.addTo(karte); aktualisiere();
       if (erstmals && !GEBIET && eintraege.length) {
         karte.fitBounds(L.latLngBounds(eintraege.map(e => [e.lat, e.lon])), { padding: [20, 20] });
       }
       erstmals = false;
     },
-    verbergen() { ebene.remove(); panel.remove(); },
+    verbergen() { ebene.remove(); komplexEbene.remove(); panel.remove(); },
     gebietGeaendert() { zaehleGebiet(); aktualisiere(); },
     suchindex: () => such,
     // Sportstätten einer Organisation zeigen; ids: die Sportstätten (sonst über den Namen)

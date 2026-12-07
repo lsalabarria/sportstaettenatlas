@@ -7,7 +7,7 @@
 // - Schulen: Ausnahmen von „Sportstätte im Umkreis“ – keine eigene Sportstätte, nutzt eine (weiter
 //   entfernte) Sportstätte, Lage korrigiert (in der Karte gesetzt). Übergeben wird die Schulnummer.
 // Beim Übernehmen kommt eine Zeile nach daten/abgleich/<quelle>.csv. Erreichbar über die Links
-// in Karte und Liste des Datenabgleichs („Als Fehler in ALKIS melden“, „Ausnahme melden“).
+// in Karte und Liste des Datenabgleichs („Befund zu ALKIS melden“, „Ausnahme melden“).
 import { z } from "./zustand.js";
 import { F } from "./formular.js";
 import { setzeLage } from "./karte.js";
@@ -20,12 +20,14 @@ import { esc, verbinde } from "../../lib/text.js";
 const modellQuelle = q => ((ATLAS().quellen || {})[q] || { befunde: [] });
 // je Quelle: Name, Überschrift, Erklärung je Befund
 const TEXTE = {
-  alkis: { name: "ALKIS", titel: "Fehler in ALKIS melden", art: "Befund zu ALKIS",
+  alkis: { name: "ALKIS", titel: "Befund zu ALKIS melden", art: "Befund zu ALKIS",
     satz: (name, b, ziel) => (ziel ? `ALKIS-Fläche „${name}“ gehört zur Sportstätte „${ziel}“ im Atlas.`
-      : `ALKIS-Fläche „${name}“ als Fehler in ALKIS melden: ${b}.`), erklaerung: {
+      : b === modellQuelle("alkis").offen ? `ALKIS-Fläche „${name}“: unklar, ob es eine Sportstätte ist.`
+        : `ALKIS-Fläche „${name}“ als Fehler in ALKIS melden: ${b}.`), erklaerung: {
     "keine Sportstätte": "Die Fläche ist keine Sportstätte, oder ALKIS führt sie unter einem falschen Typ.",
     "gibt es nicht mehr": "Die Sportstätte gab es, sie ist aber abgerissen oder aufgegeben.",
-    "gehört zu Sportstätte": "Die Sportstätte steht im Atlas, nur weiter weg oder unter anderem Namen." } },
+    "gehört zu Sportstätte": "Die Sportstätte steht im Atlas, nur weiter weg oder unter anderem Namen.",
+    "unklar": "Geprüft, aber nicht eindeutig zu sagen, ob es eine Sportstätte ist (z. B. Schulhof, Gelände nicht einsehbar)." } },
   schulen: { name: "Schuldatenbank", titel: "Ausnahme für eine Schule melden", art: "Ausnahme Schule",
     satz: (name, b, ziel) => (ziel ? `Ausnahme für die Schule „${name}“: nutzt die Sportstätte „${ziel}“.`
       : `Ausnahme für die Schule „${name}“: ${b}.`), erklaerung: {

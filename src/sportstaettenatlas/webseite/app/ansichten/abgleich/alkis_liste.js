@@ -1,7 +1,8 @@
 // ALKIS-Abgleich als Liste (Umschalter in alkis.js): je Gruppe die Einträge des gewählten
 // Gebiets – bestätigt (ALKIS-Sportstätte mit Eintrag im Atlas), Lage prüfen (Atlas-Eintrag,
 // nächste ALKIS-Sportstätte 100–200 m entfernt), nicht in ALKIS, nur in ALKIS, Fehler in ALKIS
-// (Befund aus daten/abgleich/alkis.csv: keine Sportstätte, gibt es nicht mehr). Suche,
+// (Befund aus daten/abgleich/alkis.csv: keine Sportstätte, gibt es nicht mehr), unklar (Befund
+// „unklar“: geprüft, aber nicht eindeutig). Suche,
 // Sortierung, CSV-Download (liste.js); „Karte“ springt zum Eintrag, dazu die Vorschläge.
 import { gemeindeName } from "../../karte/gebiete.js";
 import { esc, leer, suchtext, zahl } from "../../lib/text.js";
@@ -14,6 +15,7 @@ export const GRUPPEN = [
   ["nicht", "Nicht in ALKIS", "Eintrag im Atlas ohne ALKIS-Sportstätte im Umkreis von 200 m"],
   ["nur", "Nur in ALKIS", "ALKIS-Sportstätte ohne Eintrag im Atlas – vielleicht neu"],
   ["fehler", "Fehler in ALKIS", "ALKIS-Sportstätte, die laut Befund keine (mehr) ist"],
+  ["unklar", "Unklar", "geprüft, aber nicht eindeutig, ob es eine Sportstätte ist – lässt sich erneut melden"],
 ];
 // Lage einer ALKIS-Sportstätte: lat/lon der Datei, sonst die Mitte ihrer Geometrie
 export function mitte(f) {
@@ -32,17 +34,18 @@ const einID = v => (leer(v) ? "" : String(Array.isArray(v) ? (v.length === 1 ? v
 // Zeilen aus den Dateien des Abgleichs: { gruppe, name, typ, gemeinde, hinweis, ars, lat, lon,
 // alkis (ID der ALKIS-Sportstätte), atlas (ID im Bestand), text (für die Suche) }
 export function alkisZeilen(STAETTEN, ATLAS) {
-  const ZUORDNUNG = SCHEMA_ATLAS().quellen.alkis.zuordnung;  // Befund „gehört zu Sportstätte“
+  const { zuordnung: ZUORDNUNG, offen: OFFEN } = SCHEMA_ATLAS().quellen.alkis;  // „gehört zu Sportstätte“, „unklar“
   const nachId = Object.fromEntries(STAETTEN.features.map(f => [f.properties.sportstaette_id, f.properties]));
   const out = [];
   for (const f of STAETTEN.features) {
     const p = f.properties, bestaetigt = p.verifikation_stufe === "bestätigt", [lat, lon] = mitte(f);
-    const fehler = !leer(p.befund) && p.befund !== ZUORDNUNG, datum = p.befund_datum ? ` (${p.befund_datum})` : "";
+    const unklar = p.befund === OFFEN;
+    const fehler = !leer(p.befund) && p.befund !== ZUORDNUNG && !unklar, datum = p.befund_datum ? ` (${p.befund_datum})` : "";
     out.push({
-      gruppe: fehler ? "fehler" : bestaetigt ? "bestaetigt" : "nur",
+      gruppe: fehler ? "fehler" : unklar ? "unklar" : bestaetigt ? "bestaetigt" : "nur",
       name: (bestaetigt && p.alt_name) || p.name || p.typ || p.sportstaette_id,
       typ: p.kategorie || p.typ || p.typgruppe || "",
-      hinweis: fehler ? `Befund: ${p.befund}${datum}`
+      hinweis: fehler ? `Befund: ${p.befund}${datum}` : unklar ? `unklar${datum}; ALKIS: ${p.typ || p.typgruppe || "Sportstätte"}`
         : p.befund === ZUORDNUNG ? `von Hand zugeordnet${datum}; ALKIS: ${p.typ || p.typgruppe || "Sportstätte"}`
         : bestaetigt ? `ALKIS: ${p.typ || p.typgruppe || "Sportstätte"}`
         : p.verifikation_stufe === "nur ALKIS – unbestimmt" ? "ALKIS: nur „Sportanlage“ (Art unbestimmt)" : (p.anlagentypen || ""),
@@ -77,8 +80,8 @@ export function alkisListe(el, zeilen, { zurKarte, start }) {
       ["lon", x => x.lon], ["alkis_id", x => x.alkis], ["atlas_id", x => x.atlas]],
     aktionen(x) {
       const v = ANSICHTEN.vorschlag;
-      if (v && x.gruppe === "nur") return [`<a href="#" data-vorschlag-alkis="${esc(x.alkis)}">als neue Sportstätte vorschlagen</a>`,
-        `<a href="#" data-alkis-befund="${esc(x.alkis)}">als Fehler in ALKIS melden</a>`];
+      if (v && (x.gruppe === "nur" || x.gruppe === "unklar")) return [`<a href="#" data-vorschlag-alkis="${esc(x.alkis)}">als neue Sportstätte vorschlagen</a>`,
+        `<a href="#" data-alkis-befund="${esc(x.alkis)}">Befund zu ALKIS melden</a>`];
       if (v && x.atlas && v.hat(x.atlas)) return [`<a href="#" data-bearbeiten="${esc(x.atlas)}">Angaben ändern</a>`];
       return [];
     },
