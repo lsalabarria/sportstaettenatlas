@@ -38,9 +38,11 @@ export function ladeFehler(fehler) {
   zeigeFehler(`Die Daten konnten nicht geladen werden (${fehler.message}).`);
 }
 
-// Datei aus daten/ laden; fehlt sie → null
+// Datei aus daten/ laden; fehlt sie → null. Immer beim Server nachfragen (no-cache: ist sie
+// unverändert, kommt nur „304“), sonst passen nach dem Neubauen alte Daten aus dem Zwischen-
+// speicher des Browsers nicht zu den neuen Skripten (die tragen ?v=… und laden neu).
 export async function holeJson(name) {
-  const r = await fetch("daten/" + name);
+  const r = await fetch("daten/" + name, { cache: "no-cache" });
   if (r.status === 404) return null;
   if (!r.ok) throw new Error(`${name}: HTTP ${r.status}`);
   return r.json();

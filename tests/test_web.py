@@ -711,6 +711,19 @@ def test_neue_regelverstoesse_im_pruefschritt(oeffne):
     assert d["sportstaette"]["adresse"]["plz"] == "10115"
 
 
+def test_neue_sportstaette_mit_sanierung_vor_baujahr(oeffne):
+    page = oeffne("#ansicht=vorschlag")
+    page.evaluate("ANSICHTEN.vorschlag.neu({ lage: { lat: 50.0012, lon: 7.0034 } })")
+    page.fill("input[name=name]", "Neue Halle")
+    page.select_option("select[name=kategorie]", "Sporthalle")
+    page.fill("input[name=baujahr]", "2000")
+    page.fill("input[name=letzte_sanierung]", "1999")
+    page.click(".knopf-gross")
+    expect(page.locator("#v-regelfolgen")).to_contain_text(
+        "Sanierung · Neue Sportstätte „Neue Halle“: 1999 liegt vor dem Baujahr 2000"
+    )
+
+
 def test_neue_regelverstoesse_anlagen_und_organisation(oeffne):
     page = oeffne("#ansicht=vorschlag")
     page.evaluate(f"ANSICHTEN.vorschlag.bearbeite('{SID}')")
