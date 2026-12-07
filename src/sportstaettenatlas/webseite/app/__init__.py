@@ -13,7 +13,8 @@
     ansichten/      umschalten.js (welche Ansicht gezeigt wird) und je Ansicht eine Datei:
                     bestand.js (Karte), liste.js, uebersicht.js (Diagramme zum Bestand:
                     uebersicht_themen.js), bereich.js (Reiter mit Unterreitern) für
-                    abgleich.js (Datenabgleich, je Quelle abgleich/<name>.js) und analysen.js,
+                    abgleich.js (Datenabgleich, je Quelle abgleich/<name>.js, ALKIS auch als
+                    Liste: abgleich/alkis_liste.js) und analysen.js,
                     vorschlag/ (das Formular in Teilen mit gemeinsamem Zustand, siehe
                     vorschlag/ansicht.js)
     vorlagen/       konfig.js, Impressum, Datenschutz, Download-Seite

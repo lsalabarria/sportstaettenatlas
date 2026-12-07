@@ -32,6 +32,8 @@ export function ansichtBereich({ ansicht, titel, eintraege, namen, gewuenscht, s
     aktualisiere() { if (aktiv && aktiv.aktualisiere) aktiv.aktualisiere(); },
     gebietGeaendert() { for (const a of Object.values(inst)) if (a.gestartet) a.gebietGeaendert(); },
     suchindex: () => (aktiv ? aktiv.suchindex() : []),
-    zustand: () => (namen.length > 1 && aktivName ? `${schluessel}=${aktivName}` : ""),
+    // Adresse: welcher Unterreiter (bei mehreren) und, was er selbst merkt (z. B. modus=liste)
+    zustand: () => [namen.length > 1 && aktivName ? `${schluessel}=${aktivName}` : "",
+      aktiv && aktiv.zustand ? aktiv.zustand() : ""].filter(Boolean).join("&"),
   };
 }

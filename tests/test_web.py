@@ -346,6 +346,40 @@ def test_reiter_datenabgleich(oeffne):
     expect(page.locator(".panel.filter h1")).to_have_count(0)
 
 
+def test_alkis_als_liste(oeffne):
+    page = oeffne("#ansicht=abgleich")
+    page.click("[data-alkis-modus=liste]")
+    liste = page.locator("#seite-abgleich")
+    expect(liste).to_be_visible()
+    assert page.evaluate("location.hash") == "#ansicht=abgleich&modus=liste"
+    # Gruppen mit Zahlen; vorgewählt „Nur in ALKIS“ (die synthetische ALKIS-Sportstätte)
+    gruppen = liste.locator(".teile button").all_inner_texts()
+    assert [g.split()[0] for g in gruppen] == ["Bestätigt", "Lage", "Nicht", "Nur"]
+    zeile = liste.locator("tbody tr").first
+    expect(zeile).to_contain_text("Sportplatz")
+    expect(zeile).to_contain_text("Bergland")  # Gemeinde
+    expect(zeile.locator("[data-vorschlag-alkis]")).to_have_text("als neue Sportstätte vorschlagen")
+    # Suche ohne Treffer, dann zurück
+    page.fill("#seite-abgleich [data-f=q]", "gibt es nicht")
+    expect(liste.locator("tbody")).to_contain_text("Keine Einträge.")
+    page.fill("#seite-abgleich [data-f=q]", "")
+    # CSV der Auswahl
+    with page.expect_download() as d:
+        page.click("#seite-abgleich [data-csv]")
+    text = Path(d.value.path()).read_text("utf-8-sig")
+    assert text.splitlines()[0] == "gruppe;name;typ;gemeinde;hinweis;lat;lon;alkis_id;atlas_id"
+    assert text.splitlines()[1].startswith("Nur in ALKIS;")
+    # „Karte“ springt zum Eintrag zurück auf die Karte
+    zeile.locator("[data-alkis-karte]").click()
+    expect(liste).to_be_hidden()
+    expect(page.locator(".panel.filter h1")).to_have_text("ALKIS-Abgleich")
+    assert page.evaluate("karte.getZoom()") == 17
+    assert page.evaluate("location.hash") == "#ansicht=abgleich"
+    # Adresse mit Liste und Gruppe öffnet die Liste
+    page = oeffne("#ansicht=abgleich&modus=liste&gruppe=bestaetigt")
+    expect(page.locator("#seite-abgleich .teile [aria-pressed=true]")).to_contain_text("Bestätigt")
+
+
 def test_alte_adresse_des_alkis_abgleichs(oeffne):
     page = oeffne("#ansicht=analysen&analyse=alkis")
     expect(page.locator("#ansichten [aria-selected=true]")).to_have_text("Datenabgleich")
