@@ -77,6 +77,7 @@ export function zeigeGewaehlt() {
 export function beginne(art, eintrag, vorgabe) {
   zeigeFormular();
   z.unter = null;
+  z.begruendung = "";
   z.original = eintrag;
   z.form.reset();
   F("art").value = art;

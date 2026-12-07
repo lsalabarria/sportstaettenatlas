@@ -1,4 +1,4 @@
-"""Gemeinsame Testfälle (regeln_faelle.json) auf der Python-Seite; test_web.py prüft dieselben
+"""Gemeinsame Testfälle (regeln_faelle.json) auf der Python-Seite, auch der Hinweis-Regeln; test_web.py prüft dieselben
 Fälle im Formular. So können Python und JavaScript nicht unbemerkt auseinanderlaufen."""
 
 import json
@@ -37,6 +37,25 @@ def test_abstand_m(fall):
 def test_zwischen_feldern(fall):
     funde = modell.zwischen_feldern(getattr(modell, fall["modell"]), fall["objekt"])
     assert [[r, f] for r, f, _ in funde] == fall["funde"]
+
+
+def kontext_aus(k: dict) -> dict:
+    """Kontext eines Testfalls (JSON) → Kontext für finde_hinweise; im Formular ebenso (test_web)."""
+    out = {x: k[x] for x in ("profil", "oben", "heute", "mitglieder") if x in k}
+    if "verzeichnis" in k:
+        nach = {" ".join(o["name"].split()).lower(): o for o in k["verzeichnis"]}
+        out["finde"] = lambda n: nach.get(" ".join(n.split()).lower())
+    if "komplex_von" in k:
+        out["komplex_von"] = k["komplex_von"].get
+        out["komplex_name"] = lambda kid: k.get("komplex_namen", {}).get(kid, kid)
+    return out
+
+
+@pytest.mark.parametrize("fall", FAELLE["hinweise"], ids=lambda f: f["modell"])
+def test_hinweise(fall):
+    modell_ = getattr(modell, fall["modell"])
+    funde = modell.finde_hinweise(modell_, fall["objekt"], kontext_aus(fall["kontext"]))
+    assert sorted([list(x) for x in funde]) == fall["funde"]
 
 
 def test_meldungen_im_modell():

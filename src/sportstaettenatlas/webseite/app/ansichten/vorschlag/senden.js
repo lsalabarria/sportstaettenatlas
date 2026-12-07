@@ -41,24 +41,27 @@ export function weiter() {
   sende(daten, v, fehler);
 }
 // Vorschlag als JSON für LimeSurvey (Frage data), Anmerkung in kommentar; ohne Fehler zum Prüfschritt
+// (dort kommt zur Anmerkung ggf. die Begründung für neue Regelverstöße)
 export function sende(daten, v, fehler) {
   if (!daten.loeschen) {
     const orgs = neueOrgDaten(v, fehler);
     if (orgs.length) daten.neue_organisationen = orgs;
   }
-  const params = new URLSearchParams();
-  params.set(VORSCHLAG_FRAGEN.data, JSON.stringify(daten));
-  if (v.anmerkung && VORSCHLAG_FRAGEN.kommentar) params.set(VORSCHLAG_FRAGEN.kommentar, v.anmerkung);
-  const u = KONFIG.vorschlag_url ? KONFIG.vorschlag_url + (KONFIG.vorschlag_url.includes("?") ? "&" : "?")
-    + "newtest=Y&" + params : "";
-  if (u.length > URL_HOECHSTENS) {
-    fehler.push("Der Vorschlag ist zu umfangreich für eine Übergabe – bitte auf mehrere Vorschläge aufteilen "
-      + "(z. B. erst die Angaben, dann die Sportanlagen, oder neue Sportstätten einzeln).");
-  }
+  if (umfrageUrl(daten, v.anmerkung).length > URL_HOECHSTENS) fehler.push(ZU_LANG);
   zeigeFehlerliste(fehler);
   if (fehler.length) return;
   z.el.querySelector("#v-ausgabe").innerHTML = "";
-  zeigePruefschritt(daten, v, u);  // erst dort „An LimeSurvey übergeben“
+  zeigePruefschritt(daten, v);  // erst dort „An LimeSurvey übergeben“
+}
+export const ZU_LANG = "Der Vorschlag ist zu umfangreich für eine Übergabe – bitte auf mehrere Vorschläge aufteilen "
+  + "(z. B. erst die Angaben, dann die Sportanlagen, oder neue Sportstätten einzeln).";
+// Adresse der Umfrage mit dem Vorschlag (Frage data) und dem Kommentar; "" ohne vorschlag_url
+export function umfrageUrl(daten, kommentar) {
+  const params = new URLSearchParams();
+  params.set(VORSCHLAG_FRAGEN.data, JSON.stringify(daten));
+  if (kommentar && VORSCHLAG_FRAGEN.kommentar) params.set(VORSCHLAG_FRAGEN.kommentar, kommentar);
+  return KONFIG.vorschlag_url ? KONFIG.vorschlag_url + (KONFIG.vorschlag_url.includes("?") ? "&" : "?")
+    + "newtest=Y&" + params : "";
 }
 export function weiterOrg(v) {
   const fehler = orgFehler(v.organisation, v.loeschen);

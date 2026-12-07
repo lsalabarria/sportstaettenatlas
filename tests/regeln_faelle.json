@@ -207,5 +207,401 @@
     ]
    ]
   }
+ ],
+ "hinweise": [
+  {
+   "modell": "Sportstaette",
+   "objekt": {
+    "name": "Platz",
+    "adresse": {
+     "strasse": "Am Weg 12",
+     "hausnummer": "1",
+     "plz": "10115"
+    },
+    "betreiber": "TuS Berg",
+    "betreiber_typ": "Ortsgemeinde",
+    "eigentuemer": "Gemeinde Tal",
+    "eigentuemer_typ": "Ortsgemeinde",
+    "nutzer": [
+     "SV Unbekannt",
+     "tus  berg"
+    ],
+    "baujahr": 1990,
+    "letzte_sanierung": 1985
+   },
+   "kontext": {
+    "profil": {
+     "plz": [
+      "56",
+      "55"
+     ],
+     "land": "Testland",
+     "flaeche_abweichung": 0.25,
+     "komplex_ab": 2,
+     "komplex_ausdehnung_m": 1000
+    },
+    "verzeichnis": [
+     {
+      "name": "TuS Berg",
+      "typ": "Sonstiger Sportverein"
+     },
+     {
+      "name": "Gemeinde Tal",
+      "typ": "Stadt/Gemeinde"
+     }
+    ]
+   },
+   "funde": [
+    [
+     "Art der Organisation",
+     "betreiber_typ: „Ortsgemeinde“, im Verzeichnis ist „TuS Berg“ aber „Sonstiger Sportverein“"
+    ],
+    [
+     "Organisation",
+     "nutzer: „SV Unbekannt“ steht nicht im Verzeichnis der Organisationen"
+    ],
+    [
+     "PLZ",
+     "adresse.plz: 10115 ist keine Postleitzahl in Testland"
+    ],
+    [
+     "Sanierung",
+     "letzte_sanierung: 1985 liegt vor dem Baujahr 1990"
+    ],
+    [
+     "Straße und Hausnummer",
+     "adresse.strasse: „Am Weg 12“ – steht die Hausnummer in der Straße?"
+    ]
+   ]
+  },
+  {
+   "modell": "Sportstaette",
+   "objekt": {
+    "adresse": {
+     "strasse": "Bundesstraße 412",
+     "plz": "56068"
+    },
+    "betreiber": "SV Unbekannt"
+   },
+   "kontext": {
+    "profil": {
+     "plz": [
+      "56",
+      "55"
+     ],
+     "land": "Testland",
+     "flaeche_abweichung": 0.25,
+     "komplex_ab": 2,
+     "komplex_ausdehnung_m": 1000
+    }
+   },
+   "funde": []
+  },
+  {
+   "modell": "Sportstaette",
+   "objekt": {
+    "adresse": {
+     "hausnummer": "3",
+     "strasse": "  "
+    }
+   },
+   "kontext": {},
+   "funde": [
+    [
+     "Straße und Hausnummer",
+     "adresse.hausnummer: angegeben, aber keine Straße"
+    ]
+   ]
+  },
+  {
+   "modell": "Sportanlage",
+   "objekt": {
+    "typ": "Großspielfeld",
+    "baujahr": 1995,
+    "sportarten": [
+     "Fussball",
+     "Rugby"
+    ],
+    "flutlicht": "nein",
+    "lux": 200,
+    "laenge": 100,
+    "breite": 60,
+    "flaeche": 9000,
+    "oeffnungsstunden": 10,
+    "oeffnungsstunden_schule": 0,
+    "bahnlaenge": 25
+   },
+   "kontext": {
+    "profil": {
+     "plz": [
+      "56",
+      "55"
+     ],
+     "land": "Testland",
+     "flaeche_abweichung": 0.25,
+     "komplex_ab": 2,
+     "komplex_ausdehnung_m": 1000
+    },
+    "oben": {
+     "baujahr": 2000,
+     "sportarten": [
+      "Fußball"
+     ],
+     "betriebsstatus": "stillgelegt/geschlossen"
+    }
+   },
+   "funde": [
+    [
+     "Anlagentyp",
+     "bahnlaenge: ist befüllt, gehört aber nicht zum Typ „Großspielfeld“"
+    ],
+    [
+     "Anlagentyp",
+     "flaeche: ist befüllt, gehört aber nicht zum Typ „Großspielfeld“"
+    ],
+    [
+     "Baujahr",
+     "baujahr: 1995 liegt vor dem Baujahr der Sportstätte (2000)"
+    ],
+    [
+     "Betriebsstatus",
+     "oeffnungsstunden: angegeben, aber Betriebsstatus „stillgelegt/geschlossen“"
+    ],
+    [
+     "Fläche",
+     "flaeche: 9000 m², Länge × Breite ergibt aber 6000 m²"
+    ],
+    [
+     "Licht",
+     "lux: angegeben, aber Flutlicht „nein“"
+    ],
+    [
+     "Sportarten",
+     "sportarten: Rugby fehlt bei der Sportstätte"
+    ]
+   ]
+  },
+  {
+   "modell": "Sportanlage",
+   "objekt": {
+    "typ": "Tennisplatz",
+    "laenge": 20.5,
+    "breite": 40,
+    "flaeche": 1234.5,
+    "betriebsstatus": "in Betrieb",
+    "oeffnungsstunden": 10,
+    "letzte_sanierung": 1980,
+    "baujahr": 1990
+   },
+   "kontext": {
+    "profil": {
+     "plz": [
+      "56",
+      "55"
+     ],
+     "land": "Testland",
+     "flaeche_abweichung": 0.25,
+     "komplex_ab": 2,
+     "komplex_ausdehnung_m": 1000
+    },
+    "oben": {
+     "betriebsstatus": "stillgelegt/geschlossen"
+    }
+   },
+   "funde": [
+    [
+     "Anlagentyp",
+     "breite: ist befüllt, gehört aber nicht zum Typ „Tennisplatz“"
+    ],
+    [
+     "Anlagentyp",
+     "flaeche: ist befüllt, gehört aber nicht zum Typ „Tennisplatz“"
+    ],
+    [
+     "Anlagentyp",
+     "laenge: ist befüllt, gehört aber nicht zum Typ „Tennisplatz“"
+    ],
+    [
+     "Fläche",
+     "flaeche: 1234.5 m², Länge × Breite ergibt aber 820 m²"
+    ],
+    [
+     "Sanierung",
+     "letzte_sanierung: 1980 liegt vor dem Baujahr 1990"
+    ]
+   ]
+  },
+  {
+   "modell": "Sportanlage",
+   "objekt": {
+    "typ": "Eigener Typ",
+    "bahnlaenge": 25,
+    "flaeche": 3000000.5,
+    "laenge": 1000,
+    "breite": 1000
+   },
+   "kontext": {
+    "profil": {
+     "plz": [
+      "56",
+      "55"
+     ],
+     "land": "Testland",
+     "flaeche_abweichung": 0.25,
+     "komplex_ab": 2,
+     "komplex_ausdehnung_m": 1000
+    }
+   },
+   "funde": [
+    [
+     "Fläche",
+     "flaeche: 3e+06 m², Länge × Breite ergibt aber 1e+06 m²"
+    ]
+   ]
+  },
+  {
+   "modell": "Sportkomplex",
+   "objekt": {
+    "name": "Komplex Eins",
+    "adresse": {
+     "plz": "99999"
+    }
+   },
+   "kontext": {
+    "profil": {
+     "plz": [
+      "56",
+      "55"
+     ],
+     "land": "Testland",
+     "flaeche_abweichung": 0.25,
+     "komplex_ab": 2,
+     "komplex_ausdehnung_m": 1000
+    },
+    "mitglieder": [
+     {
+      "lat": 50.0,
+      "lon": 7.0
+     }
+    ]
+   },
+   "funde": [
+    [
+     "Kleiner Sportkomplex",
+     "name: „Komplex Eins“ hat 1 Sportstätte – ein Sportkomplex braucht mindestens 2"
+    ],
+    [
+     "PLZ",
+     "adresse.plz: 99999 ist keine Postleitzahl in Testland"
+    ]
+   ]
+  },
+  {
+   "modell": "Sportkomplex",
+   "objekt": {
+    "name": "Weit"
+   },
+   "kontext": {
+    "profil": {
+     "plz": [
+      "56",
+      "55"
+     ],
+     "land": "Testland",
+     "flaeche_abweichung": 0.25,
+     "komplex_ab": 2,
+     "komplex_ausdehnung_m": 1000
+    },
+    "mitglieder": [
+     {
+      "lat": 50.0,
+      "lon": 7.0
+     },
+     {
+      "lat": 50.02,
+      "lon": 7.0
+     },
+     {}
+    ]
+   },
+   "funde": [
+    [
+     "Ausdehnung des Sportkomplexes",
+     "lage: Sportstätten von „Weit“ liegen bis zu 2224 m auseinander"
+    ]
+   ]
+  },
+  {
+   "modell": "Stuetzpunkt",
+   "objekt": {
+    "name": "SP",
+    "gueltig_bis": "2020-01-01",
+    "traeger": "SV Unbekannt",
+    "sportstaetten": [
+     "s1",
+     "s2"
+    ],
+    "sportkomplexe": [
+     "k1"
+    ]
+   },
+   "kontext": {
+    "profil": {
+     "plz": [
+      "56",
+      "55"
+     ],
+     "land": "Testland",
+     "flaeche_abweichung": 0.25,
+     "komplex_ab": 2,
+     "komplex_ausdehnung_m": 1000
+    },
+    "verzeichnis": [
+     {
+      "name": "TuS Berg",
+      "typ": "Sonstiger Sportverein"
+     },
+     {
+      "name": "Gemeinde Tal",
+      "typ": "Stadt/Gemeinde"
+     }
+    ],
+    "heute": "2026-01-01",
+    "komplex_von": {
+     "s1": "k1",
+     "s2": "k2"
+    },
+    "komplex_namen": {
+     "k1": "Komplex Eins"
+    }
+   },
+   "funde": [
+    [
+     "Stützpunkt abgelaufen",
+     "gueltig_bis: Anerkennung endete am 2020-01-01"
+    ],
+    [
+     "Stützpunkt doppelt",
+     "sportstaetten: s1 gehört schon über den Sportkomplex „Komplex Eins“ dazu"
+    ],
+    [
+     "Träger des Stützpunkts",
+     "traeger: „SV Unbekannt“ steht nicht im Verzeichnis der Organisationen"
+    ]
+   ]
+  },
+  {
+   "modell": "Organisation",
+   "objekt": {
+    "name": "Ohne Art"
+   },
+   "kontext": {},
+   "funde": [
+    [
+     "Organisation ohne Art",
+     "typ: Art der Organisation fehlt"
+    ]
+   ]
+  }
  ]
 }

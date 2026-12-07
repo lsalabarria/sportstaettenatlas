@@ -254,11 +254,16 @@ def _gesendet(page) -> dict:
     return json.loads(dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(u).query))["data"])
 
 
+BEGRUENDUNG = "Stimmt so (Test)"
+
+
 def _senden(page) -> None:
     """„Vorschlag prüfen“ (bzw. „Sportstätte übernehmen“) und, wenn der Prüfschritt kommt,
-    „An LimeSurvey übergeben“."""
+    „An LimeSurvey übergeben“ – meldet er neue Regelverstöße, mit einer Begründung."""
     page.click(".knopf-gross")  # prüft ohne Verzögerung
     if page.locator("#v-pruefschritt").is_visible():
+        if page.locator("#v-begruendung").is_visible():
+            page.fill("#v-begruendung", BEGRUENDUNG)
         page.click("#v-uebergeben")
 
 
@@ -667,6 +672,80 @@ def test_pruefschritt_vor_der_uebergabe(oeffne):
     expect(page.locator("#v-ausgabe")).to_contain_text("in einem neuen Tab geöffnet")
 
 
+def _kommentar(page) -> str:
+    u = page.evaluate("window.__url")
+    return dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(u).query)).get("kommentar", "")
+
+
+def test_neue_regelverstoesse_im_pruefschritt(oeffne):
+    page = oeffne("#ansicht=vorschlag")
+    page.evaluate(f"ANSICHTEN.vorschlag.bearbeite('{SID}')")
+    # nur der Name: keine neue Auffälligkeit (die vorhandene Ausdehnung des Komplexes zählt nicht)
+    page.fill("input[name=name]", "Sportplatz Berg-Süd")
+    page.click(".knopf-gross")
+    expect(page.locator("#v-regelfolgen")).to_contain_text("keine neuen Auffälligkeiten")
+    expect(page.locator("#v-begruendung")).to_have_count(0)
+    page.click("#v-zurueck")
+    # PLZ außerhalb des Landes und raus aus dem Sportkomplex: zwei neue Hinweise
+    page.fill("input[name='adresse.plz']", "10115")
+    page.select_option("select[name=sportkomplex]", "")
+    page.fill("textarea[name=anmerkung]", "Quelle: Ortsbegehung")
+    page.click(".knopf-gross")
+    folgen = page.locator("#v-regelfolgen")
+    expect(folgen).to_contain_text("2 neue Auffälligkeiten")
+    expect(folgen).to_contain_text(
+        "PLZ · Sportstätte „Sportplatz Berg-Süd“: 10115 ist keine Postleitzahl"
+    )
+    expect(folgen).to_contain_text("Kleiner Sportkomplex · Sportkomplex „Sportzentrum Berg“")
+    assert "Ausdehnung" not in folgen.inner_text()
+    page.click("#v-uebergeben")  # ohne Begründung: nicht übergeben
+    expect(page.locator("#v-begruendung-fehler")).to_be_visible()
+    assert page.evaluate("window.__url") is None
+    page.fill("#v-begruendung", "Die Anlage liegt in Berlin, der Komplex wird aufgelöst.")
+    page.click("#v-uebergeben")
+    assert _kommentar(page) == (
+        "Quelle: Ortsbegehung\n\nBegründung zu neuen Auffälligkeiten (PLZ, Kleiner Sportkomplex): "
+        "Die Anlage liegt in Berlin, der Komplex wird aufgelöst."
+    )
+    d = _gesendet(page)  # der Vorschlag selbst bleibt, wie er ist
+    assert d["sportstaette"]["adresse"]["plz"] == "10115"
+
+
+def test_neue_regelverstoesse_anlagen_und_organisation(oeffne):
+    page = oeffne("#ansicht=vorschlag")
+    page.evaluate(f"ANSICHTEN.vorschlag.bearbeite('{SID}')")
+    # Anlage: Sportart, die die Sportstätte nicht hat; Lux ohne Flutlicht
+    zeile = page.locator("#v-anlagen tr.anlage").first
+    zeile.locator("button.mehr").click()
+    mehr = page.locator("#v-anlagen tr.anlage-mehr").first
+    mehr.locator("input[data-f=sportarten]").fill("Fußball, Rugby")
+    mehr.locator("select[data-f=flutlicht]").select_option("nein")
+    mehr.locator("select[data-f=lux]").select_option("200")
+    page.click(".knopf-gross")
+    folgen = page.locator("#v-regelfolgen")
+    expect(folgen).to_contain_text(
+        "Sportarten · Sportstätte „Sportplatz Berg“ – Sportanlage „Großspielfeld“: Rugby fehlt"
+    )
+    expect(folgen).to_contain_text("Licht")
+    page.click("#v-zurueck")
+
+    # Organisation löschen, die eine Sportstätte als Betreiber nennt
+    page.evaluate("ANSICHTEN.vorschlag.organisation('TuS Berg')")
+    page.locator("#v-wechsel button[value=verwerfen]").click()  # die Anlage-Änderung verwerfen
+    page.check("input[name='org-loeschen']")
+    page.click(".knopf-gross")
+    expect(page.locator("#v-regelfolgen")).to_contain_text(
+        "Organisation · Sportstätte „Sportplatz Berg“: „TuS Berg“ steht nicht im Verzeichnis"
+    )
+    page.click("#v-zurueck")
+    # umbenennen mit dem alten Namen als weitere Schreibweise: nichts Neues
+    page.uncheck("input[name='org-loeschen']")
+    page.fill("input[name='org.name']", "TuS Berg 1920")
+    page.fill("input[name='org.weitere_namen']", "TuS Berg")
+    page.click(".knopf-gross")
+    expect(page.locator("#v-regelfolgen")).to_contain_text("keine neuen Auffälligkeiten")
+
+
 def test_neue_sportstaetten_wechseln_ohne_verlust(oeffne):
     page = oeffne("#ansicht=vorschlag")
     page.evaluate(f"ANSICHTEN.vorschlag.komplexVon('{T3}')")
@@ -935,6 +1014,17 @@ def test_regeln_wie_in_python(oeffne):
           zwischen_feldern: f.zwischen_feldern.map(x =>
             regelFunde(x.modell, x.objekt).map(r => [r.regel, r.feld])),
           texte: regelnZwischen("Sanierung", { jahr: 2010, kosten: 1000 }),
+          hinweise: f.hinweise.map(({ modell, objekt, kontext: k }) => {
+            const schl = n => n.split(" ").filter(Boolean).join(" ").toLowerCase();
+            const kontext = { ...k };
+            if (k.verzeichnis) kontext.finde = n => k.verzeichnis.find(o => schl(o.name) === schl(n)) || null;
+            if (k.komplex_von) {
+              kontext.komplex_von = sid => k.komplex_von[sid];
+              kontext.komplex_name = kid => (k.komplex_namen || {})[kid] || kid;
+            }
+            return hinweisFunde(modell, objekt, kontext).map(x => [x.pruefung, x.meldung]).sort();
+          }),
+          zahl_g: [0.5, 820, 1234.5, 3000000.5, 0.0001234, 123456.7, 1e-5].map(zahlG),
         })""",
         faelle,
     )
@@ -946,3 +1036,8 @@ def test_regeln_wie_in_python(oeffne):
         assert wert == pytest.approx(e, abs=1e-3)
     assert ergebnis["zwischen_feldern"] == [x["funde"] for x in faelle["zwischen_feldern"]]
     assert ergebnis["texte"] == ["Währung: nötig, wenn Kosten angegeben ist"]  # mit Titeln
+    # Hinweis-Regeln: dieselben Funde wie finde_hinweise (sortiert wie in test_regeln_faelle.py)
+    for fall, funde in zip(faelle["hinweise"], ergebnis["hinweise"], strict=True):
+        assert sorted(funde) == fall["funde"], fall["modell"]
+    zahlen = [0.5, 820, 1234.5, 3000000.5, 0.0001234, 123456.7, 1e-5]
+    assert ergebnis["zahl_g"] == [format(x, "g") for x in zahlen]

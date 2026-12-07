@@ -140,7 +140,9 @@ Auswahllisten, mindestens 4 Nachkommastellen bei Koordinaten, `braucht`, `teil_v
 die Prüfungen unten. Die mit *(Modell)* stehen als Hinweis-Regeln im Datenmodell
 (`hinweise=[…]` am Feld oder an der Klasse, Regelarten in
 `src/sportstaettenatlas/modell/hinweise.py`, Grenzwerte in `PRUEFUNG`) und landen so in
-`schema.json`. Die übrigen brauchen Verwaltungsgebiete, den ganzen Bestand oder die Dateien und
+`schema.json`: Das Formular rechnet sie vor der Übergabe eines Vorschlags mit derselben Rechnung
+(`src/sportstaettenatlas/webseite/app/daten/hinweise.js`) und zeigt, was ein Vorschlag neu
+auslöst. Die übrigen brauchen Verwaltungsgebiete, den ganzen Bestand oder die Dateien und
 stehen in `src/sportstaettenatlas/bestand/pruefung.py`:
 
 - **Organisation:** Betreiber, Eigentümer und Nutzer stehen im Verzeichnis der Organisationen. *(Modell)*
@@ -232,7 +234,14 @@ neuen Sportstätte. Im Formular selbst sind geänderte Felder markiert, mit dem 
 
 **Prüfschritt:** „Vorschlag prüfen“ zeigt den Vorschlag in Sätzen, als Tabelle bisher/neu und
 als Änderungsliste. „Zurück und bearbeiten“ führt ins Formular, „An LimeSurvey übergeben“ öffnet
-die Umfrage aus `konfig.js`.
+die Umfrage aus `konfig.js`. Oben steht, ob der Vorschlag neue Auffälligkeiten auslöst: Das
+Formular rechnet die Hinweis-Regeln des Datenmodells (siehe „Prüfungen“, *(Modell)*) für den
+Stand vorher und nachher und zeigt nur, was dazukommt – an der Sportstätte, ihren Anlagen,
+betroffenen Sportkomplexen, Organisationen und Stützpunkten (z. B. Sportstätten, die eine
+gelöschte Organisation noch nennen). Dann lässt er sich nur mit einer Begründung übergeben;
+sie kommt nach der Anmerkung in den Kommentar der Umfrage („Begründung zu neuen
+Auffälligkeiten (PLZ, …): …“). Prüfungen mit Verwaltungsgebieten oder über den ganzen Bestand
+zeigt erst `vorschlaege` beim Übernehmen.
 
 **Nichts geht still verloren:** Wer mit Eingaben zu etwas anderem wechselt (andere Art,
 Sportstätte, Sportkomplex, Stützpunkt oder Organisation, „Formular leeren“, ein Link aus Karte
@@ -252,9 +261,9 @@ Werte als Regelverstoß, bis sie aufgelöst sind. Übernommene Antwort-IDs stehe
 zeigt der Befehl nur an, gespeichert werden sie nicht. Liegt eine geänderte Lage danach in
 einem anderen Kreis, verschiebt `einordnen` die Sportstätte.
 
-**Neue Regelverstöße vorher sehen:** Das Formular prüft die Regeln des Modells, aber nicht alle
-Prüfungen über den Bestand (z. B. Betreiber im Verzeichnis, Größe eines Sportkomplexes,
-Doppelungen zwischen Vorschlägen eines Exports). Darum übernimmt `vorschlaege` die Antworten
+**Neue Regelverstöße vorher sehen:** Das Formular prüft die Regeln des Modells und zeigt neue
+Hinweise, aber nicht die Prüfungen über den ganzen Bestand (z. B. Ort, Kreis-Ordner, Doppelungen
+zwischen Vorschlägen eines Exports). Darum übernimmt `vorschlaege` die Antworten
 zuerst in eine Kopie von `daten/`, prüft vorher und nachher wie `pruefen` und zeigt den
 Unterschied: je Antwort die neuen und geänderten Meldungen an dem, was sie geändert hat, dann
 Folgen an anderer Stelle (mit „vermutlich durch Antwort …“, wenn die Meldung ein geändertes

@@ -369,6 +369,12 @@ td.abgelaufen { color: #b00020; }
 .pruefschritt .pruef-raster { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; align-items: start; }
 @media (max-width: 900px) { .pruefschritt .pruef-raster { grid-template-columns: 1fr; } }
 .pruefschritt h3 { font-size: 14px; margin: 14px 0 6px; }
+.pruefschritt .regelfolgen { margin: 0 0 14px; max-width: 760px; }
+.pruefschritt .regelfolgen ul { margin: 6px 0; padding-left: 18px; font-size: 14px; }
+.pruefschritt .regelfolgen p { margin: 6px 0; }
+.pruefschritt .regelfolgen textarea { width: 100%; box-sizing: border-box; font: inherit; }
+.fehler-inline { color: #871D33; font-size: 13.5px; margin-top: 4px; }
+.fehler-inline[hidden] { display: none; }
 .pruefschritt ul.saetze { margin: 0; padding-left: 18px; font-size: 14.5px; }
 .pruefschritt ul.saetze li { margin: 4px 0; }
 .pruefschritt table.vorher-nachher { border-collapse: collapse; width: 100%; margin: 6px 0 12px; font-size: 13px; }
