@@ -207,6 +207,7 @@ details.befuellung summary .w { float: right; color: #555; font-variant-numeric:
 .vorschlag .zwei.schmal-links { grid-template-columns: 1fr 3fr; }
 .vorschlag .radios { display: flex; gap: 6px 16px; flex-wrap: wrap; }
 .vorschlag .radios label { display: flex; gap: 5px; align-items: center; cursor: pointer; }
+.vorschlag .radios label[hidden] { display: none; }
 .vorschlag .radios.gross { font-size: 15px; margin-bottom: 6px; }
 .vorschlag .zeile-feld { display: flex; gap: 14px; align-items: center; margin: 6px 0; flex-wrap: wrap; }
 .vorschlag .zeile-feld > span:first-child { color: #444; font-size: 13px; min-width: 150px; }

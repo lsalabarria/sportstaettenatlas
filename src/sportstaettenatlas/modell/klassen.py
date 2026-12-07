@@ -217,6 +217,12 @@ Luxwert = _auswahl("Luxwert", LUXWERTE, int)
 # Warum eine Sportstätte gelöscht werden soll (Vorschlag); die Reihenfolge zählt (Doppelung: 2.)
 LOESCHGRUENDE = ("abgerissen oder aufgegeben", "Doppelung", "nie vorhanden oder falsch eingetragen")
 Loeschgrund = _auswahl("Loeschgrund", LOESCHGRUENDE)
+# Datenquellen des Datenabgleichs (abgleich/) und Befunde zu ihren Einträgen (Vorschlag „quelle“,
+# daten/abgleich/<quelle>.csv); „keine Sportstätte“ gilt auch für einen falschen Typ in der Quelle
+DATENQUELLEN = ("alkis",)
+Datenquelle = _auswahl("Datenquelle", DATENQUELLEN)
+BEFUNDE = ("keine Sportstätte", "gibt es nicht mehr", "gehört zu Sportstätte")
+Befund = _auswahl("Befund", BEFUNDE)
 AUSWAHL = (
     Kategorie,
     Betriebsstatus,
@@ -237,6 +243,8 @@ AUSWAHL = (
     Leuchtmittel,
     Luxwert,
     Loeschgrund,
+    Datenquelle,
+    Befund,
 )
 Anzahl = Annotated[int, Field(ge=0, le=10_000)]
 
@@ -262,6 +270,10 @@ PRUEFUNG: dict[str, Any] = {
     "flaeche_abweichung": 0.25,  # Fläche gegenüber Länge × Breite höchstens 25 % daneben
     "komplex_ab": 2,  # so viele Sportstätten braucht ein Sportkomplex mindestens
     "komplex_ausdehnung_m": 1000,  # Sportstätten eines Komplexes höchstens so weit auseinander
+    # Datenabgleich: ein Befund gilt für die Sportstätte der Quelle, die höchstens so weit von
+    # seinem Bezugspunkt liegt; ebenso gilt eine Sportstätte der Quelle beim nächsten Lauf als
+    # dieselbe (sonst neu)
+    "quelle_m": 100,
 }
 # Arten von Kommunen, die zu „Stadt/Gemeinde“ (Ebene unbekannt) passen
 GEMEINDE_EBENEN = (
@@ -427,6 +439,14 @@ class Lage(Basis):
 
     lon: float = _field("Längengrad", "WGS84", pflicht=True, ge=5.8, le=9.0, nachkommastellen=4)
     lat: float = _field("Breitengrad", "WGS84", pflicht=True, ge=48.8, le=51.1, nachkommastellen=4)
+
+
+class Bezugspunkt(Basis):
+    """Punkt eines Eintrags einer Datenquelle (WGS84) – ohne Mindestzahl an Nachkommastellen,
+    er kommt aus der Quelle."""
+
+    lon: float = _field("Längengrad", "WGS84", pflicht=True, ge=5.8, le=9.0)
+    lat: float = _field("Breitengrad", "WGS84", pflicht=True, ge=48.8, le=51.1)
 
 
 # Welche Felder es je Anlagentyp gibt (MERKMALE); MERKMALE_ALLE und jedes Feld, das dort
@@ -1384,17 +1404,21 @@ class Vorschlag(Basis):
     )
 
     version: Literal[1] = _field("Version des Formats", default=1)
-    art: Literal["neu", "aenderung", "anlagen", "organisation", "sportkomplex", "stuetzpunkt"] = (
-        _field(
-            "Art",
-            "neu: neue Sportstätte mit Anlagen; aenderung: Angaben einer Sportstätte und, wenn "
-            "angegeben, ihre Sportanlagen, oder die Sportstätte löschen; anlagen: nur Sportanlagen einer Sportstätte; organisation: Organisation anlegen, "
-            "ändern oder löschen; sportkomplex: Sportkomplex anlegen, ändern oder auflösen; "
-            "stuetzpunkt: Stützpunkt anlegen, ändern oder löschen",
-            pflicht=True,
-        )
+    art: Literal[
+        "neu", "aenderung", "anlagen", "organisation", "sportkomplex", "stuetzpunkt", "quelle"
+    ] = _field(
+        "Art",
+        "neu: neue Sportstätte mit Anlagen; aenderung: Angaben einer Sportstätte und, wenn "
+        "angegeben, ihre Sportanlagen, oder die Sportstätte löschen; anlagen: nur Sportanlagen einer Sportstätte; organisation: Organisation anlegen, "
+        "ändern oder löschen; sportkomplex: Sportkomplex anlegen, ändern oder auflösen; "
+        "stuetzpunkt: Stützpunkt anlegen, ändern oder löschen; quelle: Befund zu einem Eintrag "
+        "einer Datenquelle (z. B. ALKIS: keine Sportstätte)",
+        pflicht=True,
     )
-    sportstaette_id: str | None = _field("Sportstätte", "ID der geänderten Sportstätte")
+    sportstaette_id: str | None = _field(
+        "Sportstätte",
+        "ID der geänderten Sportstätte (bei quelle und „gehört zu Sportstätte“: der zugehörigen)",
+    )
     sportstaette: Sportstaette | None = _field(
         "Angaben der Sportstätte", "vollständig, nach der Änderung (bei neu und aenderung)"
     )
@@ -1462,6 +1486,15 @@ class Vorschlag(Basis):
         "bei neu und aenderung: neuer Sportkomplex der Sportstätte; weitere vorhandene "
         "Sportstätten des Komplexes in `sportstaetten`",
     )
+    quelle: Datenquelle | None = _field("Datenquelle", "bei quelle: z. B. alkis")
+    befund: Befund | None = _field(
+        "Befund", "bei quelle: was am Eintrag der Datenquelle nicht stimmt bzw. wozu er gehört"
+    )
+    bezugspunkt: Bezugspunkt | None = _field(
+        "Bezugspunkt",
+        "bei quelle: Punkt des Eintrags in der Datenquelle; der Befund gilt für ihren Eintrag "
+        "in höchstens PRUEFUNG.quelle_m Abstand",
+    )
     geaendert: list[str] = _field("Geänderte Felder", default_factory=list)
     gemeinde: str | None = _field("Gemeinde", "Regionalschlüssel der Gemeinde an der Lage")
     dubletten_geprueft: list[str] = _field(
@@ -1484,6 +1517,14 @@ class Vorschlag(Basis):
             raise ValueError(f"neue_sportstaetten: {', '.join(fehlt)} gehört nirgends dazu")
         if self.neuer_sportkomplex is not None and self.art not in ("neu", "aenderung"):
             raise ValueError(f"{self.art}: neuer_sportkomplex nur bei neu und aenderung")
+        if self.art == "quelle":
+            if not (self.quelle and self.befund and self.bezugspunkt):
+                raise ValueError("quelle: quelle, befund und bezugspunkt nötig")
+            if (self.befund == BEFUNDE[2]) != bool(self.sportstaette_id):
+                raise ValueError(f"quelle: sportstaette_id genau beim Befund „{BEFUNDE[2]}“")
+            return self
+        if self.quelle or self.befund or self.bezugspunkt:
+            raise ValueError(f"{self.art}: quelle, befund und bezugspunkt nur bei quelle")
         if self.art == "neu" and (self.sportstaette is None or self.anlagen is None):
             raise ValueError("neu: sportstaette und anlagen nötig")
         if self.art == "stuetzpunkt":

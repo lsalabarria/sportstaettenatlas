@@ -20,7 +20,7 @@ export function pruefe() {
   zeigeListe(v);
   markiere(v);
   zeigePfad();
-  if (["organisation", "sportkomplex", "stuetzpunkt"].includes(v.art)) return;
+  if (["organisation", "sportkomplex", "stuetzpunkt", "quelle"].includes(v.art)) return;
   z.dubletten = sucheDubletten(v);
   const box = z.el.querySelector("#v-dubletten");
   if (!z.dubletten.length) {

@@ -36,6 +36,7 @@ from ..modell import (
     pruefe,
     werte,
 )
+from .befunde import ABGLEICH
 
 EMAIL = re.compile(EMAIL_MUSTER)  # Werte mit E-Mail-Adresse
 KONTAKT = re.compile(KONTAKT_NAME, re.IGNORECASE)  # Felder bzw. Spalten mit Kontaktdaten
@@ -156,12 +157,12 @@ NUR_ANLAGEN = "_nur_anlagen"  # Datensatz trägt nur Sportanlagen zu einer vorha
 
 
 def _laender(daten: Path) -> list[Path]:
-    """Ordner der Länder in daten/ (RP …), ohne die Verzeichnisse der Organisationen und der
-    Stützpunkte."""
+    """Ordner der Länder in daten/ (RP …), ohne die Verzeichnisse der Organisationen, der
+    Stützpunkte und der Befunde zu Datenquellen (abgleich/)."""
     return [
         p
         for p in sorted(Path(daten).glob("*"))
-        if p.is_dir() and p.name not in (ORGANISATIONEN, STUETZPUNKTE)
+        if p.is_dir() and p.name not in (ORGANISATIONEN, STUETZPUNKTE, ABGLEICH)
     ]
 
 

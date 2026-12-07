@@ -20,6 +20,9 @@ stuetzpunkte/                             Stützpunkte des Leistungssports
 └─ c4d2a7e1-….json                        z. B. ein Bundesstützpunkt (Art, Sportarten, Sportstätten)
 outside/                                  Sportstätten außerhalb von Rheinland-Pfalz
 └─ NW/                                    Land (aus dem Gemeindeschlüssel), aufgebaut wie ein Kreis
+abgleich/                                 Befunde zu externen Datenquellen
+└─ alkis.csv                              z. B. „keine Sportstätte“ an einer Stelle in ALKIS
+entfernt.csv                              was gelöscht wurde, mit Datum und Begründung
 ```
 
 ## Begriffe
@@ -181,6 +184,29 @@ Tabelle der Sportanlagen legt auch
 im Modus `neu` Anlagen bei vorhandenen Sportstätten an. Vorhandene Anlagen findet die ID
 (auch die Kurz-ID); ohne ID ist die n-te Anlage eines Typs in der Tabelle die n-te dieses Typs
 der Sportstätte. Organisationen findet die ID oder der Name.
+
+## Befunde zu Datenquellen
+
+Der Datenabgleich (Reiter „Datenabgleich“ auf der Webseite) vergleicht den Bestand mit
+externen Quellen, bisher ALKIS. Was an einem Eintrag der Quelle nicht stimmt, steht in
+`abgleich/<quelle>.csv` (Semikolon, UTF-8):
+
+| Spalte | Inhalt |
+|---|---|
+| `datum` | wann der Befund dazukam |
+| `befund` | `keine Sportstätte` (auch: falscher Typ in der Quelle), `gibt es nicht mehr` oder `gehört zu Sportstätte` |
+| `lat`, `lon` | Lage des Eintrags in der Quelle (Bezugspunkt) |
+| `sportstaette_id` | nur bei `gehört zu Sportstätte`: die Sportstätte des Atlas |
+| `vorschlag` | Antwort-ID in LimeSurvey; leer bei Befunden von Hand |
+
+Ein Befund kommt über einen Vorschlag („Als Fehler in ALKIS melden“ in Karte und Liste des
+Datenabgleichs, übernommen mit `vorschlaege`) oder als Zeile von Hand dazu. Keine Freitexte –
+die Datei ist öffentlich. Gespeichert wird nur die Lage, keine ID der Quelle: Beim nächsten
+`seite` gilt der Befund für die Fläche der Quelle, die höchstens 100 m entfernt am nächsten
+liegt (`PRUEFUNG["quelle_m"]`). Liegt keine so nah, wirkt er nicht mehr, und das Log warnt.
+Die Liste zeigt „keine Sportstätte“ und „gibt es nicht mehr“ in der Gruppe „Fehler in ALKIS“;
+eine zugeordnete Fläche zählt als bestätigt („von Hand zugeordnet“). Die Datei ändert der
+Abgleich nie; ein Befund verschwindet nur, wenn jemand die Zeile löscht.
 
 ## Datenmodell
 

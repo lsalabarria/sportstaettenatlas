@@ -1,6 +1,6 @@
 // Ansicht „Vorschlag“: Sportstätte mit ihren Sportanlagen neu eintragen, die Angaben einer
 // Sportstätte ändern oder ihre Sportanlagen ändern (hinzufügen, ändern, entfernen); dazu
-// Sportkomplexe, Stützpunkte und Organisationen.
+// Sportkomplexe, Stützpunkte und Organisationen; dazu Befunde zu Einträgen einer Datenquelle (ALKIS).
 // Felder, Beschriftungen, Auswahllisten und Regeln kommen aus dem Datenmodell
 // (daten/schema.json, erzeugt aus src/sportstaettenatlas/modell/) – ein neues Feld dort
 // erscheint hier von selbst. Das Formular prüft die Regeln und auf Doppelungen und öffnet
@@ -8,6 +8,7 @@
 // (Modell „Vorschlag“) in der Frage „data“, die Anmerkung in der Frage „kommentar“.
 // Teile: formular.js (Felder, Aufbau), anlagen.js, stuetzpunkte.js, sportkomplexe.js,
 // organisationen.js, karte.js, werte.js, neue_objekte.js, loeschen.js (Sportstätte löschen),
+// quelle.js (Befund zu einer Datenquelle, aus dem Datenabgleich),
 // pruefung.js, senden.js,
 // aenderungsliste.js (Änderungen als Baum), markierung.js (im Formular), pruefschritt.js; alle
 // lesen und ändern den Zustand z (zustand.js), den ansichtVorschlag anlegt.
@@ -23,6 +24,7 @@ import { zeigeFormular } from "./pruefschritt.js";
 import { bestaetige, merkeAnfang } from "./wechsel.js";
 import { waehleKomplex } from "./sportkomplexe.js";
 import { waehleStuetzpunkt } from "./stuetzpunkte.js";
+import { waehleQuelle } from "./quelle.js";
 import { bearbeite, neu, zeigeGewaehlt } from "./werte.js";
 import { STP_JE_STAETTE } from "../../daten/stuetzpunkte.js";
 import { zeige } from "../umschalten.js";
@@ -80,6 +82,14 @@ export function ansichtVorschlag(bestand) {
     komplexVon(sid) {
       const e = z.NACH_ID.get(sid);
       this.komplex(e && e.p.sportkomplex ? e.p.sportkomplex : null, e && !e.p.sportkomplex ? [sid] : []);
+    },
+    // Befund zu einem Eintrag einer Datenquelle melden: { quelle, name, typ, adresse, lat, lon }
+    quelle(eintrag) {
+      zeige("vorschlag").then(() => bestaetige(() => {
+        zeigeFormular(); neu(); F("art").value = "quelle"; waehleQuelle(eintrag);
+        zeigeTeile(); zeigeGewaehlt(); z.el.querySelector("#v-ausgabe").innerHTML = "";
+        z.el.querySelector("#v-fehler").hidden = true; z.el.scrollTop = 0; pruefe();
+      }, { wohin: "zum Befund" }));
     },
     // Organisation ändern oder löschen (Name wie bei den Sportstätten); ohne Namen: neue
     organisation(name) {

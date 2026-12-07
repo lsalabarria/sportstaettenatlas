@@ -6,6 +6,7 @@ import { aenderungen, pruefe, regelVerstoesse, vorschlagDaten, zeigeFehlerliste 
 import { zeigePruefschritt } from "./pruefschritt.js";
 import { weiterKomplex } from "./sportkomplexe.js";
 import { weiterStuetzpunkt } from "./stuetzpunkte.js";
+import { weiterQuelle } from "./quelle.js";
 import { werte } from "./werte.js";
 import { wegDaten, wegFehler } from "./loeschen.js";
 import { URL_HOECHSTENS, VORSCHLAG_FRAGEN } from "./hilfen.js";
@@ -25,6 +26,7 @@ export function weiter() {
   if (v.art === "organisation") return weiterOrg(v);
   if (v.art === "sportkomplex") return weiterKomplex(v);
   if (v.art === "stuetzpunkt") return weiterStuetzpunkt(v);
+  if (v.art === "quelle") return weiterQuelle(v);
   if (v.weg) return sende(wegDaten(v.weg), v, wegFehler(v.weg));  // Sportstätte löschen
   if (v.art !== "neu" && !z.original) fehler.push("Welche Sportstätte soll geändert werden? (oben auswählen)");
   fehler.push(...regelVerstoesse(v));
@@ -45,7 +47,7 @@ export function weiter() {
 // Vorschlag als JSON für LimeSurvey (Frage data), Anmerkung in kommentar; ohne Fehler zum Prüfschritt
 // (dort kommt zur Anmerkung ggf. die Begründung für neue Regelverstöße)
 export function sende(daten, v, fehler) {
-  if (!daten.loeschen) {
+  if (!daten.loeschen && daten.art !== "quelle") {
     const orgs = neueOrgDaten(v, fehler);
     if (orgs.length) daten.neue_organisationen = orgs;
   }

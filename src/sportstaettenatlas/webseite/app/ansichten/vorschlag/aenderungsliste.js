@@ -10,6 +10,7 @@ import { F } from "./formular.js";
 import { wegZielName } from "./loeschen.js";
 import { neueStaette, orgNamen } from "./neue_objekte.js";
 import { orgWerte } from "./organisationen.js";
+import { quelleBaum } from "./quelle.js";
 import { aenderungen } from "./pruefung.js";
 import { koWerte } from "./sportkomplexe.js";
 import { spWerte } from "./stuetzpunkte.js";
@@ -41,6 +42,7 @@ export function baum(v) {
   } else if (v.art === "sportkomplex") out.push(...komplexBaum(null));
   else if (v.art === "stuetzpunkt") out.push(...stuetzpunktBaum(null));
   else if (v.art === "organisation") out.push(...organisationBaum(v));
+  else if (v.art === "quelle") return quelleBaum().filter(geht);  // nur der Befund
   else out.push(...staetteBaum(v));
   out.push(...neueOrgsKnoten(v));
   return out.filter(geht);
@@ -252,6 +254,7 @@ const FORMEN = { "Sportstätte": ["Sportstätte", "Sportstätten"], "Sportanlage
   "Organisation": ["Organisation", "Organisationen"] };
 const anzahl = (n, art) => `${n} ${FORMEN[art][n === 1 ? 0 : 1]}`;
 function satz(k) {
+  if (k.satz !== undefined) return k.satz;  // eigener Satz (Befund zu einer Datenquelle)
   const gruppen = new Map();
   for (const c of k.kinder || []) {
     if (c.z === "=") continue;

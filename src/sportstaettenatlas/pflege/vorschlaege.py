@@ -18,6 +18,9 @@ der Antwort-ID:
                 ihn; `loeschen` löst ihn auf (Datei weg, Verweise entfernt)
 - stuetzpunkt:  Stützpunkt anlegen, seine geänderten Felder ändern (auch die Listen der
                 Sportstätten und Sportkomplexe) oder löschen
+- quelle:       Befund zu einem Eintrag einer Datenquelle (z. B. ALKIS) – eine Zeile in
+                daten/abgleich/<quelle>.csv (datum, befund, Bezugspunkt, sportstaette_id,
+                Antwort-ID); der Abgleich wendet ihn an. An den Sportstätten ändert sich nichts.
 
 Jeder Vorschlag kann weitere neue Objekte mitbringen: `neue_organisationen` (angelegt, wenn
 der Name noch nicht im Verzeichnis steht, sonst eine Warnung), `neue_sportstaetten` bei
@@ -47,9 +50,12 @@ from ..bestand import (
     _lies_ordner,
     _staetten_ordner,
     aufteilen,
+    befunde_pfad,
     bereinigen,
+    ergaenze_befunde,
     finde_organisation,
     komplex_dateien,
+    lies_befunde,
     lies_bestand,
     lies_organisationen,
     lies_sportkomplexe,
@@ -90,6 +96,7 @@ class Ergebnis:
     beruehrt: dict[str, set[str]] = field(default_factory=dict)
     titel: dict[str, str] = field(default_factory=dict)  # Antwort → „Art „Name““
     geloescht: list[tuple[str, str, str]] = field(default_factory=list)  # (ID, Name, Grund)
+    befunde: list[tuple[str, dict]] = field(default_factory=list)  # (Quelle, Zeile der CSV)
 
 
 def lies_export(pfad: Path) -> list[Antwort]:
@@ -133,6 +140,9 @@ def _text(w) -> str:
 def _titel(v: dict) -> str:
     """Kurz, wofür eine Antwort ist: Art und Name (für die Ausgabe)."""
     art = v.get("art", "?")
+    if art == "quelle":
+        ziel = f" → {v['sportstaette_id'][:8]}" if v.get("sportstaette_id") else ""
+        return f"quelle {v.get('quelle')}: {v.get('befund')}{ziel}"
     objekt: dict = next(
         (
             v[k]
@@ -167,6 +177,7 @@ class _Uebernahme:
         self._mitglieder: dict[str, set[str]] | None = None  # Komplex → Sportstätten in daten/
         self._verzeichnis: dict[str, dict] | None = None  # Name → Organisation (mit neuen)
         self.gesetzt: dict[tuple[str, str], list[tuple[str, object]]] = {}
+        self.befunde: list[tuple[str, dict]] = []  # (Quelle, Zeile)
 
     def setze(self, ziel: str, obj: dict, pfad: str, w, antwort: str, name: str) -> None:
         werte_ = self.gesetzt.setdefault((ziel, pfad), [])
@@ -487,6 +498,27 @@ class _Uebernahme:
         for feld in v.get("geaendert") or [x for x in neu if x != "id"]:
             self.setze(sid, alt, feld, werte.hole(neu, feld), a.id, name)
 
+    def befund(self, a: Antwort, v: dict) -> None:
+        """Befund zu einem Eintrag einer Datenquelle vormerken (geschrieben in schreibe)."""
+        sid = v.get("sportstaette_id") or ""
+        if sid and self.staette(sid) is None:
+            self.e.warnungen.append(
+                f"Antwort {a.id}: Sportstätte {sid} fehlt – Befund nicht übernommen"
+            )
+            return
+        heute = datetime.datetime.now().astimezone().date().isoformat()
+        p = v["bezugspunkt"]
+        zeile = {
+            "datum": heute,
+            "befund": v["befund"],
+            "lat": p["lat"],
+            "lon": p["lon"],
+            "sportstaette_id": sid,
+            "vorschlag": a.id,
+        }
+        self.befunde.append((v["quelle"], zeile))
+        self.e.befunde.append((v["quelle"], zeile))
+
     # --- schreiben ---
 
     def schreibe(self, kreis_von: Callable) -> None:
@@ -502,6 +534,17 @@ class _Uebernahme:
             protokoll.append([heute, "Sportstätte", sid, name, grund + mit])
         if protokoll:
             protokolliere(self.daten, protokoll)
+        for quelle in dict.fromkeys(q for q, _ in self.befunde):
+            schon = (
+                {z["vorschlag"] for z in lies_befunde(self.daten, quelle)}
+                if befunde_pfad(self.daten, quelle).exists()
+                else set()
+            )
+            ergaenze_befunde(
+                self.daten,
+                quelle,
+                [z for q, z in self.befunde if q == quelle and z["vorschlag"] not in schon],
+            )
         for sid, st in self.staetten.items():
             if sid in self.neu:
                 schreibe_bestand([st], self.daten, "RP", kreis_von, modus="neu")
@@ -574,6 +617,7 @@ def uebernimm(
             "anlagen": u.anlagen,
             "sportkomplex": u.sportkomplex,
             "stuetzpunkt": u.stuetzpunkt,
+            "quelle": u.befund,
         }.get(art, u.organisation)(a, v)
         e.uebernommen[art] += 1
         e.beruehrt[a.id] = u.geaendert_seit(vorher)

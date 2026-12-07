@@ -427,3 +427,39 @@ def test_sportstaette_loeschen(tmp_path):
     e = uebernimm(lies_export(_export(tmp_path, [(aendern, ""), (abriss, "")])), daten2, _kreis)
     assert [st["name"] for st in lies_bestand(daten2)] == ["Neuer Name"]
     assert any("soll weg, ein anderer Vorschlag ändert sie" in w for w in e.warnungen)
+
+
+def test_befund_zu_alkis(tmp_path):
+    from sportstaettenatlas.bestand import befunde_pfad, lies_befunde
+
+    daten = _bestand(tmp_path)
+    keine = {
+        "version": 1,
+        "art": "quelle",
+        "quelle": "alkis",
+        "befund": "keine Sportstätte",
+        "bezugspunkt": {"lat": 50.36, "lon": 7.6},
+    }
+    gehoert = {
+        **keine,
+        "befund": "gehört zu Sportstätte",
+        "bezugspunkt": {"lat": 50.3513, "lon": 7.594},
+        "sportstaette_id": SID,
+    }
+    fehlt = {**gehoert, "sportstaette_id": "99999999-9999-4999-8999-999999999999"}
+    export = _export(tmp_path, [(keine, ""), (gehoert, ""), (fehlt, "")])
+    e = uebernimm(lies_export(export), daten, _kreis, probe=True)
+    assert [z["befund"] for _, z in e.befunde] == ["keine Sportstätte", "gehört zu Sportstätte"]
+    assert any("Befund nicht übernommen" in w for w in e.warnungen)
+    assert not befunde_pfad(daten, "alkis").exists()
+    uebernimm(lies_export(export), daten, _kreis)
+    zeilen = lies_befunde(daten, "alkis")
+    assert [(z["befund"], z["sportstaette_id"], z["vorschlag"]) for z in zeilen] == [
+        ("keine Sportstätte", "", "1"),
+        ("gehört zu Sportstätte", SID, "2"),
+    ]
+    assert zeilen[0]["lat"] == 50.36
+    # an den Sportstätten ändert sich nichts; mit --alle keine doppelten Zeilen
+    assert [st["name"] for st in lies_bestand(daten)] == ["Sportplatz Musterdorf"]
+    uebernimm(lies_export(export), daten, _kreis, alle=True)
+    assert len(lies_befunde(daten, "alkis")) == 2

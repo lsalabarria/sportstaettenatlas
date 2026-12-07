@@ -3,6 +3,7 @@ import { z } from "./zustand.js";
 import { F, istZahl } from "./formular.js";
 import { zeigeWeg } from "./loeschen.js";
 import { zeigePfad } from "./neue_objekte.js";
+import { zeigeQuelle } from "./quelle.js";
 import { planePruefung } from "./pruefung.js";
 import { passtFuer } from "../../daten/schema.js";
 import { esc, leer, zahl } from "../../lib/text.js";
@@ -165,7 +166,7 @@ export function anlagenAenderung(liste) {
 }
 // Teile des Formulars je nach Art des Vorschlags
 export function zeigeTeile() {
-  const art = F("art").value, eigen = ["organisation", "sportkomplex", "stuetzpunkt"].includes(art);
+  const art = F("art").value, eigen = ["organisation", "sportkomplex", "stuetzpunkt", "quelle"].includes(art);
   z.el.querySelector("#v-teil-staette").hidden = art === "anlagen" || eigen;
   z.el.querySelector("#v-teil-anlagen").hidden = eigen;
   z.el.querySelector("#v-art").hidden = !!z.unter;
@@ -184,4 +185,5 @@ export function zeigeTeile() {
   z.el.querySelector("#v-org-weg").hidden = !(z.orgOriginal && z.orgOriginal.imVerzeichnis);
   z.el.querySelector("#v-ko-weg").hidden = !z.koOriginal;
   zeigeWeg();  // Sportstätte löschen: dann ohne Angaben und Sportanlagen
+  zeigeQuelle();  // Befund zu einer Datenquelle
 }

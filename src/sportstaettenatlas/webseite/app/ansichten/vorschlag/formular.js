@@ -7,6 +7,7 @@ import { fokussiere, zeigeAnlage } from "./markierung.js";
 import { uebergebe, zeigeFormular } from "./pruefschritt.js";
 import { DIALOG, bestaetige } from "./wechsel.js";
 import { starte as starteLoeschen, teilHtml as loeschenHtml } from "./loeschen.js";
+import { starte as starteQuelle, teilHtml as quelleHtml } from "./quelle.js";
 import { orgListeVon, orgZusatz, sucheOrg, waehleOrg, waehleOrgVorschlag, zeigeOrgVorschlaege } from "./organisationen.js";
 import { planePruefung } from "./pruefung.js";
 import { weiter } from "./senden.js";
@@ -195,12 +196,14 @@ export function baue() {
         <label><input type="radio" name="art" value="aenderung"> Sportstätte ändern: Angaben (Name, Adresse, Betreiber …) und Sportanlagen</label>
         <label><input type="radio" name="art" value="organisation"> Organisation (Verein, Eigentümer, Betreiber …) eintragen, ändern oder löschen</label>
         <label><input type="radio" name="art" value="sportkomplex"> Sportkomplex (mehrere Sportstätten an einem Ort) anlegen, ändern oder auflösen</label>
-        <label><input type="radio" name="art" value="stuetzpunkt"> Stützpunkt (Olympia-, Bundes-, Landesstützpunkt) eintragen, ändern oder löschen</label></span>
+        <label><input type="radio" name="art" value="stuetzpunkt"> Stützpunkt (Olympia-, Bundes-, Landesstützpunkt) eintragen, ändern oder löschen</label>
+        <label id="v-art-quelle" hidden><input type="radio" name="art" value="quelle"> Befund zu einem Eintrag einer Datenquelle (ALKIS) melden</label></span>
         <div id="v-auswahl" hidden><input type="search" id="v-suche" placeholder="Name, Ort oder ID der Sportstätte suchen"
           aria-label="Sportstätte suchen"><ul id="v-treffer" class="treffer"></ul></div>
         <div id="v-gewaehlt"></div>
       </fieldset>
       ${loeschenHtml()}
+      ${quelleHtml()}
       <div id="v-unter" class="pfad-leiste" hidden></div>
       <div id="v-teil-staette">${abschnitte()}</div>
       <fieldset id="v-teil-anlagen"><legend>Sportanlagen</legend>
@@ -443,6 +446,7 @@ export function baue() {
       id => { z.nkStaetten.add(id); zeigeNkStaetten(); planePruefung(); });
   }
   starteLoeschen();
+  starteQuelle();
   // neue Sportstätten für Sportkomplex und Stützpunkt
   z.el.querySelectorAll("[data-neue-staette]").forEach(b => b.addEventListener("click", () => starteUnter(b.dataset.neueStaette)));
   // Pfad, Änderungsliste, Markierungen und Prüfschritt: Klicks (auch per Tastatur auf .klick)
@@ -486,7 +490,7 @@ export function baue() {
 }
 // Art des Vorschlags wechseln (nach der Rückfrage); vorbelegt mit der gewählten Sportstätte
 const ART_TITEL = { neu: "Neue Sportstätte", aenderung: "Sportstätte ändern", organisation: "Organisation",
-  sportkomplex: "Sportkomplex", stuetzpunkt: "Stützpunkt" };
+  sportkomplex: "Sportkomplex", stuetzpunkt: "Stützpunkt", quelle: "Befund zu einer Datenquelle" };
 export function wechsleArt(art) {
   z.unter = null;
   if (art === "organisation") { waehleOrg(null); zeigeTeile(); zeigeGewaehlt(); planePruefung(); return; }

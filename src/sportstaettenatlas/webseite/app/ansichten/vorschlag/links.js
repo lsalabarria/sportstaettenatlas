@@ -49,6 +49,16 @@ document.addEventListener("click", ev => {
       anmerkung: `Aus ALKIS übernommen (${s.typ || s.typgruppe || "Sportstätte"}).` });
   }
 });
+// Links „Als Fehler in ALKIS melden“ (Popups und Liste des Datenabgleichs)
+document.addEventListener("click", ev => {
+  const a = ev.target.closest("[data-alkis-befund]");
+  const v = ANSICHTEN.vorschlag, s = a && ALKIS_STAETTEN[a.dataset.alkisBefund];
+  if (!a || !v || !s) return;
+  ev.preventDefault();
+  karte.closePopup();
+  v.quelle({ quelle: "alkis", name: s.name, typ: s.typ || s.typgruppe || "", adresse: s.adresse,
+    lat: Number(s.lat), lon: Number(s.lon) });
+});
 // Zeile „Angaben ändern · Sportanlagen ändern“ für Popups (Karte und ALKIS-Abgleich), nur
 // für Sportstätten, die im Datenbestand stehen
 export function aendernLink(id) {

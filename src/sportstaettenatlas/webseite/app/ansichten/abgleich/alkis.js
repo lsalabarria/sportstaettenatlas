@@ -10,7 +10,7 @@ import { fertig, holeJson, zeigeLaden } from "../../seite.js";
 import { balken } from "../uebersicht.js";
 import { ANSICHTEN, merkeZustand } from "../umschalten.js";
 import { aendernLink } from "../vorschlag/links.js";
-import { alkisListe, alkisZeilen } from "./alkis_liste.js";
+import { alkisListe, alkisZeilen, mitte } from "./alkis_liste.js";
 
 // Sportstätten aus ALKIS, für „Als neue Sportstätte vorschlagen“ (vorschlag/links.js)
 export let ALKIS_STAETTEN = {};
@@ -126,7 +126,7 @@ export function abgleichAlkis() {
     const farbe = gruppe => FARBEN[gruppe] || "#D85A30";
     // Rohspalten des Atlas (alt_*) erscheinen nicht im Tooltip; ihre Werte
     // stecken in den zusammengeführten Feldern, deren Herkunft in Klammern steht.
-    const ROH = /^alt_|_quelle$|^verifikation|^(lon|lat|geometry|ars)$/;
+    const ROH = /^alt_|_quelle$|^verifikation|^befund|^(lon|lat|geometry|ars)$/;
     const LABEL = { flaeche_m2: "fläche m²", alkis_text: "ALKIS", alkis_oid: "ALKIS-OID",
       sportstaette_id: "Sportstätte", anlage_id: "Anlage", anzahl_anlagen: "Anlagen",
       pruefen: "zu prüfen", alkis_stand: "ALKIS-Stand", anlagen_laut_altbestand: "Anlagen (Atlas)" };
@@ -155,12 +155,25 @@ export function abgleichAlkis() {
         + `${esc(p.verifikation_stufe || "")}</span> ${esc(p.verifikation)}${bezug}</td></tr>`;
     }
     const STAETTE = {};
-    for (const f of STAETTEN.features) STAETTE[f.properties.sportstaette_id] = f.properties;
+    for (const f of STAETTEN.features) {
+      const p = f.properties;
+      if (p.lat == null || p.lon == null) [p.lat, p.lon] = mitte(f);  // für Links und Befunde
+      STAETTE[p.sportstaette_id] = p;
+    }
     ALKIS_STAETTEN = STAETTE;
+    // Befund aus daten/abgleich/alkis.csv (abgleich/alkis/befunde.py)
+    function befund(s) {
+      if (leer(s.befund)) return "";
+      const text = s.befund === "gehört zu Sportstätte"
+        ? `von Hand zugeordnet${leer(s.alt_name) ? "" : ` zu „${esc(s.alt_name)}“`}` : `Fehler in ALKIS: ${esc(s.befund)}`;
+      return `<tr><td>Befund</td><td>${text}${s.befund_datum ? ` <span class="q">(${esc(s.befund_datum)})</span>` : ""}</td></tr>`;
+    }
     function tipStaette(s) {
-      return `<table class="meta">${verifikation(s)}${zeilen(s)}${koord(s.lat, s.lon)}`
-        + (ANSICHTEN.vorschlag ? `<tr><td>Vorschlag</td><td><a href="#" data-vorschlag-alkis=`
-          + `"${esc(s.sportstaette_id)}">Als neue Sportstätte vorschlagen</a></td></tr>` : "")
+      const offen = ANSICHTEN.vorschlag && leer(s.befund) && s.verifikation_stufe !== "bestätigt";
+      return `<table class="meta">${verifikation(s)}${befund(s)}${zeilen(s)}${koord(s.lat, s.lon)}`
+        + (offen ? `<tr><td>Vorschlag</td><td><a href="#" data-vorschlag-alkis=`
+          + `"${esc(s.sportstaette_id)}">Als neue Sportstätte vorschlagen</a> · <a href="#" data-alkis-befund=`
+          + `"${esc(s.sportstaette_id)}">Als Fehler in ALKIS melden</a></td></tr>` : "")
         + `</table>`;
     }
     function tipAnlage(p) {

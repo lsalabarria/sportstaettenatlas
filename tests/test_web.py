@@ -152,7 +152,19 @@ ALKIS = (
         "sportstaetten.geojson": _ebene(
             _punkt(
                 7.6501, 50.3001, sportstaette_id="ST000001", kategorie="Sportplatz", ars=GEMEINDE
-            )
+            ),
+            # laut Befund (daten/abgleich/alkis.csv) keine Sportstätte
+            _punkt(
+                7.6601,
+                50.3101,
+                sportstaette_id="ST000002",
+                name="Festplatz",
+                typ="Sportplatz",
+                befund="keine Sportstätte",
+                befund_datum="2026-01-02",
+                verifikation_stufe="nur ALKIS",
+                ars=GEMEINDE,
+            ),
         ),
         "atlas_abgleich.geojson": _ebene(
             _punkt(7.5938, 50.3512, status="zugeordnet", alt_name="Sportplatz Berg", ars=GEMEINDE)
@@ -354,7 +366,7 @@ def test_alkis_als_liste(oeffne):
     assert page.evaluate("location.hash") == "#ansicht=abgleich&modus=liste"
     # Gruppen mit Zahlen; vorgewählt „Nur in ALKIS“ (die synthetische ALKIS-Sportstätte)
     gruppen = liste.locator(".teile button").all_inner_texts()
-    assert [g.split()[0] for g in gruppen] == ["Bestätigt", "Lage", "Nicht", "Nur"]
+    assert [g.split()[0] for g in gruppen] == ["Bestätigt", "Lage", "Nicht", "Nur", "Fehler"]
     zeile = liste.locator("tbody tr").first
     expect(zeile).to_contain_text("Sportplatz")
     expect(zeile).to_contain_text("Bergland")  # Gemeinde
@@ -378,6 +390,64 @@ def test_alkis_als_liste(oeffne):
     # Adresse mit Liste und Gruppe öffnet die Liste
     page = oeffne("#ansicht=abgleich&modus=liste&gruppe=bestaetigt")
     expect(page.locator("#seite-abgleich .teile [aria-pressed=true]")).to_contain_text("Bestätigt")
+
+
+def test_fehler_in_alkis_melden(oeffne):
+    page = oeffne("#ansicht=abgleich&modus=liste&gruppe=fehler")
+    liste = page.locator("#seite-abgleich")
+    expect(liste.locator("tbody tr")).to_have_count(1)
+    expect(liste.locator("tbody tr")).to_contain_text("Befund: keine Sportstätte (2026-01-02)")
+    # aus der Gruppe „Nur in ALKIS“ melden; im Formular nur Befund und Lage
+    liste.locator(".teile [data-gruppe=nur]").click()
+    liste.locator("tbody tr").first.locator("[data-alkis-befund]").click()
+    expect(page.locator("#ansichten [aria-selected=true]")).to_have_text("Vorschlag")
+    teil = page.locator("#v-teil-quelle")
+    expect(teil).to_be_visible()
+    expect(page.locator("#v-teil-staette")).to_be_hidden()
+    expect(page.locator("#v-karte-teil")).to_be_hidden()
+    expect(teil).to_contain_text("50.30010, 7.65010")
+    page.click(".knopf-gross")
+    assert "Befund: bitte wählen" in page.inner_text("#v-fehler")
+    page.check("input[name=quelle-befund][value='gehört zu Sportstätte']")
+    page.click(".knopf-gross")
+    assert "die Sportstätte im Atlas wählen" in page.inner_text("#v-fehler")
+    page.fill("#v-quelle-suche", "Sportplatz Berg")
+    page.click("#v-quelle-treffer li[data-st]")
+    page.click(".knopf-gross")
+    expect(page.locator("#v-pruefschritt ul.saetze")).to_contain_text(
+        "gehört zur Sportstätte „Sportplatz Berg“ im Atlas."
+    )
+    expect(page.locator("#v-regelfolgen")).to_contain_text("keine neuen Auffälligkeiten")
+    page.click("#v-uebergeben")
+    d = _gesendet(page)
+    assert modell.pruefe(modell.Vorschlag, d) == []
+    assert d["art"] == "quelle" and d["quelle"] == "alkis"
+    assert d["befund"] == "gehört zu Sportstätte" and d["bezugspunkt"] == {
+        "lat": 50.3001,
+        "lon": 7.6501,
+    }
+    assert d["sportstaette_id"] == BESTAND[0]["id"]
+    # zurück zur Auswahl: die Art „Befund“ verschwindet beim Wechsel
+    page.check("input[name=art][value=neu]")
+    expect(teil).to_be_hidden()
+    expect(page.locator("#v-art-quelle")).to_be_hidden()
+
+
+def test_befund_im_popup(oeffne):
+    page = oeffne("#ansicht=abgleich")
+    page.evaluate("karte.setView([50.3101, 7.6601], 17)")
+    page.wait_for_timeout(300)
+    texte = page.evaluate(
+        """() => { const out = []; karte.eachLayer(l => { const p = l.getPopup && l.getPopup();
+          const t = l.getTooltip && l.getTooltip(); for (const x of [p, t]) if (x) {
+            let c = x.getContent(); if (typeof c === "function") c = c(l);
+            out.push(typeof c === "string" ? c : c.outerHTML || ""); } });
+          return out; }"""
+    )
+    fehler = [t for t in texte if "Fehler in ALKIS: keine Sportstätte" in t]
+    assert fehler and "2026-01-02" in fehler[0] and "data-alkis-befund" not in fehler[0]
+    offen = [t for t in texte if "data-alkis-befund" in t]
+    assert offen and "Als Fehler in ALKIS melden" in offen[0]
 
 
 def test_alte_adresse_des_alkis_abgleichs(oeffne):

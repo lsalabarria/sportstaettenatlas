@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import contextlib
 import datetime as dt
+import json
 from pathlib import Path
 
 from ..abgleich.alkis import cli as alkis_cli
@@ -29,7 +30,10 @@ def cmd_seite(args):
     gebiete = lade_gebiete()
     pruefe_und_melde(bestand, organisationen, verstoesse, gebiete)
     ars_von = gb.Zuordnung(gebiete["gemeinde"]).ars
-    if alkis := alkis_cli.fuer_webseite(ars_von):
+    vorher_pfad = WEBSEITE / "abgleich" / "alkis" / "sportstaetten.geojson"
+    vorher = json.loads(vorher_pfad.read_text("utf-8")) if vorher_pfad.exists() else None
+    namen = {str(d.get("id")): d.get("name") for d in bestand if d.get("name")}
+    if alkis := alkis_cli.fuer_webseite(ars_von, namen, vorher):
         titel, dateien, texte, vermerk = alkis
         speichere_ergebnis(WEBSEITE / "abgleich", "alkis", titel, dateien, texte, vermerk)
         print(f"ALKIS-Ergebnis aus results/out nach {WEBSEITE}/abgleich/alkis/ (ins Git).")

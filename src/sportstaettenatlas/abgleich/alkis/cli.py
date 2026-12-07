@@ -1,7 +1,8 @@
 """Befehl `sportstaettenatlas alkis`: ALKIS laden, Sportstätten bauen, mit daten/ abgleichen.
 
 Ergebnis in results/out/ (sportstaetten.gpkg, abgleich_altbestand.csv, QUELLENVERMERK.txt);
-`sportstaettenatlas seite` bringt es mit `fuer_webseite` auf die Webseite.
+`sportstaettenatlas seite` bringt es mit `fuer_webseite` auf die Webseite – dabei gelten die
+Befunde aus daten/abgleich/alkis.csv (befunde.py).
 """
 
 from __future__ import annotations
@@ -58,14 +59,21 @@ def cmd_alkis(args):
     print(f"\nErgebnis in {ZIEL}/. Auf die Webseite bringen: uv run sportstaettenatlas seite")
 
 
-def fuer_webseite(ars_von=None):
-    """(Titel, {Datei: Inhalt}, {Datei: Beschreibung}, Quellenvermerk) – None ohne Ergebnis."""
+def fuer_webseite(ars_von=None, namen: dict[str, str] | None = None, vorher: dict | None = None):
+    """(Titel, {Datei: Inhalt}, {Datei: Beschreibung}, Quellenvermerk) – None ohne Ergebnis.
+
+    Wendet die Befunde aus daten/abgleich/alkis.csv an (befunde.py; `namen`: ID → Name der
+    Sportstätten des Atlas) und vergleicht mit `vorher` (sportstaetten.geojson des letzten
+    Ergebnisses): neue Flächen kommen nach results/out/alkis_neu.csv, Hinweise ins Log."""
     gpkg = ZIEL / "sportstaetten.gpkg"
     if not gpkg.exists():
         return None
     import geopandas as gpd
     import pandas as pd
 
+    from ...bestand import lies_befunde
+    from ...hilfen import DATEN
+    from . import befunde as bf
     from . import webdaten
 
     csv = ZIEL / "abgleich_altbestand.csv"
@@ -73,6 +81,24 @@ def fuer_webseite(ars_von=None):
     staetten = gpd.read_file(gpkg, layer="sportstaetten")
     anlagen = gpd.read_file(gpkg, layer="sportanlagen")
     dateien = webdaten.webdaten(staetten, anlagen, bericht, ars_von)
+    try:
+        befunde = lies_befunde(DATEN, "alkis")
+    except ValueError as exc:
+        raise SystemExit(f"Befunde: {exc}") from None
+    for w in bf.wende_an(dateien, befunde, namen):
+        print(f"WARNUNG: ALKIS: {w}")
+    dazu, weg = bf.neu_seit(vorher, dateien["sportstaetten.geojson"])
+    if dazu:
+        ziel = ZIEL / "alkis_neu.csv"
+        spalten = ["sportstaette_id", "name", "typ", "lat", "lon", "verifikation_stufe"]
+        pd.DataFrame([{k: f["properties"].get(k) for k in spalten} for f in dazu]).to_csv(
+            ziel, sep=";", index=False
+        )
+        print(f"ALKIS: {len(dazu)} neue Sportflächen seit dem letzten Ergebnis (Liste: {ziel})")
+    if weg:
+        print(f"ALKIS: {weg} Sportflächen des letzten Ergebnisses gibt es nicht mehr")
+    for w in bf.nahe_befunden(dazu, befunde):
+        print(f"WARNUNG: ALKIS: {w}")
     zeilen = (ZIEL / "QUELLENVERMERK.txt").read_text("utf-8").splitlines()
     vermerk = " | ".join(z for z in zeilen if z and not z.startswith("Lizenz:"))
     return webdaten.TITEL, dateien, webdaten.DATEIEN, vermerk

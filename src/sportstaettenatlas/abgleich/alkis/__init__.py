@@ -10,5 +10,6 @@ abgleich.py         Sportstätten aus daten/ den ALKIS-Flächen zuordnen, Berich
 vor_ort.py          was ALKIS dort führt, wo nur daten/ eine Sportstätte kennt
 verifikation.py     Verifikationsstufe und zusammengeführte Felder mit Herkunft
 webdaten.py         Dateien für die Webseite
+befunde.py          Befunde aus daten/abgleich/alkis.csv anwenden, neue Flächen finden
 cli.py              Befehl `sportstaettenatlas alkis`
 """

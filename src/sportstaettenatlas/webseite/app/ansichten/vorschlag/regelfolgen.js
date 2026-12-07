@@ -156,6 +156,7 @@ function fuerStuetzpunkt(v) {
 
 // Der Vorschlag (Werte des Formulars) → [{ wo, pruefung, meldung }], nur was neu dazukommt
 export function neueRegelverstoesse(v) {
+  if (v.art === "quelle") return [];  // ein Befund ändert den Bestand nicht
   const f = v.art === "organisation" ? fuerOrganisation(v) : v.art === "sportkomplex" ? fuerKomplex(v)
     : v.art === "stuetzpunkt" ? fuerStuetzpunkt(v) : fuerStaette(v);
   return f.map(({ wo, pruefung, meldung }) => ({ wo, pruefung, meldung }));
