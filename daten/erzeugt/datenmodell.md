@@ -22,16 +22,16 @@ Der Standort, z. B. ein Sportpark, ein Schulsportzentrum oder ein Freibad.
 | `zuschauerplaetze` | Zuschauerplätze | ganze Zahl |  | ≥ 0; ≤ 100000 |  |
 | `betriebsstatus` | Betriebsstatus | Auswahl [Betriebsstatus](#auswahllisten) |  |  |  |
 | `sportkomplex` | Sportkomplex | Text |  | Muster `^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$` | ID eines Sportkomplexes (daten/<LAND>/<Kreis>/sportkomplexe/), nur wenn mehrere Sportstätten an einem Ort zusammengehören |
-| `eigentuemer` | Eigentümer | Text |  | höchstens 200 Zeichen | Name einer Organisation (Verzeichnis daten/organisationen/), keine Personen |
+| `eigentuemer` | Eigentümer | Text |  | höchstens 200 Zeichen; Hinweis „Organisation“; Hinweis „Art der Organisation“ | Name einer Organisation (Verzeichnis daten/organisationen/), keine Personen |
 | `eigentuemer_typ` | Art des Eigentümers | Auswahl [Organisationstyp](#auswahllisten) |  | braucht `eigentuemer` |  |
-| `betreiber` | Betreiber | Text |  | höchstens 200 Zeichen | Name einer Organisation (Verzeichnis daten/organisationen/), keine Personen |
+| `betreiber` | Betreiber | Text |  | höchstens 200 Zeichen; Hinweis „Organisation“; Hinweis „Art der Organisation“ | Name einer Organisation (Verzeichnis daten/organisationen/), keine Personen |
 | `betreiber_typ` | Art des Betreibers | Auswahl [Organisationstyp](#auswahllisten) |  | braucht `betreiber` |  |
 | `website` | Webseite | Text |  | Muster `^https?://\S+\.\S+$` | vollständige Adresse mit https:// |
-| `nutzer` | Nutzer | Liste von Text |  |  | Vereine und andere Organisationen, die die Sportstätte nutzen (Verzeichnis daten/organisationen/) |
+| `nutzer` | Nutzer | Liste von Text |  | Hinweis „Organisation“ | Vereine und andere Organisationen, die die Sportstätte nutzen (Verzeichnis daten/organisationen/) |
 | `sportarten` | Sportarten | Liste von Text |  |  |  |
 | `wettkampfanlage` | Wettkampfanlage | Auswahl [Wettkampfanlage](#auswahllisten) |  |  |  |
 | `baujahr` | Baujahr | ganze Zahl |  | ≥ 1800; ≤ 2100 | des Gebäudes bzw. Geländes |
-| `letzte_sanierung` | Letzte Sanierung | ganze Zahl |  | ≥ 1800; ≤ 2100 | Jahr |
+| `letzte_sanierung` | Letzte Sanierung | ganze Zahl |  | ≥ 1800; ≤ 2100; Hinweis „Sanierung“ | Jahr |
 | `fassadenmaterial` | Fassadenmaterial | Auswahl [Fassade](#auswahllisten) |  |  |  |
 | `funktionsraeume` | Funktionsräume | Anzahl je Wert |  | Anzahl je [Funktionsraum](#auswahllisten) | Anzahl je Art, z. B. 4 Umkleiden |
 | `energietraeger` | Energieträger | Liste von Energietraeger |  |  |  |
@@ -68,10 +68,10 @@ Der Standort, z. B. ein Sportpark, ein Schulsportzentrum oder ein Freibad.
 
 | Feld | Bezeichnung | Typ | Pflicht | Regeln | Beschreibung |
 |---|---|---|---|---|---|
-| `strasse` | Straße | Text |  | höchstens 150 Zeichen |  |
-| `hausnummer` | Hausnummer | Text |  | Muster `^\d+\s?[a-zA-Z]?(\s?[-/]\s?\d+\s?[a-zA-Z]?)?$`; höchstens 12 Zeichen | z. B. 12, 12a oder 2-4 |
+| `strasse` | Straße | Text |  | höchstens 150 Zeichen; Hinweis „Straße und Hausnummer“ |  |
+| `hausnummer` | Hausnummer | Text |  | Muster `^\d+\s?[a-zA-Z]?(\s?[-/]\s?\d+\s?[a-zA-Z]?)?$`; höchstens 12 Zeichen; Hinweis „Straße und Hausnummer“ | z. B. 12, 12a oder 2-4 |
 | `adresszusatz` | Adresszusatz | Text |  | höchstens 150 Zeichen | z. B. Eingang Schulhof |
-| `plz` | PLZ | Text |  | Muster `^\d{5}$` | fünf Ziffern |
+| `plz` | PLZ | Text |  | Muster `^\d{5}$`; Hinweis „PLZ“ | fünf Ziffern |
 | `ort` | Ort | Text |  | höchstens 100 Zeichen |  |
 
 ### Lage
@@ -138,14 +138,14 @@ Zu welcher Sportstätte sie gehört, sagt der Ordner, in dem ihre Datei liegt.
 | `typ` | Typ | Text | ja | höchstens 100 Zeichen; nicht leer | einheitlicher Typ aus src/sportstaettenatlas/modell/anlagen.py, z. B. „Großspielfeld“ |
 | `bezeichnung` | Name | Text |  | höchstens 100 Zeichen | eigener Name der Anlage, z. B. „Halle 1“, „Kunstrasen B“ |
 | `betriebsstatus` | Betriebsstatus | Auswahl [Betriebsstatus](#auswahllisten) |  |  |  |
-| `baujahr` | Baujahr | ganze Zahl |  | ≥ 1800; ≤ 2100 |  |
-| `letzte_sanierung` | Letzte Sanierung | ganze Zahl |  | ≥ 1800; ≤ 2100 | Jahr |
-| `sportarten` | Sportarten | Liste von Text |  |  |  |
+| `baujahr` | Baujahr | ganze Zahl |  | ≥ 1800; ≤ 2100; Hinweis „Baujahr“ |  |
+| `letzte_sanierung` | Letzte Sanierung | ganze Zahl |  | ≥ 1800; ≤ 2100; Hinweis „Sanierung“ | Jahr |
+| `sportarten` | Sportarten | Liste von Text |  | Hinweis „Sportarten“ |  |
 | `wettkampf` | Wettkampfeignung | Liste von Text |  | Teil von `sportarten` | Sportarten, für die die Anlage wettkampfgeeignet ist (müssen unter Sportarten stehen) |
 | `laenge` | Länge | Zahl |  | ≥ 0; in m; nur für bestimmte Typen ([Felder je Anlagentyp](#felder-je-anlagentyp)) | der Sportfläche |
 | `breite` | Breite | Zahl |  | ≥ 0; in m; nur für bestimmte Typen ([Felder je Anlagentyp](#felder-je-anlagentyp)) | der Sportfläche |
 | `hoehe` | Höhe | Zahl |  | ≥ 0; in m; nur für bestimmte Typen ([Felder je Anlagentyp](#felder-je-anlagentyp)) | lichte Höhe der Halle |
-| `flaeche` | Fläche | Zahl |  | ≥ 0; in m²; nur für bestimmte Typen ([Felder je Anlagentyp](#felder-je-anlagentyp)) | nutzbare Sportfläche, wenn nicht Länge × Breite (z. B. Reitplatz) |
+| `flaeche` | Fläche | Zahl |  | ≥ 0; in m²; nur für bestimmte Typen ([Felder je Anlagentyp](#felder-je-anlagentyp)); Hinweis „Fläche“ | nutzbare Sportfläche, wenn nicht Länge × Breite (z. B. Reitplatz) |
 | `bahnlaenge` | Bahnlänge | Zahl |  | ≥ 0; in m; nur für bestimmte Typen ([Felder je Anlagentyp](#felder-je-anlagentyp)) |  |
 | `bahnen` | Bahnen | ganze Zahl |  | ≥ 0; nur für bestimmte Typen ([Felder je Anlagentyp](#felder-je-anlagentyp)) | Zahl der Lauf-, Schwimm-, Kegel- oder Schießbahnen |
 | `bodenbelag` | Bodenbelag | Auswahl [Bodenbelag](#auswahllisten) |  | nur für bestimmte Typen ([Felder je Anlagentyp](#felder-je-anlagentyp)) |  |
@@ -184,11 +184,11 @@ Zu welcher Sportstätte sie gehört, sagt der Ordner, in dem ihre Datei liegt.
 | `spielgeraete` | Spielgeräte | ganze Zahl |  | ≥ 0 |  |
 | `ausstattung` | Weitere Ausstattung | Liste von Text |  |  | z. B. Umkleiden, Anzeigetafel |
 | `flutlicht` | Flutlicht | Auswahl [JaNein](#auswahllisten) |  |  |  |
-| `leuchtmittel` | Leuchtmittel | Auswahl [Leuchtmittel](#auswahllisten) |  |  |  |
-| `lux` | Beleuchtungsstärke | Auswahl [Luxwert](#auswahllisten) |  | in lx |  |
-| `oeffnungsstunden` | Öffnungsstunden | ganze Zahl |  | ≥ 0; ≤ 8784; in h | im Jahr, insgesamt |
-| `oeffnungsstunden_schule` | davon Schulsport | ganze Zahl |  | ≥ 0; ≤ 8784; in h | Stunden im Jahr |
-| `oeffnungsstunden_verein` | davon Vereine | ganze Zahl |  | ≥ 0; ≤ 8784; in h | Stunden im Jahr |
+| `leuchtmittel` | Leuchtmittel | Auswahl [Leuchtmittel](#auswahllisten) |  | Hinweis „Licht“ |  |
+| `lux` | Beleuchtungsstärke | Auswahl [Luxwert](#auswahllisten) |  | in lx; Hinweis „Licht“ |  |
+| `oeffnungsstunden` | Öffnungsstunden | ganze Zahl |  | ≥ 0; ≤ 8784; in h; Hinweis „Betriebsstatus“ | im Jahr, insgesamt |
+| `oeffnungsstunden_schule` | davon Schulsport | ganze Zahl |  | ≥ 0; ≤ 8784; in h; Hinweis „Betriebsstatus“ | Stunden im Jahr |
+| `oeffnungsstunden_verein` | davon Vereine | ganze Zahl |  | ≥ 0; ≤ 8784; in h; Hinweis „Betriebsstatus“ | Stunden im Jahr |
 | `altersempfehlung` | Altersempfehlung | Text |  | höchstens 50 Zeichen | z. B. 6–12 Jahre |
 | `barrierefrei_erreichbar` | Barrierefrei erreichbar | Auswahl [JaNein](#auswahllisten) |  |  |  |
 | `geeignet_mobilitaet` | Geeignet bei eingeschränkter Mobilität | Auswahl [JaNein](#auswahllisten) |  |  |  |
@@ -267,12 +267,12 @@ dazugehören.
 | `name` | Name | Text | ja | höchstens 200 Zeichen; nicht leer |  |
 | `art` | Art | Auswahl [Stuetzpunktart](#auswahllisten) | ja |  |  |
 | `sportarten` | Sportarten | Liste von Text |  |  |  |
-| `traeger` | Träger | Text |  | höchstens 200 Zeichen | Name einer Organisation (Verzeichnis daten/organisationen/) |
+| `traeger` | Träger | Text |  | höchstens 200 Zeichen; Hinweis „Träger des Stützpunkts“ | Name einer Organisation (Verzeichnis daten/organisationen/) |
 | `anerkannt_von` | Anerkannt von | Text |  | höchstens 200 Zeichen | z. B. BMI und DOSB, MdI und LSB |
 | `gueltig_ab` | Gültig ab | Text |  |  |  |
-| `gueltig_bis` | Gültig bis | Text |  |  | Ende der Anerkennung |
+| `gueltig_bis` | Gültig bis | Text |  | Hinweis „Stützpunkt abgelaufen“ | Ende der Anerkennung |
 | `quelle` | Quelle | Text |  | Muster `^https?://\S+\.\S+$` | Veröffentlichung der Anerkennung, vollständige Adresse mit https:// |
-| `sportstaetten` | Sportstätten | Liste von Text |  |  | IDs der Sportstätten |
+| `sportstaetten` | Sportstätten | Liste von Text |  | Hinweis „Stützpunkt doppelt“ | IDs der Sportstätten |
 | `sportkomplexe` | Sportkomplexe | Liste von Text |  |  | IDs von Sportkomplexen, deren Sportstätten alle dazugehören |
 
 ```json
@@ -305,7 +305,7 @@ gelten. Keine Personen, keine Kontaktdaten.
 |---|---|---|---|---|---|
 | `id` | ID | Text |  |  | UUID, zugleich der Dateiname (in der Datei Pflicht) |
 | `name` | Name | Text | ja | höchstens 200 Zeichen; nicht leer | wie er bei den Sportstätten steht |
-| `typ` | Art | Auswahl [Organisationstyp](#auswahllisten) |  |  | bestimmt auch den Ordner in daten/organisationen/ |
+| `typ` | Art | Auswahl [Organisationstyp](#auswahllisten) |  | Hinweis „Organisation ohne Art“ | bestimmt auch den Ordner in daten/organisationen/ |
 | `ars` | Regionalschlüssel | Text |  | Muster `^\d{5}(\d{4}(\d{3})?)?$` | amtlicher Schlüssel einer Gebietskörperschaft: Kreis 5, Verbandsgemeinde 9, Gemeinde 12 Stellen |
 | `website` | Webseite | Text |  | Muster `^https?://\S+\.\S+$` | vollständige Adresse mit https:// |
 | `lsb_nummer` | Vereinsnummer im LSB | Text |  | Muster `^\d{7}$` | siebenstellig |
