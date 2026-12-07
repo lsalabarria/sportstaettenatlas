@@ -231,10 +231,16 @@ def test_weitere_pruefungen(tmp_path):
 
 
 def test_pruefungen_heissen_wie_in_der_readme():
-    """Die Spalte „pruefung“ nennt die Prüfungen so wie der Abschnitt „Prüfungen“ der README."""
+    """Die Spalte „pruefung“ nennt die Prüfungen so wie der Abschnitt „Prüfungen“ der README,
+    mit denselben Beschreibungen."""
     readme = (Path(__file__).parents[1] / "README.md").read_text("utf-8")
     abschnitt = readme.split("## Prüfungen", 1)[1].split("\n## ", 1)[0]
-    assert tuple(re.findall(r"^- \*\*(.+?):\*\*", abschnitt, re.MULTILINE)) == PRUEFUNGEN
+    zeilen = re.findall(r"^- \*\*(.+?):\*\* (.+)$", abschnitt, re.MULTILINE)
+    assert [n for n, _ in zeilen] == list(PRUEFUNGEN)
+    # dieselben Beschreibungen wie im Code (die Webseite zeigt die aus dem Code)
+    for name, text in zeilen:
+        beschreibung, im_modell = PRUEFUNGEN[name]
+        assert text == beschreibung + (" *(Modell)*" if im_modell else ""), name
 
 
 def test_fast_gleiche_organisationen():
@@ -301,3 +307,29 @@ def test_doppelungen_im_sportkomplex():
         st("a", "Sportanlage Berg", "Tennissportstätte"),
         st("b", "Sportanlage Berg", "Sportplatz", lon=7.59385),
     ) == [("a", "b")]
+
+
+def test_regelverstoesse_fuer_die_webseite():
+    from sportstaettenatlas.bestand.pruefung import fuer_webseite, ziel_zu
+
+    sid = "11111111-1111-4111-8111-111111111111"
+    assert ziel_zu(f"daten/RP/07111-koblenz/{sid}/{sid}_meta.json") == {
+        "art": "sportstaette",
+        "id": sid,
+    }
+    assert ziel_zu(f"daten/RP/07111-koblenz/{sid}/abcd.json") == {"art": "sportanlage", "id": sid}
+    assert ziel_zu("daten/RP/07111-koblenz/sportkomplexe/k1.json") == {
+        "art": "sportkomplex",
+        "id": "k1",
+    }
+    assert ziel_zu("daten/stuetzpunkte/s1.json") == {"art": "stuetzpunkt", "id": "s1"}
+    assert ziel_zu("daten/organisationen/RP/ohne-art/o1.json") == {
+        "art": "organisation",
+        "id": "o1",
+    }
+    assert ziel_zu("daten/README.md") is None
+    w = fuer_webseite(
+        [("daten/stuetzpunkte/s1.json", "X", "Ort", "a: an x@y.de schreiben")], "2026-01-01"
+    )
+    assert w["verstoesse"][0]["meldung"] == "a: an [E-Mail] schreiben"
+    assert [r["name"] for r in w["regeln"]] == ["Datenmodell", *PRUEFUNGEN]

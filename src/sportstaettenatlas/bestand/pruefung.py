@@ -392,36 +392,124 @@ def _text(w):
 
 
 DATENMODELL = "Datenmodell"  # Prüfung der Meldungen aus modell/ (Pflichtfelder, Formate …)
-# die Prüfungen dieser Datei, wie sie in der Spalte „pruefung“ und in README.md heißen
-PRUEFUNGEN = (
-    "Organisation",
-    "Art der Organisation",
-    "Eigentum der Kommune",
-    "Ort",
-    "Lage im Land",
-    "Kreis-Ordner",
-    "Gleiche Koordinate",
-    "Doppelung",
-    "PLZ",
-    "Straße und Hausnummer",
-    "Sanierung",
-    "Baujahr",
-    "Anlagentyp",
-    "Sportarten",
-    "Schreibweise der Sportarten",
-    "Licht",
-    "Fläche",
-    "Betriebsstatus",
-    "Organisation ohne Art",
-    "Fast gleiche Organisationen",
-    "Sportkomplex",
-    "Kleiner Sportkomplex",
-    "Ausdehnung des Sportkomplexes",
-    "Stützpunkt abgelaufen",
-    "Stützpunkt-Verweis",
-    "Stützpunkt doppelt",
-    "Träger des Stützpunkts",
+DATENMODELL_TEXT = (
+    "Die Regeln des Datenmodells: Pflichtfelder, Formate, Auswahllisten, mindestens 4 "
+    "Nachkommastellen bei Koordinaten, `braucht`, `teil_von`."
 )
+# die Prüfungen dieser Datei, wie sie in der Spalte „pruefung“ heißen: Name → (Beschreibung,
+# ob sie als Hinweis-Regel im Datenmodell steht – dann rechnet sie auch das Formular). README.md
+# („Prüfungen“) nennt sie genauso (tests/test_validate.py), die Webseite zeigt sie im Reiter
+# Datenabgleich → Regelverstöße.
+PRUEFUNGEN: dict[str, tuple[str, bool]] = {
+    "Organisation": (
+        "Betreiber, Eigentümer und Nutzer stehen im Verzeichnis der Organisationen.",
+        True,
+    ),
+    "Art der Organisation": (
+        "`betreiber_typ`/`eigentuemer_typ` widerspricht nicht der Art im Verzeichnis.",
+        True,
+    ),
+    "Eigentum der Kommune": (
+        "Eine Kommune als Eigentümer – die Sportstätte liegt in ihrem Gebiet (höchstens 250 m davor).",
+        False,
+    ),
+    "Ort": (
+        "Die Koordinate liegt in der Gemeinde aus `adresse.ort` oder höchstens 250 m davor (VG250 ist vereinfacht).",
+        False,
+    ),
+    "Lage im Land": (
+        "Die Koordinate liegt in einer Gemeinde des Landes.",
+        False,
+    ),
+    "Kreis-Ordner": (
+        "Sportstätte und Sportkomplex liegen im Ordner ihres Kreises (`einordnen` verschiebt).",
+        False,
+    ),
+    "Gleiche Koordinate": (
+        "Höchstens zwei Sportstätten auf genau derselben Koordinate (sonst wohl ein Ersatzwert; im selben Sportkomplex wohl dessen Lage).",
+        False,
+    ),
+    "Doppelung": (
+        "Keine zwei Sportstätten mit ähnlichem Namen näher als 60 m (Regel wie im Formular); im selben Sportkomplex nur bei gleichem Namen.",
+        False,
+    ),
+    "PLZ": (
+        "Die Postleitzahl beginnt wie eine im Land (Sportstätten und Sportkomplexe).",
+        True,
+    ),
+    "Straße und Hausnummer": (
+        "Keine Hausnummer in der Straße, keine Hausnummer ohne Straße.",
+        True,
+    ),
+    "Sanierung": (
+        "Die letzte Sanierung liegt nicht vor dem Baujahr.",
+        True,
+    ),
+    "Baujahr": (
+        "Keine Sportanlage ist älter als ihre Sportstätte (gleiches Jahr ist in Ordnung, fehlende Jahre zählen nicht).",
+        True,
+    ),
+    "Anlagentyp": (
+        "Kein Feld ist befüllt, das nicht zum Typ der Sportanlage passt (`MERKMALE`).",
+        True,
+    ),
+    "Sportarten": (
+        "Die Sportarten einer Anlage stehen auch bei ihrer Sportstätte.",
+        True,
+    ),
+    "Schreibweise der Sportarten": (
+        "Keine Varianten wie „Fussball“ neben „Fußball“.",
+        False,
+    ),
+    "Licht": (
+        "Kein Lux-Wert oder Leuchtmittel, wenn Flutlicht „nein“ ist.",
+        True,
+    ),
+    "Fläche": (
+        "Weicht höchstens 25 % von Länge × Breite ab.",
+        True,
+    ),
+    "Betriebsstatus": (
+        "Keine Öffnungsstunden, wenn die Anlage stillgelegt ist.",
+        True,
+    ),
+    "Organisation ohne Art": (
+        "Jede Organisation im Verzeichnis hat eine Art.",
+        True,
+    ),
+    "Fast gleiche Organisationen": (
+        "Keine zwei Einträge mit fast gleichem Namen (ohne Rechtsform wie „e.V.“); zwei Vereine mit LSB-Nummer gelten als verschieden.",
+        False,
+    ),
+    "Sportkomplex": (
+        "Der Sportkomplex in `sportkomplex` gibt es.",
+        False,
+    ),
+    "Kleiner Sportkomplex": (
+        "Zu jedem Sportkomplex gehören mindestens zwei Sportstätten.",
+        True,
+    ),
+    "Ausdehnung des Sportkomplexes": (
+        "Seine Sportstätten liegen höchstens 1 km auseinander.",
+        True,
+    ),
+    "Stützpunkt abgelaufen": (
+        "`gueltig_bis` eines Stützpunkts liegt nicht in der Vergangenheit.",
+        True,
+    ),
+    "Stützpunkt-Verweis": (
+        "Die Sportstätten und Sportkomplexe eines Stützpunkts gibt es.",
+        False,
+    ),
+    "Stützpunkt doppelt": (
+        "Eine Sportstätte steht nicht zusätzlich einzeln drin, wenn ihr Sportkomplex schon dazugehört.",
+        True,
+    ),
+    "Träger des Stützpunkts": (
+        "Der Träger steht im Verzeichnis der Organisationen.",
+        True,
+    ),
+}
 
 
 def pruefe(
@@ -577,3 +665,51 @@ def name_zu(datei: str | Path, cache: dict | None = None) -> str:
     anlage = str(d.get("typ") or "Sportanlage")
     anlage += f" „{d['bezeichnung']}“" if d.get("bezeichnung") else ""
     return f"{anlage} – {staette}" if staette else anlage
+
+
+def ziel_zu(datei: str | Path) -> dict | None:
+    """Wozu eine Datei aus der Liste der Regelverstöße gehört – für den Link ins Formular:
+    {"art": sportstaette | sportanlage | sportkomplex | stuetzpunkt | organisation, "id"}; bei
+    einer Sportanlage ist id die ihrer Sportstätte. None, wenn der Pfad nicht passt."""
+    from .ablage import ORGANISATIONEN, SPORTKOMPLEXE, STUETZPUNKTE
+
+    pfad = Path(datei)
+    teile = pfad.parts
+    if pfad.suffix != ".json":
+        return None
+    if ORGANISATIONEN in teile:
+        return {"art": "organisation", "id": pfad.stem}
+    if STUETZPUNKTE in teile:
+        return {"art": "stuetzpunkt", "id": pfad.stem}
+    if pfad.parent.name == SPORTKOMPLEXE:
+        return {"art": "sportkomplex", "id": pfad.stem}
+    if pfad.name == f"{pfad.parent.name}_meta.json":
+        return {"art": "sportstaette", "id": pfad.parent.name}
+    if len(teile) >= 2:
+        return {"art": "sportanlage", "id": pfad.parent.name}
+    return None
+
+
+_EMAIL = re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+")
+
+
+def fuer_webseite(zeilen: list[tuple[str, str, str, str]], stand: str) -> dict:
+    """Liste der Regelverstöße (Datei, Name, Prüfung, Meldung) und die geprüften Regeln für den
+    Reiter Datenabgleich → Regelverstöße. Eine E-Mail-Adresse in einer Meldung wird
+    unkenntlich gemacht (Kontaktdaten kommen nie auf die Seite)."""
+    regeln = [{"name": DATENMODELL, "beschreibung": DATENMODELL_TEXT, "modell": True}]
+    regeln += [{"name": n, "beschreibung": b, "modell": m} for n, (b, m) in PRUEFUNGEN.items()]
+    return {
+        "stand": stand,
+        "regeln": regeln,
+        "verstoesse": [
+            {
+                "datei": str(d),
+                "name": name,
+                "pruefung": p,
+                "meldung": _EMAIL.sub("[E-Mail]", m),
+                "ziel": ziel_zu(d),
+            }
+            for d, name, p, m in zeilen
+        ],
+    }

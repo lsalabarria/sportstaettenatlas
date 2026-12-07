@@ -17,6 +17,7 @@ from ..bestand.cli import (
     lies_daten,
     pruefe_und_melde,
 )
+from ..bestand.pruefung import fuer_webseite as regeln_fuer_webseite
 from ..hilfen import DATEN, DOCS, WEBSEITE, Kontext, land
 
 # Ergebnisse des Datenabgleichs und der Analysen, die `seite` neu bildet (hilfen.Kontext);
@@ -41,7 +42,7 @@ def cmd_seite(args):
     for hinweis in schreibe_doku(DATEN):
         print(hinweis)
     gebiete = lade_gebiete()
-    pruefe_und_melde(bestand, organisationen, verstoesse, gebiete)
+    regelverstoesse = pruefe_und_melde(bestand, organisationen, verstoesse, gebiete)
     ars_von = gb.Zuordnung(gebiete["gemeinde"]).ars
     for teil in ERGEBNISSE:
         ordner = WEBSEITE / teil.BEREICH
@@ -52,11 +53,20 @@ def cmd_seite(args):
             speichere_ergebnis(ordner, teil.NAME, *ergebnis)
             print(f"{ergebnis[0]}: Ergebnis nach {ordner / teil.NAME}/ (ins Git).")
     abgleich, vermerke = lade_ergebnisse(WEBSEITE / "abgleich")
+    if not abgleich:
+        print(f"Hinweis: kein Ergebnis in {WEBSEITE}/abgleich – der Datenabgleich fehlt.")
+    # Regelverstöße: bei jedem Lauf neu, nur in docs/ (die Liste selbst steht in daten/erzeugt/)
+    stand = dt.datetime.now().astimezone().date().isoformat()
+    abgleich["regeln"] = (
+        "Regelverstöße",
+        {"regelverstoesse.json": regeln_fuer_webseite(regelverstoesse, stand)},
+        {
+            "regelverstoesse.json": "Auffälligkeiten im Bestand (wie daten/erzeugt/regelverstoesse.csv) und die geprüften Regeln"
+        },
+    )
     analysen, vermerke_analysen = lade_ergebnisse(WEBSEITE / "analysen")
     vermerke += vermerke_analysen
     vermerke.append(gb.QUELLENVERMERK.format(jahr=dt.datetime.now(dt.UTC).year))
-    if not abgleich:
-        print(f"Hinweis: kein Ergebnis in {WEBSEITE}/abgleich – der Datenabgleich fehlt.")
 
     info = schreibe_webseite(
         DOCS,

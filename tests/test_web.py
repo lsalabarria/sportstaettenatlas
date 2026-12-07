@@ -219,6 +219,47 @@ def _schulen():
     return ("Schulen", dateien, {})
 
 
+def _regeln():
+    """Regelverstöße (synthetisch): Sportstätte, Sportanlage, Organisation, Sportkomplex und
+    eine Sportstätte außerhalb des Landes."""
+    from sportstaettenatlas.bestand.pruefung import fuer_webseite
+
+    kreis = "daten/RP/07137-mayen-koblenz"
+    zeilen = [
+        (
+            f"{kreis}/{SID}/{SID}_meta.json",
+            "Sportplatz Berg",
+            "Ort",
+            "adresse.ort: liegt nicht in Berg",
+        ),
+        (
+            f"{kreis}/{SID}/aaaa1111.json",
+            "Großspielfeld – Sportplatz Berg",
+            "Anlagentyp",
+            "lux: passt nicht zum Typ",
+        ),
+        (
+            "daten/organisationen/RP/ohne-art/o-tus.json",
+            "TuS Berg",
+            "Organisation ohne Art",
+            "typ: Art der Organisation fehlt",
+        ),
+        (
+            f"{kreis}/sportkomplexe/{KOMPLEX['id']}.json",
+            "Sportzentrum Berg",
+            "Ausdehnung des Sportkomplexes",
+            "sportstaetten: 1,3 km auseinander",
+        ),
+        (
+            "daten/outside/NW/eeee/eeee_meta.json",
+            "Halle Köln",
+            "Doppelung",
+            "name: wie „Halle Köln 2“ (12 m)",
+        ),
+    ]
+    return ("Regelverstöße", {"regelverstoesse.json": fuer_webseite(zeilen, "2026-12-07")}, {})
+
+
 def _versorgung():
     """Versorgung je Kreis (synthetisch): der Kreis Berg mit 20 000 Einwohnern."""
     from sportstaettenatlas.analysen import versorgung
@@ -245,7 +286,7 @@ def url(tmp_path_factory):
         stuetzpunkte=STUETZPUNKTE,
         gebiete=GEBIETE,
         ars_von=gb.Zuordnung(GEBIETE["gemeinde"]).ars,
-        abgleich={"alkis": ALKIS, "schulen": _schulen()},
+        abgleich={"alkis": ALKIS, "schulen": _schulen(), "regeln": _regeln()},
         analysen={"versorgung": _versorgung()},
     )
     konfig = docs / "konfig.js"
@@ -410,7 +451,11 @@ def test_reiter_datenabgleich(oeffne):
     expect(page.locator(".panel.filter h1")).to_have_text("ALKIS-Abgleich")
     # Unterreiter je Quelle; ALKIS zuerst
     expect(page.locator("#abgleichwahl")).to_be_visible()
-    assert page.locator("#abgleichwahl button").all_inner_texts() == ["ALKIS", "Schulen"]
+    assert page.locator("#abgleichwahl button").all_inner_texts() == [
+        "ALKIS",
+        "Schulen",
+        "Regelverstöße",
+    ]
     page.click("#ansichten [data-ansicht=liste]")
     expect(page.locator(".panel.filter h1")).to_have_count(0)
 
@@ -599,6 +644,73 @@ def test_alkis_unklar(oeffne):
     d = _gesendet(page)
     assert modell.pruefe(modell.Vorschlag, d) == []
     assert d["befund"] == "unklar" and d["bezugspunkt"] == {"lat": 50.3201, "lon": 7.6701}
+
+
+def test_regelverstoesse(oeffne):
+    page = oeffne("#ansicht=abgleich&quelle=regeln")
+    seite = page.locator("#seite-abgleich [data-unterseite=regeln]")
+    expect(seite).to_be_visible()
+    expect(seite.locator("table.regelverstoesse tbody tr")).to_have_count(5)
+    expect(seite).to_contain_text("5 Auffälligkeiten (Stand 2026-12-07)")
+    # Filter nach Prüfung: mit der Beschreibung der Regel
+    seite.locator('[data-f="pruefung"]').select_option("Ort")
+    expect(seite.locator("table.regelverstoesse tbody tr")).to_have_count(1)
+    expect(seite).to_contain_text("Die Koordinate liegt in der Gemeinde aus adresse.ort")
+    assert "pruefung=Ort" in page.evaluate("location.hash")
+    seite.locator('[data-f="pruefung"]').select_option("")
+    # je Zeile der passende Link ins Formular; außerhalb des Landes keiner
+    links = {
+        z.locator("td").nth(1).inner_text().split("\n")[0]: z.locator("td").last.inner_text()
+        for z in seite.locator("table.regelverstoesse tbody tr").all()
+    }
+    assert links == {
+        "Sportplatz Berg": "ändern",
+        "Großspielfeld – Sportplatz Berg": "Sportanlagen ändern",
+        "TuS Berg": "Organisation ändern",
+        "Sportzentrum Berg": "Sportkomplex ändern",
+        "Halle Köln": "nur in daten/",
+    }
+    seite.locator("[data-komplex-aendern]").click()
+    expect(page.locator("#ansichten [aria-selected=true]")).to_have_text("Vorschlag")
+    expect(page.locator("input[name=art][value=sportkomplex]")).to_be_checked()
+    page = oeffne("#ansicht=abgleich&quelle=regeln")
+    page.locator("#seite-abgleich [data-unterseite=regeln] [data-bearbeiten]").first.click()
+    expect(page.locator("input[name=art][value=aenderung]")).to_be_checked()
+    expect(page.locator("#v-form [name=name]")).to_have_value("Sportplatz Berg")
+
+
+def test_keine_regelverstoesse(oeffne):
+    """Ohne Verstöße: die Liste der geprüften Regeln."""
+    page = oeffne()
+    page.route(
+        "**/abgleich/regeln/regelverstoesse.json",
+        lambda r: r.fulfill(
+            json={
+                "stand": "2026-12-07",
+                "verstoesse": [],
+                "regeln": [
+                    {
+                        "name": "Datenmodell",
+                        "beschreibung": "Pflichtfelder, `braucht`",
+                        "modell": True,
+                    },
+                    {
+                        "name": "Ort",
+                        "beschreibung": "Die Koordinate liegt in der Gemeinde.",
+                        "modell": False,
+                    },
+                ],
+            }
+        ),
+    )
+    page.evaluate("location.hash = '#ansicht=abgleich&quelle=regeln'")
+    page.reload()
+    seite = page.locator("#seite-abgleich [data-unterseite=regeln]")
+    expect(seite).to_contain_text(
+        "Keine Regelverstöße (Stand 2026-12-07). Geprüft werden diese 2 Regeln:"
+    )
+    expect(seite.locator("table.regeln tbody tr")).to_have_count(2)
+    expect(seite.locator("table.regeln code")).to_have_text("braucht")
 
 
 def test_befund_im_popup(oeffne):

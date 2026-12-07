@@ -22,6 +22,16 @@ document.addEventListener("click", ev => {
   karte.closePopup();
   ANSICHTEN.vorschlag.komplexVon(a.dataset.komplexVon);
 });
+// Links „Sportkomplex ändern“, „Stützpunkt ändern“ mit ihrer ID (Liste der Regelverstöße)
+document.addEventListener("click", ev => {
+  const a = ev.target.closest("[data-komplex-aendern],[data-stp-aendern]");
+  const v = ANSICHTEN.vorschlag;
+  if (!a || !v) return;
+  ev.preventDefault();
+  karte.closePopup();
+  if (a.dataset.komplexAendern) v.komplex(a.dataset.komplexAendern);
+  else v.stuetzpunkt(a.dataset.stpAendern);
+});
 // Links „Organisation ändern“ (Liste, Popups)
 document.addEventListener("click", ev => {
   const a = ev.target.closest("[data-org-aendern]");

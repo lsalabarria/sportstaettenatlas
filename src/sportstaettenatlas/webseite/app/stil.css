@@ -440,3 +440,6 @@ svg.sym { width: 1.15em; height: 1.15em; vertical-align: -0.2em; margin-right: 5
 .tabelle.versorgung tfoot td { font-weight: 600; border-top: 2px solid #ccc; }
 .kennzahl-wahl { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; margin: 8px 0; font-size: 13px; text-align: left; }
 .kennzahl-wahl select { max-width: 260px; }
+.tabelle.regeln td:first-child, .tabelle.regelverstoesse td:first-child { white-space: nowrap; }
+.regeln-alle { margin-top: 18px; }
+.regeln-alle summary { cursor: pointer; font-weight: 600; }

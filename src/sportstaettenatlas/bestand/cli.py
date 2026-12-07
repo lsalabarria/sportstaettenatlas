@@ -53,10 +53,11 @@ def lies_daten():
     return bestand, organisationen, verstoesse
 
 
-def pruefe_und_melde(bestand, organisationen, verstoesse, gebiete) -> None:
+def pruefe_und_melde(bestand, organisationen, verstoesse, gebiete) -> list[tuple]:
     """Regeln des Modells und Prüfungen aus bestand/pruefung.py nach daten/erzeugt/regelverstoesse.csv – im
     Git, damit sie jeder ohne Installation sieht (auf GitHub als Tabelle mit Suche). Sortiert,
-    damit ein Commit nur zeigt, was sich wirklich geändert hat."""
+    damit ein Commit nur zeigt, was sich wirklich geändert hat. Liefert die Zeilen (Datei, Name,
+    Prüfung, Meldung)."""
     import csv
 
     from .pruefung import DATENMODELL, name_zu, pruefe
@@ -65,13 +66,14 @@ def pruefe_und_melde(bestand, organisationen, verstoesse, gebiete) -> None:
     alle += pruefe(bestand, organisationen, gebiete, DATEN)
     alle = sorted(set(alle))
     datei = DATEN / REGELVERSTOESSE
+    cache: dict = {}
+    zeilen = [(str(d), name_zu(d, cache), p, m) for d, p, m in alle]
     if alle:
         datei.parent.mkdir(parents=True, exist_ok=True)
         with datei.open("w", newline="", encoding="utf-8") as f:
             w = csv.writer(f)
             w.writerow(["datei", "name", "pruefung", "meldung"])
-            cache: dict = {}
-            w.writerows((d, name_zu(d, cache), p, m) for d, p, m in alle)
+            w.writerows(zeilen)
         je = Counter(p for _, p, _ in alle)
         print(
             f"Hinweis: {len(alle)} Auffälligkeiten "
@@ -79,6 +81,7 @@ def pruefe_und_melde(bestand, organisationen, verstoesse, gebiete) -> None:
         )
     elif datei.exists():
         datei.unlink()
+    return zeilen
 
 
 def cmd_pruefen(args):

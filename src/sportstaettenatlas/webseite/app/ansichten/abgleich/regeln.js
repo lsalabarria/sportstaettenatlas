@@ -1,0 +1,123 @@
+// Datenabgleich → Regelverstöße: die Liste aus daten/erzeugt/regelverstoesse.csv (bei jedem
+// `seite` neu; Code: bestand/pruefung.py, fuer_webseite) mit einem Link je Zeile ins Formular,
+// damit man das Objekt gleich per Vorschlag ändern kann. Gibt es keine Verstöße, stehen hier
+// alle geprüften Regeln; sonst darunter zum Aufklappen. Nur eine Seite, keine Karte.
+// Liefert ein Objekt wie eine Ansicht (siehe bereich.js).
+import { GEBIET, gebietName } from "../../karte/gebiete.js";
+import { ladeCsv } from "../../lib/csv.js";
+import { esc, suchtext, zahl } from "../../lib/text.js";
+import { fertig, holeJson, zeigeLaden } from "../../seite.js";
+import { unterseite } from "../karte_liste.js";
+import { ANSICHTEN, merkeZustand } from "../umschalten.js";
+
+const SCHRITT = 200;
+const ARTEN = { sportstaette: "Sportstätte", sportanlage: "Sportanlage", sportkomplex: "Sportkomplex",
+  stuetzpunkt: "Stützpunkt", organisation: "Organisation" };
+// `code` in den Beschreibungen (wie in der README) als <code>
+const mitCode = t => esc(t).replace(/`([^`]+)`/g, "<code>$1</code>");
+// Kreis aus dem Ordner (daten/RP/07111-koblenz/…); außerhalb (outside/, ohne-kreis/) nicht auf der Seite
+const kreisVon = datei => ((/\/(\d{5})[^/]*\//.exec(datei) || [])[1]) || "";
+const nichtAufDerSeite = datei => /\/(outside|ohne-kreis)\//.test(datei);
+
+export function abgleichRegeln() {
+  const start = new URLSearchParams(location.hash.slice(1));
+  const seite = unterseite("abgleich", "regeln"), el = seite.el;
+  let D = null, sichtbar = false, zeigen = SCHRITT;
+  const z = { pruefung: start.get("pruefung") || "", q: start.get("rq") || "" };
+
+  async function starte() {
+    zeigeLaden("Regelverstöße werden geladen …");
+    D = await holeJson("abgleich/regeln/regelverstoesse.json");
+    fertig();
+    if (!D) throw new Error("Regelverstöße fehlen (abgleich/regeln/regelverstoesse.json)");
+    for (const v of D.verstoesse) {
+      v.kreis = kreisVon(v.datei);
+      v.text = suchtext([v.name, v.meldung, v.pruefung, v.datei]);
+    }
+    el.addEventListener("change", ev => {
+      if (ev.target.dataset.f === "pruefung") { z.pruefung = ev.target.value; zeigen = SCHRITT; zeichne(); }
+    });
+    el.addEventListener("input", ev => {
+      if (ev.target.dataset.f !== "q") return;
+      z.q = ev.target.value; zeigen = SCHRITT;
+      const pos = ev.target.selectionStart; zeichne();
+      const neu = el.querySelector('[data-f="q"]'); neu.focus(); neu.setSelectionRange(pos, pos);
+    });
+    el.addEventListener("click", ev => {
+      if (ev.target.closest("[data-mehr]")) { zeigen += SCHRITT; zeichne(); }
+      if (ev.target.closest("[data-csv]")) csv();
+    });
+  }
+  // im gewählten Gebiet: nach dem Kreis-Ordner; Organisationen und Stützpunkte gehören zu keinem
+  const imGebiet = v => !GEBIET || !v.kreis || GEBIET.s.startsWith(v.kreis) || v.kreis.startsWith(GEBIET.s);
+  const imGebietL = () => D.verstoesse.filter(imGebiet);
+  function auswahl() {
+    const w = suchtext([z.q]);
+    return imGebietL().filter(v => (!z.pruefung || v.pruefung === z.pruefung) && (!w || v.text.includes(w)));
+  }
+  function link(v) {
+    const ve = ANSICHTEN.vorschlag, ziel = v.ziel;
+    if (!ve || !ziel) return "";
+    if (nichtAufDerSeite(v.datei)) return `<span class="q" title="liegt außerhalb des Landes oder in keiner Gemeinde">nur in daten/</span>`;
+    switch (ziel.art) {
+      case "sportstaette": return ve.hat(ziel.id) ? `<a href="#" data-bearbeiten="${esc(ziel.id)}">ändern</a>` : "";
+      case "sportanlage": return ve.hat(ziel.id) ? `<a href="#" data-bearbeiten="${esc(ziel.id)}" data-teil="anlagen">Sportanlagen ändern</a>` : "";
+      case "sportkomplex": return `<a href="#" data-komplex-aendern="${esc(ziel.id)}">Sportkomplex ändern</a>`;
+      case "stuetzpunkt": return `<a href="#" data-stp-aendern="${esc(ziel.id)}">Stützpunkt ändern</a>`;
+      case "organisation": return v.name ? `<a href="#" data-org-aendern="${esc(v.name)}">Organisation ändern</a>` : "";
+      default: return "";
+    }
+  }
+  function regelnHtml() {
+    return `<table class="tabelle liste regeln"><thead><tr><th>Prüfung</th><th>Regel</th><th>auch im Formular</th></tr></thead><tbody>`
+      + D.regeln.map(r => `<tr><td>${esc(r.name)}</td><td>${mitCode(r.beschreibung)}</td><td>${r.modell ? "ja" : ""}</td></tr>`).join("")
+      + `</tbody></table>`;
+  }
+  function zeichne() {
+    const titel = `<h2>Regelverstöße: ${esc(gebietName())}</h2>`;
+    const alle = imGebietL();
+    if (!alle.length) {
+      el.innerHTML = `<div class="inhalt liste-inhalt">${titel}<p class="unter">Keine Regelverstöße${D.verstoesse.length ? " im gewählten Gebiet" : ""}`
+        + ` (Stand ${esc(D.stand)}). Geprüft werden diese ${zahl(D.regeln.length)} Regeln:</p>${regelnHtml()}</div>`;
+      merkeZustand();
+      return;
+    }
+    const je = {};
+    for (const v of alle) je[v.pruefung] = (je[v.pruefung] || 0) + 1;
+    if (z.pruefung && !je[z.pruefung]) z.pruefung = "";
+    const l = auswahl(), regel = D.regeln.find(r => r.name === z.pruefung);
+    el.innerHTML = `<div class="inhalt liste-inhalt abgleich-liste">${titel}`
+      + `<p class="unter">${zahl(alle.length)} Auffälligkeiten (Stand ${esc(D.stand)}). Ein Vorschlag mit der Korrektur `
+      + `lässt die Meldung beim nächsten Lauf verschwinden.</p>`
+      + `<div class="reiter filter-zeile"><select data-f="pruefung" aria-label="Prüfung"><option value="">alle Prüfungen</option>`
+      + Object.entries(je).sort((a, b) => b[1] - a[1]).map(([p, n]) => `<option value="${esc(p)}"${p === z.pruefung ? " selected" : ""}>`
+        + `${esc(p)} (${zahl(n)})</option>`).join("") + `</select>`
+      + `<input type="search" data-f="q" value="${esc(z.q)}" placeholder="Name, Meldung, Datei suchen" aria-label="Suchen">`
+      + `<button type="button" data-csv>CSV herunterladen</button></div>`
+      + (regel ? `<p class="unter"><b>${esc(regel.name)}:</b> ${mitCode(regel.beschreibung)}</p>` : "")
+      + `<table class="tabelle liste regelverstoesse"><thead><tr><th>Prüfung</th><th>Objekt</th><th>Meldung</th><th></th></tr></thead><tbody>`
+      + (l.slice(0, zeigen).map(v => `<tr><td class="klein">${esc(v.pruefung)}</td>`
+        + `<td title="${esc(v.datei)}">${esc(v.name || "–")}<br><span class="q">${esc(ARTEN[(v.ziel || {}).art] || "Datei")}</span></td>`
+        + `<td class="klein">${esc(v.meldung)}</td><td class="klein">${link(v)}</td></tr>`).join("")
+        || `<tr><td colspan="4" class="klein">Keine Einträge.</td></tr>`)
+      + `</tbody></table>`
+      + (l.length > zeigen ? `<button type="button" class="knopf2" data-mehr>weitere ${zahl(Math.min(SCHRITT, l.length - zeigen))} `
+        + `von ${zahl(l.length - zeigen)} zeigen</button>` : "")
+      + `<details class="regeln-alle"><summary>Geprüfte Regeln (${zahl(D.regeln.length)})</summary>${regelnHtml()}</details></div>`;
+    merkeZustand();
+  }
+  function csv() {
+    ladeCsv(`regelverstoesse${z.pruefung ? "_" + z.pruefung.replace(/\W+/g, "_") : ""}.csv`,
+      [["datei", "name", "pruefung", "meldung"], ...auswahl().map(v => [v.datei, v.name, v.pruefung, v.meldung])]);
+  }
+  return {
+    starte,
+    zeigen() { sichtbar = true; seite.zeigen(); zeichne(); },
+    verbergen() { sichtbar = false; seite.verbergen(); },
+    aktualisiere: () => {},
+    gebietGeaendert: () => { if (sichtbar) { zeigen = SCHRITT; zeichne(); } },
+    suchindex: () => [],
+    zustand: () => [z.pruefung ? `pruefung=${encodeURIComponent(z.pruefung)}` : "", z.q ? `rq=${encodeURIComponent(z.q)}` : ""]
+      .filter(Boolean).join("&"),
+  };
+}

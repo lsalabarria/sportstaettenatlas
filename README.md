@@ -133,7 +133,10 @@ umbenannt oder gestrichen, passt `migrieren` die Dateien an, z. B.
 ## Prüfungen
 
 `seite` und `pruefen` schreiben alle Auffälligkeiten nach `daten/erzeugt/regelverstoesse.csv` (Datei,
-Name, Prüfung, Meldung, sortiert; Name einer Sportanlage: Typ, Bezeichnung und ihre Sportstätte); sie brechen nicht ab. Die Datei gehört ins Git: Wer nichts
+Name, Prüfung, Meldung, sortiert; Name einer Sportanlage: Typ, Bezeichnung und ihre Sportstätte); sie brechen nicht ab.
+`seite` zeigt sie auch auf der Webseite (Datenabgleich → Regelverstöße), je Zeile mit einem
+Link, der das Objekt im Formular öffnet; die Beschreibungen der Prüfungen unten stehen genauso
+in `PRUEFUNGEN` (`bestand/pruefung.py`, ein Test vergleicht beide). Die Datei gehört ins Git: Wer nichts
 installiert hat, sieht sie auf GitHub als durchsuchbare Tabelle. Nach jedem Batch mit
 `pruefen` erneuern und mit committen – der Commit zeigt dann, welche Meldungen weg und welche
 neu sind. Die Spalte `pruefung` nennt eine der Prüfungen unten
@@ -194,7 +197,7 @@ liefert den Ordner aus, ohne Server und Datenbank. Lokal ansehen: `seite --vorsc
 | **Karte** | ein Punkt je Sportstätte, herausgezoomt zusammengefasst je Kreis (bis Zoomstufe 9) und je Gemeinde (bis 12), mit dem Umriss beim Darüberfahren; außerhalb von Rheinland-Pfalz grau; Filter nach Sportanlagen (nach Gruppen), Kategorie, Art des Betreibers, Sportarten, Sportkomplex und Stützpunkt (je Ebene oder einzeln); das Fenster einer Sportstätte listet ihre Anlagen und Stützpunkte; nah herangezoomt (ab Stufe 14) tragen die Punkte ein Symbol ihrer Kategorie (dieselben Symbole in Filter, Liste und Änderungsliste, `src/sportstaettenatlas/webseite/app/karte/symbole.js`) |
 | **Liste** | alle Sportstätten, Sportanlagen, Sportkomplexe, Stützpunkte bzw. Organisationen (als Eigentümer, Betreiber oder Nutzer), filterbar nach Sportart, Kategorie, Typ, Sportkomplex, Stützpunkt und Text, sortierbar (auch nach Befüllung); ein Klick zeigt alle Angaben, „Karte“ springt zum Punkt |
 | **Übersicht** | Zahlen (auch Olympia-, Bundes- und Landesstützpunkte), filterbar nach Sportart; Diagramme zum Bestand, nur gezählt (Baujahr und letzte Sanierung nach Jahrzehnt, Hallen nach Typ, Spielfelder nach Belag und Flutlicht, Bäder mit Becken und Wasserfläche, Art von Betreiber und Eigentümer je Kategorie, häufigste Organisationen und Sportarten, Sportkomplexe, Stützpunkte nach Sportart), je mit Basis „n von N mit Angabe“; Befüllung der Angaben von Sportstätten, Sportanlagen, Sportkomplexen und Organisationen nach Abschnitten (Felder nur unter den Einträgen, für die sie gedacht sind), Kategorien und Typen, je Kreis |
-| **Datenabgleich** | externe Quellen im Vergleich mit dem Bestand: Schulen (Sportstätte im Umkreis?) und ALKIS, je als Karte oder Liste (Gruppen: bestätigt, Lage prüfen, nicht in ALKIS, nur in ALKIS, Fehler in ALKIS, unklar); lädt erst beim Öffnen (alte Links `#ansicht=analysen&analyse=alkis` führen hierher) |
+| **Datenabgleich** | externe Quellen im Vergleich mit dem Bestand: Schulen (Sportstätte im Umkreis?) und ALKIS, je als Karte oder Liste; dazu die Regelverstöße des Bestands (siehe [Prüfungen](#prüfungen)) als Liste mit Link je Zeile ins Formular, ohne Verstöße die Liste der geprüften Regeln (Gruppen: bestätigt, Lage prüfen, nicht in ALKIS, nur in ALKIS, Fehler in ALKIS, unklar); lädt erst beim Öffnen (alte Links `#ansicht=analysen&analyse=alkis` führen hierher) |
 | **Analysen** | Auswertungen des Bestands: Versorgung je Kreis (Sportstätten und Sportanlagen je 10.000 Einwohner) als Karte und Tabelle; erscheint erst, wenn es eine gibt |
 | **Vorschlag** | Formular für neue Sportstätten, Änderungen (auch Löschen einer Sportstätte mit Grund), Organisationen, Sportkomplexe und Stützpunkte; Prüfschritt, dann weiter zu LimeSurvey |
 
