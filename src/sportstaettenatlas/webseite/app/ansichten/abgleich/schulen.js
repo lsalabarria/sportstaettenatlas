@@ -28,9 +28,8 @@ const GRUPPEN = [
 const meter = m => (m < 1000 ? `${zahl(m)} m` : `${(m / 1000).toFixed(1).replace(".", ",")} km`);
 const staette = s => `${esc(s.name)} <span class="q">${esc(verbinde([s.kategorie, meter(s.m)]))}${s.halle ? " · Halle" : ""}</span>`;
 
-export function abgleichSchulen() {
+export function abgleichSchulen(start = new URLSearchParams()) {
   const ebene = L.layerGroup(), kreisEbene = L.layerGroup();
-  const start = new URLSearchParams(location.hash.slice(1));
   const seite = unterseite("abgleich", "schulen");
   let liste = null;
   let legende = null, ZUSAMMEN = null, umkreis = 500;

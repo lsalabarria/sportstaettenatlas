@@ -20,7 +20,7 @@ from ..bestand.cli import (
 from ..bestand.pruefung import fuer_webseite as regeln_fuer_webseite
 from ..hilfen import DATEN, DOCS, WEBSEITE, Kontext, land
 
-# Ergebnisse des Datenabgleichs und der Analysen, die `seite` neu bildet (hilfen.Kontext);
+# Ergebnisse des Datenabgleichs und der Analysen (hilfen.Kontext: fuer_webseite, auf_seite);
 # eine neue Quelle oder Analyse kommt hier dazu (im Browser: abgleich.js bzw. analysen.js)
 ERGEBNISSE = (alkis_cli, schulen_cli, versorgung)
 
@@ -31,28 +31,33 @@ def _vorher(ordner: Path, datei: str) -> dict | None:
     return json.loads(pfad.read_text("utf-8")) if pfad.exists() else None
 
 
-def cmd_seite(args):
-    """Statische Webseite für GitHub Pages (Ordner docs/) erzeugen."""
-    from ..bestand import gebiete as gb
-    from ..bestand import lies_sportkomplexe, lies_stuetzpunkte
-    from ..modell import schreibe_doku
-    from .bauen import lade_ergebnisse, schreibe_webseite, speichere_ergebnis
+def baue_ergebnisse(bestand: list, ars_von, regelverstoesse: list) -> tuple[dict, dict, list[str]]:
+    """Ergebnisse für docs/: ({Name: (Titel, Inhalte, Texte)} für Datenabgleich und Analysen,
+    Quellenvermerke). Erst speichert jedes Ergebnis, was aus seiner Quelle kommt
+    (fuer_webseite, nur wo die Quelle vorliegt), dann rechnet auf_seite daraus mit dem
+    aktuellen Bestand, was auf die Seite kommt – bei jedem Lauf, auch in CI."""
+    from .bauen import lade_ergebnisse, speichere_ergebnis
 
-    bestand, organisationen, verstoesse = lies_daten()
-    for hinweis in schreibe_doku(DATEN):
-        print(hinweis)
-    gebiete = lade_gebiete()
-    regelverstoesse = pruefe_und_melde(bestand, organisationen, verstoesse, gebiete)
-    ars_von = gb.Zuordnung(gebiete["gemeinde"]).ars
+    kontexte = {}
     for teil in ERGEBNISSE:
         ordner = WEBSEITE / teil.BEREICH
-        kontext = Kontext(
+        kontexte[teil] = k = Kontext(
             bestand, ars_von, land().kuerzel, functools.partial(_vorher, ordner / teil.NAME)
         )
-        if ergebnis := teil.fuer_webseite(kontext):
+        if ergebnis := teil.fuer_webseite(k):
             speichere_ergebnis(ordner, teil.NAME, *ergebnis)
             print(f"{ergebnis[0]}: Ergebnis nach {ordner / teil.NAME}/ (ins Git).")
-    abgleich, vermerke = lade_ergebnisse(WEBSEITE / "abgleich")
+    bereiche: dict[str, dict] = {}
+    vermerke: list[str] = []
+    for bereich in ("abgleich", "analysen"):
+        bereiche[bereich], v = lade_ergebnisse(WEBSEITE / bereich)
+        vermerke += v
+    for teil in ERGEBNISSE:
+        gespeichert = bereiche[teil.BEREICH].get(teil.NAME)
+        if gespeichert and hasattr(teil, "auf_seite"):
+            titel, inhalte, _ = gespeichert
+            bereiche[teil.BEREICH][teil.NAME] = (titel, *teil.auf_seite(kontexte[teil], inhalte))
+    abgleich = bereiche["abgleich"]
     if not abgleich:
         print(f"Hinweis: kein Ergebnis in {WEBSEITE}/abgleich – der Datenabgleich fehlt.")
     # Regelverstöße: bei jedem Lauf neu, nur in docs/ (die Liste selbst steht in daten/erzeugt/)
@@ -64,8 +69,23 @@ def cmd_seite(args):
             "regelverstoesse.json": "Auffälligkeiten im Bestand (wie daten/erzeugt/regelverstoesse.csv) und die geprüften Regeln"
         },
     )
-    analysen, vermerke_analysen = lade_ergebnisse(WEBSEITE / "analysen")
-    vermerke += vermerke_analysen
+    return abgleich, bereiche["analysen"], vermerke
+
+
+def cmd_seite(args):
+    """Statische Webseite für GitHub Pages (Ordner docs/) erzeugen."""
+    from ..bestand import gebiete as gb
+    from ..bestand import lies_sportkomplexe, lies_stuetzpunkte
+    from ..modell import schreibe_doku
+    from .bauen import schreibe_webseite
+
+    bestand, organisationen, verstoesse = lies_daten()
+    for hinweis in schreibe_doku(DATEN):
+        print(hinweis)
+    gebiete = lade_gebiete()
+    regelverstoesse = pruefe_und_melde(bestand, organisationen, verstoesse, gebiete)
+    ars_von = gb.Zuordnung(gebiete["gemeinde"]).ars
+    abgleich, analysen, vermerke = baue_ergebnisse(bestand, ars_von, regelverstoesse)
     vermerke.append(gb.QUELLENVERMERK.format(jahr=dt.datetime.now(dt.UTC).year))
 
     info = schreibe_webseite(

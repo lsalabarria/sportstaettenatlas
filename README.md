@@ -3,8 +3,9 @@
 Ein offener Sportstättenatlas. Der **Datenbestand** liegt im Git: nach Kreisen geordnet, ein
 Ordner je Sportstätte mit einer Datei je Sportanlage, dazu ein Verzeichnis der Organisationen.
 Eine **statische Webseite** auf GitHub Pages zeigt ihn als Karte, Liste und Übersicht und nimmt
-Vorschläge über LimeSurvey entgegen. Der **ALKIS-Abgleich** prüft den Bestand gegen das
-Liegenschaftskataster.
+Vorschläge über LimeSurvey entgegen. Der **Datenabgleich** prüft den Bestand gegen externe
+Quellen (Liegenschaftskataster ALKIS, Schuldatenbank) und listet die Regelverstöße; die
+**Analysen** werten ihn aus (Versorgung je Kreis).
 
 Was im Datenbestand steht, alle Felder und wie man Daten ändert oder einliest:
 **[daten/README.md](daten/README.md)**.
@@ -19,6 +20,8 @@ Was im Datenbestand steht, alle Felder und wie man Daten ändert oder einliest:
 - [Webseite](#webseite)
 - [Kontaktdaten](#kontaktdaten)
 - [ALKIS-Abgleich](#alkis-abgleich)
+- [Versorgung je Kreis](#versorgung-je-kreis)
+- [Schulen](#schulen)
 - [Code](#code)
 - [Tests](#tests)
 
@@ -28,17 +31,25 @@ Was im Datenbestand steht, alle Felder und wie man Daten ändert oder einliest:
 daten/      Datenbestand (im Git, von Hand gepflegt): Sportstätten, Sportkomplexe, Stützpunkte,
             Organisationen – siehe daten/README.md
 webseite/   für die Webseite, was sich nicht aus daten/ erzeugen lässt (im Git): konfig.js,
-            Impressum, Datenschutz und unter abgleich/ das Ergebnis des ALKIS-Abgleichs
+            Impressum, Datenschutz und die gespeicherten Ergebnisse von Datenabgleich
+            (abgleich/: ALKIS, Schulen) und Analysen (analysen/: Versorgung je Kreis)
 docs/       Webseite (von `seite` erzeugt, nicht im Git; auf GitHub baut sie die Action)
-results/    Arbeitsordner: Downloads, Zwischenspeicher, Ergebnis des ALKIS-Abgleichs (nicht im Git)
+results/    Arbeitsordner: Downloads, Zwischenspeicher, Zwischenergebnisse von ALKIS und
+            Schulen (nicht im Git)
 src/        Code (siehe „Code“)
 ```
 
 ```
-CSV-Dateien ──bestand──▶ daten/ ────────────────────────────────────────────┐
-                            │                                                ├──seite──▶ docs/ ──▶ GitHub Pages
-ALKIS (WFS) ──alkis──▶ results/out/ ──seite──▶ webseite/abgleich/ ───────────┘
+CSV-Dateien ──bestand──▶ daten/ ─────────────────────────────────────────────┐
+                                                                             ├──seite──▶ docs/ ──▶ GitHub Pages
+ALKIS (WFS)     ──alkis────▶ results/out/ ──seite──▶ webseite/abgleich/ ─────┤
+Schuldatenbank  ──schulen──▶ results/out/ ──seite──▶ webseite/abgleich/ ─────┤
+BKG (VG250-EW)  ──einwohner──▶ results/cache/ ──seite──▶ webseite/analysen/ ─┘
 ```
+
+`webseite/` hält fest, was aus den externen Quellen kam – so baut auch die GitHub Action die
+Seite, ohne sie neu abzufragen. Was vom Bestand abhängt (Abgleich, Befunde und Ausnahmen aus
+`daten/abgleich/`, Zählungen), rechnet `seite` bei jedem Lauf neu, lokal wie in der Action.
 
 ## Installation
 
@@ -383,11 +394,14 @@ Sortierung, CSV-Download, „Karte“ und den Vorschlägen.
 
 **Befunde:** „Befund zu ALKIS melden“ (keine Sportstätte, gibt es nicht mehr, gehört zu einer
 Sportstätte des Atlas, unklar) schickt einen Vorschlag; übernommen steht er in
-`daten/abgleich/alkis.csv`. `seite` wendet die Befunde an (`abgleich/alkis/befunde.py`): Jeder
+`daten/abgleich/alkis.csv`. `seite` wendet die Befunde bei jedem Lauf an, auch in der GitHub
+Action (`abgleich/alkis/befunde.py`); in `webseite/abgleich/alkis/` steht das Ergebnis ohne
+Befunde. Jeder
 gilt für die ALKIS-Sportstätte, die höchstens 100 m von seinem Punkt am nächsten liegt; liegt
-keine so nah, warnt das Log. Dabei vergleicht `seite` mit dem letzten Ergebnis in
-`webseite/abgleich/alkis/`: neue ALKIS-Flächen stehen im Log und in `results/out/alkis_neu.csv`
-(mit Warnung, wenn eine nah an einem Befund liegt), verschwundene werden gezählt.
+keine so nah, warnt das Log. Nach einem neuen `alkis` vergleicht `seite` mit dem letzten
+Ergebnis in `webseite/abgleich/alkis/`: neue ALKIS-Flächen stehen im Log und in
+`results/out/alkis_neu.csv` (mit Warnung, wenn eine nah an einem Befund liegt; ohne neue
+Flächen gibt es die Datei nicht), verschwundene werden gezählt.
 
 ALKIS kennt Lage, Umriss und einen groben Typ, aber keine Betreiber, Beläge oder Sportarten.
 Ein Bad besteht dort oft aus mehreren Gebäudeteilen, und auch private Becken heißen
@@ -405,10 +419,8 @@ Sportanlagen (Spielfelder, Hallen und Räume, Bäder …) – nur Ist-Werte, kei
 so vollständig wie der Bestand. Die Einwohner kommen aus den Verwaltungsgebieten mit
 Einwohnerzahlen (VG250-EW, Stand 31.12.) des BKG über den offenen WFS `wfs_vg250-ew`
 (dl-de/by-2-0, Einwohnerzahlen © Statistische Ämter des Bundes und der Länder) und liegen in
-`results/cache/einwohner_RP.json`; `--neu` lädt sie neu (einmal im Jahr). `seite` zählt bei
-jedem Lauf neu und legt das Ergebnis unter `webseite/analysen/` ab (Ordner `versorgung`); fehlt
-der Zwischenspeicher (z. B. in der GitHub Action), nimmt es die Einwohner aus dem letzten
-Ergebnis dort. Im Reiter „Analysen“: die Kreise in fünf Stufen einer Farbe (je etwa gleich viele
+`results/cache/einwohner_RP.json`; `--neu` lädt sie neu (einmal im Jahr). `seite` legt sie
+unter `webseite/analysen/versorgung/` ab (für die GitHub Action) und zählt bei jedem Lauf neu. Im Reiter „Analysen“: die Kreise in fünf Stufen einer Farbe (je etwa gleich viele
 Kreise), Kennzahl wählbar, Tooltip mit Anzahl und Landeswert; als Tabelle sortierbar mit
 Landeszeile und CSV.
 
@@ -424,12 +436,14 @@ Quelle ist der CSV-Export der Schuldatenbank des Bildungsservers
 übernommen werden Schulnummer, Name, Schulart, Adresse und Webseite, nie die Telefonnummer.
 Die Lage kommt aus der Adresse über Nominatim (OpenStreetMap), sonst aus dem Namen der Schule:
 eine Anfrage je Sekunde, alle Antworten in `results/cache/schulen_lage.json`. Ein neuer Lauf
-(z. B. mit einem neuen Export) fragt nur Adressen an, die dort fehlen; `--neu` fragt alles neu
-an. Das Ergebnis steht in `results/out/schulen.csv`, was nicht gefunden wurde in
+(z. B. mit einem neuen Export) fragt nur Adressen an, die dort fehlen; `--fehlende` dazu die
+bisher nicht gefundenen, `--neu` alle (bricht der Lauf ab, bleibt das Bisherige im
+Zwischenspeicher). Das Ergebnis steht in `results/out/schulen.csv`, was nicht gefunden wurde in
 `results/out/schulen_ohne_lage.csv`.
 
-`seite` sucht je Schule die Sportstätten des Atlas im Umkreis von 500 m (`PRUEFUNG["schule_m"]`)
-und legt das Ergebnis unter `webseite/abgleich/` ab (Ordner `schulen`). Im Reiter „Datenabgleich“ → Schulen
+`seite` legt die Schulen mit ihrer Lage unter `webseite/abgleich/schulen/` ab (`lagen.json`) und
+sucht bei jedem Lauf (auch in der GitHub Action) je Schule die Sportstätten des Atlas im Umkreis
+von 500 m (`PRUEFUNG["schule_m"]`). Im Reiter „Datenabgleich“ → Schulen
 sind Schulen ohne Sportstätte im Umkreis rot, ein dunkler Rand heißt: Halle im Umkreis
 (Sporthalle oder eine Anlage, deren Typ eine Halle ist). Klick auf eine Schule zeigt den Umkreis
 und die Sportstätten darin; als Liste nach Status. **Ausnahmen** („Ausnahme melden“, über
@@ -439,7 +453,7 @@ entfernte Sportstätte, Lage korrigiert (siehe [daten/README.md](daten/README.md
 ## Code
 
 Der **Kern** rund um die Daten (`modell`, `bestand`, `pflege`), darauf zwei **Aufsätze**, die
-`daten/` nur lesen (`abgleich`: externe Quellen wie ALKIS mit dem Bestand vergleichen;
+`daten/` nur lesen (`abgleich`: externe Quellen wie ALKIS und Schulen mit dem Bestand vergleichen;
 `analysen`: Auswertungen), und die **Webseite**, die Bestand und Ergebnisse der Aufsätze zeigt.
 Ein Teil importiert nur aus den Teilen darüber, die Aufsätze nicht voneinander und der Kern nie
 aus Aufsätzen oder Webseite; `tests/test_aufbau.py` meldet, wenn jemand das verletzt.
@@ -467,13 +481,16 @@ src/sportstaettenatlas/
     kommunen.py        Gebietskörperschaften als Organisationen
     atlas_export.py    Export des bisherigen Atlas lesen
   abgleich/          Aufsatz: externe Quellen mit dem Bestand vergleichen – liest daten/ nur
-                     (Befehl `alkis`)
+                     (Befehle `alkis`, `schulen`)
+    raum.py            Umkreissuche (Raster) und Zählung je Gemeinde, ohne Geo-Bibliotheken
     alkis/             ALKIS-Abgleich (Aufbau im Kopf von __init__.py)
     schulen/           Schulen: Sportstätte im Umkreis? (Befehl `schulen`)
   analysen/          Aufsatz: Auswertungen – lesen daten/ nur (Befehle `crawler`, `einwohner`)
     crawler.py         Webseiten für Vereine suchen
     versorgung.py      Versorgung je Kreis (je 10.000 Einwohner)
   webseite/          Darstellung (Befehl `seite`)
+    cli.py             Befehl `seite`: Ergebnisse speichern (fuer_webseite) und für die Seite
+                       rechnen (auf_seite), siehe hilfen.Kontext
     bauen.py           docs/ schreiben, Ergebnisse von Abgleich und Analysen in webseite/ ablegen
     app/               die Seite: HTML, Stil, Schrift, Vorlagen und JavaScript als
                        ES-Module in lib/, daten/, karte/, ansichten/ (siehe app/__init__.py)

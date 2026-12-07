@@ -1,13 +1,15 @@
 // Reiter mit Unterreitern: „Datenabgleich“ (externe Quellen, abgleich/) und „Analysen“
 // (Auswertungen, analysen.js). Jeder Eintrag der Liste `eintraege` ({ name: { titel, erzeuge } })
-// liefert mit erzeuge() ein Objekt wie eine Ansicht (starte, zeigen, verbergen, aktualisiere,
+// liefert mit erzeuge(start) ein Objekt wie eine Ansicht (starte, zeigen, verbergen, aktualisiere,
 // gebietGeaendert, suchindex); die Unterreiter stehen in `wahl` (Element im Kopf), die Auswahl
-// in der Adresse als <schluessel>=<name>.
+// in der Adresse als <schluessel>=<name>. `start`: die Adresse beim Laden der Seite, wenn sie
+// diesen Reiter nennt – nur der zuerst gezeigte Unterreiter liest daraus seinen Zustand
+// (modus, Suche …), alle anderen beginnen leer.
 import { esc } from "../lib/text.js";
 import { ladeFehler } from "../seite.js";
 import { AKTIV, merkeZustand } from "./umschalten.js";
 
-export function ansichtBereich({ ansicht, titel, eintraege, namen, gewuenscht, schluessel, wahl }) {
+export function ansichtBereich({ ansicht, titel, eintraege, namen, gewuenscht, schluessel, wahl, start = null }) {
   const inst = {};
   let aktiv = null, aktivName = null;
   wahl.innerHTML = namen.map(n => `<button type="button" data-unter="${esc(n)}">`
@@ -16,7 +18,11 @@ export function ansichtBereich({ ansicht, titel, eintraege, namen, gewuenscht, s
     waehle(b.dataset.unter).catch(ladeFehler)));
   async function waehle(name) {
     if (!namen.includes(name)) name = namen[0];
-    const a = inst[name] ??= eintraege[name].erzeuge();
+    if (!inst[name]) {
+      inst[name] = eintraege[name].erzeuge(start || new URLSearchParams());
+      start = null;  // gilt nur für den ersten
+    }
+    const a = inst[name];
     if (!a.gestartet) { await a.starte(); a.gestartet = true; }
     if (aktiv && aktiv !== a) aktiv.verbergen();
     aktiv = a; aktivName = name;

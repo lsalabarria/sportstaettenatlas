@@ -5,5 +5,5 @@
 import { analyseVersorgung } from "./analysen/versorgung.js";
 
 export const ANALYSEN = {
-  versorgung: { titel: "Versorgung je Kreis", erzeuge: () => analyseVersorgung() },
+  versorgung: { titel: "Versorgung je Kreis", erzeuge: start => analyseVersorgung(start) },
 };

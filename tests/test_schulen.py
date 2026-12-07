@@ -120,6 +120,7 @@ def test_umkreis_und_ausnahmen():
         _ausnahme("4", "nutzt Sportstätte", WEIT),
         _ausnahme("6", "Lage korrigiert", lat=50.0, lon=7.0005),
         _ausnahme("99", "keine eigene Sportstätte"),
+        _ausnahme("2", "nutzt Sportstätte", "44444444-4444-4444-8444-444444444444"),  # gelöscht
     ]
     dateien, warnungen = abgleich.webdaten(
         schulen, bestand, befunde, lambda lon, lat: "071110000000"
@@ -145,7 +146,8 @@ def test_umkreis_und_ausnahmen():
         0,
         1,
     ]
-    assert len(warnungen) == 1 and "99" in warnungen[0]
+    assert len(warnungen) == 2 and "99" in warnungen[0]
+    assert "44444444" in warnungen[1] and "fehlt im Bestand" in warnungen[1]  # wirkt nicht
     assert abgleich.ist_halle({"kategorie": "Sporthalle"})
 
 

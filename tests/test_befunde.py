@@ -223,3 +223,26 @@ def test_neu_seit_und_nahe_befunde():
     hinweise = bf.nahe_befunden(dazu, [_befund("keine Sportstätte", 50.0503, 7.0)])
     assert len(hinweise) == 1 and "Fläche 3" in hinweise[0]
     assert bf.nahe_befunden(dazu, [_befund("keine Sportstätte", 50.0, 7.0)]) == []
+
+
+def test_befunde_zweimal_anwenden_und_sonderfaelle():
+    """Zweimal angewandt (ein gespeichertes Ergebnis von vor der Aufteilung enthält die Befunde
+    schon) ändert nichts mehr; Flächen ohne lat/lon gelten über die Mitte ihrer Geometrie; ohne
+    atlas_abgleich.geojson gibt es nichts auszutragen."""
+    befunde = [_befund("gehört zu Sportstätte", 50.01, 7.0, SID)]
+    d = _dateien()
+    bf.wende_an(d, befunde)
+    einmal = __import__("json").dumps(d, sort_keys=True)
+    bf.wende_an(d, befunde)
+    assert __import__("json").dumps(d, sort_keys=True) == einmal
+    flaeche = _staette(5, 0, 0)
+    del flaeche["properties"]["lat"], flaeche["properties"]["lon"]
+    flaeche["geometry"] = {
+        "type": "Polygon",
+        "coordinates": [[[7.0, 50.0], [7.002, 50.0], [7.002, 50.002], [7.0, 50.002], [7.0, 50.0]]],
+    }
+    d = {"sportstaetten.geojson": {"type": "FeatureCollection", "features": [flaeche]}}
+    assert bf.wende_an(d, [_befund("gehört zu Sportstätte", 50.001, 7.001, SID)]) == []
+    assert flaeche["properties"]["alt_atlas_id"] == SID
+    ohne = {"sportstaetten.geojson": {"features": [{"geometry": None, "properties": {}}]}}
+    assert len(bf.wende_an(ohne, [_befund("keine Sportstätte", 50.0, 7.0)])) == 1

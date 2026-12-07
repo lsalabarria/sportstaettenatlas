@@ -16,8 +16,7 @@ const STUFEN = ["#cce3fd", "#84b9f3", "#338ced", "#1b64be", "#0e3d7e"];
 const OHNE = "#d9d8d4";
 const dezimal = (x, n = 1) => (x == null ? "–" : x.toLocaleString("de-DE", { minimumFractionDigits: n, maximumFractionDigits: n }));
 
-export function analyseVersorgung() {
-  const start = new URLSearchParams(location.hash.slice(1));
+export function analyseVersorgung(start = new URLSearchParams()) {
   const unter = unterseite("analysen", "versorgung"), seite = unter.el;
   let D = null, UMRISSE = null, ebene = null, legende = null;
   let kennzahl = start.get("kennzahl") || "sportstaetten";

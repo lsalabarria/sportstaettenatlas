@@ -4,9 +4,8 @@ Nur Ist-Werte, keine Richtwerte. Einwohner und Katasterfläche aus den Verwaltun
 1:250 000 mit Einwohnerzahlen (VG250-EW, Stand 31.12.) des BKG über den offenen WFS
 https://sgx.geodatenzentrum.de/wfs_vg250-ew – Lizenz dl-de/by-2-0; Einwohnerzahlen © Statistische
 Ämter des Bundes und der Länder. Befehl `einwohner` lädt sie einmal nach
-results/cache/einwohner_<land>.json; `seite` zählt bei jedem Lauf neu und legt das Ergebnis in
-webseite/analysen/versorgung/ ab. Fehlt der Zwischenspeicher (z. B. auf GitHub), nimmt `seite`
-die Einwohner aus dem letzten Ergebnis dort.
+results/cache/einwohner_<land>.json; `seite` legt sie in webseite/analysen/versorgung/ ab (im
+Git, für die GitHub Action) und zählt bei jedem Lauf neu (auf_seite).
 
 Die Zahlen sind so vollständig wie der Bestand: Fehlt dort eine Sportstätte, fehlt sie auch hier.
 Nur das Laden braucht geopandas; das Zählen ist ohne Geo-Bibliotheken testbar.
@@ -31,6 +30,8 @@ QUELLENVERMERK = (
 )
 TITEL = "Versorgung je Kreis"
 BEREICH, NAME = "analysen", "versorgung"
+GESPEICHERT = "einwohner.json"  # in webseite/analysen/versorgung/ (im Git), nicht auf der Seite
+GESPEICHERT_TEXT = "Einwohner je Kreis (BKG, VG250-EW)"
 DATEIEN = {"kreise.json": "Je Kreis: Einwohner, Sportstätten, Sportanlagen nach Gruppen"}
 JE = 10_000  # Kennzahlen je so viele Einwohner
 
@@ -148,38 +149,33 @@ def kennzahlen(bestand: list[dict], ars_von: Callable, einwohner: dict) -> dict:
     }
 
 
-def einwohner_aus(vorher: dict | None) -> dict | None:
-    """Einwohner aus einem früheren Ergebnis (kreise.json) – wenn der Zwischenspeicher fehlt."""
-    if not vorher or not vorher.get("kreise"):
-        return None
-    return {
-        "abruf": vorher.get("einwohner_abruf"),
-        "kreise": {
-            z["s"]: {
-                "name": z["name"],
-                "bez": z.get("bez"),
-                "ewz": z["einwohner"],
-                "kfl": z.get("flaeche_km2") or 0,
-            }
-            for z in vorher["kreise"]
-        },
-    }
-
-
 def fuer_webseite(k: Kontext):
-    """(Titel, {Datei: Inhalt}, {Datei: Beschreibung}, Quellenvermerk) – None ohne Einwohner
-    (mit Hinweis)."""
+    """(Titel, {Datei: Inhalt}, {Datei: Beschreibung}, Quellenvermerk): die Einwohner aus dem
+    Zwischenspeicher (GESPEICHERT) – None ohne Zwischenspeicher (z. B. in CI)."""
     cache = _cache(k.land)
-    ew = (
-        json.loads(cache.read_text("utf-8"))
-        if cache.exists()
-        else einwohner_aus(k.vorher("kreise.json"))
-    )
-    if not ew:
-        print(
-            "Hinweis: keine Einwohner – für die Versorgung je Kreis: uv run sportstaettenatlas einwohner"
-        )
+    if not cache.exists():
+        if k.vorher(GESPEICHERT) is None:
+            print(
+                "Hinweis: keine Einwohner – für die Versorgung je Kreis: "
+                "uv run sportstaettenatlas einwohner"
+            )
         return None
-    zahlen = kennzahlen(k.bestand, k.ars_von, ew)
+    ew = json.loads(cache.read_text("utf-8"))
     jahr = (ew.get("abruf") or dt.datetime.now().astimezone().date().isoformat())[:4]
-    return TITEL, {"kreise.json": zahlen}, DATEIEN, QUELLENVERMERK.format(jahr=jahr)
+    return (
+        TITEL,
+        {GESPEICHERT: ew},
+        {GESPEICHERT: GESPEICHERT_TEXT},
+        QUELLENVERMERK.format(jahr=jahr),
+    )
+
+
+def auf_seite(k: Kontext, inhalte: dict) -> tuple[dict, dict]:
+    """Die Kennzahlen je Kreis mit dem aktuellen Bestand (kreise.json)."""
+    if GESPEICHERT not in inhalte:  # Ergebnis von vor dieser Aufteilung: so lassen
+        print(
+            f"Hinweis: Versorgung ohne {GESPEICHERT} – einmal `sportstaettenatlas seite` mit "
+            "dem Zwischenspeicher der Einwohner ausführen und das Ergebnis ins Git bringen."
+        )
+        return inhalte, DATEIEN
+    return {"kreise.json": kennzahlen(k.bestand, k.ars_von, inhalte[GESPEICHERT])}, DATEIEN

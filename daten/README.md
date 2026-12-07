@@ -194,7 +194,8 @@ externen Quellen. Was an einem Eintrag der Quelle nicht stimmt oder wozu er geh�
 Karte und Liste des Datenabgleichs, übernommen mit `vorschlaege`) oder als Zeile von Hand dazu.
 Jede Zeile wird beim Lesen wie ein Vorschlag gegen das Modell geprüft. Keine Freitexte – die
 Dateien sind öffentlich. Der Abgleich ändert sie nie; ein Befund verschwindet nur, wenn jemand
-die Zeile löscht. In beiden Dateien: `datum` (wann der Befund dazukam), `befund`,
+die Zeile löscht. `seite` wendet die Befunde bei jedem Lauf an, auch in der GitHub Action – ein
+übernommener Befund steht also nach dem nächsten Push auf der Seite. In beiden Dateien: `datum` (wann der Befund dazukam), `befund`,
 `sportstaette_id` (Sportstätte des Atlas, nur wo der Befund eine nennt) und `vorschlag`
 (Antwort-ID in LimeSurvey; leer bei Befunden von Hand).
 

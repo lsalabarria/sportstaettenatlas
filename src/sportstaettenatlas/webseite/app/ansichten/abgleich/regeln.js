@@ -19,8 +19,7 @@ const mitCode = t => esc(t).replace(/`([^`]+)`/g, "<code>$1</code>");
 // beim Bauen weggelassen
 const kreisVon = datei => ((/\/(\d{5})[^/]*\//.exec(datei) || [])[1]) || "";
 
-export function abgleichRegeln() {
-  const start = new URLSearchParams(location.hash.slice(1));
+export function abgleichRegeln(start = new URLSearchParams()) {
   const seite = unterseite("abgleich", "regeln"), el = seite.el;
   let D = null, sichtbar = false, zeigen = SCHRITT;
   const z = { pruefung: start.get("pruefung") || "", q: start.get("rq") || "" };

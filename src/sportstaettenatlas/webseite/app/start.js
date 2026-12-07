@@ -43,7 +43,7 @@ karte.on("moveend", () => { const a = ANSICHTEN[AKTIV]; if (a && a.aktualisiere)
   if (bestand && bestand.features.length) {
     setzeAnlagengruppen(bestand);
     const b = ANSICHTEN.bestand = ansichtBestand(bestand);
-    ANSICHTEN.liste = ansichtListe(b);
+    ANSICHTEN.liste = ansichtListe(b, hash.get("ansicht") === "liste" ? hash : new URLSearchParams());
     ANSICHTEN.uebersicht = ansichtUebersicht(b);
   }
   // alte Adressen: der ALKIS-Abgleich stand bis Ende 2026 unter „Analysen“
@@ -59,7 +59,8 @@ karte.on("moveend", () => { const a = ANSICHTEN[AKTIV]; if (a && a.aktualisiere)
     const namen = (index && index[ansicht] || []).map(a => a.name).filter(n => eintraege[n]);
     if (namen.length) {
       ANSICHTEN[ansicht] = ansichtBereich({ ansicht, titel, eintraege, namen, schluessel,
-        gewuenscht: hash.get(schluessel), wahl: document.getElementById(ansicht + "wahl") });
+        gewuenscht: hash.get(schluessel), wahl: document.getElementById(ansicht + "wahl"),
+        start: hash.get("ansicht") === ansicht ? hash : null });
     }
   }
   if (bestand && bestand.features.length) ANSICHTEN.vorschlag = ansichtVorschlag(ANSICHTEN.bestand);

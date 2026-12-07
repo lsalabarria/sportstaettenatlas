@@ -3,7 +3,8 @@ Sekunde (Nutzungsregeln des Dienstes), mit User-Agent (Kontakt aus SPORTSTAETTEN
 
 Erst die Adresse (Straße, PLZ, Ort), sonst Name der Schule mit PLZ und Ort. Jede Antwort – auch
 „nicht gefunden“ – steht im Zwischenspeicher (results/cache/schulen_lage.json, Schlüssel aus der
-Adresse); ein neuer Lauf fragt nur Adressen an, die dort fehlen. `--neu` fragt alles neu an.
+Adresse); ein neuer Lauf fragt nur Adressen an, die dort fehlen. `--fehlende` fragt zusätzlich die
+nicht gefundenen erneut an, `--neu` alle.
 """
 
 from __future__ import annotations
@@ -20,6 +21,7 @@ NOMINATIM = "https://nominatim.openstreetmap.org/search"
 PAUSE_S = 1.1  # etwas mehr als eine Sekunde zwischen zwei Anfragen
 # Wartezeiten (s) vor erneuten Versuchen, wenn der Dienst kurz nicht antwortet (503, Zeitüberschreitung)
 WARTEN_S = (10, 30, 60)
+SPEICHERN_ALLE = 25  # Zwischenspeicher alle so viele Adressen schreiben
 AUFGEBEN_NACH = 3  # so viele Adressen hintereinander ohne Antwort: Lauf abbrechen (Dienst gestört)
 
 
@@ -64,21 +66,27 @@ def finde_lagen(
     abfrage: Callable[[dict], list[dict]] = nominatim,
     pause: float = PAUSE_S,
     neu: bool = False,
+    fehlende: bool = False,
     melde: Callable[[str], None] = print,
     fortschritt: bool = False,
 ) -> dict[str, dict | None]:
-    """Adresse → {lat, lon, lage_quelle} oder None (nicht gefunden), für alle Schulen;
-    schreibt den Zwischenspeicher nach jeder Anfrage fort (ein Abbruch verliert nichts).
+    """Adresse → {lat, lon, lage_quelle} oder None (nicht gefunden), für alle Schulen.
+
+    Angefragt werden die Adressen, die im Zwischenspeicher fehlen; mit `fehlende` auch die dort
+    als „nicht gefunden“ vermerkten, mit `neu` alle. Der Zwischenspeicher wird alle
+    SPEICHERN_ALLE Adressen und am Ende fortgeschrieben (auch bei Abbruch); bisherige Einträge
+    bleiben stehen, bis eine neue Antwort sie ersetzt – ein abgebrochener Lauf verliert nichts.
     Antwortet der Dienst kurz nicht, wird nach WARTEN_S erneut gefragt; bleibt eine Adresse ohne
-    Antwort, kommt sie nicht in den Zwischenspeicher (der nächste Lauf fragt sie wieder an).
+    Antwort, bleibt ihr alter Eintrag (oder sie fehlt, dann fragt der nächste Lauf sie wieder an).
     Nach AUFGEBEN_NACH solchen Adressen hintereinander endet der Lauf vorzeitig.
     Mit `fortschritt` ein Balken (tqdm, auf stderr) mit gefundenen und nicht gefundenen."""
-    gespeichert: dict = {} if neu or not cache.exists() else json.loads(cache.read_text("utf-8"))
-    offen = list(dict.fromkeys(schluessel(s) for s in schulen if schluessel(s) not in gespeichert))
+    gespeichert: dict = json.loads(cache.read_text("utf-8")) if cache.exists() else {}
     nach = {schluessel(s): s for s in schulen}
+    offen = [
+        k for k in nach if neu or k not in gespeichert or (fehlende and gespeichert[k] is None)
+    ]
     if offen:
         melde(f"    {len(offen)} Adressen anfragen (etwa {len(offen) * pause / 60:.0f} min) …")
-    letzte = 0.0
     balken = None
     if fortschritt and offen:
         from tqdm import tqdm
@@ -86,6 +94,8 @@ def finde_lagen(
         balken = tqdm(
             total=len(offen), desc="Lage", unit=" Adr.", dynamic_ncols=True, smoothing=0.05
         )
+    ausgabe = balken.write if balken is not None else melde
+    letzte = 0.0
     gefunden = ohne_antwort = hintereinander = 0
 
     def frage(params: dict) -> list[dict]:
@@ -98,33 +108,42 @@ def finde_lagen(
             except Voruebergehend as exc:
                 if i == len(WARTEN_S):
                     raise
-                text = f"    Nominatim antwortet nicht ({exc}) – neuer Versuch in {WARTEN_S[i]} s"
-                (balken.write if balken is not None else melde)(text)
+                ausgabe(f"    Nominatim antwortet nicht ({exc}) – neuer Versuch in {WARTEN_S[i]} s")
                 time.sleep(WARTEN_S[i] * pause / PAUSE_S)  # in Tests mit pause=0 ohne Warten
-        return []
+        raise AssertionError("unerreichbar")
 
-    for k in offen:
-        s = nach[k]
-        versuche = [
-            (
-                {"street": _strasse(s["strasse"]), "postalcode": s["plz"], "city": s["ort"]},
-                "Adresse",
-            ),
-            ({"q": f"{s['name']}, {s['plz']} {s['ort']}"}, "Name"),
-        ]
-        treffer = None
-        try:
-            antworten = []
-            for params, art in versuche:
-                if params.get("street") == "" or params.get("q", "x").startswith(","):
-                    continue
-                antwort = frage(params)
-                antworten.append((antwort, art))
-                if antwort:
-                    break
-        except Voruebergehend:
-            ohne_antwort += 1
-            hintereinander += 1
+    def speichere() -> None:
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        cache.write_text(json.dumps(gespeichert, ensure_ascii=False, indent=0), "utf-8")
+
+    try:
+        for n, k in enumerate(offen, 1):
+            s = nach[k]
+            versuche = []
+            if strasse := _strasse(s["strasse"]):
+                versuche.append(
+                    ({"street": strasse, "postalcode": s["plz"], "city": s["ort"]}, "Adresse")
+                )
+            if s["name"]:
+                versuche.append(({"q": f"{s['name']}, {s['plz']} {s['ort']}"}, "Name"))
+            treffer = None
+            try:
+                for params, art in versuche:
+                    if antwort := frage(params):
+                        t = antwort[0]
+                        treffer = {
+                            "lat": round(float(t["lat"]), 6),
+                            "lon": round(float(t["lon"]), 6),
+                            "lage_quelle": art,
+                        }
+                        break
+            except Voruebergehend:
+                ohne_antwort += 1
+                hintereinander += 1
+            else:
+                hintereinander = 0
+                gespeichert[k] = treffer
+                gefunden += treffer is not None
             if balken is not None:
                 balken.update()
                 balken.set_postfix(
@@ -133,37 +152,19 @@ def finde_lagen(
                     ohne_antwort=ohne_antwort,
                     refresh=False,
                 )
+            if n % SPEICHERN_ALLE == 0:
+                speichere()
             if hintereinander >= AUFGEBEN_NACH:
-                (balken.write if balken is not None else melde)(
+                ausgabe(
                     f"    Nominatim antwortet seit {hintereinander} Adressen nicht – Abbruch. "
                     "Das Bisherige ist gespeichert; später einfach erneut starten."
                 )
                 break
-            continue
-        hintereinander = 0
-        for antwort, art in antworten:
-            if antwort:
-                t = antwort[0]
-                treffer = {
-                    "lat": round(float(t["lat"]), 6),
-                    "lon": round(float(t["lon"]), 6),
-                    "lage_quelle": art,
-                }
-                break
-        gespeichert[k] = treffer
-        cache.parent.mkdir(parents=True, exist_ok=True)
-        cache.write_text(json.dumps(gespeichert, ensure_ascii=False, indent=0), "utf-8")
-        gefunden += treffer is not None
+    finally:
+        if offen:
+            speichere()
         if balken is not None:
-            balken.update()
-            balken.set_postfix(
-                gefunden=gefunden,
-                nicht=balken.n - gefunden - ohne_antwort,
-                ohne_antwort=ohne_antwort,
-                refresh=False,
-            )
-    if balken is not None:
-        balken.close()
+            balken.close()
     if ohne_antwort:
         melde(f"    {ohne_antwort} Adressen ohne Antwort – beim nächsten Lauf erneut angefragt.")
-    return {schluessel(s): gespeichert.get(schluessel(s)) for s in schulen}
+    return {k: gespeichert.get(k) for k in nach}

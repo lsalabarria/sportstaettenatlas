@@ -21,9 +21,9 @@ import { AKTIV, ANSICHTEN, merkeZustand, zeige } from "./umschalten.js";
 
 const LISTE_SCHRITT = 200;  // so viele Zeilen auf einmal, „weitere zeigen“ lädt nach
 
-export function ansichtListe(bestand) {
+// start: die Adresse beim Laden der Seite, wenn sie die Liste zeigt (sonst leer)
+export function ansichtListe(bestand, start = new URLSearchParams()) {
   const el = document.getElementById("seite-liste");
-  const start = new URLSearchParams(location.hash.slice(1));
   const z = {  // Zustand, landet in der Adresse
     teil: ["staetten", "anlagen", "komplexe", "stuetzpunkte", "betreiber"].includes(start.get("teil")) ? start.get("teil") : "staetten",
     q: start.get("q") || "", sportart: start.get("sportart") || "", kategorie: start.get("kategorie") || "",

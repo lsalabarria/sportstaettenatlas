@@ -567,6 +567,23 @@ def test_schulen_karte_und_liste(oeffne):
     expect(liste).to_be_hidden()
 
 
+def test_unterreiter_beginnen_ohne_zustand_der_anderen(oeffne):
+    """Die Adresse beim Laden gilt nur für den Unterreiter, den sie nennt: Liste, Gruppe und
+    Suche der ALKIS-Liste kommen nicht in die Schulen oder die Regelverstöße."""
+    page = oeffne("#ansicht=abgleich&quelle=alkis&modus=liste&gruppe=unklar&q=xyz")
+    expect(page.locator("#seite-abgleich [data-unterseite=alkis]")).to_be_visible()
+    page.click("#abgleichwahl [data-unter=schulen]")
+    expect(page.locator(".panel.filter h1")).to_have_text("Schulen")  # Karte, nicht Liste
+    assert page.evaluate("location.hash") == "#ansicht=abgleich&quelle=schulen"
+    page.click("#abgleichwahl [data-unter=regeln]")
+    expect(page.locator("#seite-abgleich [data-unterseite=regeln] [data-f=q]")).to_have_value("")
+    # auch ein anderer Reiter vorher gibt nichts weiter
+    page = oeffne("#ansicht=liste&q=xyz")
+    page.click("#ansichten [data-ansicht=abgleich]")
+    expect(page.locator(".panel.filter h1")).to_have_text("ALKIS-Abgleich")
+    assert "q=" not in page.evaluate("location.hash")
+
+
 def test_schule_ausnahme_melden(oeffne):
     page = oeffne("#ansicht=abgleich&quelle=schulen&modus=liste")
     page.locator("#seite-abgleich [data-unterseite=schulen] [data-schule-ausnahme]").first.click()

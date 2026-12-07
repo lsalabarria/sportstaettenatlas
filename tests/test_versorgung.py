@@ -1,7 +1,5 @@
 """Versorgung je Kreis – synthetische Daten, ohne Netz."""
 
-import json
-
 from sportstaettenatlas.analysen import versorgung
 
 EW = {
@@ -41,24 +39,56 @@ def test_kennzahlen():
     assert ["halle", "Hallen und Räume"] in k["gruppen"]
 
 
-def _kontext(bestand, vorher=None):
-    from sportstaettenatlas.hilfen import Kontext
+def test_einwohner_laden(tmp_path, monkeypatch):
+    """Ebene vg250_krs aus den Capabilities, nur Landflächen (GF 4), nur das eigene Land, je
+    Kreis der größte Wert; danach aus dem Zwischenspeicher."""
+    gpd = __import__("pytest").importorskip("geopandas")
+    import json
 
-    return Kontext(bestand, _ars, "RP", lambda datei: vorher if datei == "kreise.json" else None)
+    import requests
+    from shapely.geometry import Point
 
+    from sportstaettenatlas.bestand import gebiete as gb
 
-def test_einwohner_aus_dem_letzten_ergebnis(tmp_path, monkeypatch):
-    monkeypatch.setattr(versorgung, "_cache", lambda land: tmp_path / "fehlt.json")
-    assert versorgung.fuer_webseite(_kontext([])) is None
-    vorher = versorgung.kennzahlen([], _ars, EW)
-    titel, dateien, texte, vermerk = versorgung.fuer_webseite(_kontext([_st(7.5, 50.0)], vorher))
-    assert titel == "Versorgung je Kreis" and "kreise.json" in texte
-    assert dateien["kreise.json"]["land"]["sportstaetten"] == 1
-    assert dateien["kreise.json"]["einwohner_abruf"] == "2026-01-15"
-    assert "VG250-EW" in vermerk and "2026" in vermerk
-    # mit Zwischenspeicher: der gilt
+    class Sitzung:
+        def __init__(self):
+            self.headers = {}
+
+        def get(self, url, params, timeout):
+            assert params["REQUEST"] == "GetCapabilities"
+            r = requests.Response()
+            r.status_code = 200
+            r._content = (
+                b"<wfs:Name>vg250-ew:vg250_lan</wfs:Name><wfs:Name>vg250-ew:vg250_krs</wfs:Name>"
+            )
+            return r
+
+    zeilen = [  # ars, gen, gf, ewz
+        ("071370000000", "Kreis Berg", 4, 20000),
+        ("071370000000", "Kreis Berg", 2, 0),  # Gewässer: weg
+        ("081110000000", "Anderes Land", 4, 99),
+    ]
+    gdf = gpd.GeoDataFrame(
+        {
+            "ars": [z[0] for z in zeilen],
+            "gen": [z[1] for z in zeilen],
+            "bez": "Landkreis",
+            "gf": [z[2] for z in zeilen],
+            "ewz": [z[3] for z in zeilen],
+            "kfl": 800.0,
+        },
+        geometry=[Point(0, 0)] * len(zeilen),
+    )
+    typen = []
+    monkeypatch.setattr(requests, "Session", Sitzung)
+    monkeypatch.setattr(gb, "_hole_ebene", lambda s, url, typ, land: typen.append(typ) or gdf)
     cache = tmp_path / "ew.json"
-    cache.write_text(json.dumps({**EW, "abruf": "2027-02-01"}), "utf-8")
     monkeypatch.setattr(versorgung, "_cache", lambda land: cache)
-    ergebnis = versorgung.fuer_webseite(_kontext([], vorher))
-    assert ergebnis[1]["kreise.json"]["einwohner_abruf"] == "2027-02-01"
+    ew = versorgung.lade_einwohner("RP")
+    assert typen == ["vg250-ew:vg250_krs"]
+    assert ew["kreise"] == {
+        "07137": {"name": "Kreis Berg", "bez": "Landkreis", "ewz": 20000, "kfl": 800.0}
+    }
+    assert json.loads(cache.read_text("utf-8")) == ew
+    monkeypatch.setattr(gb, "_hole_ebene", lambda *a: 1 / 0)  # nicht mehr gefragt
+    assert versorgung.lade_einwohner("RP") == ew

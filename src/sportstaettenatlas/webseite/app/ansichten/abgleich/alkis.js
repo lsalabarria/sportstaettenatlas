@@ -80,11 +80,10 @@ function schraffurCss(stufe) {
 const STUFEN = ["nur ALKIS", "bestätigt", "nur ALKIS – unbestimmt"];
 const LEGENDE_STUFEN = ["nur ALKIS – unbestimmt", "nur ALKIS", "bestätigt"];
 
-export function abgleichAlkis() {
+export function abgleichAlkis(start = new URLSearchParams()) {
   const ebene = L.layerGroup();
   let legende = null, aktualisiere = () => {}, zeigeZahlen = () => {}, startGrenzen = null;
   // Karte oder Liste (alkis_liste.js); die Liste zeigt dieselben Einträge nach Gruppen
-  const start = new URLSearchParams(location.hash.slice(1));
   const seite = unterseite("abgleich", "alkis");
   let liste = null;
   const such = [];

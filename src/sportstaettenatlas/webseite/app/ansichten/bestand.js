@@ -144,9 +144,9 @@ export function ansichtBestand(fc) {
     return true;
   }
   // Sportkomplexe: ist einer (oder „nur in einem Sportkomplex“) gewählt, umrandet ein schwarzer
-  // Umriss die Sportstätten jedes gezeigten Komplexes – so sieht man, was zusammengehört
+  // Umriss die Sportstätten jedes gezeigten Komplexes – so sieht man, was zusammengehört.
+  // Neu gezeichnet in aktualisiere() (auch nach jedem Verschieben und Zoomen der Karte).
   const komplexEbene = L.layerGroup();
-  karte.on("zoomend", () => { if (karte.hasLayer(komplexEbene)) zeichneKomplexe(); });
   function zeichneKomplexe() {
     komplexEbene.clearLayers();
     if (!komplexWahl) return;

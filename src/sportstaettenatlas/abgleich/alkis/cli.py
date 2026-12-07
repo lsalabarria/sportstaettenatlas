@@ -1,12 +1,13 @@
 """Befehl `sportstaettenatlas alkis`: ALKIS laden, Sportstätten bauen, mit daten/ abgleichen.
 
 Ergebnis in results/out/ (sportstaetten.gpkg, abgleich_altbestand.csv, QUELLENVERMERK.txt);
-`sportstaettenatlas seite` bringt es mit `fuer_webseite` auf die Webseite – dabei gelten die
-Befunde aus daten/abgleich/alkis.csv (befunde.py).
+`sportstaettenatlas seite` speichert es mit `fuer_webseite` in webseite/abgleich/alkis/ und
+wendet mit `auf_seite` bei jedem Lauf die Befunde aus daten/abgleich/alkis.csv an (befunde.py).
 """
 
 from __future__ import annotations
 
+import csv
 from pathlib import Path
 
 from ...hilfen import ERGEBNISSE, Kontext, land
@@ -14,6 +15,7 @@ from .quellen import GEBIETE, RP
 
 ZIEL = ERGEBNISSE / "out"
 BEREICH, NAME = "abgleich", "alkis"  # Ort des Ergebnisses: webseite/abgleich/alkis/
+NEU_SPALTEN = ("sportstaette_id", "name", "typ", "lat", "lon", "verifikation_stufe")
 
 
 def cmd_alkis(args):
@@ -60,50 +62,74 @@ def cmd_alkis(args):
     print(f"\nErgebnis in {ZIEL}/. Auf die Webseite bringen: uv run sportstaettenatlas seite")
 
 
-def fuer_webseite(k: Kontext):
-    """(Titel, {Datei: Inhalt}, {Datei: Beschreibung}, Quellenvermerk) – None ohne Ergebnis.
+def _befunde() -> list[dict]:
+    from ...bestand import lies_befunde
+    from ...hilfen import DATEN
 
-    Wendet die Befunde aus daten/abgleich/alkis.csv an (befunde.py) und vergleicht mit dem
-    letzten Ergebnis (sportstaetten.geojson): neue Flächen kommen nach results/out/alkis_neu.csv,
-    Hinweise ins Log."""
-    gpkg = ZIEL / "sportstaetten.gpkg"
+    try:
+        return lies_befunde(DATEN, "alkis")
+    except ValueError as exc:
+        raise SystemExit(f"Befunde: {exc}") from None
+
+
+def vergleiche(vorher: dict | None, jetzt: dict, befunde: list[dict]) -> None:
+    """Neue ALKIS-Flächen seit dem vorigen Ergebnis nach results/out/alkis_neu.csv (ohne neue:
+    die Datei weg), verschwundene zählen, Warnung bei neuen Flächen nah an einem Befund."""
+    from . import befunde as bf
+
+    dazu, weg = bf.neu_seit(vorher, jetzt)
+    liste = ZIEL / "alkis_neu.csv"
+    if dazu:
+        ZIEL.mkdir(parents=True, exist_ok=True)
+        with liste.open("w", encoding="utf-8", newline="") as f:
+            w = csv.writer(f, delimiter=";", lineterminator="\n")
+            w.writerow(NEU_SPALTEN)
+            w.writerows([[x["properties"].get(s) for s in NEU_SPALTEN] for x in dazu])
+        print(f"ALKIS: {len(dazu)} neue Sportflächen seit dem letzten Ergebnis (Liste: {liste})")
+    else:
+        liste.unlink(missing_ok=True)
+    if weg:
+        print(f"ALKIS: {weg} Sportflächen des letzten Ergebnisses gibt es nicht mehr")
+    for text in bf.nahe_befunden(dazu, befunde):
+        print(f"WARNUNG: ALKIS: {text}")
+
+
+def fuer_webseite(k: Kontext):
+    """(Titel, {Datei: Inhalt}, {Datei: Beschreibung}, Quellenvermerk) aus results/out/ – None
+    ohne Ergebnis von `alkis`. Gespeichert wird das Ergebnis ohne Befunde (die wendet
+    auf_seite an). Verglichen mit dem vorigen Ergebnis: neue Flächen kommen nach
+    results/out/alkis_neu.csv, Hinweise ins Log."""
+    gpkg, vermerk_datei = ZIEL / "sportstaetten.gpkg", ZIEL / "QUELLENVERMERK.txt"
     if not gpkg.exists():
         return None
+    if not vermerk_datei.exists():
+        raise SystemExit(f"{vermerk_datei} fehlt – `sportstaettenatlas alkis` erneut ausführen.")
     import geopandas as gpd
     import pandas as pd
 
-    from ...bestand import lies_befunde
-    from ...hilfen import DATEN
-    from . import befunde as bf
     from . import webdaten
 
-    csv = ZIEL / "abgleich_altbestand.csv"
-    bericht = pd.read_csv(csv) if csv.exists() else None
+    altbestand = ZIEL / "abgleich_altbestand.csv"
+    bericht = pd.read_csv(altbestand) if altbestand.exists() else None
     staetten = gpd.read_file(gpkg, layer="sportstaetten")
     anlagen = gpd.read_file(gpkg, layer="sportanlagen")
     dateien = webdaten.webdaten(staetten, anlagen, bericht, k.ars_von)
-    namen = {str(d.get("id")): d.get("name") for d in k.bestand if d.get("name")}
-    try:
-        befunde = lies_befunde(DATEN, "alkis")
-    except ValueError as exc:
-        raise SystemExit(f"Befunde: {exc}") from None
-    for w in bf.wende_an(dateien, befunde, namen):
-        print(f"WARNUNG: ALKIS: {w}")
-    dazu, weg = bf.neu_seit(k.vorher("sportstaetten.geojson"), dateien["sportstaetten.geojson"])
-    if dazu:
-        ziel = ZIEL / "alkis_neu.csv"
-        spalten = ["sportstaette_id", "name", "typ", "lat", "lon", "verifikation_stufe"]
-        pd.DataFrame([{k: f["properties"].get(k) for k in spalten} for f in dazu]).to_csv(
-            ziel, sep=";", index=False
-        )
-        print(f"ALKIS: {len(dazu)} neue Sportflächen seit dem letzten Ergebnis (Liste: {ziel})")
-    if weg:
-        print(f"ALKIS: {weg} Sportflächen des letzten Ergebnisses gibt es nicht mehr")
-    for w in bf.nahe_befunden(dazu, befunde):
-        print(f"WARNUNG: ALKIS: {w}")
-    zeilen = (ZIEL / "QUELLENVERMERK.txt").read_text("utf-8").splitlines()
-    vermerk = " | ".join(z for z in zeilen if z and not z.startswith("Lizenz:"))
+    vergleiche(k.vorher("sportstaetten.geojson"), dateien["sportstaetten.geojson"], _befunde())
+    zeilen_vermerk = vermerk_datei.read_text("utf-8").splitlines()
+    vermerk = " | ".join(z for z in zeilen_vermerk if z and not z.startswith("Lizenz:"))
     return webdaten.TITEL, dateien, webdaten.DATEIEN, vermerk
+
+
+def auf_seite(k: Kontext, inhalte: dict) -> tuple[dict, dict]:
+    """Das gespeicherte Ergebnis mit den Befunden aus daten/abgleich/alkis.csv (befunde.py);
+    ändert `inhalte`."""
+    from . import befunde as bf
+    from . import webdaten
+
+    namen = {str(d.get("id")): d.get("name") for d in k.bestand if d.get("name")}
+    for w in bf.wende_an(inhalte, _befunde(), namen):
+        print(f"WARNUNG: ALKIS: {w}")
+    return inhalte, webdaten.DATEIEN
 
 
 def befehle(sub) -> None:

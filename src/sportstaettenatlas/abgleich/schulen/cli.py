@@ -3,7 +3,8 @@ Lage über Nominatim bestimmen (einmalig etwa 30 Minuten, danach aus dem Zwische
 
 Ergebnis: results/out/schulen.csv (ohne Telefon) und results/out/schulen_ohne_lage.csv (zum
 Prüfen; eine richtige Lage lässt sich als Ausnahme „Lage korrigiert“ nachtragen). `seite`
-gleicht sie mit `fuer_webseite` mit dem Bestand ab und bringt sie auf die Webseite.
+speichert die Schulen mit ihrer Lage in webseite/abgleich/schulen/lagen.json (`fuer_webseite`)
+und gleicht sie bei jedem Lauf mit dem Bestand ab (`auf_seite`, auch in CI).
 """
 
 from __future__ import annotations
@@ -20,7 +21,9 @@ EXPORT = ERGEBNISSE / "raw" / "schulen"  # hier liegt der CSV-Export (nicht im G
 CACHE = ERGEBNISSE / "cache" / "schulen_lage.json"
 SPALTEN = (*FELDER, "lat", "lon", "lage_quelle")
 TITEL = "Schulen"
-DATEIEN = {
+GESPEICHERT = "lagen.json"  # in webseite/abgleich/schulen/ (im Git), nicht auf der Seite
+GESPEICHERT_TEXT = "Schulen aus der Schuldatenbank mit ihrer Lage (Nominatim)"
+DATEIEN = {  # auf der Seite (docs/)
     "schulen.geojson": "Schulen mit den Sportstätten des Atlas im Umkreis",
     "zusammenfassung.json": "Schulen je Gemeinde: mit, ohne Sportstätte im Umkreis, Ausnahmen",
 }
@@ -49,7 +52,7 @@ def cmd_schulen(args):
         raise SystemExit(str(exc)) from None
     print(f"1/2 {len(schulen)} Schulen aus {pfad}")
     print("2/2 Lage über Nominatim (OpenStreetMap), eine Anfrage je Sekunde …")
-    lagen = lage.finde_lagen(schulen, CACHE, neu=args.neu, fortschritt=True)
+    lagen = lage.finde_lagen(schulen, CACHE, neu=args.neu, fehlende=args.fehlende, fortschritt=True)
     ZIEL.mkdir(parents=True, exist_ok=True)
     ohne = []
     with (ZIEL / "schulen.csv").open("w", encoding="utf-8", newline="") as f:
@@ -86,14 +89,29 @@ def lies_ergebnis(pfad: Path | None = None) -> list[dict] | None:
 
 
 def fuer_webseite(k: Kontext):
-    """(Titel, {Datei: Inhalt}, {Datei: Beschreibung}, Quellenvermerk) – None ohne Ergebnis.
-    Gleicht mit dem Bestand ab und wendet die Ausnahmen aus daten/abgleich/schulen.csv an."""
+    """(Titel, {Datei: Inhalt}, {Datei: Beschreibung}, Quellenvermerk) – None ohne Ergebnis von
+    `schulen`. Gespeichert werden die Schulen mit ihrer Lage (GESPEICHERT); den Abgleich mit
+    dem Bestand und die Ausnahmen rechnet auf_seite."""
     schulen = lies_ergebnis()
     if schulen is None:
         return None
+    from .lage import QUELLENVERMERK
+
+    vermerk = f"Schulen: {QUELLE} ({QUELLE_URL}) | {QUELLENVERMERK}"
+    return TITEL, {GESPEICHERT: schulen}, {GESPEICHERT: GESPEICHERT_TEXT}, vermerk
+
+
+def auf_seite(k: Kontext, inhalte: dict) -> tuple[dict, dict]:
+    """Schulen mit den Sportstätten des Bestands im Umkreis und den Ausnahmen aus
+    daten/abgleich/schulen.csv (umkreis.py): schulen.geojson und zusammenfassung.json."""
+    if GESPEICHERT not in inhalte:  # Ergebnis von vor dieser Aufteilung: so lassen
+        print(
+            f"Hinweis: Schulen ohne {GESPEICHERT} – einmal `sportstaettenatlas seite` dort "
+            "ausführen, wo results/out/schulen.csv liegt, und das Ergebnis ins Git bringen."
+        )
+        return inhalte, DATEIEN
     from ...bestand import OUTSIDE, lies_befunde
     from ...hilfen import DATEN
-    from .lage import QUELLENVERMERK
     from .umkreis import webdaten
 
     try:
@@ -101,14 +119,13 @@ def fuer_webseite(k: Kontext):
     except ValueError as exc:
         raise SystemExit(f"Ausnahmen: {exc}") from None
     staetten = [d for d in k.bestand if d.get("_land") != OUTSIDE]
-    dateien, warnungen = webdaten(schulen, staetten, befunde, k.ars_von)
+    dateien, warnungen = webdaten(inhalte[GESPEICHERT], staetten, befunde, k.ars_von)
     for w in warnungen:
         print(f"WARNUNG: Schulen: {w}")
     z = dateien["zusammenfassung.json"]
     summe = [sum(x) for x in zip(*z["je_gemeinde"].values(), z["ohne_gemeinde"], strict=False)]
     print("Schulen: " + ", ".join(f"{n} {t}" for t, n in zip(z["status"], summe, strict=True)))
-    vermerk = f"Schulen: {QUELLE} ({QUELLE_URL}) | {QUELLENVERMERK}"
-    return TITEL, dateien, DATEIEN, vermerk
+    return dateien, DATEIEN
 
 
 def befehle(sub) -> None:
@@ -118,9 +135,16 @@ def befehle(sub) -> None:
     sp.add_argument(
         "--export", help=f"CSV-Export der Schuldatenbank (Standard: die neueste in {EXPORT}/)"
     )
-    sp.add_argument(
+    wie = sp.add_mutually_exclusive_group()
+    wie.add_argument(
+        "--fehlende",
+        action="store_true",
+        help="auch die Adressen erneut anfragen, die bisher nicht gefunden wurden",
+    )
+    wie.add_argument(
         "--neu",
         action="store_true",
-        help="alle Adressen neu anfragen statt aus dem Zwischenspeicher",
+        help="alle Adressen neu anfragen (dauert für alle Schulen etwa eine halbe Stunde; "
+        "der Zwischenspeicher bleibt bis zur jeweils neuen Antwort erhalten)",
     )
     sp.set_defaults(func=cmd_schulen)

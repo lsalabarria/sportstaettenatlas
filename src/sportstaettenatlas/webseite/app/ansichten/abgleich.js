@@ -7,7 +7,7 @@ import { abgleichRegeln } from "./abgleich/regeln.js";
 import { abgleichSchulen } from "./abgleich/schulen.js";
 
 export const ABGLEICH = {
-  alkis: { titel: "ALKIS", erzeuge: () => abgleichAlkis() },
-  schulen: { titel: "Schulen", erzeuge: () => abgleichSchulen() },
-  regeln: { titel: "Regelverstöße", erzeuge: () => abgleichRegeln() },
+  alkis: { titel: "ALKIS", erzeuge: start => abgleichAlkis(start) },
+  schulen: { titel: "Schulen", erzeuge: start => abgleichSchulen(start) },
+  regeln: { titel: "Regelverstöße", erzeuge: start => abgleichRegeln(start) },
 };

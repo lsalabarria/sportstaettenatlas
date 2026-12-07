@@ -4,18 +4,21 @@ dem Paket."""
 from __future__ import annotations
 
 import os
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
 
-# Arbeitsordner, nicht im Git: raw/ (Downloads), cache/, out/ (Ergebnisse der Analysen).
+# Arbeitsordner, nicht im Git: raw/ (Downloads), cache/, out/ (Zwischenergebnisse des
+# Datenabgleichs: ALKIS, Schulen).
 # Nicht zu verwechseln mit daten/, dem gepflegten Datenbestand.
 ERGEBNISSE = Path("results")
 
 # Ordner im Repository (Befehle laufen im Wurzelordner)
 DATEN = Path("daten")  # der gepflegte Datenbestand, im Git
 DOCS = Path("docs")  # erzeugt, nicht im Git (baut die GitHub Action)
-WEBSEITE = Path("webseite")  # von Hand gepflegte Dateien und Analyse-Ergebnisse, im Git
+# von Hand gepflegte Dateien (Impressum …) und die gespeicherten Ergebnisse des Datenabgleichs
+# und der Analysen (webseite/abgleich/, webseite/analysen/), im Git
+WEBSEITE = Path("webseite")
 
 
 # --- Bundesland -------------------------------------------------------------------------
@@ -104,18 +107,27 @@ def datum_text(s):
 # --- Ergebnisse für die Webseite ----------------------------------------------------------
 
 
+def _nichts_vorher(datei: str) -> dict | None:
+    return None
+
+
 @dataclass
 class Kontext:
-    """Was `seite` jedem Ergebnis des Datenabgleichs und der Analysen mitgibt (fuer_webseite):
-    den Bestand, die Gemeinde zu einer Lage (lon, lat → ARS), das Land und das vorige Ergebnis
-    (Dateiname → Inhalt aus webseite/<bereich>/<name>/ oder None)."""
+    """Was `seite` jedem Ergebnis des Datenabgleichs und der Analysen mitgibt: den Bestand, die
+    Gemeinde zu einer Lage (lon, lat → ARS oder None), das Land und das vorige gespeicherte
+    Ergebnis (Dateiname → Inhalt aus webseite/<bereich>/<name>/ oder None)."""
 
     bestand: list
-    ars_von: Any
+    ars_von: Callable[[float, float], str | None]
     land: str
-    vorher: Any = lambda datei: None
+    vorher: Callable[[str], dict | None] = _nichts_vorher
 
 
-# Jedes Ergebnis (abgleich/<quelle>/cli.py, analysen/<name>.py) hat BEREICH ("abgleich" oder
-# "analysen"), NAME (Ordner) und fuer_webseite(kontext) → (Titel, {Datei: Inhalt},
-# {Datei: Beschreibung}, Quellenvermerk) oder None, wenn es (noch) keins gibt.
+# Jedes Ergebnis (abgleich/<quelle>/cli.py, analysen/<name>.py) hat
+# - BEREICH ("abgleich" oder "analysen") und NAME (Ordner unter webseite/<bereich>/),
+# - fuer_webseite(kontext) → (Titel, {Datei: Inhalt}, {Datei: Beschreibung}, Quellenvermerk)
+#   oder None: was gespeichert wird (webseite/<bereich>/<name>/, im Git) – nur, wo die Daten
+#   der Quelle vorliegen (results/, nicht im Git; in CI also meist None),
+# - optional auf_seite(kontext, {Datei: Inhalt}) → ({Datei: Inhalt}, {Datei: Beschreibung}):
+#   aus dem gespeicherten Ergebnis, was nach docs/ kommt. Was vom Bestand und den Befunden
+#   (daten/abgleich/) abhängt, gehört hierher – es wird bei jedem `seite` neu gerechnet, auch in CI.

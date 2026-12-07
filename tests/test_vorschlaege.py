@@ -483,3 +483,39 @@ def test_ausnahme_fuer_schule(tmp_path):
     ]
     kopf = (daten / "abgleich" / "schulen.csv").read_text("utf-8").splitlines()[0]
     assert kopf == "datum;schulnummer;befund;sportstaette_id;lat;lon;vorschlag"
+
+
+def test_vorschlag_zu_fehlender_sportstaette(tmp_path):
+    """Ändern oder Löschen einer Sportstätte, die es nicht (mehr) gibt, und eine Doppelung,
+    deren bleibende Sportstätte fehlt: nichts geändert, je eine Warnung."""
+    daten = _bestand(tmp_path)
+    fehlt = "99999999-9999-4999-8999-999999999999"
+    aendern = {
+        **AENDERUNG,
+        "sportstaette_id": fehlt,
+        "sportstaette": {
+            "name": "X",
+            "kategorie": "Sportplatz",
+            "lage": {"lon": 7.1234, "lat": 50.1234},
+        },
+        "geaendert": ["name"],
+    }
+    weg = {
+        **AENDERUNG,
+        "sportstaette_id": fehlt,
+        "loeschen": True,
+        "loeschgrund": "abgerissen oder aufgegeben",
+    }
+    doppelt = {
+        **AENDERUNG,
+        "loeschen": True,
+        "loeschgrund": "Doppelung",
+        "doppelung_von": fehlt,
+    }
+    e = uebernimm(
+        lies_export(_export(tmp_path, [(aendern, ""), (weg, ""), (doppelt, "")])), daten, _kreis
+    )
+    assert [st["name"] for st in lies_bestand(daten)] == ["Sportplatz Musterdorf"]
+    assert e.geloescht == []
+    assert sum(f"Sportstätte {fehlt} fehlt" in w for w in e.warnungen) == 2
+    assert any("die bleiben soll, fehlt" in w for w in e.warnungen)
