@@ -107,27 +107,19 @@ def datum_text(s):
 # --- Ergebnisse für die Webseite ----------------------------------------------------------
 
 
-def _nichts_vorher(datei: str) -> dict | None:
-    return None
-
-
 @dataclass
 class Kontext:
     """Was `seite` jedem Ergebnis des Datenabgleichs und der Analysen mitgibt: den Bestand, die
-    Gemeinde zu einer Lage (lon, lat → ARS oder None), das Land und das vorige gespeicherte
-    Ergebnis (Dateiname → Inhalt aus webseite/<bereich>/<name>/ oder None)."""
+    Gemeinde zu einer Lage (lon, lat → ARS oder None) und das Land."""
 
     bestand: list
     ars_von: Callable[[float, float], str | None]
     land: str
-    vorher: Callable[[str], dict | None] = _nichts_vorher
 
 
 # Jedes Ergebnis (abgleich/<quelle>/cli.py, analysen/<name>.py) hat
-# - BEREICH ("abgleich" oder "analysen") und NAME (Ordner unter webseite/<bereich>/),
-# - fuer_webseite(kontext) → (Titel, {Datei: Inhalt}, {Datei: Beschreibung}, Quellenvermerk)
-#   oder None: was gespeichert wird (webseite/<bereich>/<name>/, im Git) – nur, wo die Daten
-#   der Quelle vorliegen (results/, nicht im Git; in CI also meist None),
-# - optional auf_seite(kontext, {Datei: Inhalt}) → ({Datei: Inhalt}, {Datei: Beschreibung}):
-#   aus dem gespeicherten Ergebnis, was nach docs/ kommt. Was vom Bestand und den Befunden
-#   (daten/abgleich/) abhängt, gehört hierher – es wird bei jedem `seite` neu gerechnet, auch in CI.
+# - BEREICH ("abgleich" oder "analysen") und NAME: gespeichert in webseite/<bereich>/<name>/ (im
+#   Git), von BEFEHL – dem Befehl, der die Quelle holt (mit bestand.ergebnisse.speichere_ergebnis),
+# - auf_seite(kontext, {Datei: Inhalt}) → ({Datei: Inhalt}, {Datei: Beschreibung}): aus dem
+#   Gespeicherten, was nach docs/ kommt. Was vom Bestand und den Befunden (daten/abgleich/)
+#   abhängt, gehört hierher – `seite` rechnet es bei jedem Lauf neu, auch in CI.

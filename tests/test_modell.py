@@ -280,11 +280,11 @@ def test_art_von_eigentuemer_und_betreiber():
 
 def test_kontaktdaten_an_einer_stelle():
     from sportstaettenatlas import bestand
+    from sportstaettenatlas.bestand import ergebnisse
     from sportstaettenatlas.pflege import einlesen
-    from sportstaettenatlas.webseite import bauen as seite
 
     assert bestand.EMAIL.pattern == modell.EMAIL_MUSTER
-    assert einlesen.KONTAKT.pattern == seite.KONTAKT.pattern == modell.KONTAKT_NAME
+    assert einlesen.KONTAKT.pattern == ergebnisse.KONTAKT.pattern == modell.KONTAKT_NAME
     assert modell.schema()["atlas"]["email"] == modell.EMAIL_MUSTER
     k = re.compile(modell.KONTAKT_NAME, re.IGNORECASE)
     for name in ("E-Mail", "alt_email", "Telefon", "Fax", "Ansprechpartner"):

@@ -8,13 +8,9 @@ import subprocess
 
 import pytest
 
+from sportstaettenatlas.bestand.ergebnisse import lade_ergebnisse, oeffentlich, speichere_ergebnis
 from sportstaettenatlas.webseite import app as web
-from sportstaettenatlas.webseite.bauen import (
-    lade_ergebnisse,
-    oeffentlich,
-    schreibe_webseite,
-    speichere_ergebnis,
-)
+from sportstaettenatlas.webseite.bauen import schreibe_webseite
 
 
 def _fc(*props):
@@ -251,21 +247,25 @@ def test_webseite_mit_bestand_gebieten_und_analyse(tmp_path):
 
 
 def test_ergebnis_speichern_und_laden(tmp_path):
-    ordner = tmp_path / "webseite" / "abgleich"
+    webseite = tmp_path / "webseite"
+    ordner = webseite / "abgleich"
     inhalte = {"punkte.geojson": _fc({"name": "A", "email": "a.b@example.org"}), "n.json": {"n": 1}}
-    speichere_ergebnis(ordner, "alkis", "ALKIS-Abgleich", inhalte, {"n.json": "Zahl"}, "Quelle X")
+    ziel = speichere_ergebnis(
+        "abgleich", "alkis", "ALKIS-Abgleich", inhalte, {"n.json": "Zahl"}, "Quelle X", webseite
+    )
+    assert ziel == ordner / "alkis"
     # Kontaktdaten kommen nicht ins Git
     assert _lies(ordner / "alkis/punkte.geojson")["features"][0]["properties"] == {"name": "A"}
-    ergebnisse, vermerke = lade_ergebnisse(ordner)
+    ergebnisse, vermerke = lade_ergebnisse("abgleich", webseite)
     assert vermerke == ["Quelle X"]
     titel, geladen, texte = ergebnisse["alkis"]
     assert titel == "ALKIS-Abgleich" and texte == {"n.json": "Zahl"}
     assert sorted(geladen) == ["n.json", "punkte.geojson"]
     # neu speichern ersetzt den ganzen Ordner; die Webseite zeigt nur, was übergeben wird
-    speichere_ergebnis(ordner, "alkis", "ALKIS-Abgleich", {"neu.json": {}}, {})
+    speichere_ergebnis("abgleich", "alkis", "ALKIS-Abgleich", {"neu.json": {}}, {}, ordner=webseite)
     assert sorted(p.name for p in (ordner / "alkis").iterdir()) == ["ergebnis.json", "neu.json"]
     docs = tmp_path / "docs"
-    schreibe_webseite(docs, abgleich=lade_ergebnisse(ordner)[0], leaflet_laden=False)
+    schreibe_webseite(docs, abgleich=lade_ergebnisse("abgleich", webseite)[0], leaflet_laden=False)
     assert (docs / "daten" / "abgleich" / "alkis" / "neu.json").exists()
     schreibe_webseite(docs, leaflet_laden=False)
     assert not (docs / "daten" / "abgleich").exists()

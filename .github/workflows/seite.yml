@@ -52,14 +52,22 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: results/cache/gebiete_*.json
-          key: gebiete-${{ hashFiles('src/sportstaettenatlas/gebiete.py') }}
+          key: gebiete-${{ hashFiles('src/sportstaettenatlas/bestand/gebiete.py') }}
+      # Die Liste im Git erzeugt der Pre-Commit-Hook; hier nur prüfen, dass sie zum Bestand passt
+      - name: Regelverstöße im Git aktuell?
+        run: |
+          uv run sportstaettenatlas pruefen
+          if [ -n "$(git status --porcelain daten/erzeugt/regelverstoesse.csv)" ]; then
+            git --no-pager diff --stat daten/erzeugt/regelverstoesse.csv
+            echo "::error file=daten/erzeugt/regelverstoesse.csv::passt nicht zum Bestand – uv run sportstaettenatlas pruefen ausführen und die Datei committen"
+            exit 1
+          fi
       - run: uv run sportstaettenatlas seite
       - name: Regelverstöße zum Herunterladen
         uses: actions/upload-artifact@v4
         with:
           name: regelverstoesse
           path: daten/erzeugt/regelverstoesse.csv
-          if-no-files-found: ignore
       - uses: actions/upload-pages-artifact@v4
         if: github.event_name != 'pull_request'
         with:

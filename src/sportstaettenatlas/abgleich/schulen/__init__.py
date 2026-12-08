@@ -9,6 +9,6 @@ lage.py             Lage aus der Adresse über Nominatim (OSM): eine Anfrage je 
                     in results/cache/schulen_lage.json – ein neuer Lauf fragt nur Neues an
 umkreis.py          je Schule die Sportstätten im Umkreis (PRUEFUNG.schule_m), Ausnahmen aus
                     daten/abgleich/schulen.csv, Dateien für die Webseite (ohne Geo-Bibliotheken)
-cli.py              Befehl `sportstaettenatlas schulen`; für `seite`: `fuer_webseite` speichert die
-                    Schulen mit Lage (webseite/abgleich/schulen/), `auf_seite` gleicht ab
+cli.py              Befehl `sportstaettenatlas schulen` (speichert die Schulen mit Lage in
+                    webseite/abgleich/schulen/); für `seite`: `auf_seite` gleicht ab
 """

@@ -1,8 +1,9 @@
 """Befehl `sportstaettenatlas alkis`: ALKIS laden, Sportstätten bauen, mit daten/ abgleichen.
 
-Ergebnis in results/out/ (sportstaetten.gpkg, abgleich_altbestand.csv, QUELLENVERMERK.txt);
-`sportstaettenatlas seite` speichert es mit `fuer_webseite` in webseite/abgleich/alkis/ und
-wendet mit `auf_seite` bei jedem Lauf die Befunde aus daten/abgleich/alkis.csv an (befunde.py).
+Zwischenergebnis in results/out/ (sportstaetten.gpkg, abgleich_altbestand.csv,
+QUELLENVERMERK.txt), für die Webseite gespeichert in webseite/abgleich/alkis/ (`speichere`, im
+Git). `sportstaettenatlas seite` wendet mit `auf_seite` bei jedem Lauf die Befunde aus
+daten/abgleich/alkis.csv an (befunde.py).
 """
 
 from __future__ import annotations
@@ -15,6 +16,7 @@ from .quellen import GEBIETE, RP
 
 ZIEL = ERGEBNISSE / "out"
 BEREICH, NAME = "abgleich", "alkis"  # Ort des Ergebnisses: webseite/abgleich/alkis/
+BEFEHL = "alkis"  # erzeugt das gespeicherte Ergebnis
 NEU_SPALTEN = ("sportstaette_id", "name", "typ", "lat", "lon", "verifikation_stufe")
 
 
@@ -59,7 +61,8 @@ def cmd_alkis(args):
     bericht.abgleich_altbestand = vor_ort.ergaenze(bericht.abgleich_altbestand, atlas, RP)
     schreibe(st, an, bericht, ZIEL, RP, bbox)
     print("\n".join(bericht.zeilen))
-    print(f"\nErgebnis in {ZIEL}/. Auf die Webseite bringen: uv run sportstaettenatlas seite")
+    ziel = speichere()
+    print(f"\nErgebnis in {ziel}/ (ins Git); auf die Webseite: uv run sportstaettenatlas seite")
 
 
 def _befunde() -> list[dict]:
@@ -94,30 +97,33 @@ def vergleiche(vorher: dict | None, jetzt: dict, befunde: list[dict]) -> None:
         print(f"WARNUNG: ALKIS: {text}")
 
 
-def fuer_webseite(k: Kontext):
-    """(Titel, {Datei: Inhalt}, {Datei: Beschreibung}, Quellenvermerk) aus results/out/ – None
-    ohne Ergebnis von `alkis`. Gespeichert wird das Ergebnis ohne Befunde (die wendet
-    auf_seite an). Verglichen mit dem vorigen Ergebnis: neue Flächen kommen nach
-    results/out/alkis_neu.csv, Hinweise ins Log."""
-    gpkg, vermerk_datei = ZIEL / "sportstaetten.gpkg", ZIEL / "QUELLENVERMERK.txt"
-    if not gpkg.exists():
-        return None
+def speichere() -> Path:
+    """Das Ergebnis aus results/out/ für die Webseite nach webseite/abgleich/alkis/ (ohne
+    Befunde, die wendet auf_seite an). Verglichen mit dem vorigen Ergebnis dort: neue Flächen
+    kommen nach results/out/alkis_neu.csv, Hinweise ins Log."""
+    vermerk_datei = ZIEL / "QUELLENVERMERK.txt"
     if not vermerk_datei.exists():
         raise SystemExit(f"{vermerk_datei} fehlt – `sportstaettenatlas alkis` erneut ausführen.")
     import geopandas as gpd
     import pandas as pd
 
+    from ...bestand import gebiete as gb
+    from ...bestand.cli import lade_gebiete
+    from ...bestand.ergebnisse import lade_datei, speichere_ergebnis
     from . import webdaten
 
+    gpkg = ZIEL / "sportstaetten.gpkg"
     altbestand = ZIEL / "abgleich_altbestand.csv"
     bericht = pd.read_csv(altbestand) if altbestand.exists() else None
     staetten = gpd.read_file(gpkg, layer="sportstaetten")
     anlagen = gpd.read_file(gpkg, layer="sportanlagen")
-    dateien = webdaten.webdaten(staetten, anlagen, bericht, k.ars_von)
-    vergleiche(k.vorher("sportstaetten.geojson"), dateien["sportstaetten.geojson"], _befunde())
+    ars_von = gb.Zuordnung(lade_gebiete()["gemeinde"]).ars
+    dateien = webdaten.webdaten(staetten, anlagen, bericht, ars_von)
+    vorher = lade_datei(BEREICH, NAME, "sportstaetten.geojson")
+    vergleiche(vorher, dateien["sportstaetten.geojson"], _befunde())
     zeilen_vermerk = vermerk_datei.read_text("utf-8").splitlines()
     vermerk = " | ".join(z for z in zeilen_vermerk if z and not z.startswith("Lizenz:"))
-    return webdaten.TITEL, dateien, webdaten.DATEIEN, vermerk
+    return speichere_ergebnis(BEREICH, NAME, webdaten.TITEL, dateien, webdaten.DATEIEN, vermerk)
 
 
 def auf_seite(k: Kontext, inhalte: dict) -> tuple[dict, dict]:

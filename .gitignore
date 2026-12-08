@@ -1,5 +1,6 @@
-# Rohdaten, Zwischenstände und Ergebnisse der Analysen (ALKIS, Atlas-Export) – nur lokal.
-# Ins Git gehören daten/ (Bestand) und webseite/ (von Hand gepflegt, Analyse-Ergebnisse).
+# Arbeitsordner: Downloads, Zwischenspeicher, Zwischenergebnisse (ALKIS, Schulen) – nur lokal.
+# Ins Git gehören daten/ (Bestand, Befunde, Regelverstöße) und webseite/ (von Hand gepflegt und
+# die gespeicherten Ergebnisse von Datenabgleich und Analysen).
 results/
 # Webseite: baut die GitHub Action (.github/workflows/seite.yml)
 docs/
@@ -11,8 +12,10 @@ _transfer/
 *.csv
 # … außer dem Protokoll der Entfernungen (nur Sachliches, öffentlich)
 !daten/entfernt.csv
-# … und der Liste der Regelverstöße (für alle ohne Installation sichtbar)
+# … der Liste der Regelverstöße (Verlauf, Lesen ohne die Webseite; erzeugt `pruefen`) …
 !daten/erzeugt/regelverstoesse.csv
+# … und der Befunde zu ALKIS und Schulen (von Vorschlägen übernommen)
+!daten/abgleich/*.csv
 *.xlsx
 *.xls
 *.gpkg

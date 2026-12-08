@@ -34,22 +34,25 @@ webseite/   für die Webseite, was sich nicht aus daten/ erzeugen lässt (im Git
             Impressum, Datenschutz und die gespeicherten Ergebnisse von Datenabgleich
             (abgleich/: ALKIS, Schulen) und Analysen (analysen/: Versorgung je Kreis)
 docs/       Webseite (von `seite` erzeugt, nicht im Git; auf GitHub baut sie die Action)
-results/    Arbeitsordner: Downloads, Zwischenspeicher, Zwischenergebnisse von ALKIS und
-            Schulen (nicht im Git)
+results/    Arbeitsordner, nur lokal (nicht im Git): Downloads, Zwischenspeicher,
+            Zwischenergebnisse von ALKIS und Schulen
 src/        Code (siehe „Code“)
 ```
 
 ```
-CSV-Dateien ──bestand──▶ daten/ ─────────────────────────────────────────────┐
-                                                                             ├──seite──▶ docs/ ──▶ GitHub Pages
-ALKIS (WFS)     ──alkis────▶ results/out/ ──seite──▶ webseite/abgleich/ ─────┤
-Schuldatenbank  ──schulen──▶ results/out/ ──seite──▶ webseite/abgleich/ ─────┤
-BKG (VG250-EW)  ──einwohner──▶ results/cache/ ──seite──▶ webseite/analysen/ ─┘
+CSV-Dateien ──bestand──▶ daten/ ──────────────────────┐
+                           └──pruefen──▶ daten/erzeugt/regelverstoesse.csv
+ALKIS (WFS)     ──alkis─────▶ webseite/abgleich/ ─────┼──seite──▶ docs/ ──▶ GitHub Pages
+Schuldatenbank  ──schulen───▶ webseite/abgleich/ ─────┤
+BKG (VG250-EW)  ──einwohner─▶ webseite/analysen/ ─────┘
 ```
 
-`webseite/` hält fest, was aus den externen Quellen kam – so baut auch die GitHub Action die
-Seite, ohne sie neu abzufragen. Was vom Bestand abhängt (Abgleich, Befunde und Ausnahmen aus
-`daten/abgleich/`, Zählungen), rechnet `seite` bei jedem Lauf neu, lokal wie in der Action.
+Jede Datei im Git hat genau einen Befehl, der sie erzeugt: `alkis`, `schulen` und `einwohner`
+halten in `webseite/` fest, was aus ihrer Quelle kam – so baut auch die GitHub Action die Seite,
+ohne die Quellen neu abzufragen; `pruefen` und `modell` schreiben `daten/erzeugt/` (beide als
+Pre-Commit-Hook, siehe „Code prüfen“). `seite` liest nur und schreibt nur nach `docs/`. Was vom
+Bestand abhängt (Abgleich, Befunde und Ausnahmen aus `daten/abgleich/`, Zählungen,
+Regelverstöße auf der Seite), rechnet es bei jedem Lauf neu, lokal wie in der Action.
 
 ## Installation
 
@@ -97,12 +100,12 @@ Alle mit `uv run sportstaettenatlas …`; `--help` zeigt die Optionen.
 | `sportkomplex ID ID …` | Sportkomplex anlegen (`--name`) oder ergänzen (`--zu KOMPLEX`) und die Sportstätten zuordnen; `--entfernen` nimmt sie heraus (siehe [Sportkomplexe](daten/README.md#sportkomplexe)) |
 | `modell` | Feldtabellen (`daten/erzeugt/datenmodell.md`) und Diagramm schreiben |
 | `migrieren` | Felder in allen Dateien von `daten/` umbenennen oder entfernen (`--umbenennen ALT=NEU`, `--entfernen FELD`, `--probe`); `--bereinigen` behebt Formfehler (Hausnummer `6.0` oder als Datum wie `Aug 14` → `8-14`, PLZ ohne führende Null, Ort als Dict-Text, Webseite ohne `https://`, Fläche einer Halle, die nur Länge × Breite ist) |
-| `pruefen` | Bestand prüfen, ohne die Webseite zu bauen (Liste in `daten/erzeugt/regelverstoesse.csv`) |
-| `seite` | Webseite nach `docs/` (`--vorschau`: lokal ansehen); prüft dabei mit |
-| `-v alkis` | ALKIS-Abgleich (siehe unten) |
-| `schulen` | Schulen der Schuldatenbank lesen und ihre Lage bestimmen (`--export DATEI`, `--neu`; siehe [Schulen](#schulen)) |
+| `pruefen` | Bestand prüfen, Liste nach `daten/erzeugt/regelverstoesse.csv` (auch als Pre-Commit-Hook) |
+| `seite` | Webseite nach `docs/` (`--vorschau`: lokal ansehen); liest nur, schreibt nur dorthin |
+| `-v alkis` | ALKIS-Abgleich, speichert das Ergebnis für die Webseite (siehe unten) |
+| `schulen` | Schulen der Schuldatenbank lesen, ihre Lage bestimmen und speichern (`--export DATEI`, `--fehlende`, `--neu`; siehe [Schulen](#schulen)) |
 | `crawler` | Webseiten für Vereine ohne Webseite suchen (siehe unten) |
-| `einwohner` | Einwohner je Kreis (BKG, VG250-EW) für die Versorgung je Kreis laden (`--neu`; siehe [Versorgung je Kreis](#versorgung-je-kreis)) |
+| `einwohner` | Einwohner je Kreis (BKG, VG250-EW) für die Versorgung je Kreis laden (siehe [Versorgung je Kreis](#versorgung-je-kreis)) |
 
 Danach: `git add -A daten webseite && git commit -m "…" && git push` – die Webseite baut
 die GitHub Action (siehe „Auf GitHub einrichten“).
@@ -143,15 +146,16 @@ umbenannt oder gestrichen, passt `migrieren` die Dateien an, z. B.
 
 ## Prüfungen
 
-`seite` und `pruefen` schreiben alle Auffälligkeiten nach `daten/erzeugt/regelverstoesse.csv` (Datei,
-Name, Prüfung, Meldung, sortiert; Name einer Sportanlage: Typ, Bezeichnung und ihre Sportstätte); sie brechen nicht ab.
+`pruefen` schreibt alle Auffälligkeiten nach `daten/erzeugt/regelverstoesse.csv` (Datei,
+Name, Prüfung, Meldung, sortiert; Name einer Sportanlage: Typ, Bezeichnung und ihre Sportstätte;
+ohne Auffälligkeiten nur die Kopfzeile); es bricht nicht ab. Das übernimmt der Pre-Commit-Hook
+`regelverstoesse` bei jedem Commit, die GitHub Action prüft, dass die Datei zum Bestand passt.
 `seite` zeigt sie auch auf der Webseite (Datenabgleich → Regelverstöße), je Zeile mit einem
 Link, der das Objekt im Formular öffnet – nur, was auch auf der Seite ist (nichts unter
 `daten/outside/` oder im Ordner `ohne-kreis`); die Beschreibungen der Prüfungen unten stehen genauso
 in `PRUEFUNGEN` (`bestand/pruefung.py`, ein Test vergleicht beide). Die Datei gehört ins Git: Wer nichts
-installiert hat, sieht sie auf GitHub als durchsuchbare Tabelle. Nach jedem Batch mit
-`pruefen` erneuern und mit committen – der Commit zeigt dann, welche Meldungen weg und welche
-neu sind. Die Spalte `pruefung` nennt eine der Prüfungen unten
+installiert hat, sieht sie auf GitHub als durchsuchbare Tabelle, und weil der Hook sie mit jeder
+Änderung am Bestand erneuert, zeigt jeder Commit, welche Meldungen weg und welche neu sind. Die Spalte `pruefung` nennt eine der Prüfungen unten
 oder „Datenmodell“. Zu den Regeln des Datenmodells (Pflichtfelder, Formate,
 Auswahllisten, mindestens 4 Nachkommastellen bei Koordinaten, `braucht`, `teil_von`) kommen
 die Prüfungen unten. Die mit *(Modell)* stehen als Hinweis-Regeln im Datenmodell
@@ -327,8 +331,10 @@ Repository → *Settings* → *Pages*: Source „GitHub Actions“. Die Action
 `.github/workflows/seite.yml` läuft bei jedem Push und Pull Request:
 
 1. **Tests**: `pytest` mit den Browser-Tests
-2. **Webseite**: `seite` baut `docs/` aus `daten/` und `webseite/`; die dabei neu erzeugte
-   `regelverstoesse.csv` liegt zusätzlich unter *Actions* → Lauf → *Artifacts*
+2. **Webseite**: `pruefen` muss dieselbe `daten/erzeugt/regelverstoesse.csv` ergeben wie im
+   Git (sonst: lokal `uv run sportstaettenatlas pruefen` und die Datei committen; sie liegt
+   auch unter *Actions* → Lauf → *Artifacts*); dann baut `seite` `docs/` aus `daten/` und
+   `webseite/`
 3. **Veröffentlichen**: nur für `main`, wenn 1. und 2. durchlaufen
 
 Einige Minuten nach dem Push ist die Seite unter
@@ -381,8 +387,8 @@ Die Antworten liegen in `results/cache/alkis_vor_ort.json`; ein neuer Lauf fragt
 Orte ab.
 
 Das Ergebnis steht in `results/out/` (`sportstaetten.gpkg` zum Öffnen in QGIS,
-`abgleich_altbestand.csv` mit einer Zeile je Sportstätte des Bestands). `seite` legt die
-Dateien für die Webseite daraus in `webseite/abgleich/alkis/` ab (ohne Kontaktdaten); erst
+`abgleich_altbestand.csv` mit einer Zeile je Sportstätte des Bestands). Die Dateien für die
+Webseite daraus legt `alkis` in `webseite/abgleich/alkis/` ab (ohne Kontaktdaten); erst
 mit diesem Ordner im Git zeigt auch die Seite auf GitHub den neuen Stand. Nur nach einem
 Lauf für ganz Rheinland-Pfalz einchecken, nicht nach `--gebiet koblenz-innenstadt`. Auf der Webseite
 zeigt der Reiter „Datenabgleich“ ALKIS-Flächen und -Anlagen, die Sportstätten des Bestands ohne
@@ -398,8 +404,8 @@ Sportstätte des Atlas, unklar) schickt einen Vorschlag; übernommen steht er in
 Action (`abgleich/alkis/befunde.py`); in `webseite/abgleich/alkis/` steht das Ergebnis ohne
 Befunde. Jeder
 gilt für die ALKIS-Sportstätte, die höchstens 100 m von seinem Punkt am nächsten liegt; liegt
-keine so nah, warnt das Log. Nach einem neuen `alkis` vergleicht `seite` mit dem letzten
-Ergebnis in `webseite/abgleich/alkis/`: neue ALKIS-Flächen stehen im Log und in
+keine so nah, warnt das Log. Beim Speichern vergleicht `alkis` mit dem letzten Ergebnis in
+`webseite/abgleich/alkis/`: neue ALKIS-Flächen stehen im Log und in
 `results/out/alkis_neu.csv` (mit Warnung, wenn eine nah an einem Befund liegt; ohne neue
 Flächen gibt es die Datei nicht), verschwundene werden gezählt.
 
@@ -410,7 +416,7 @@ Ein Bad besteht dort oft aus mehreren Gebäudeteilen, und auch private Becken he
 ## Versorgung je Kreis
 
 ```bash
-uv run sportstaettenatlas einwohner   # Einwohner je Kreis einmal vom BKG laden
+uv run sportstaettenatlas einwohner   # Einwohner je Kreis vom BKG laden (einmal im Jahr)
 uv run sportstaettenatlas seite       # zählen, auf die Webseite
 ```
 
@@ -418,16 +424,15 @@ Sportstätten und Sportanlagen des Bestands je 10.000 Einwohner und Kreis, auch 
 Sportanlagen (Spielfelder, Hallen und Räume, Bäder …) – nur Ist-Werte, keine Richtwerte, und
 so vollständig wie der Bestand. Die Einwohner kommen aus den Verwaltungsgebieten mit
 Einwohnerzahlen (VG250-EW, Stand 31.12.) des BKG über den offenen WFS `wfs_vg250-ew`
-(dl-de/by-2-0, Einwohnerzahlen © Statistische Ämter des Bundes und der Länder) und liegen in
-`results/cache/einwohner_RP.json`; `--neu` lädt sie neu (einmal im Jahr). `seite` legt sie
-unter `webseite/analysen/versorgung/` ab (für die GitHub Action) und zählt bei jedem Lauf neu. Im Reiter „Analysen“: die Kreise in fünf Stufen einer Farbe (je etwa gleich viele
+(dl-de/by-2-0, Einwohnerzahlen © Statistische Ämter des Bundes und der Länder); `einwohner`
+legt sie unter `webseite/analysen/versorgung/` ab (ins Git), `seite` zählt bei jedem Lauf neu. Im Reiter „Analysen“: die Kreise in fünf Stufen einer Farbe (je etwa gleich viele
 Kreise), Kennzahl wählbar, Tooltip mit Anzahl und Landeswert; als Tabelle sortierbar mit
 Landeszeile und CSV.
 
 ## Schulen
 
 ```bash
-uv run sportstaettenatlas schulen   # Export lesen, Lage über Nominatim (einmalig ~30 min)
+uv run sportstaettenatlas schulen   # Export lesen, Lage über Nominatim (einmalig ~30 min), speichern
 uv run sportstaettenatlas seite     # mit dem Bestand abgleichen, auf die Webseite
 ```
 
@@ -438,11 +443,11 @@ Die Lage kommt aus der Adresse über Nominatim (OpenStreetMap), sonst aus dem Na
 eine Anfrage je Sekunde, alle Antworten in `results/cache/schulen_lage.json`. Ein neuer Lauf
 (z. B. mit einem neuen Export) fragt nur Adressen an, die dort fehlen; `--fehlende` dazu die
 bisher nicht gefundenen, `--neu` alle (bricht der Lauf ab, bleibt das Bisherige im
-Zwischenspeicher). Das Ergebnis steht in `results/out/schulen.csv`, was nicht gefunden wurde in
+Zwischenspeicher). Die Schulen mit ihrer Lage legt `schulen` unter `webseite/abgleich/schulen/`
+ab (`lagen.json`, ins Git), was nicht gefunden wurde zum Prüfen in
 `results/out/schulen_ohne_lage.csv`.
 
-`seite` legt die Schulen mit ihrer Lage unter `webseite/abgleich/schulen/` ab (`lagen.json`) und
-sucht bei jedem Lauf (auch in der GitHub Action) je Schule die Sportstätten des Atlas im Umkreis
+`seite` sucht bei jedem Lauf (auch in der GitHub Action) je Schule die Sportstätten des Atlas im Umkreis
 von 500 m (`PRUEFUNG["schule_m"]`). Im Reiter „Datenabgleich“ → Schulen
 sind Schulen ohne Sportstätte im Umkreis rot, ein dunkler Rand heißt: Halle im Umkreis
 (Sporthalle oder eine Anlage, deren Typ eine Halle ist). Klick auf eine Schule zeigt den Umkreis
@@ -472,6 +477,7 @@ src/sportstaettenatlas/
     ablage.py          Ordner, Dateien, Organisationen, Sportkomplexe, Stützpunkte
     pruefung.py        Prüfungen über das Modell hinaus → daten/erzeugt/regelverstoesse.csv
     gebiete.py         Verwaltungsgebiete (VG250) und Zuordnung zur Gemeinde
+    ergebnisse.py      gespeicherte Ergebnisse von Abgleich und Analysen in webseite/
   pflege/            Befüllung und Integration – verändert daten/ (Befehle `bestand`,
                      `organisationen`, `vorschlaege`, `vorlage`, `migrieren`)
     einlesen.py        CSV-Dateien lesen (Spalten über das Modell), Vorlagen
@@ -489,17 +495,17 @@ src/sportstaettenatlas/
     crawler.py         Webseiten für Vereine suchen
     versorgung.py      Versorgung je Kreis (je 10.000 Einwohner)
   webseite/          Darstellung (Befehl `seite`)
-    cli.py             Befehl `seite`: Ergebnisse speichern (fuer_webseite) und für die Seite
-                       rechnen (auf_seite), siehe hilfen.Kontext
-    bauen.py           docs/ schreiben, Ergebnisse von Abgleich und Analysen in webseite/ ablegen
+    cli.py             Befehl `seite`: aus den gespeicherten Ergebnissen für die Seite rechnen
+                       (auf_seite, siehe hilfen.Kontext)
+    bauen.py           docs/ schreiben
     app/               die Seite: HTML, Stil, Schrift, Vorlagen und JavaScript als
                        ES-Module in lib/, daten/, karte/, ansichten/ (siehe app/__init__.py)
   cli.py             verteilt auf die Befehle der Teile (jeder Teil hat seine cli.py)
 ```
 
 Erzeugte Dateien, die ins Git gehören, liegen in `daten/erzeugt/`
-(`regelverstoesse.csv`, `datenmodell.md`, `datenmodell.svg`); der Rest von `daten/` ist der
-Bestand und von Hand geschriebener Text.
+(`regelverstoesse.csv` von `pruefen`, `datenmodell.md` und `datenmodell.svg` von `modell`); der
+Rest von `daten/` ist der Bestand und von Hand geschriebener Text.
 
 ## Tests
 
@@ -514,11 +520,12 @@ sortierte Importe), die Typen (mypy, Einstellungen in `pyproject.toml`) und die 
 Webseite (ESLint: undefinierte und unbenutzte Namen, doppelte Schlüssel … – keine Stilregeln;
 Einstellungen in `eslint.config.js`, braucht Node.js). Dieselben
 Prüfungen laufen auf Wunsch vor jedem Commit (`.pre-commit-config.yaml`); ruff behebt dabei,
-was sicher geht, und der Commit muss dann noch einmal mit den Korrekturen. Ändert sich etwas
-unter `src/sportstaettenatlas/modell/`, erzeugt der Hook `datenmodell-doku`
-`daten/erzeugt/datenmodell.md` (und, wenn Graphviz da ist, das Diagramm) neu; dann ebenso die
-erzeugten Dateien mit `git add` aufnehmen und noch einmal committen – sonst scheitert in der CI
-`test_datenmodell_im_repository_ist_aktuell`:
+was sicher geht, und der Commit muss dann noch einmal mit den Korrekturen. Zwei Hooks erzeugen
+bei jedem Commit Dateien neu: `datenmodell-doku` (`daten/erzeugt/datenmodell.md` und, wenn
+Graphviz da ist, das Diagramm) und `regelverstoesse` (`daten/erzeugt/regelverstoesse.csv`).
+Ändert einer etwas, die Dateien mit `git add` aufnehmen und noch einmal committen – sonst
+scheitert in der CI `test_datenmodell_im_repository_ist_aktuell` bzw. die Prüfung der
+Regelverstöße:
 
 ```bash
 npm install                               # einmal: ESLint nach node_modules/

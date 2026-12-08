@@ -39,12 +39,10 @@ def test_kennzahlen():
     assert ["halle", "Hallen und Räume"] in k["gruppen"]
 
 
-def test_einwohner_laden(tmp_path, monkeypatch):
+def test_einwohner_laden(monkeypatch):
     """Ebene vg250_krs aus den Capabilities, nur Landflächen (GF 4), nur das eigene Land, je
-    Kreis der größte Wert; danach aus dem Zwischenspeicher."""
+    Kreis der größte Wert."""
     gpd = __import__("pytest").importorskip("geopandas")
-    import json
-
     import requests
     from shapely.geometry import Point
 
@@ -82,13 +80,8 @@ def test_einwohner_laden(tmp_path, monkeypatch):
     typen = []
     monkeypatch.setattr(requests, "Session", Sitzung)
     monkeypatch.setattr(gb, "_hole_ebene", lambda s, url, typ, land: typen.append(typ) or gdf)
-    cache = tmp_path / "ew.json"
-    monkeypatch.setattr(versorgung, "_cache", lambda land: cache)
     ew = versorgung.lade_einwohner("RP")
     assert typen == ["vg250-ew:vg250_krs"]
     assert ew["kreise"] == {
         "07137": {"name": "Kreis Berg", "bez": "Landkreis", "ewz": 20000, "kfl": 800.0}
     }
-    assert json.loads(cache.read_text("utf-8")) == ew
-    monkeypatch.setattr(gb, "_hole_ebene", lambda *a: 1 / 0)  # nicht mehr gefragt
-    assert versorgung.lade_einwohner("RP") == ew

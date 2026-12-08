@@ -1,6 +1,7 @@
-"""Ergebnisse von Datenabgleich und Analysen auf dem Weg zur Webseite: Befehl `schulen`, was
-`seite` speichert (fuer_webseite) und bei jedem Lauf neu rechnet (auf_seite, auch ohne die
-Quellen wie in CI), Regelverstöße, Zwischenspeicher der Lagen – synthetische Daten, ohne Netz."""
+"""Ergebnisse von Datenabgleich und Analysen auf dem Weg zur Webseite: was die Befehle der
+Quellen in webseite/ speichern, was `seite` daraus bei jedem Lauf neu rechnet (auf_seite, auch
+ohne die Quellen wie in CI), Regelverstöße, Zwischenspeicher der Lagen – synthetische Daten,
+ohne Netz."""
 
 import argparse
 import functools
@@ -13,9 +14,9 @@ from sportstaettenatlas.abgleich.schulen import cli as schulen_cli
 from sportstaettenatlas.abgleich.schulen import lage
 from sportstaettenatlas.analysen import versorgung
 from sportstaettenatlas.bestand import ergaenze_befunde, schreibe_bestand
+from sportstaettenatlas.bestand.ergebnisse import lade_ergebnisse, speichere_ergebnis
 from sportstaettenatlas.webseite import bauen
 from sportstaettenatlas.webseite import cli as seite_cli
-from sportstaettenatlas.webseite.bauen import lade_ergebnisse, speichere_ergebnis
 
 SID = "11111111-1111-4111-8111-111111111111"
 GEMEINDE = "071375001001"
@@ -73,7 +74,7 @@ def _bestand(daten):
         "id": SID,
         "name": "Sporthalle Ort A",
         "kategorie": "Sporthalle",
-        "lage": {"lon": 7.5, "lat": 50.5},
+        "lage": {"lon": 7.5001, "lat": 50.5001},
     }
     schreibe_bestand([st], daten, "RP", lambda lon, lat: "07137-kreis-a")
 
@@ -81,7 +82,7 @@ def _bestand(daten):
 def _gespeichert(webseite):
     """Was nach einem früheren `seite` mit den Quellen im Git steht."""
     speichere_ergebnis(
-        webseite / "abgleich",
+        "abgleich",
         "schulen",
         "Schulen",
         {
@@ -93,6 +94,7 @@ def _gespeichert(webseite):
         },
         {"lagen.json": "Schulen mit Lage"},
         "Schulen: Quelle",
+        webseite,
     )
     alkis = {
         "sportstaetten.geojson": {
@@ -106,10 +108,10 @@ def _gespeichert(webseite):
             ],
         }
     }
-    speichere_ergebnis(webseite / "abgleich", "alkis", "ALKIS-Abgleich", alkis, {}, "ALKIS: Q")
+    speichere_ergebnis("abgleich", "alkis", "ALKIS-Abgleich", alkis, {}, "ALKIS: Q", webseite)
     ew = {"abruf": "2026-01-15", "kreise": {"07137": {"name": "Kreis A", "ewz": 20000}}}
     speichere_ergebnis(
-        webseite / "analysen", "versorgung", "Versorgung je Kreis", {"einwohner.json": ew}, {}, "EW"
+        "analysen", "versorgung", "Versorgung je Kreis", {"einwohner.json": ew}, {}, "EW", webseite
     )
 
 
@@ -117,7 +119,6 @@ def _gespeichert(webseite):
 def im_ordner(tmp_path, monkeypatch):
     """Arbeitsordner wie das Repository: daten/, webseite/, results/ relativ."""
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(versorgung, "_cache", lambda land: tmp_path / "results/cache/ew.json")
     return tmp_path
 
 
@@ -186,21 +187,19 @@ def _staetten(daten):
     return list(lies_bestand(daten))
 
 
-def test_seite_mit_altem_ergebnis(im_ordner, capsys):
-    """Ein Ergebnis von vor der Aufteilung (ohne lagen.json/einwohner.json) bleibt, wie es ist."""
-    webseite = im_ordner / "webseite"
-    alt = {"schulen.geojson": {"type": "FeatureCollection", "features": []}}
-    speichere_ergebnis(webseite / "abgleich", "schulen", "Schulen", alt, {}, "")
-    speichere_ergebnis(webseite / "analysen", "versorgung", "V", {"kreise.json": {"n": 1}}, {}, "")
-    abgleich, analysen, _ = seite_cli.baue_ergebnisse([], _ars, [])
-    assert abgleich["schulen"][1] == alt and analysen["versorgung"][1] == {"kreise.json": {"n": 1}}
+def test_seite_ohne_gespeichertes_ergebnis(im_ordner, capsys):
+    """Fehlt ein Ergebnis, nennt das Log den Befehl, der es erzeugt; seite schreibt nichts."""
+    abgleich, analysen, vermerke = seite_cli.baue_ergebnisse([], _ars, [])
+    assert list(abgleich) == ["regeln"] and analysen == {} and vermerke == []
     aus = capsys.readouterr().out
-    assert "Schulen ohne lagen.json" in aus and "Versorgung ohne einwohner.json" in aus
+    for befehl in ("alkis", "schulen", "einwohner"):
+        assert f"uv run sportstaettenatlas {befehl}" in aus
+    assert list(im_ordner.iterdir()) == []
 
 
 def test_befehl_schulen_und_seite(im_ordner, monkeypatch):
-    """`schulen` liest den Export und bestimmt die Lage; `seite` speichert die Schulen mit Lage
-    in webseite/ und gleicht sie mit dem Bestand ab."""
+    """`schulen` liest den Export, bestimmt die Lage und speichert die Schulen mit Lage in
+    webseite/; `seite` gleicht sie mit dem Bestand ab."""
     export = im_ordner / "results/raw/schulen/export.csv"
     export.parent.mkdir(parents=True)
     kopf = "Schulart;Schulnummer;Name;Straße;PLZ;Ort;Telefon;URL\n".encode()
@@ -220,16 +219,15 @@ def test_befehl_schulen_und_seite(im_ordner, monkeypatch):
         lambda *a, **k: finde(*a, **{**k, "abfrage": abfrage, "pause": 0, "fortschritt": False}),
     )
     schulen_cli.cmd_schulen(argparse.Namespace(export=None, neu=False, fehlende=False))
-    out = im_ordner / "results/out"
-    assert "0000" not in (out / "schulen.csv").read_text("utf-8")  # nie die Telefonnummer
-    assert "Gymnasium B" in (out / "schulen_ohne_lage.csv").read_text("utf-8")
-    schulen = schulen_cli.lies_ergebnis()
+    ohne = (im_ordner / "results/out/schulen_ohne_lage.csv").read_text("utf-8")
+    assert "Gymnasium B" in ohne and "0000" not in ohne  # nie die Telefonnummer
+    gespeichert = im_ordner / "webseite/abgleich/schulen/lagen.json"
+    assert "0000" not in gespeichert.read_text("utf-8")
+    schulen = _lies(gespeichert)
     assert schulen[0]["lat"] == 50.5005 and schulen[0]["lage_quelle"] == "Adresse"
     assert schulen[1]["lat"] is None and schulen[1]["url"] == "https://example.org"
     _bestand(im_ordner / "daten")
     abgleich, _, _ = seite_cli.baue_ergebnisse(_staetten(im_ordner / "daten"), _ars, [])
-    gespeichert = _lies(im_ordner / "webseite/abgleich/schulen/lagen.json")
-    assert gespeichert == schulen
     kopf = _lies(im_ordner / "webseite/abgleich/schulen/ergebnis.json")
     assert "bildung.rlp.de" in kopf["quellenvermerk"]
     props = [f["properties"] for f in abgleich["schulen"][1]["schulen.geojson"]["features"]]
@@ -240,15 +238,11 @@ def test_befehl_schulen_und_seite(im_ordner, monkeypatch):
     assert props[0]["naechste"][0]["id"] == SID and props[0]["halle_nah"]
 
 
-def test_versorgung_speichert_einwohner(im_ordner, capsys):
-    k = seite_cli.Kontext([], _ars, "RP")
-    assert versorgung.fuer_webseite(k) is None
-    assert "sportstaettenatlas einwohner" in capsys.readouterr().out
-    cache = versorgung._cache("RP")
-    cache.parent.mkdir(parents=True)
-    cache.write_text(json.dumps({"abruf": "2027-02-01", "kreise": {}}), "utf-8")
-    _, inhalte, texte, vermerk = versorgung.fuer_webseite(k)
-    assert list(inhalte) == list(texte) == ["einwohner.json"] and "2027" in vermerk
+def test_versorgung_speichert_einwohner(im_ordner):
+    ziel = versorgung.speichere({"abruf": "2027-02-01", "kreise": {}})
+    assert ziel.resolve() == im_ordner / "webseite/analysen/versorgung"
+    kopf = _lies(ziel / "ergebnis.json")
+    assert list(kopf["dateien"]) == ["einwohner.json"] and "2027" in kopf["quellenvermerk"]
 
 
 def test_cmd_seite(im_ordner, monkeypatch):
@@ -259,31 +253,43 @@ def test_cmd_seite(im_ordner, monkeypatch):
     monkeypatch.setattr(
         bauen, "schreibe_webseite", functools.partial(bauen.schreibe_webseite, leaflet_laden=False)
     )
+    vorher = sorted(str(p.relative_to(im_ordner)) for p in im_ordner.rglob("*"))
     seite_cli.cmd_seite(argparse.Namespace(vorschau=False))
+    nachher = sorted(str(p.relative_to(im_ordner)) for p in im_ordner.rglob("*"))
+    neu = [p for p in nachher if p not in vorher]
+    assert neu and all(p.startswith(("docs", "webseite/")) for p in neu)
     daten = im_ordner / "docs/daten"
     namen = [e["name"] for e in _lies(daten / "abgleich/index.json")["abgleich"]]
     assert sorted(namen) == ["alkis", "regeln", "schulen"]
     assert (daten / "abgleich/schulen/schulen.geojson").exists()
     assert not (daten / "abgleich/schulen/lagen.json").exists()  # nur in webseite/
     assert (daten / "analysen/versorgung/kreise.json").exists()
-    assert (im_ordner / "daten/erzeugt/datenmodell.md").exists()
+    assert not (im_ordner / "daten/erzeugt").exists()  # schreiben `modell` und `pruefen`
 
 
-def test_regelverstoesse_datei(im_ordner):
-    from sportstaettenatlas.bestand.cli import REGELVERSTOESSE, pruefe_und_melde
+def test_regelverstoesse_datei(im_ordner, monkeypatch, capsys):
+    """`pruefen` schreibt die Liste (für den Verlauf auch ohne Verstöße, mit Kopfzeile);
+    `seite` prüft nur."""
+    from sportstaettenatlas.bestand import cli as bestand_cli
 
-    datei = im_ordner / "daten" / REGELVERSTOESSE
-    zeilen = pruefe_und_melde([], [], [("daten/RP/a.json", "name: fehlt")], _gebiete())
+    datei = im_ordner / "daten" / bestand_cli.REGELVERSTOESSE
+    verstoss = [("daten/RP/a.json", "name: fehlt")]
+    zeilen = bestand_cli.pruefe_und_melde([], [], verstoss, _gebiete())
     assert zeilen == [("daten/RP/a.json", "", "Datenmodell", "name: fehlt")]
-    assert datei.read_text("utf-8").splitlines()[0] == "datei,name,pruefung,meldung"
-    assert pruefe_und_melde([], [], [], _gebiete()) == []
-    assert not datei.exists()  # ohne Verstöße: weg
+    assert not datei.exists()
+    _bestand(im_ordner / "daten")
+    monkeypatch.setattr(bestand_cli, "lade_gebiete", _gebiete)
+    bestand_cli.cmd_pruefen(argparse.Namespace())
+    assert datei.read_text("utf-8").splitlines() == ["datei,name,pruefung,meldung"]
+    assert "0 Auffälligkeiten – Liste: daten/erzeugt/regelverstoesse.csv" in capsys.readouterr().out
+    bestand_cli.pruefe_und_melde([], [], verstoss, _gebiete(), datei)
+    assert datei.read_text("utf-8").splitlines()[1] == "daten/RP/a.json,,Datenmodell,name: fehlt"
 
 
 def test_lade_ergebnisse_ohne_kopf(tmp_path):
     (tmp_path / "halb").mkdir()  # z. B. abgebrochen: ohne ergebnis.json
     (tmp_path / "halb" / "x.json").write_text("{}", "utf-8")
-    assert lade_ergebnisse(tmp_path) == ({}, [])
+    assert lade_ergebnisse(".", tmp_path) == ({}, [])
 
 
 def test_alkis_neue_flaechen(im_ordner, capsys):
@@ -317,9 +323,8 @@ def test_alkis_neue_flaechen(im_ordner, capsys):
 def test_alkis_ohne_quellenvermerk(im_ordner):
     out = im_ordner / "results/out"
     out.mkdir(parents=True)
-    (out / "sportstaetten.gpkg").write_bytes(b"")
     with pytest.raises(SystemExit, match="QUELLENVERMERK"):
-        alkis_cli.fuer_webseite(seite_cli.Kontext([], _ars, "RP"))
+        alkis_cli.speichere()
 
 
 # --- Lage der Schulen: Zwischenspeicher ---------------------------------------------------

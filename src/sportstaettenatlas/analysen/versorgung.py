@@ -3,9 +3,8 @@
 Nur Ist-Werte, keine Richtwerte. Einwohner und Katasterfläche aus den Verwaltungsgebieten
 1:250 000 mit Einwohnerzahlen (VG250-EW, Stand 31.12.) des BKG über den offenen WFS
 https://sgx.geodatenzentrum.de/wfs_vg250-ew – Lizenz dl-de/by-2-0; Einwohnerzahlen © Statistische
-Ämter des Bundes und der Länder. Befehl `einwohner` lädt sie einmal nach
-results/cache/einwohner_<land>.json; `seite` legt sie in webseite/analysen/versorgung/ ab (im
-Git, für die GitHub Action) und zählt bei jedem Lauf neu (auf_seite).
+Ämter des Bundes und der Länder. Befehl `einwohner` lädt sie (einmal im Jahr) nach
+webseite/analysen/versorgung/ (im Git); `seite` zählt bei jedem Lauf neu (auf_seite).
 
 Die Zahlen sind so vollständig wie der Bestand: Fehlt dort eine Sportstätte, fehlt sie auch hier.
 Nur das Laden braucht geopandas; das Zählen ist ohne Geo-Bibliotheken testbar.
@@ -14,7 +13,6 @@ Nur das Laden braucht geopandas; das Zählen ist ohne Geo-Bibliotheken testbar.
 from __future__ import annotations
 
 import datetime as dt
-import json
 import re
 from collections import Counter
 from collections.abc import Callable
@@ -30,24 +28,15 @@ QUELLENVERMERK = (
 )
 TITEL = "Versorgung je Kreis"
 BEREICH, NAME = "analysen", "versorgung"
+BEFEHL = "einwohner"  # erzeugt das gespeicherte Ergebnis
 GESPEICHERT = "einwohner.json"  # in webseite/analysen/versorgung/ (im Git), nicht auf der Seite
 GESPEICHERT_TEXT = "Einwohner je Kreis (BKG, VG250-EW)"
 DATEIEN = {"kreise.json": "Je Kreis: Einwohner, Sportstätten, Sportanlagen nach Gruppen"}
 JE = 10_000  # Kennzahlen je so viele Einwohner
 
 
-def _cache(land: str) -> Path:
-    from ..hilfen import ERGEBNISSE
-
-    return ERGEBNISSE / "cache" / f"einwohner_{land}.json"
-
-
-def lade_einwohner(land: str, neu: bool = False) -> dict:
-    """{"abruf": Datum, "kreise": {ARS (5 Stellen): {name, bez, ewz, kfl}}} – einmal vom BKG,
-    danach aus dem Zwischenspeicher."""
-    cache = _cache(land)
-    if cache.exists() and not neu:
-        return json.loads(cache.read_text("utf-8"))
+def lade_einwohner(land: str) -> dict:
+    """{"abruf": Datum, "kreise": {ARS (5 Stellen): {name, bez, ewz, kfl}}} vom BKG."""
     import requests
 
     from ..bestand import gebiete as gb
@@ -79,10 +68,7 @@ def lade_einwohner(land: str, neu: bool = False) -> dict:
         )
         k["ewz"] = max(k["ewz"], int(z.get("EWZ") or 0))
         k["kfl"] = max(k["kfl"], float(z.get("KFL") or 0))
-    out = {"abruf": dt.datetime.now().astimezone().date().isoformat(), "kreise": kreise}
-    cache.parent.mkdir(parents=True, exist_ok=True)
-    cache.write_text(json.dumps(out, ensure_ascii=False, indent=1), "utf-8")
-    return out
+    return {"abruf": dt.datetime.now().astimezone().date().isoformat(), "kreise": kreise}
 
 
 def kennzahlen(bestand: list[dict], ars_von: Callable, einwohner: dict) -> dict:
@@ -149,33 +135,16 @@ def kennzahlen(bestand: list[dict], ars_von: Callable, einwohner: dict) -> dict:
     }
 
 
-def fuer_webseite(k: Kontext):
-    """(Titel, {Datei: Inhalt}, {Datei: Beschreibung}, Quellenvermerk): die Einwohner aus dem
-    Zwischenspeicher (GESPEICHERT) – None ohne Zwischenspeicher (z. B. in CI)."""
-    cache = _cache(k.land)
-    if not cache.exists():
-        if k.vorher(GESPEICHERT) is None:
-            print(
-                "Hinweis: keine Einwohner – für die Versorgung je Kreis: "
-                "uv run sportstaettenatlas einwohner"
-            )
-        return None
-    ew = json.loads(cache.read_text("utf-8"))
+def speichere(ew: dict) -> Path:
+    """Die Einwohner nach webseite/analysen/versorgung/ (GESPEICHERT, im Git)."""
+    from ..bestand.ergebnisse import speichere_ergebnis
+
     jahr = (ew.get("abruf") or dt.datetime.now().astimezone().date().isoformat())[:4]
-    return (
-        TITEL,
-        {GESPEICHERT: ew},
-        {GESPEICHERT: GESPEICHERT_TEXT},
-        QUELLENVERMERK.format(jahr=jahr),
-    )
+    vermerk = QUELLENVERMERK.format(jahr=jahr)
+    inhalt, text = {GESPEICHERT: ew}, {GESPEICHERT: GESPEICHERT_TEXT}
+    return speichere_ergebnis(BEREICH, NAME, TITEL, inhalt, text, vermerk)
 
 
 def auf_seite(k: Kontext, inhalte: dict) -> tuple[dict, dict]:
     """Die Kennzahlen je Kreis mit dem aktuellen Bestand (kreise.json)."""
-    if GESPEICHERT not in inhalte:  # Ergebnis von vor dieser Aufteilung: so lassen
-        print(
-            f"Hinweis: Versorgung ohne {GESPEICHERT} – einmal `sportstaettenatlas seite` mit "
-            "dem Zwischenspeicher der Einwohner ausführen und das Ergebnis ins Git bringen."
-        )
-        return inhalte, DATEIEN
     return {"kreise.json": kennzahlen(k.bestand, k.ars_von, inhalte[GESPEICHERT])}, DATEIEN

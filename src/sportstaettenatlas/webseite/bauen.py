@@ -38,7 +38,8 @@ from pathlib import Path
 from typing import Any
 
 from .. import modell
-from ..bestand import EMAIL, KONTAKT, OUTSIDE, adresse_text
+from ..bestand import OUTSIDE, adresse_text
+from ..bestand.ergebnisse import oeffentlich
 from ..hilfen import land
 from ..modell import anlagen as anlagen_typen
 from . import app as web
@@ -61,7 +62,6 @@ VON_HAND = (
 _KONFIG_URL = re.compile(r'\b(\w+_url)\s*:\s*"([^"]*)"')
 # Bereiche der Seite mit gespeicherten Ergebnissen (Ordner in webseite/ und docs/daten/)
 BEREICHE = ("abgleich", "analysen")  # Reiter „Datenabgleich“ und „Analysen“
-KOPF = "ergebnis.json"  # Titel, Beschreibungen und Quellenvermerk eines gespeicherten Ergebnisses
 
 
 # --- Datenbestand für die Karte ---------------------------------------------------------
@@ -163,25 +163,6 @@ def bestand_geojson(datensaetze, praezision: int = 5, organisationen=None) -> di
 # --- Veröffentlichen --------------------------------------------------------------------
 
 
-def oeffentlich(fc: dict) -> tuple[dict, Counter]:
-    """Kontaktdaten und Werte mit E-Mail-Adresse entfernen. Liefert (GeoJSON, entfernt)."""
-    entfernt: Counter = Counter()
-    for f in fc.get("features", []):
-        p = f.get("properties") or {}
-        neu = {}
-        for k, v in p.items():
-            if KONTAKT.search(k):
-                if v not in (None, ""):
-                    entfernt[k] += 1
-                continue
-            if isinstance(v, str) and EMAIL.search(v):
-                entfernt[f"E-Mail-Adresse in „{k}“"] += 1
-                continue
-            neu[k] = v
-        f["properties"] = neu
-    return fc, entfernt
-
-
 def leaflet_lokal(ziel: Path, version_url: str = web.LEAFLET) -> bool:
     """Leaflet einmalig nach docs/vendor/leaflet laden. True, wenn danach vorhanden."""
     if all((ziel / d).exists() for d in LEAFLET_DATEIEN):
@@ -249,45 +230,6 @@ def _bereich(
         for datei, inhalt in inhalte.items():
             dateien.append((f"{bereich}/{name}/{datei}", texte.get(datei, ""), inhalt))
     return verzeichnis, dateien
-
-
-def speichere_ergebnis(
-    ordner: Path, name: str, titel: str, inhalte: dict, texte: dict, quellenvermerk: str = ""
-) -> None:
-    """Ergebnis eines Abgleichs oder einer Analyse für die Webseite nach `ordner/name/`
-    (webseite/abgleich/ bzw. webseite/analysen/, im Git).
-
-    Dazu `ergebnis.json` mit Titel, Beschreibungen und Quellenvermerk. Kontaktdaten werden
-    vorher entfernt (`oeffentlich`), der Ordner vorher geleert.
-    """
-    ziel = ordner / name
-    if ziel.exists():
-        shutil.rmtree(ziel)
-    ziel.mkdir(parents=True)
-    for datei, obj in inhalte.items():
-        _schreibe_json(ziel / datei, oeffentlich(obj)[0] if "features" in obj else obj)
-    kopf = {"titel": titel, "dateien": texte, "quellenvermerk": quellenvermerk}
-    (ziel / KOPF).write_text(json.dumps(kopf, ensure_ascii=False, indent=2) + "\n", "utf-8")
-
-
-def lade_ergebnisse(ordner: Path) -> tuple[dict[str, tuple[str, dict, dict]], list[str]]:
-    """Gespeicherte Ergebnisse eines Bereichs (speichere_ergebnis): ({Name: (Titel, Inhalte,
-    Texte)}, Vermerke)."""
-    ergebnisse, vermerke = {}, []
-    for unter in sorted(p for p in ordner.glob("*") if p.is_dir()):
-        kopf_datei = unter / KOPF
-        if not kopf_datei.exists():
-            continue
-        kopf = json.loads(kopf_datei.read_text("utf-8"))
-        inhalte = {
-            p.name: json.loads(p.read_text("utf-8"))
-            for p in sorted(unter.glob("*.*json"))
-            if p.name != KOPF
-        }
-        ergebnisse[unter.name] = (kopf["titel"], inhalte, kopf.get("dateien", {}))
-        if kopf.get("quellenvermerk"):
-            vermerke.append(kopf["quellenvermerk"])
-    return ergebnisse, vermerke
 
 
 def ohne_outside(

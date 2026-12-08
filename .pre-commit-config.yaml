@@ -34,11 +34,18 @@ repos:
         language: system
         files: ^(src/sportstaettenatlas/webseite/app/.*\.js|eslint\.config\.js)$
         pass_filenames: false
-      # immer, nicht nur bei geänderten Dateien des Modells: Patches kommen mit `git am` schon
-      # als Commit, das anschließende `git commit --amend` hat dann keine Dateien zu prüfen
+      # Diese beiden immer, nicht nur bei geänderten Dateien: Patches kommen mit `git am` schon
+      # als Commit, das anschließende `git commit --amend` hat dann keine Dateien zu prüfen.
+      # Ändert einer die Datei, bricht der Commit ab: die Datei mit `git add` dazunehmen.
       - id: datenmodell-doku
         name: daten/erzeugt/datenmodell.md zum Modell (sportstaettenatlas modell)
         entry: uv run sportstaettenatlas modell
+        language: system
+        always_run: true
+        pass_filenames: false
+      - id: regelverstoesse
+        name: daten/erzeugt/regelverstoesse.csv zum Bestand (sportstaettenatlas pruefen)
+        entry: uv run sportstaettenatlas pruefen
         language: system
         always_run: true
         pass_filenames: false

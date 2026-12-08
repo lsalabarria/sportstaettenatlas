@@ -1,10 +1,10 @@
 """Befehl `sportstaettenatlas schulen`: Schulen aus dem Export der Schuldatenbank lesen und ihre
 Lage über Nominatim bestimmen (einmalig etwa 30 Minuten, danach aus dem Zwischenspeicher).
 
-Ergebnis: results/out/schulen.csv (ohne Telefon) und results/out/schulen_ohne_lage.csv (zum
-Prüfen; eine richtige Lage lässt sich als Ausnahme „Lage korrigiert“ nachtragen). `seite`
-speichert die Schulen mit ihrer Lage in webseite/abgleich/schulen/lagen.json (`fuer_webseite`)
-und gleicht sie bei jedem Lauf mit dem Bestand ab (`auf_seite`, auch in CI).
+Ergebnis: die Schulen mit ihrer Lage (ohne Telefon) in webseite/abgleich/schulen/lagen.json (im
+Git) und results/out/schulen_ohne_lage.csv zum Prüfen (eine richtige Lage lässt sich als
+Ausnahme „Lage korrigiert“ nachtragen). `seite` gleicht sie bei jedem Lauf mit dem Bestand ab
+(`auf_seite`, auch in CI).
 """
 
 from __future__ import annotations
@@ -17,9 +17,9 @@ from .quelle import FELDER, QUELLE, QUELLE_URL
 
 ZIEL = ERGEBNISSE / "out"
 BEREICH, NAME = "abgleich", "schulen"
+BEFEHL = "schulen"  # erzeugt das gespeicherte Ergebnis
 EXPORT = ERGEBNISSE / "raw" / "schulen"  # hier liegt der CSV-Export (nicht im Git)
 CACHE = ERGEBNISSE / "cache" / "schulen_lage.json"
-SPALTEN = (*FELDER, "lat", "lon", "lage_quelle")
 TITEL = "Schulen"
 GESPEICHERT = "lagen.json"  # in webseite/abgleich/schulen/ (im Git), nicht auf der Seite
 GESPEICHERT_TEXT = "Schulen aus der Schuldatenbank mit ihrer Lage (Nominatim)"
@@ -53,63 +53,38 @@ def cmd_schulen(args):
     print(f"1/2 {len(schulen)} Schulen aus {pfad}")
     print("2/2 Lage über Nominatim (OpenStreetMap), eine Anfrage je Sekunde …")
     lagen = lage.finde_lagen(schulen, CACHE, neu=args.neu, fehlende=args.fehlende, fortschritt=True)
+    mit_lage = []
+    for s in schulen:
+        t = lagen.get(lage.schluessel(s)) or {"lat": None, "lon": None, "lage_quelle": ""}
+        mit_lage.append({**{k: s.get(k) or "" for k in FELDER}, **t})
+    ohne = [s for s in mit_lage if s["lat"] is None]
     ZIEL.mkdir(parents=True, exist_ok=True)
-    ohne = []
-    with (ZIEL / "schulen.csv").open("w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, SPALTEN, delimiter=";", lineterminator="\n")
-        w.writeheader()
-        for s in schulen:
-            t = lagen.get(lage.schluessel(s)) or {}
-            w.writerow({**s, **t})
-            if not t:
-                ohne.append(s)
     with (ZIEL / "schulen_ohne_lage.csv").open("w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, FELDER, delimiter=";", lineterminator="\n")
+        w = csv.DictWriter(f, FELDER, delimiter=";", lineterminator="\n", extrasaction="ignore")
         w.writeheader()
         w.writerows(ohne)
+    ziel = speichere(mit_lage)
     print(
-        f"Ergebnis in {ZIEL}/schulen.csv: {len(schulen) - len(ohne)} mit Lage, {len(ohne)} ohne "
-        f"(Liste: {ZIEL}/schulen_ohne_lage.csv). Auf die Webseite: uv run sportstaettenatlas seite"
+        f"{len(mit_lage) - len(ohne)} Schulen mit Lage, {len(ohne)} ohne (Liste: "
+        f"{ZIEL}/schulen_ohne_lage.csv). Gespeichert in {ziel}/ (ins Git); auf die Webseite: "
+        "uv run sportstaettenatlas seite"
     )
 
 
-def lies_ergebnis(pfad: Path | None = None) -> list[dict] | None:
-    """results/out/schulen.csv → Schulen mit lat/lon (Zahl oder None); None ohne Datei."""
-    pfad = pfad or ZIEL / "schulen.csv"
-    if not pfad.exists():
-        return None
-    with pfad.open(encoding="utf-8", newline="") as f:
-        out = []
-        for z in csv.DictReader(f, delimiter=";"):
-            s: dict = {k: z.get(k) or "" for k in SPALTEN}
-            for k in ("lat", "lon"):
-                s[k] = float(s[k]) if s[k] else None
-            out.append(s)
-    return out
-
-
-def fuer_webseite(k: Kontext):
-    """(Titel, {Datei: Inhalt}, {Datei: Beschreibung}, Quellenvermerk) – None ohne Ergebnis von
-    `schulen`. Gespeichert werden die Schulen mit ihrer Lage (GESPEICHERT); den Abgleich mit
-    dem Bestand und die Ausnahmen rechnet auf_seite."""
-    schulen = lies_ergebnis()
-    if schulen is None:
-        return None
+def speichere(schulen: list[dict]) -> Path:
+    """Die Schulen mit ihrer Lage nach webseite/abgleich/schulen/ (GESPEICHERT); den Abgleich
+    mit dem Bestand und die Ausnahmen rechnet auf_seite."""
+    from ...bestand.ergebnisse import speichere_ergebnis
     from .lage import QUELLENVERMERK
 
     vermerk = f"Schulen: {QUELLE} ({QUELLE_URL}) | {QUELLENVERMERK}"
-    return TITEL, {GESPEICHERT: schulen}, {GESPEICHERT: GESPEICHERT_TEXT}, vermerk
+    inhalt, text = {GESPEICHERT: schulen}, {GESPEICHERT: GESPEICHERT_TEXT}
+    return speichere_ergebnis(BEREICH, NAME, TITEL, inhalt, text, vermerk)
 
 
 def auf_seite(k: Kontext, inhalte: dict) -> tuple[dict, dict]:
     """Schulen mit den Sportstätten des Bestands im Umkreis und den Ausnahmen aus
     daten/abgleich/schulen.csv (umkreis.py): schulen.geojson und zusammenfassung.json."""
-    if GESPEICHERT not in inhalte:  # Ergebnis von vor dieser Aufteilung: so lassen
-        print(
-            f"Hinweis: Schulen ohne {GESPEICHERT} – einmal `sportstaettenatlas seite` dort "
-            "ausführen, wo results/out/schulen.csv liegt, und das Ergebnis ins Git bringen."
-        )
-        return inhalte, DATEIEN
     from ...bestand import OUTSIDE, lies_befunde
     from ...hilfen import DATEN
     from .umkreis import webdaten

@@ -7,9 +7,8 @@ from pathlib import Path
 
 from ..hilfen import DATEN, land
 
-REGELVERSTOESSE = (
-    Path("erzeugt") / "regelverstoesse.csv"
-)  # in daten/, im Git: für alle ohne Installation
+# in daten/, im Git (Verlauf, Lesen ohne die Webseite); schreibt `pruefen`, auf main die GitHub Action
+REGELVERSTOESSE = Path("erzeugt") / "regelverstoesse.csv"
 
 
 def lade_gebiete():
@@ -53,42 +52,50 @@ def lies_daten():
     return bestand, organisationen, verstoesse
 
 
-def pruefe_und_melde(bestand, organisationen, verstoesse, gebiete) -> list[tuple]:
-    """Regeln des Modells und Prüfungen aus bestand/pruefung.py nach daten/erzeugt/regelverstoesse.csv – im
-    Git, damit sie jeder ohne Installation sieht (auf GitHub als Tabelle mit Suche). Sortiert,
-    damit ein Commit nur zeigt, was sich wirklich geändert hat. Liefert die Zeilen (Datei, Name,
-    Prüfung, Meldung)."""
-    import csv
-
+def pruefe_und_melde(
+    bestand, organisationen, verstoesse, gebiete, datei: Path | None = None
+) -> list[tuple]:
+    """Regeln des Modells und Prüfungen aus bestand/pruefung.py: Zeilen (Datei, Name, Prüfung,
+    Meldung), sortiert, mit einer Zusammenfassung im Log. Mit `datei` auch als CSV dorthin."""
     from .pruefung import DATENMODELL, name_zu, pruefe
 
     alle = [(d, DATENMODELL, m) for d, m in verstoesse]
     alle += pruefe(bestand, organisationen, gebiete, DATEN)
     alle = sorted(set(alle))
-    datei = DATEN / REGELVERSTOESSE
     cache: dict = {}
     zeilen = [(str(d), name_zu(d, cache), p, m) for d, p, m in alle]
     if alle:
-        datei.parent.mkdir(parents=True, exist_ok=True)
-        with datei.open("w", newline="", encoding="utf-8") as f:
-            w = csv.writer(f)
-            w.writerow(["datei", "name", "pruefung", "meldung"])
-            w.writerows(zeilen)
         je = Counter(p for _, p, _ in alle)
         print(
             f"Hinweis: {len(alle)} Auffälligkeiten "
-            f"({', '.join(f'{k} {v}×' for k, v in je.most_common(6))}) – Liste: {datei}"
+            f"({', '.join(f'{k} {v}×' for k, v in je.most_common(6))})"
         )
-    elif datei.exists():
-        datei.unlink()
+    if datei is not None:
+        schreibe_regelverstoesse(zeilen, datei)
     return zeilen
 
 
+def schreibe_regelverstoesse(zeilen: list[tuple], datei: Path) -> None:
+    """Die Zeilen als CSV (auch ohne Verstöße, dann nur die Kopfzeile)."""
+    import csv
+
+    datei.parent.mkdir(parents=True, exist_ok=True)
+    with datei.open("w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["datei", "name", "pruefung", "meldung"])
+        w.writerows(zeilen)
+
+
 def cmd_pruefen(args):
-    """Nur prüfen: Regeln des Datenmodells und bestand/pruefung.py, Liste nach daten/."""
+    """Prüfen: Regeln des Datenmodells und bestand/pruefung.py, Liste nach
+    daten/erzeugt/regelverstoesse.csv (im Git; die GitHub Action hält sie aktuell)."""
     bestand, organisationen, verstoesse = lies_daten()
-    pruefe_und_melde(bestand, organisationen, verstoesse, lade_gebiete())
-    print(f"{len(bestand)} Sportstätten, {len(organisationen)} Organisationen geprüft.")
+    datei = DATEN / REGELVERSTOESSE
+    zeilen = pruefe_und_melde(bestand, organisationen, verstoesse, lade_gebiete(), datei)
+    print(
+        f"{len(bestand)} Sportstätten, {len(organisationen)} Organisationen geprüft, "
+        f"{len(zeilen)} Auffälligkeiten – Liste: {datei}"
+    )
 
 
 def cmd_einordnen(args):
@@ -174,7 +181,7 @@ def befehle(sub) -> None:
 
     sp = sub.add_parser(
         "pruefen",
-        help="Datenbestand prüfen (Datenmodell und weitere Prüfungen) – Liste in "
+        help="Datenbestand prüfen (Datenmodell und weitere Prüfungen) – Liste nach "
         "daten/erzeugt/regelverstoesse.csv, ohne die Webseite zu bauen",
     )
     sp.set_defaults(func=cmd_pruefen)
