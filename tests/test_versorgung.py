@@ -79,9 +79,11 @@ def test_einwohner_laden(monkeypatch):
     )
     typen = []
     monkeypatch.setattr(requests, "Session", Sitzung)
-    monkeypatch.setattr(gb, "_hole_ebene", lambda s, url, typ, land: typen.append(typ) or gdf)
-    ew = versorgung.lade_einwohner("RP")
-    assert typen == ["vg250-ew:vg250_krs"]
+    monkeypatch.setattr(
+        gb, "_hole_ebene", lambda s, url, typ, land: typen.append((typ, land)) or gdf
+    )
+    ew = versorgung.lade_einwohner("rp")
+    assert typen == [("vg250-ew:vg250_krs", "rp")]
     assert ew["kreise"] == {
         "07137": {"name": "Kreis Berg", "bez": "Landkreis", "ewz": 20000, "kfl": 800.0}
     }
