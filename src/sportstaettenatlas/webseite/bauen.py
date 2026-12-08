@@ -2,8 +2,8 @@
 
     docs/index.html                     Seite (Gerüst aus webseite/app/index.html)
     docs/app/                           Stil und Skripte (aus webseite/app/, bei jedem Lauf neu)
-    docs/konfig.js                      Einstellungen; wie Impressum und Datenschutz von Hand
-    docs/impressum.html, datenschutz.html   gepflegt in webseite/ und von dort kopiert
+    docs/konfig.js                      Einstellungen, von Hand gepflegt in webseite/konfig.js
+                                        (Impressum und Datenschutz sind dort nur Links)
     docs/daten/index.html               Download-Seite
     docs/daten/bestand.geojson          Datenbestand aus daten/ (bestand_geojson)
     docs/daten/gebiete.json,            Kreise, Verbandsgemeinden, Gemeinden zur Auswahl
@@ -29,7 +29,6 @@ from __future__ import annotations
 import datetime as dt
 import html
 import json
-import re
 import shutil
 import urllib.request
 from collections import Counter
@@ -53,13 +52,7 @@ LEAFLET_DATEIEN = (
     "images/marker-icon-2x.png",
     "images/marker-shadow.png",
 )
-VON_HAND = (
-    "konfig.js",
-    "impressum.html",
-    "datenschutz.html",
-)  # nie überschreiben; konfig.js zuerst
-# In konfig.js: impressum_url: "…" (Kommentare zählen nicht)
-_KONFIG_URL = re.compile(r'\b(\w+_url)\s*:\s*"([^"]*)"')
+KONFIG = "konfig.js"
 # Bereiche der Seite mit gespeicherten Ergebnissen (Ordner in webseite/ und docs/daten/)
 BEREICHE = ("abgleich", "analysen")  # Reiter „Datenabgleich“ und „Analysen“
 
@@ -265,15 +258,6 @@ def ohne_outside(
     return bestand, sportkomplexe, stuetzpunkte
 
 
-def eigene_seiten(konfig: Path) -> set[str]:
-    """Welche Adressen in konfig.js (impressum_url, datenschutz_url …) auf eine eigene Datei
-    der Webseite zeigen statt auf eine andere Seite, z. B. {"impressum.html"}."""
-    text = konfig.read_text("utf-8") if konfig.exists() else ""
-    ohne_kommentare = "\n".join(z for z in text.splitlines() if not z.lstrip().startswith("//"))
-    werte = _KONFIG_URL.findall(ohne_kommentare)
-    return {url for _, url in werte if url and "://" not in url and not url.startswith("//")}
-
-
 def schreibe_webseite(
     ausgabe: Path,
     bestand: list[dict] | None = None,
@@ -285,7 +269,7 @@ def schreibe_webseite(
     titel: str | None = None,
     leaflet_laden: bool = True,
     organisationen: list[dict] | None = None,
-    von_hand: Path | None = None,
+    konfig: Path | None = None,
     sportkomplexe: list[dict] | None = None,
     stuetzpunkte: list[dict] | None = None,
 ) -> dict:
@@ -300,9 +284,9 @@ def schreibe_webseite(
     organisationen: Verzeichnis der Organisationen (Eigentümer, Betreiber, Nutzer) (bestand.lies_organisationen)
     sportkomplexe: Sportkomplexe (bestand.lies_sportkomplexe)
     stuetzpunkte: Stützpunkte (bestand.lies_stuetzpunkte)
-    von_hand: Ordner mit konfig.js, impressum.html, datenschutz.html (webseite/); sie werden
-              nach `ausgabe` kopiert. Fehlt eine dort, wird sie aus `ausgabe` übernommen oder
-              aus der Vorlage angelegt. Ohne Ordner: in `ausgabe` nur beim ersten Mal angelegt.
+    konfig:   die von Hand gepflegte konfig.js (webseite/konfig.js), nach `ausgabe` kopiert.
+              Fehlt sie (oder ohne `konfig`), bleibt eine vorhandene in `ausgabe`, sonst kommt
+              die Vorlage dorthin (info["konfig_vorlage"]). Geschrieben wird nur in `ausgabe`.
     """
     titel = titel or land().titel
     from ..bestand import gebiete as gb
@@ -420,24 +404,12 @@ def schreibe_webseite(
         web.html_seite(titel, quellenvermerk, leaflet="vendor/leaflet" if lokal else web.LEAFLET),
         encoding="utf-8",
     )
-    neu_angelegt = []
-    quelle = von_hand or ausgabe
-    for name in VON_HAND:
-        # Impressum und Datenschutz nur, solange konfig.js auf die eigene Seite verweist (statt
-        # z. B. auf die der Hochschule); sonst auch keine alte Kopie in `ausgabe` stehen lassen
-        if name != VON_HAND[0] and name not in eigene_seiten(quelle / VON_HAND[0]):
-            if quelle != ausgabe:
-                (ausgabe / name).unlink(missing_ok=True)
-            continue
-        if not (quelle / name).exists():
-            quelle.mkdir(parents=True, exist_ok=True)
-            if (ausgabe / name).exists():  # früher nur in docs/ gepflegt
-                shutil.copy2(ausgabe / name, quelle / name)
-            else:
-                (quelle / name).write_text(web.vorlage(name, titel), encoding="utf-8")
-                neu_angelegt.append(name)
-        if quelle != ausgabe:
-            shutil.copy2(quelle / name, ausgabe / name)
+    konfig_vorlage = False
+    if konfig is not None and konfig.exists():
+        shutil.copy2(konfig, ausgabe / KONFIG)
+    elif not (ausgabe / KONFIG).exists():
+        (ausgabe / KONFIG).write_text(web.konfig_vorlage(titel), encoding="utf-8")
+        konfig_vorlage = True
     (daten / "index.html").write_text(
         download_seite(titel, quellenvermerk, liste), encoding="utf-8"
     )
@@ -446,7 +418,7 @@ def schreibe_webseite(
         "dateien": liste,
         "entfernt": dict(entfernt),
         "leaflet_lokal": lokal,
-        "neu_angelegt": neu_angelegt,
+        "konfig_vorlage": konfig_vorlage,
         "ausserhalb": len(ausserhalb),
         "gesamt": sum(f.stat().st_size for f in ausgabe.rglob("*") if f.is_file()),
     }

@@ -257,7 +257,7 @@ def test_cmd_seite(im_ordner, monkeypatch):
     seite_cli.cmd_seite(argparse.Namespace(vorschau=False))
     nachher = sorted(str(p.relative_to(im_ordner)) for p in im_ordner.rglob("*"))
     neu = [p for p in nachher if p not in vorher]
-    assert neu and all(p.startswith(("docs", "webseite/")) for p in neu)
+    assert neu and all(p.startswith("docs") for p in neu)  # nur docs/
     daten = im_ordner / "docs/daten"
     namen = [e["name"] for e in _lies(daten / "abgleich/index.json")["abgleich"]]
     assert sorted(namen) == ["alkis", "regeln", "schulen"]

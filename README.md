@@ -30,8 +30,8 @@ Was im Datenbestand steht, alle Felder und wie man Daten ändert oder einliest:
 ```
 daten/      Datenbestand (im Git, von Hand gepflegt): Sportstätten, Sportkomplexe, Stützpunkte,
             Organisationen – siehe daten/README.md
-webseite/   für die Webseite, was sich nicht aus daten/ erzeugen lässt (im Git): konfig.js,
-            Impressum, Datenschutz und die gespeicherten Ergebnisse von Datenabgleich
+webseite/   für die Webseite, was sich nicht aus daten/ erzeugen lässt (im Git): konfig.js
+            (Einstellungen) und die gespeicherten Ergebnisse von Datenabgleich
             (abgleich/: ALKIS, Schulen) und Analysen (analysen/: Versorgung je Kreis)
 docs/       Webseite (von `seite` erzeugt, nicht im Git; auf GitHub baut sie die Action)
 results/    Arbeitsordner, nur lokal (nicht im Git): Downloads, Zwischenspeicher,
@@ -319,9 +319,8 @@ immer frisch.
 - `vorschlag_url`: Umfrage für Vorschläge; `vorschlag_felder` nur, wenn die Fragen dort nicht
   `data` und `kommentar` heißen
 - `fehler_url`: Link für „Bug melden“; leer = kein Link
-- `impressum_url`, `datenschutz_url`: Pflicht für eine öffentliche Seite, hier die Seiten der
-  Hochschule Koblenz. Verweisen sie auf `impressum.html` bzw. `datenschutz.html`, legt `seite`
-  einmalig Entwürfe in `webseite/` an (Platzhalter gelb markiert) und veröffentlicht sie.
+- `impressum_url`, `datenschutz_url`: Pflicht für eine öffentliche Seite, hier Links auf die
+  Seiten der Hochschule Koblenz (unten rechts; leer = kein Link).
 - `lizenz`, `lizenz_url`, `namensnennung`: Lizenz der Daten
 - `ortssuche`: `false` schaltet die Suche über OpenStreetMap ab
 

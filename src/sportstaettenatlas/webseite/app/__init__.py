@@ -19,7 +19,7 @@
                     karte_liste.js: Karte ↔ Liste, eigene Unterseite, Summen je Gebiet,
                     vorschlag/ (das Formular in Teilen mit gemeinsamem Zustand, siehe
                     vorschlag/ansicht.js)
-    vorlagen/       konfig.js, Impressum, Datenschutz, Download-Seite
+    vorlagen/       konfig.js (Einstellungen, wenn webseite/konfig.js fehlt), Download-Seite
     schrift/        Schrift Inter (WOFF, lateinische Zeichen) mit ihrer Lizenz (OFL.txt)
 
 Die Skripte sind ES-Module: Jede Datei sagt mit import, was sie aus anderen braucht, und mit
@@ -117,9 +117,6 @@ def kopiere_app(ziel: Path) -> None:
             alt.rmdir()
 
 
-def vorlage(name: str, titel: str) -> str:
-    """konfig.js, impressum.html oder datenschutz.html mit eingesetztem Titel."""
-    text = datei(f"vorlagen/{name}")
-    if name == "konfig.js":
-        return text.replace("Sportstättenatlas Rheinland-Pfalz", titel)
-    return text.replace("__TITEL__", html.escape(titel))
+def konfig_vorlage(titel: str) -> str:
+    """konfig.js mit eingesetztem Titel."""
+    return datei("vorlagen/konfig.js").replace("Sportstättenatlas Rheinland-Pfalz", titel)

@@ -25,8 +25,8 @@ window.KONFIG = {
   // Leer = kein Knopf.
   fehler_url: "https://github.com/lsalabarria/sportstaettenatlas/issues/new?template=fehler.yml",
 
-  // Pflichtangaben für öffentliche Webseiten: die Seiten der Hochschule Koblenz. Steht hier
-  // "impressum.html" bzw. "datenschutz.html", legt `seite` eigene Entwürfe in webseite/ an.
+  // Pflichtangaben für öffentliche Webseiten: Links auf die Seiten der Hochschule Koblenz
+  // (unten rechts). Leer = kein Link.
   impressum_url: "https://www.hs-koblenz.de/rechtliche-informationen/impressum",
   datenschutz_url: "https://www.hs-koblenz.de/rechtliche-informationen/datenschutz",
 

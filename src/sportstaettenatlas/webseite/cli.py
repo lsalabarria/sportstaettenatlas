@@ -78,7 +78,7 @@ def cmd_seite(args):
         quellenvermerk=" | ".join(vermerke),
         titel=land().titel,
         organisationen=organisationen,
-        von_hand=WEBSEITE,
+        konfig=WEBSEITE / "konfig.js",
         sportkomplexe=lies_sportkomplexe(DATEN),
         stuetzpunkte=lies_stuetzpunkte(DATEN),
     )
@@ -97,9 +97,11 @@ def cmd_seite(args):
         )
     if not info["leaflet_lokal"]:
         print("Hinweis: Leaflet nicht heruntergeladen – die Seite lädt es von unpkg.com.")
-    if info["neu_angelegt"]:
-        print("Neu angelegt (wird nie überschrieben): " + ", ".join(info["neu_angelegt"]))
-        print(f"  → in {WEBSEITE}/ die Platzhalter ausfüllen.")
+    if info["konfig_vorlage"]:
+        print(
+            f"Hinweis: {WEBSEITE}/konfig.js fehlt – die Seite nutzt die Vorlage. Für eigene "
+            f"Einstellungen {DOCS}/konfig.js nach {WEBSEITE}/ kopieren und anpassen."
+        )
     if args.vorschau:
         _vorschau(DOCS)
 

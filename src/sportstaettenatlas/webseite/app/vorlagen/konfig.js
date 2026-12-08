@@ -19,11 +19,10 @@ window.KONFIG = {
   // Beispiel: "https://github.com/BENUTZER/sportstaettenatlas/issues/new?template=fehler.yml"
   fehler_url: "",
 
-  // Pflichtangaben für öffentliche Webseiten. Entwürfe liegen als impressum.html und
-  // datenschutz.html bei (gelb markierte Stellen ergänzen). Alternativ hier die Adressen
-  // der Seiten der Hochschule eintragen.
-  impressum_url: "impressum.html",
-  datenschutz_url: "datenschutz.html",
+  // Pflichtangaben für öffentliche Webseiten: Adressen der Seiten mit Impressum und
+  // Datenschutzerklärung (z. B. die der Hochschule), verlinkt unten rechts. Leer = kein Link.
+  impressum_url: "",
+  datenschutz_url: "",
 
   // Lizenz der Daten (Download-Seite). Vorschlag: dieselbe Lizenz wie die ALKIS-Daten.
   // Vorher klären, ob die Rechte am bisherigen Atlas-Bestand das zulassen.

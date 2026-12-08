@@ -78,13 +78,12 @@ def test_webseite_verlinkt_app_und_laedt_daten_nach():
 
 
 def test_vorlagen():
-    konfig = web.vorlage("konfig.js", "Mein Atlas")
+    konfig = web.konfig_vorlage("Mein Atlas")
     assert konfig.strip().startswith("//") and "window.KONFIG = {" in konfig
     assert konfig.rstrip().endswith("};") and 'titel: "Mein Atlas"' in konfig
     assert 'fehler_url: ""' in konfig and "ISSUE_TEMPLATE/fehler.yml" in konfig
     assert "vorschlag_parameter" not in konfig
-    impressum = web.vorlage("impressum.html", "A & B")
-    assert "Impressum – A &amp; B" in impressum and "__" not in impressum
+    assert 'impressum_url: ""' in konfig and 'datenschutz_url: ""' in konfig  # nur Links
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="Node.js nicht installiert")
@@ -108,8 +107,8 @@ def test_schreibe_webseite(tmp_path):
     app = sorted(p.relative_to(docs / "app").as_posix() for p in (docs / "app").rglob("*.js"))
     assert app == web.module() and (docs / "app" / web.STIL).exists()
     assert sorted(p.name for p in (docs / "app" / "schrift").iterdir()) == sorted(web.SCHRIFTEN)
-    assert info["neu_angelegt"] == ["konfig.js", "impressum.html", "datenschutz.html"]
-    assert "GitHub Pages" in (docs / "datenschutz.html").read_text(encoding="utf-8")
+    assert info["konfig_vorlage"] and (docs / "konfig.js").exists()
+    assert not (docs / "impressum.html").exists() and not (docs / "datenschutz.html").exists()
     assert "unpkg.com/leaflet" in (docs / "index.html").read_text(encoding="utf-8")
     assert not (docs / "daten" / "analysen").exists()  # ohne Analysen kein Reiter
     assert not (docs / "daten" / "abgleich").exists()
@@ -124,7 +123,7 @@ def test_schreibe_webseite(tmp_path):
     (docs / "konfig.js").write_text("window.KONFIG = {vorschlag_url: 'x'};", encoding="utf-8")
     (docs / "app" / "alt.js").write_text("", encoding="utf-8")
     info = schreibe_webseite(docs, leaflet_laden=False)
-    assert info["neu_angelegt"] == []
+    assert not info["konfig_vorlage"]
     assert (docs / "konfig.js").read_text(
         encoding="utf-8"
     ) == "window.KONFIG = {vorschlag_url: 'x'};"
@@ -271,47 +270,21 @@ def test_ergebnis_speichern_und_laden(tmp_path):
     assert not (docs / "daten" / "abgleich").exists()
 
 
-def test_von_hand_gepflegt(tmp_path):
-    docs, von_hand = tmp_path / "docs", tmp_path / "webseite"
+def test_konfig_aus_webseite(tmp_path):
+    """konfig.js kommt aus webseite/; dorthin wird nichts geschrieben."""
+    docs, webseite = tmp_path / "docs", tmp_path / "webseite"
     docs.mkdir()
-    (docs / "impressum.html").write_text("mein Impressum", encoding="utf-8")  # wie bisher
-    info = schreibe_webseite(docs, leaflet_laden=False, von_hand=von_hand)
-    # aus docs/ übernommen, die übrigen aus der Vorlage angelegt; alles nach docs/ kopiert
-    assert info["neu_angelegt"] == ["konfig.js", "datenschutz.html"]
-    assert (von_hand / "impressum.html").read_text(encoding="utf-8") == "mein Impressum"
-    eigene = (
-        'window.KONFIG = { impressum_url: "impressum.html", datenschutz_url: "datenschutz.html" };'
-    )
-    (von_hand / "konfig.js").write_text(eigene, encoding="utf-8")
-    shutil.rmtree(docs)  # wie in der GitHub Action: docs/ fehlt
-    info = schreibe_webseite(docs, leaflet_laden=False, von_hand=von_hand)
-    assert info["neu_angelegt"] == []
+    webseite.mkdir()
+    eigene = 'window.KONFIG = { impressum_url: "https://example.org/impressum" };'
+    (webseite / "konfig.js").write_text(eigene, encoding="utf-8")
+    info = schreibe_webseite(docs, leaflet_laden=False, konfig=webseite / "konfig.js")
+    assert not info["konfig_vorlage"]
     assert (docs / "konfig.js").read_text(encoding="utf-8") == eigene
-    assert (docs / "impressum.html").read_text(encoding="utf-8") == "mein Impressum"
-    # verweist konfig.js auf fremde Seiten, gibt es keine eigenen (und keine alten Kopien);
-    # dass ein Kommentar die Dateien nennt, zählt nicht
-    (von_hand / "konfig.js").write_text(
-        "window.KONFIG = {\n"
-        '  // eigene Seiten: "impressum.html" bzw. "datenschutz.html"\n'
-        '  impressum_url: "https://example.org/impressum",\n'
-        '  datenschutz_url: "https://example.org/datenschutz",\n};\n',
-        encoding="utf-8",
-    )
-    (von_hand / "impressum.html").unlink()
-    (von_hand / "datenschutz.html").unlink()
-    info = schreibe_webseite(docs, leaflet_laden=False, von_hand=von_hand)
-    assert info["neu_angelegt"] == []
-    assert not (von_hand / "impressum.html").exists() and not (docs / "impressum.html").exists()
-    assert not (docs / "datenschutz.html").exists()
-
-
-def test_eigene_seiten(tmp_path):
-    from sportstaettenatlas.webseite.bauen import eigene_seiten
-
-    konfig = tmp_path / "konfig.js"
-    assert eigene_seiten(konfig) == set()
-    konfig.write_text(web.vorlage("konfig.js", "Atlas"), encoding="utf-8")
-    assert eigene_seiten(konfig) == {"impressum.html", "datenschutz.html"}
+    assert [p.name for p in webseite.iterdir()] == ["konfig.js"]
+    shutil.rmtree(docs)  # wie in der GitHub Action, und ohne webseite/konfig.js: die Vorlage
+    info = schreibe_webseite(docs, leaflet_laden=False, konfig=tmp_path / "fehlt.js")
+    assert info["konfig_vorlage"] and "window.KONFIG" in (docs / "konfig.js").read_text("utf-8")
+    assert not (tmp_path / "fehlt.js").exists()
 
 
 def test_betreiber_art():
