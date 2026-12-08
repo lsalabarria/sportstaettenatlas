@@ -267,7 +267,7 @@ def befehl(tmp_path, monkeypatch):
 
     def laufe(vorschlaege, **optionen):
         args = {
-            "probe": False,
+            "schreiben": True,
             "alle": False,
             "ohne_neue_verstoesse": False,
             "ohne_pruefung": False,
@@ -281,16 +281,21 @@ def befehl(tmp_path, monkeypatch):
 def test_befehl_probe(befehl, capsys):
     daten, laufe = befehl
     vorher = _stand(daten)
-    laufe([(NEU, ""), (NAME, "bitte prüfen"), (BEFUND, "")], probe=True)
+    laufe([(NEU, ""), (NAME, "bitte prüfen"), (BEFUND, "")], schreiben=False)
     aus = capsys.readouterr().out
     assert _stand(daten) == vorher
     assert "Verwaltungsgebiete fehlen. Ort, Lage im Land, Eigentum und Kreis-Ordner" in aus
-    assert "3 Antworten im Export; übernommen: 1× neu, 1× aenderung, 1× quelle" in aus
+    assert aus.startswith("Probelauf: zeigt, was sich ändern würde – daten/ bleibt")
+    assert "3 Antworten im Export; würden übernommen: 1× neu, 1× aenderung, 1× quelle" in aus
     assert "neue Sportstätte: " in aus
     assert "Befund alkis: keine Sportstätte (bei 50.36, 7.6)" in aus
     assert "Kommentar zu Antwort 2: bitte prüfen" in aus
     assert "Regelverstöße durch die Übernahme:" in aus
-    assert aus.rstrip().endswith("(--probe: nichts geschrieben)")
+    assert (
+        "Probelauf: nichts geschrieben. Übernehmen mit: uv run sportstaettenatlas vorschlaege "
+        in aus
+    )
+    assert aus.rstrip().endswith(".csv --schreiben")
 
 
 def test_befehl_ohne_neue_verstoesse(befehl, capsys):
@@ -316,7 +321,11 @@ def test_befehl_warnungen_und_kaputter_export(befehl, capsys, tmp_path):
     kaputt = tmp_path / "kaputt.csv"
     kaputt.write_text('"Antwort ID","Vorschlag"\n"1","{"\n', encoding="utf-8")
     args = argparse.Namespace(
-        export=str(kaputt), probe=False, alle=False, ohne_neue_verstoesse=False, ohne_pruefung=True
+        export=str(kaputt),
+        schreiben=True,
+        alle=False,
+        ohne_neue_verstoesse=False,
+        ohne_pruefung=True,
     )
     with pytest.raises(SystemExit, match="kein JSON"):
         pflege_cli.cmd_vorschlaege(args)
@@ -327,5 +336,7 @@ def test_befehl_loeschen(befehl, capsys):
     weg = {**AENDERUNG, "loeschen": True, "loeschgrund": "abgerissen oder aufgegeben"}
     laufe([(weg, "")])
     aus = capsys.readouterr().out
-    assert "gelöscht: Sportstätte „Sportplatz Musterdorf“ (11111111) – abgerissen" in aus
+    assert aus.startswith("Übernehmen: schreibt nach daten/.")
+    assert "  gelöscht: Sportstätte „Sportplatz Musterdorf“ (11111111) – abgerissen" in aus
+    assert "Geschrieben nach daten/. Prüfen mit `git status` und `git diff`" in aus
     assert list(lies_bestand(daten)) == []

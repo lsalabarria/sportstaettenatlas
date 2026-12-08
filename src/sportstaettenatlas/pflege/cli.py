@@ -203,8 +203,16 @@ def cmd_vorlage(args):
 
 def cmd_vorschlaege(args):
     """Vorschläge aus einem LimeSurvey-Export in daten/ übernehmen (vorschlaege.py); vorher
-    in einer Kopie, um zu zeigen, welche Regelverstöße das neu erzeugt (regelfolgen.py)."""
+    in einer Kopie, um zu zeigen, welche Regelverstöße das neu erzeugt (regelfolgen.py).
+    Ohne --schreiben nur ein Probelauf: zeigen, was sich ändern würde, nichts schreiben."""
     from .vorschlaege import UEBERNOMMEN, lies_export, uebernimm
+
+    probe = not args.schreiben
+    print(
+        f"Probelauf: zeigt, was sich ändern würde – {DATEN}/ bleibt, wie es ist."
+        if probe
+        else f"Übernehmen: schreibt nach {DATEN}/."
+    )
 
     try:
         antworten = lies_export(Path(args.export))
@@ -225,19 +233,22 @@ def cmd_vorschlaege(args):
         except ValueError as exc:  # Fehler im Aufbau von daten/ (wie bei pruefen)
             raise SystemExit(f"Datenbestand: {exc}") from None
     weg = folgen.mit_neuen() if folgen and args.ohne_neue_verstoesse else set()
-    if args.probe and folgen:
+    if probe and folgen:
         e = folgen.ergebnis  # dieselbe Übernahme, nur in der Kopie
     else:
         rest = [a for a in antworten if a.id not in weg]
-        e = uebernimm(rest, DATEN, kreis_von, probe=args.probe, alle=args.alle)
+        e = uebernimm(rest, DATEN, kreis_von, probe=probe, alle=args.alle)
     arten = ", ".join(f"{n}× {art}" for art, n in e.uebernommen.items()) or "keine"
-    print(f"{len(antworten)} Antworten im Export; übernommen: {arten}")
+    wie = "würden übernommen" if probe else "übernommen"
+    print(f"{len(antworten)} Antworten im Export; {wie}: {arten}")
     if e.uebersprungen:
         print(f"  {e.uebersprungen} schon früher übernommen (siehe {DATEN}/{UEBERNOMMEN}; --alle)")
     for sid in e.neue_ids:
         print(f"  neue Sportstätte: {sid}")
     for sid, name, grund in e.geloescht:
-        print(f"  gelöscht: Sportstätte „{name}“ ({sid[:8]}) – {grund}")
+        print(
+            f"  {'würde gelöscht' if probe else 'gelöscht'}: Sportstätte „{name}“ ({sid[:8]}) – {grund}"
+        )
     for quelle, z in e.befunde:
         ziel = f" → Sportstätte {z['sportstaette_id'][:8]}" if z["sportstaette_id"] else ""
         spalte = QUELLEN[quelle]["eintrag"]
@@ -258,8 +269,14 @@ def cmd_vorschlaege(args):
             f"Nicht übernommen (neue Regelverstöße, --ohne-neue-verstoesse): Antwort "
             f"{', '.join(sorted(weg, key=lambda x: (len(x), x)))} – korrigieren, dann erneut"
         )
-    if args.probe:
-        print("(--probe: nichts geschrieben)")
+    if probe:
+        print(
+            f"Probelauf: nichts geschrieben. Übernehmen mit: "
+            f"uv run sportstaettenatlas vorschlaege {args.export} --schreiben"
+            + (" --ohne-neue-verstoesse" if args.ohne_neue_verstoesse else "")
+        )
+    else:
+        print(f"Geschrieben nach {DATEN}/. Prüfen mit `git status` und `git diff`, dann committen.")
 
 
 def _umbenennung(text: str) -> tuple[str, str]:
@@ -337,7 +354,11 @@ def befehle(sub) -> None:
         "vorschlaege", help="Vorschläge aus einem LimeSurvey-Export in daten/ übernehmen"
     )
     sp.add_argument("export", help="CSV-Export der Umfrage")
-    sp.add_argument("--probe", action="store_true", help="nur zeigen, nichts schreiben")
+    sp.add_argument(
+        "--schreiben",
+        action="store_true",
+        help="wirklich nach daten/ schreiben (ohne: Probelauf, der nur zeigt, was sich ändert)",
+    )
     sp.add_argument("--alle", action="store_true", help="auch schon übernommene Antworten")
     sp.add_argument(
         "--ohne-neue-verstoesse",

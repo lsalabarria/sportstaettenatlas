@@ -18,6 +18,7 @@ Was im Datenbestand steht, alle Felder und wie man Daten ändert oder einliest:
 - [Datenmodell im Code](#datenmodell-im-code)
 - [Prüfungen](#prüfungen)
 - [Webseite](#webseite)
+- [Vorschläge übernehmen (Anleitung)](#vorschläge-übernehmen-anleitung)
 - [Kontaktdaten](#kontaktdaten)
 - [ALKIS-Abgleich](#alkis-abgleich)
 - [Versorgung je Kreis](#versorgung-je-kreis)
@@ -93,7 +94,7 @@ Alle mit `uv run sportstaettenatlas …`; `--help` zeigt die Optionen.
 | Befehl | macht |
 |---|---|
 | `bestand DATEI.csv …` | CSV-Dateien in `daten/` übernehmen, auch Einträge entfernen (`--probe`, `--modus`; Regeln: [CSV einlesen](daten/README.md#csv-einlesen)) |
-| `vorschlaege EXPORT.csv` | Vorschläge aus einem LimeSurvey-Export in `daten/` übernehmen; zeigt, welche Regelverstöße das neu erzeugt (`--probe`, `--alle`, `--ohne-neue-verstoesse`, `--ohne-pruefung`; siehe [Vorschläge](#vorschläge)) |
+| `vorschlaege EXPORT.csv` | Vorschläge aus einem LimeSurvey-Export zeigen und mit `--schreiben` in `daten/` übernehmen; zeigt, welche Regelverstöße das neu erzeugt (`--alle`, `--ohne-neue-verstoesse`, `--ohne-pruefung`; siehe [Anleitung](#vorschläge-übernehmen-anleitung)) |
 | `vorlage` | Vorlagen für eigene CSV-Dateien nach `results/vorlagen/` |
 | `organisationen` | Stand des Verzeichnisses; `--gebiete` legt alle Landkreise, Städte, Verbands- und Ortsgemeinden an, `--aus-bestand` fehlende Eigentümer, Betreiber und Nutzer |
 | `einordnen` | Sportstätten und Sportkomplexe in den Ordner ihres Kreises, Organisationen in den ihrer Art verschieben |
@@ -277,9 +278,10 @@ oder Liste), wird vorher gefragt („Hier bleiben“ oder „Verwerfen und wechs
 Datenmodell, bleibt die Umfrage, wie sie ist. Die Umfrage zum Importieren:
 `sportstaette_vorschlagen.lss` (nicht im Repository, enthält die Adresse der Verwaltung).
 
-**Übernehmen:** In LimeSurvey die Antworten als CSV exportieren, dann
-`uv run sportstaettenatlas vorschlaege EXPORT.csv --probe` (zeigt nur) und ohne `--probe`
-(schreibt). Eine Änderung überschreibt den Wert in `daten/`. Setzen zwei Vorschläge dasselbe
+**Übernehmen** (Schritt für Schritt: [Anleitung](#vorschläge-übernehmen-anleitung)): In
+LimeSurvey die Antworten als CSV exportieren, dann
+`uv run sportstaettenatlas vorschlaege EXPORT.csv` – ein Probelauf, der nur zeigt, was sich
+ändern würde – und mit `--schreiben` wirklich übernehmen. Eine Änderung überschreibt den Wert in `daten/`. Setzen zwei Vorschläge dasselbe
 Feld verschieden, steht dort „a|b“ mit einer Warnung – von Hand auflösen; `seite` meldet solche
 Werte als Regelverstoß, bis sie aufgelöst sind. Übernommene Antwort-IDs stehen in
 `daten/vorschlaege_uebernommen.txt` und werden beim nächsten Export übersprungen. Kommentare
@@ -339,6 +341,75 @@ Repository → *Settings* → *Pages*: Source „GitHub Actions“. Die Action
 Einige Minuten nach dem Push ist die Seite unter
 `https://<benutzer>.github.io/<repository>/` aktuell. Schlägt ein Schritt fehl, bleibt die
 alte Seite stehen. Von Hand starten: *Actions* → *Tests und Webseite* → *Run workflow*.
+
+## Vorschläge übernehmen (Anleitung)
+
+So kommen die Vorschläge aus der Umfrage in den Bestand – etwa einmal im Monat oder wenn sich
+einige gesammelt haben. Wie die Übernahme im Einzelnen arbeitet: [Vorschläge](#vorschläge).
+
+**Einmal vorher:** Zugang zur Umfrage in LimeSurvey; das Repository mit
+[Installation](#installation) eingerichtet (mit `uv run pre-commit install`). Die
+Verwaltungsgebiete lädt der erste Lauf einmal herunter (braucht Netz).
+
+1. **Auf den neuesten Stand bringen:**
+   ```bash
+   git pull
+   uv sync
+   ```
+2. **Antworten exportieren:** In LimeSurvey die Antworten der Umfrage als CSV exportieren (nur
+   vollständige Antworten; Fragetexte oder Fragecodes, Zeichensatz und Trennzeichen sind egal).
+   Die Datei nach `results/` legen, z. B. `results/vorschlaege/2026-12.csv` – nicht ins Git,
+   die Kommentare können persönliche Angaben enthalten. Es darf immer der ganze Export sein:
+   Schon übernommene Antworten stehen in `daten/vorschlaege_uebernommen.txt` und werden
+   übersprungen.
+3. **Probelauf:**
+   ```bash
+   uv run sportstaettenatlas vorschlaege results/vorschlaege/2026-12.csv
+   ```
+   Er schreibt nichts (erste und letzte Zeile sagen das) und zeigt:
+   - wie viele Antworten welcher Art übernommen würden, neue Sportstätten, Befunde;
+   - **„würde gelöscht“**: Sportstätten, die ein Vorschlag löschen will – jede ansehen;
+   - Kommentare der Einsendenden (werden nicht gespeichert, nur hier gezeigt);
+   - `WARNUNG`: etwa „widersprüchlich“ (zwei Antworten setzen dasselbe Feld verschieden),
+     „passt nicht zum Modell“ (wird nicht übernommen), „fehlt“ / „gibt es nicht“;
+   - **Regelverstöße durch die Übernahme**: je Antwort, was sie neu auslöst (`NEU`), dazu Folgen
+     an anderer Stelle und wie viele Meldungen behoben sind.
+4. **Entscheiden:**
+   - Ist ein Vorschlag offensichtlich falsch oder Unsinn, die Antwort in LimeSurvey löschen und
+     neu exportieren (oder mit dem Export so lassen und nach dem Übernehmen von Hand
+     zurücknehmen).
+   - Neue Regelverstöße sind oft echte Fehler im Vorschlag (PLZ, Ort). Mit
+     `--ohne-neue-verstoesse` bleiben diese Antworten zurück und kommen bei einem späteren Lauf
+     wieder, nachdem sie korrigiert sind; ohne die Option kommen sie mit.
+   - Den Probelauf beliebig oft wiederholen, er ändert nichts.
+5. **Übernehmen:** derselbe Befehl mit `--schreiben` (die letzte Zeile des Probelaufs nennt ihn
+   genau so):
+   ```bash
+   uv run sportstaettenatlas vorschlaege results/vorschlaege/2026-12.csv --schreiben
+   ```
+6. **Nacharbeiten:**
+   - Steht in einem Feld „a|b“ (widersprüchlich), die Datei in `daten/` öffnen und einen Wert
+     wählen.
+   - Liegt eine geänderte Lage jetzt in einem anderen Kreis: `uv run sportstaettenatlas einordnen`.
+   - Ansehen, was sich geändert hat: `git status`, `git diff` (gelöschte Sportstätten stehen auch
+     in `daten/entfernt.csv`). Lokal ansehen: `uv run sportstaettenatlas seite --vorschau`.
+7. **Committen und hochladen:**
+   ```bash
+   git add daten/
+   git commit -m "Vorschläge bis Antwort 123 übernommen"
+   git push
+   ```
+   Der Pre-Commit-Hook erneuert `daten/erzeugt/regelverstoesse.csv`; bricht der Commit deshalb
+   ab, die Datei mit `git add daten/erzeugt/regelverstoesse.csv` dazunehmen und noch einmal
+   committen. Nach dem Push baut die GitHub Action die Seite (einige Minuten).
+
+**Etwas ging schief:** Vor dem Commit setzt `git restore daten/` alles zurück; neu angelegte
+Dateien entfernt `git clean -fd daten/` (vorher mit `git clean -nd daten/` ansehen, was weg
+käme) – auch die Liste der übernommenen Antworten, der nächste Lauf
+übernimmt sie also wieder. Nach dem Commit nimmt `git revert <commit>` ihn zurück. Bricht der
+Befehl mit „Vorschlag ist kein JSON“ ab, ist der Export beschädigt (neu exportieren); fehlen die
+Verwaltungsgebiete (kein Netz), läuft er weiter, vergleicht aber Ort, Lage im Land, Eigentum und
+Kreis-Ordner nicht.
 
 ## Kontaktdaten
 

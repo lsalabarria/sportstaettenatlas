@@ -44,7 +44,7 @@ class Folge:
 @dataclass
 class Folgen:
     liste: list[Folge]
-    ergebnis: Ergebnis  # der Übernahme in die Kopie (wie bei --probe)
+    ergebnis: Ergebnis  # der Übernahme in die Kopie (wie im Probelauf)
 
     def zahl(self, art: str) -> int:
         return sum(f.art == art for f in self.liste)
