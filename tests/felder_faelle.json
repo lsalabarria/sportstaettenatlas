@@ -1,0 +1,330 @@
+{
+ "_hinweis": "Gemeinsame Testfälle der Regeln je Feld: Python (modell.pruefe, tests/test_regeln_faelle.py) und das Formular (objektFehler in daten/schema.js, tests/test_web.py) müssen dieselben Felder beanstanden. Nur synthetische Werte.",
+ "felder": [
+  {
+   "name": "vollständig",
+   "modell": "Sportstaette",
+   "objekt": {
+    "name": "Sportplatz A",
+    "kategorie": "Sportplatz",
+    "lage": {
+     "lon": 7.5938,
+     "lat": 50.3512
+    }
+   },
+   "fehler": []
+  },
+  {
+   "name": "Pflichtfelder fehlen",
+   "modell": "Sportstaette",
+   "objekt": {
+    "lage": {
+     "lon": 7.5938,
+     "lat": 50.3512
+    }
+   },
+   "fehler": [
+    "kategorie",
+    "name"
+   ]
+  },
+  {
+   "name": "nicht in der Auswahlliste",
+   "modell": "Sportstaette",
+   "objekt": {
+    "name": "Sportplatz A",
+    "kategorie": "Kegelbahn",
+    "lage": {
+     "lon": 7.5938,
+     "lat": 50.3512
+    }
+   },
+   "fehler": [
+    "kategorie"
+   ]
+  },
+  {
+   "name": "zu wenige Nachkommastellen",
+   "modell": "Sportstaette",
+   "objekt": {
+    "name": "Sportplatz A",
+    "kategorie": "Sportplatz",
+    "lage": {
+     "lon": 7.5938,
+     "lat": 50.12
+    }
+   },
+   "fehler": [
+    "lage.lat"
+   ]
+  },
+  {
+   "name": "außerhalb der Grenzen",
+   "modell": "Sportstaette",
+   "objekt": {
+    "name": "Sportplatz A",
+    "kategorie": "Sportplatz",
+    "lage": {
+     "lon": 7.5938,
+     "lat": 47.1234
+    }
+   },
+   "fehler": [
+    "lage.lat"
+   ]
+  },
+  {
+   "name": "Teil der Lage fehlt",
+   "modell": "Sportstaette",
+   "objekt": {
+    "name": "Sportplatz A",
+    "kategorie": "Sportplatz",
+    "lage": {
+     "lon": 7.5938
+    }
+   },
+   "fehler": [
+    "lage.lat"
+   ]
+  },
+  {
+   "name": "unter dem Minimum",
+   "modell": "Sportstaette",
+   "objekt": {
+    "name": "Sportplatz A",
+    "kategorie": "Sportplatz",
+    "lage": {
+     "lon": 7.5938,
+     "lat": 50.3512
+    },
+    "zuschauerplaetze": -1
+   },
+   "fehler": [
+    "zuschauerplaetze"
+   ]
+  },
+  {
+   "name": "keine ganze Zahl",
+   "modell": "Sportstaette",
+   "objekt": {
+    "name": "Sportplatz A",
+    "kategorie": "Sportplatz",
+    "lage": {
+     "lon": 7.5938,
+     "lat": 50.3512
+    },
+    "zuschauerplaetze": 1.5
+   },
+   "fehler": [
+    "zuschauerplaetze"
+   ]
+  },
+  {
+   "name": "über dem Maximum",
+   "modell": "Sportstaette",
+   "objekt": {
+    "name": "Sportplatz A",
+    "kategorie": "Sportplatz",
+    "lage": {
+     "lon": 7.5938,
+     "lat": 50.3512
+    },
+    "baujahr": 2200
+   },
+   "fehler": [
+    "baujahr"
+   ]
+  },
+  {
+   "name": "Format",
+   "modell": "Sportstaette",
+   "objekt": {
+    "name": "Sportplatz A",
+    "kategorie": "Sportplatz",
+    "lage": {
+     "lon": 7.5938,
+     "lat": 50.3512
+    },
+    "website": "www.example.org"
+   },
+   "fehler": [
+    "website"
+   ]
+  },
+  {
+   "name": "zu lang",
+   "modell": "Sportstaette",
+   "objekt": {
+    "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "kategorie": "Sportplatz",
+    "lage": {
+     "lon": 7.5938,
+     "lat": 50.3512
+    }
+   },
+   "fehler": [
+    "name"
+   ]
+  },
+  {
+   "name": "Format im Unterobjekt",
+   "modell": "Sportstaette",
+   "objekt": {
+    "name": "Sportplatz A",
+    "kategorie": "Sportplatz",
+    "lage": {
+     "lon": 7.5938,
+     "lat": 50.3512
+    },
+    "adresse": {
+     "plz": "5606",
+     "hausnummer": "12a"
+    }
+   },
+   "fehler": [
+    "adresse.plz"
+   ]
+  },
+  {
+   "name": "Unterobjekt richtig",
+   "modell": "Sportstaette",
+   "objekt": {
+    "name": "Sportplatz A",
+    "kategorie": "Sportplatz",
+    "lage": {
+     "lon": 7.5938,
+     "lat": 50.3512
+    },
+    "adresse": {
+     "plz": "56068",
+     "hausnummer": "12-14"
+    }
+   },
+   "fehler": []
+  },
+  {
+   "name": "braucht",
+   "modell": "Sportstaette",
+   "objekt": {
+    "name": "Sportplatz A",
+    "kategorie": "Sportplatz",
+    "lage": {
+     "lon": 7.5938,
+     "lat": 50.3512
+    },
+    "eigentuemer_typ": "Landkreis"
+   },
+   "fehler": [
+    "eigentuemer"
+   ]
+  },
+  {
+   "name": "Muster der ID",
+   "modell": "Sportstaette",
+   "objekt": {
+    "name": "Sportplatz A",
+    "kategorie": "Sportplatz",
+    "lage": {
+     "lon": 7.5938,
+     "lat": 50.3512
+    },
+    "sportkomplex": "abc"
+   },
+   "fehler": [
+    "sportkomplex"
+   ]
+  },
+  {
+   "name": "vollständig",
+   "modell": "Sportanlage",
+   "objekt": {
+    "typ": "Großspielfeld"
+   },
+   "fehler": []
+  },
+  {
+   "name": "Typ fehlt",
+   "modell": "Sportanlage",
+   "objekt": {
+    "baujahr": 1990
+   },
+   "fehler": [
+    "typ"
+   ]
+  },
+  {
+   "name": "Grenze und Auswahl aus Zahlen",
+   "modell": "Sportanlage",
+   "objekt": {
+    "typ": "Großspielfeld",
+    "baujahr": 1700,
+    "lux": 123
+   },
+   "fehler": [
+    "baujahr",
+    "lux"
+   ]
+  },
+  {
+   "name": "Auswahl aus Zahlen",
+   "modell": "Sportanlage",
+   "objekt": {
+    "typ": "Großspielfeld",
+    "lux": 200,
+    "bahnen": 2
+   },
+   "fehler": []
+  },
+  {
+   "name": "Zähler",
+   "modell": "Sportanlage",
+   "objekt": {
+    "typ": "Großspielfeld",
+    "felder_je_belag": {
+     "Rasen": -1,
+     "Kunstrasen": 2
+    }
+   },
+   "fehler": [
+    "felder_je_belag.Rasen"
+   ]
+  },
+  {
+   "name": "teil_von",
+   "modell": "Sportanlage",
+   "objekt": {
+    "typ": "Großspielfeld",
+    "wettkampf": [
+     "Rugby"
+    ],
+    "sportarten": [
+     "Fußball"
+    ]
+   },
+   "fehler": [
+    "wettkampf"
+   ]
+  },
+  {
+   "name": "braucht",
+   "modell": "Sportanlage",
+   "objekt": {
+    "typ": "Großspielfeld",
+    "baukosten": 1000
+   },
+   "fehler": [
+    "waehrung"
+   ]
+  },
+  {
+   "name": "Kommazahlen",
+   "modell": "Sportanlage",
+   "objekt": {
+    "typ": "Großspielfeld",
+    "laenge": 105.5,
+    "breite": 68
+   },
+   "fehler": []
+  }
+ ]
+}

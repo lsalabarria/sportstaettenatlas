@@ -1698,7 +1698,9 @@ _MELDUNG = {
 
 
 def pruefe(modell: type[BaseModel], daten: dict) -> list[str]:
-    """Regelverstöße als lesbare Zeilen ("adresse.plz: Format passt nicht (535474)")."""
+    """Regelverstöße als lesbare Zeilen ("adresse.plz: Format passt nicht (535474)"). Das
+    Formular prüft dieselben Regeln (objektFehler in daten/schema.js); tests/felder_faelle.json
+    prüft, dass beide dieselben Felder beanstanden."""
     try:
         modell.model_validate(daten)
     except ValidationError as exc:

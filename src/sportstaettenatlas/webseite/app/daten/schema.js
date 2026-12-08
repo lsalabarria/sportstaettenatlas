@@ -79,3 +79,51 @@ export function regelFunde(modell, o, praefix = "") {
   return out;
 }
 export const regelnZwischen = (modell, o, praefix = "") => regelFunde(modell, o, praefix).map(f => f.text);
+// Regeln eines Feldes aus dem Datenmodell (Pflicht, Zahl, Auswahlliste, Grenzen, Format,
+// Länge) → Liste von Meldungen
+export function regelFehler(f, w, label) {
+  const { p, t, pflicht } = f;
+  if (leer(w)) return pflicht ? [`${label}: bitte angeben`] : [];
+  const out = [];
+  if (t.type === "integer" || t.type === "number") {
+    if (typeof w !== "number" || Number.isNaN(w) || (t.type === "integer" && !Number.isInteger(w))) {
+      return [`${label}: als ${t.type === "integer" ? "ganze " : ""}Zahl`];
+    }
+  }
+  const werte = Array.isArray(w) ? w : [w];
+  for (const x of werte) {
+    if (t.enum && !t.enum.includes(x) && !t.enum.includes(Number(x))) out.push(`${label}: bitte aus der Liste wählen`);
+    if (t.minimum !== undefined && x < t.minimum) out.push(`${label}: mindestens ${t.minimum}`);
+    if (t.maximum !== undefined && x > t.maximum) out.push(`${label}: höchstens ${t.maximum}`);
+    if (t.pattern && typeof x === "string" && !new RegExp(t.pattern).test(x)) {
+      out.push(`${label}: ${p.description || "Format passt nicht"}`);
+    }
+    if (t.maxLength && String(x).length > t.maxLength) out.push(`${label}: höchstens ${t.maxLength} Zeichen`);
+  }
+  return out;
+}
+
+// Alle Regeln eines Objekts nach dem Modell, wie Pydantic beim Übernehmen (modell.pruefe):
+// die Felder, auch in Unterobjekten (Lage, Adresse) und je Wert eines Zählers, und die Regeln
+// zwischen Feldern → [{ feld: "lage.lat", text }]. tests/felder_faelle.json prüft beide Seiten.
+// Im Text steht vor jeder Meldung `praefix`, dann der Titel (im Unterobjekt „Lage (Breitengrad)“).
+export function objektFehler(modell, o, praefix = "", oben = null, pfad = "") {
+  const out = [], titel = p => oben ? `${oben} (${p.title})` : p.title;
+  for (const [k, p, pflicht, t] of modellFelder(modell)) {
+    const w = o[k], feld = pfad + k;
+    if (t.ref && w && typeof w === "object") {
+      out.push(...objektFehler(t.ref, w, praefix, titel(p), `${feld}.`));
+    } else if (p.widget === "zaehler" && w && typeof w === "object") {
+      for (const [x, n] of Object.entries(w)) {
+        for (const text of regelFehler({ p, t: t.additionalProperties || {} }, n, `${praefix}${titel(p)} (${x})`)) {
+          out.push({ feld: `${feld}.${x}`, text });
+        }
+      }
+    } else {
+      for (const text of regelFehler({ p, t, pflicht }, w, praefix + titel(p))) out.push({ feld, text });
+    }
+  }
+  for (const f of regelFunde(modell, o, praefix)) out.push({ feld: pfad + f.feld, text: f.text });
+  return out;
+}
+

@@ -4,9 +4,8 @@ import { bestaetige } from "./wechsel.js";
 import { zeigeTeile } from "./anlagen.js";
 import { F, haeufig } from "./formular.js";
 import { planePruefung } from "./pruefung.js";
-import { regelFehler } from "./hilfen.js";
 import { ORGANISATIONEN, orgVon } from "../../daten/organisationen.js";
-import { regelnZwischen } from "../../daten/schema.js";
+import { regelFehler, regelnZwischen } from "../../daten/schema.js";
 import { esc, leer, schluesselName, verbinde, zahl } from "../../lib/text.js";
 import { listeAus } from "../../lib/vergleich.js";
 

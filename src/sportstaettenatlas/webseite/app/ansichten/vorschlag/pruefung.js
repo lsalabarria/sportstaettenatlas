@@ -1,13 +1,12 @@
 // Prüfungen: Regeln, Doppelungen, Änderungen anzeigen.
 import { z } from "./zustand.js";
-import { anlageGeaendert, anlageModell, anlagenAenderung, detailWert } from "./anlagen.js";
+import { anlageGeaendert, anlageModell, anlagenAenderung } from "./anlagen.js";
 import { typListe } from "./formular.js";
 import { komplexText, zeigeNeueOrgs, zeigePfad } from "./neue_objekte.js";
 import { zeigeListe } from "./aenderungsliste.js";
 import { markiere } from "./markierung.js";
 import { ausEintrag, werte } from "./werte.js";
-import { regelFehler } from "./hilfen.js";
-import { PRUEFUNG, modellFelder, regelnZwischen } from "../../daten/schema.js";
+import { PRUEFUNG, objektFehler } from "../../daten/schema.js";
 import { esc } from "../../lib/text.js";
 import { abstand, aehnlich, hole, normName, ohneLeere } from "../../lib/vergleich.js";
 
@@ -100,35 +99,23 @@ export function zeigeFehlerliste(liste) {
 export function regelVerstoesse(v) {
   const fehler = [];
   if (v.art !== "anlagen") {
-    for (const f of z.FELDER) {
-      const w = hole(v.sportstaette, f.pfad);
-      if (f.p.widget === "karte") {
-        if (!w) { if (f.pflicht) fehler.push(`${f.p.title}: in der Karte auf die Sportstätte klicken`); continue; }
-        for (const [k, p, , t] of modellFelder(f.t.ref)) fehler.push(...regelFehler({ p, t }, w[k], `${f.p.title} (${p.title})`));
-        continue;
-      }
-      fehler.push(...regelFehler(f, w, f.p.title));
+    // nur Felder, die das Formular zeigt (übrige Angaben eines Eintrags bleiben, wie sie sind)
+    const imFormular = feld => z.FELDER.some(f => feld === f.pfad || feld.startsWith(`${f.pfad}.`));
+    if (!v.sportstaette.lage && z.FELD_LAGE.pflicht) {
+      fehler.push(`${z.FELD_LAGE.p.title}: in der Karte auf die Sportstätte klicken`);
     }
-    fehler.push(...regelnZwischen("Sportstaette", v.sportstaette));
+    fehler.push(...objektFehler("Sportstaette", v.sportstaette)
+      .filter(f => imFormular(f.feld) && f.feld !== z.FELD_LAGE.pfad).map(f => f.text));
   }
   for (const a of v.anlagenliste.filter(x => !x.entfernt)) {
-    const name = `Sportanlage „${a.typ || "?"}“`;
-    fehler.push(...regelFehler(z.FELD_TYP, a.typ, `${name}: ${z.FELD_TYP.p.title}`));
-    for (const d of z.ANLAGE_DETAILS) {
-      const w = detailWert(d, a);
-      if (d.p.widget === "zaehler") {
-        for (const [k, n] of Object.entries(w || {})) {
-          fehler.push(...regelFehler({ p: d.p, t: d.t.additionalProperties || {} }, n, `${name}: ${d.p.title} (${k})`));
-        }
-      } else fehler.push(...regelFehler(d, w, `${name}: ${d.p.title}`));
-    }
-    fehler.push(...regelnZwischen("Sportanlage", anlageModell(a), `${name}: `));
+    fehler.push(...objektFehler("Sportanlage", anlageModell(a), `Sportanlage „${a.typ || "?"}“: `).map(f => f.text));
   }
   return [...new Set(fehler)];
 }
 // Der Vorschlag nach dem Modell „Vorschlag“ (modell/)
 // Neu: alle Anlagen; beim Ändern nur neue und geänderte (die übrigen bleiben, wie sie sind).
 // Ändern sich nur Anlagen, geht der Vorschlag ohne die Angaben der Sportstätte (art anlagen).
+// tests/vorschlag_faelle.json: dieselben Fälle übernimmt pflege/vorschlaege.py in den Bestand.
 export function vorschlagDaten(v, geaendert, geprueft) {
   const nurAnlagen = v.art === "aenderung" && !geaendert.length && !v.neuer_sportkomplex;
   const d = { version: 1, art: nurAnlagen ? "anlagen" : v.art };

@@ -7,9 +7,9 @@ import { planePruefung, regelVerstoesse, sucheDubletten, zeigeFehlerliste } from
 import { zeigeArten, zeigeKoStaetten } from "./sportkomplexe.js";
 import { zeigeSpStaetten } from "./stuetzpunkte.js";
 import { fuelle, werte, zeigeGewaehlt } from "./werte.js";
-import { NEUER_KOMPLEX, regelFehler } from "./hilfen.js";
+import { NEUER_KOMPLEX } from "./hilfen.js";
 import { ORGANISATIONEN, orgKern, orgVon } from "../../daten/organisationen.js";
-import { PRUEFUNG, enthaeltEmail } from "../../daten/schema.js";
+import { PRUEFUNG, enthaeltEmail, regelFehler } from "../../daten/schema.js";
 import { komplexName } from "../../daten/sportkomplexe.js";
 import { esc, schluesselName, verbinde, zahl } from "../../lib/text.js";
 import { aehnlich, hole, normName, ohneLeere, setze } from "../../lib/vergleich.js";

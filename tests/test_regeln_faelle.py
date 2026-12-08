@@ -10,6 +10,7 @@ from sportstaettenatlas import modell
 from sportstaettenatlas.bestand.pruefung import abstand_m, aehnlich, norm_name, org_kern
 
 FAELLE = json.loads((Path(__file__).parent / "regeln_faelle.json").read_text(encoding="utf-8"))
+FELDER = json.loads((Path(__file__).parent / "felder_faelle.json").read_text(encoding="utf-8"))
 
 
 @pytest.mark.parametrize(("name", "erwartet"), FAELLE["norm_name"])
@@ -64,3 +65,10 @@ def test_meldungen_im_modell():
         modell.Sanierung(jahr=2010, kosten=1000)
     atlas = modell.schema()["atlas"]
     assert atlas["meldungen"] == modell.MELDUNGEN and atlas["pruefung"] == modell.PRUEFUNG
+
+
+@pytest.mark.parametrize("fall", FELDER["felder"], ids=lambda f: f"{f['modell']}: {f['name']}")
+def test_felder(fall):
+    """Regeln je Feld (felder_faelle.json): beanstandete Felder wie im Formular (test_web.py)."""
+    meldungen = modell.pruefe(getattr(modell, fall["modell"]), fall["objekt"])
+    assert sorted({m.split(":")[0] for m in meldungen}) == fall["fehler"]

@@ -1,0 +1,358 @@
+{
+ "_hinweis": "Gemeinsame Testfälle für Vorschläge: das Formular baut aus seinen Werten den Vorschlag (vorschlagDaten, tests/test_web.py), Python übernimmt ihn in den Bestand (tests/test_vorschlaege.py) – zusammen der ganze Weg vom Formular bis daten/. formular.v: Werte des Formulars wie werte() (Angaben einer Anlage als Text), original: ID der gewählten Sportstätte. Nur synthetische Werte.",
+ "bestand": {
+  "id": "11111111-1111-4111-8111-111111111111",
+  "name": "Sportplatz Musterdorf",
+  "kategorie": "Sportplatz",
+  "adresse": {
+   "strasse": "Am Weg",
+   "plz": "56068",
+   "ort": "Musterdorf"
+  },
+  "lage": {
+   "lon": 7.5938,
+   "lat": 50.3512
+  },
+  "anlagen": [
+   {
+    "id": "aaaaaaaa-1111-4111-8111-111111111111",
+    "typ": "Großspielfeld",
+    "baujahr": 1990
+   },
+   {
+    "id": "bbbbbbbb-2222-4222-8222-222222222222",
+    "typ": "Rundlaufbahn"
+   }
+  ]
+ },
+ "faelle": [
+  {
+   "name": "neue Sportstätte mit zwei gleichen Anlagen",
+   "formular": {
+    "original": null,
+    "ars": "071115001001",
+    "geaendert": [],
+    "geprueft": [],
+    "v": {
+     "art": "neu",
+     "sportstaette": {
+      "name": "Sportpark Neudorf",
+      "kategorie": "Sportplatz",
+      "adresse": {
+       "strasse": "Talweg",
+       "hausnummer": "3",
+       "plz": "56070",
+       "ort": "Neudorf"
+      },
+      "lage": {
+       "lon": 7.6012,
+       "lat": 50.3601
+      },
+      "oeffentlicher_zugang": "ja",
+      "betreiber": "",
+      "sportarten": []
+     },
+     "anlagenliste": [
+      {
+       "id": "",
+       "typ": "Großspielfeld",
+       "bezeichnung": "",
+       "n": 2,
+       "entfernt": false,
+       "alt": {},
+       "baujahr": "1998",
+       "felder_je_belag|Kunstrasen": "1",
+       "wettkampf": "Fußball",
+       "laenge": "105,5"
+      }
+     ]
+    }
+   },
+   "vorschlag": {
+    "version": 1,
+    "art": "neu",
+    "sportstaette": {
+     "name": "Sportpark Neudorf",
+     "kategorie": "Sportplatz",
+     "adresse": {
+      "strasse": "Talweg",
+      "hausnummer": "3",
+      "plz": "56070",
+      "ort": "Neudorf"
+     },
+     "lage": {
+      "lon": 7.6012,
+      "lat": 50.3601
+     },
+     "oeffentlicher_zugang": "ja"
+    },
+    "anlagen": [
+     {
+      "typ": "Großspielfeld",
+      "baujahr": 1998,
+      "sportarten": [
+       "Fußball"
+      ],
+      "wettkampf": [
+       "Fußball"
+      ],
+      "laenge": 105.5,
+      "felder_je_belag": {
+       "Kunstrasen": 1
+      }
+     },
+     {
+      "typ": "Großspielfeld",
+      "baujahr": 1998,
+      "sportarten": [
+       "Fußball"
+      ],
+      "wettkampf": [
+       "Fußball"
+      ],
+      "laenge": 105.5,
+      "felder_je_belag": {
+       "Kunstrasen": 1
+      }
+     }
+    ],
+    "gemeinde": "071115001001"
+   },
+   "ergebnis": {
+    "name": "Sportpark Neudorf",
+    "sportstaette": {
+     "name": "Sportpark Neudorf",
+     "kategorie": "Sportplatz",
+     "adresse": {
+      "strasse": "Talweg",
+      "hausnummer": "3",
+      "plz": "56070",
+      "ort": "Neudorf"
+     },
+     "lage": {
+      "lon": 7.6012,
+      "lat": 50.3601
+     },
+     "oeffentlicher_zugang": "ja"
+    },
+    "anlagen": [
+     {
+      "typ": "Großspielfeld",
+      "baujahr": 1998,
+      "sportarten": [
+       "Fußball"
+      ],
+      "wettkampf": [
+       "Fußball"
+      ],
+      "laenge": 105.5,
+      "felder_je_belag": {
+       "Kunstrasen": 1
+      }
+     },
+     {
+      "typ": "Großspielfeld",
+      "baujahr": 1998,
+      "sportarten": [
+       "Fußball"
+      ],
+      "wettkampf": [
+       "Fußball"
+      ],
+      "laenge": 105.5,
+      "felder_je_belag": {
+       "Kunstrasen": 1
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "nur Anlagen: eine weg, eine geändert, eine neu",
+   "formular": {
+    "original": "11111111-1111-4111-8111-111111111111",
+    "ars": "",
+    "geaendert": [],
+    "geprueft": [],
+    "v": {
+     "art": "aenderung",
+     "sportstaette": {
+      "name": "Sportplatz Musterdorf",
+      "kategorie": "Sportplatz",
+      "lage": {
+       "lon": 7.5938,
+       "lat": 50.3512
+      }
+     },
+     "anlagenliste": [
+      {
+       "id": "aaaaaaaa",
+       "typ": "Großspielfeld",
+       "bezeichnung": "",
+       "n": 1,
+       "entfernt": true,
+       "alt": {
+        "typ": "Großspielfeld",
+        "bezeichnung": "",
+        "baujahr": "1990"
+       },
+       "baujahr": "1990"
+      },
+      {
+       "id": "bbbbbbbb",
+       "typ": "Rundlaufbahn",
+       "bezeichnung": "",
+       "n": 1,
+       "entfernt": false,
+       "alt": {
+        "typ": "Rundlaufbahn",
+        "bezeichnung": ""
+       },
+       "bahnen": "6"
+      },
+      {
+       "id": "",
+       "typ": "Kleinspielfeld",
+       "bezeichnung": "Bolzplatz",
+       "n": 1,
+       "entfernt": false,
+       "alt": {}
+      }
+     ]
+    }
+   },
+   "vorschlag": {
+    "version": 1,
+    "art": "anlagen",
+    "sportstaette_id": "11111111-1111-4111-8111-111111111111",
+    "anlagen": [
+     {
+      "typ": "Rundlaufbahn",
+      "id": "bbbbbbbb",
+      "bahnen": 6
+     },
+     {
+      "typ": "Kleinspielfeld",
+      "bezeichnung": "Bolzplatz"
+     }
+    ],
+    "entfernte_anlagen": [
+     "aaaaaaaa"
+    ]
+   },
+   "ergebnis": {
+    "name": "Sportplatz Musterdorf",
+    "sportstaette": {
+     "kategorie": "Sportplatz"
+    },
+    "anlagen": [
+     {
+      "typ": "Rundlaufbahn",
+      "bahnen": 6
+     },
+     {
+      "typ": "Kleinspielfeld",
+      "bezeichnung": "Bolzplatz"
+     }
+    ]
+   }
+  },
+  {
+   "name": "Name und PLZ ändern, Anlagen bleiben",
+   "formular": {
+    "original": "11111111-1111-4111-8111-111111111111",
+    "ars": "071115001001",
+    "geaendert": [
+     "name",
+     "adresse.plz"
+    ],
+    "geprueft": [],
+    "v": {
+     "art": "aenderung",
+     "sportstaette": {
+      "name": "Sportplatz Am Weg",
+      "kategorie": "Sportplatz",
+      "adresse": {
+       "strasse": "Am Weg",
+       "plz": "56070",
+       "ort": "Musterdorf",
+       "hausnummer": ""
+      },
+      "lage": {
+       "lon": 7.5938,
+       "lat": 50.3512
+      }
+     },
+     "anlagenliste": [
+      {
+       "id": "aaaaaaaa",
+       "typ": "Großspielfeld",
+       "bezeichnung": "",
+       "n": 1,
+       "entfernt": false,
+       "alt": {
+        "typ": "Großspielfeld",
+        "bezeichnung": "",
+        "baujahr": "1990"
+       },
+       "baujahr": "1990"
+      },
+      {
+       "id": "bbbbbbbb",
+       "typ": "Rundlaufbahn",
+       "bezeichnung": "",
+       "n": 1,
+       "entfernt": false,
+       "alt": {
+        "typ": "Rundlaufbahn",
+        "bezeichnung": ""
+       }
+      }
+     ]
+    }
+   },
+   "vorschlag": {
+    "version": 1,
+    "art": "aenderung",
+    "sportstaette_id": "11111111-1111-4111-8111-111111111111",
+    "sportstaette": {
+     "name": "Sportplatz Am Weg",
+     "kategorie": "Sportplatz",
+     "adresse": {
+      "strasse": "Am Weg",
+      "plz": "56070",
+      "ort": "Musterdorf"
+     },
+     "lage": {
+      "lon": 7.5938,
+      "lat": 50.3512
+     }
+    },
+    "geaendert": [
+     "name",
+     "adresse.plz"
+    ],
+    "gemeinde": "071115001001"
+   },
+   "ergebnis": {
+    "name": "Sportplatz Am Weg",
+    "sportstaette": {
+     "adresse": {
+      "strasse": "Am Weg",
+      "plz": "56070",
+      "ort": "Musterdorf"
+     }
+    },
+    "anlagen": [
+     {
+      "typ": "Großspielfeld",
+      "baujahr": 1990
+     },
+     {
+      "typ": "Rundlaufbahn"
+     }
+    ]
+   }
+  }
+ ]
+}

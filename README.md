@@ -548,12 +548,16 @@ uv run playwright install chromium        # unter Linux ggf. mit --with-deps
 uv run pytest tests/test_web.py           # nur die Browser-Tests (gut 30 Sekunden)
 ```
 
-Manche Regeln rechnen Python und das Formular je für sich: die Regeln zwischen Feldern
-(`braucht`, `nachkommastellen`, `teil_von`) und die Hilfen für Doppelungen (Namen
-normalisieren, Ähnlichkeit, Abstand, Name ohne Rechtsform). Grenzwerte und Meldungen stehen
-nur in `modell/klassen.py` (`PRUEFUNG`, `MELDUNGEN`) und kommen über `schema.json` ins Formular.
-`tests/regeln_faelle.json` enthält Testfälle, die beide Seiten prüfen
-(`test_regeln_faelle.py` und `test_web.py`); wer eine dieser Regeln ändert, ergänzt dort
-einen Fall.
+Manches rechnen Python und das Formular je für sich. Gemeinsame Testfälle prüfen beide Seiten
+(in Python und in `test_web.py`); wer daran etwas ändert, ergänzt dort einen Fall:
+
+| Datei | was | Python | Formular (unter `src/sportstaettenatlas/webseite/app/`) |
+|---|---|---|---|
+| `tests/regeln_faelle.json` | Regeln zwischen Feldern (`braucht`, `nachkommastellen`, `teil_von`), Hinweis-Regeln, Hilfen für Doppelungen (Namen normalisieren, Ähnlichkeit, Abstand, Name ohne Rechtsform) | `test_regeln_faelle.py` | daten/schema.js, daten/hinweise.js, lib/vergleich.js |
+| `tests/felder_faelle.json` | Regeln je Feld: Pflicht, Zahl, Auswahlliste, Grenzen, Format, Länge – auch in Unterobjekten und Zählern | `modell.pruefe` (`test_regeln_faelle.py`) | objektFehler in daten/schema.js |
+| `tests/vorschlag_faelle.json` | der Weg vom Formular bis `daten/`: Werte des Formulars → Vorschlag → Bestand | `pflege/vorschlaege.py` (`test_vorschlaege.py`) | vorschlagDaten in ansichten/vorschlag/pruefung.js |
+
+Grenzwerte und Meldungen stehen nur in `modell/klassen.py` (`PRUEFUNG`, `MELDUNGEN`) und kommen
+über `schema.json` ins Formular.
 
 Leaflet kommt dabei aus `docs/vendor/leaflet` oder wird einmal nach `results/cache/` geladen.

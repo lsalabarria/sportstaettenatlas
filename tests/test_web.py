@@ -1550,6 +1550,38 @@ def test_symbole(oeffne):
     expect(zeile.locator("svg.sym")).to_have_count(1)
 
 
+def test_felder_wie_in_python(oeffne):
+    """Dieselben Fälle wie test_regeln_faelle.test_felder: objektFehler beanstandet dieselben
+    Felder wie Pydantic beim Übernehmen."""
+    faelle = json.loads((Path(__file__).parent / "felder_faelle.json").read_text(encoding="utf-8"))
+    page = oeffne("#ansicht=vorschlag")
+    ergebnis = page.evaluate(
+        "f => f.felder.map(x => [...new Set(objektFehler(x.modell, x.objekt).map(e => e.feld))].sort())",
+        faelle,
+    )
+    for fall, felder in zip(faelle["felder"], ergebnis, strict=True):
+        assert felder == fall["fehler"], f"{fall['modell']}: {fall['name']}"
+
+
+def test_vorschlag_wie_in_python(oeffne):
+    """Dieselben Fälle wie test_vorschlaege.test_vorschlag_faelle: aus den Werten des Formulars
+    baut vorschlagDaten genau den Vorschlag, den Python so in den Bestand übernimmt."""
+    faelle = json.loads((Path(__file__).parent / "vorschlag_faelle.json").read_text("utf-8"))
+    page = oeffne("#ansicht=vorschlag")
+    ergebnis = page.evaluate(
+        """f => f.faelle.map(({ formular: x }) => {
+          const vorher = { original: z.original, ars: z.ars, nk: z.nkStaetten };
+          z.original = x.original ? { p: { id: x.original } } : null;
+          z.ars = x.ars; z.nkStaetten = new Set();
+          try { return vorschlagDaten(x.v, x.geaendert, x.geprueft); }
+          finally { z.original = vorher.original; z.ars = vorher.ars; z.nkStaetten = vorher.nk; }
+        })""",
+        faelle,
+    )
+    for fall, vorschlag in zip(faelle["faelle"], ergebnis, strict=True):
+        assert vorschlag == fall["vorschlag"], fall["name"]
+
+
 def test_regeln_wie_in_python(oeffne):
     """Dieselben Testfälle wie tests/test_regeln_faelle.py, im Formular gerechnet."""
     faelle = json.loads((Path(__file__).parent / "regeln_faelle.json").read_text(encoding="utf-8"))

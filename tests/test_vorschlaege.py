@@ -2,7 +2,11 @@
 
 import csv
 import json
+from pathlib import Path
 
+import pytest
+
+from sportstaettenatlas import modell
 from sportstaettenatlas.bestand import (
     lies_bestand,
     lies_organisationen,
@@ -519,3 +523,29 @@ def test_vorschlag_zu_fehlender_sportstaette(tmp_path):
     assert e.geloescht == []
     assert sum(f"Sportstätte {fehlt} fehlt" in w for w in e.warnungen) == 2
     assert any("die bleiben soll, fehlt" in w for w in e.warnungen)
+
+
+VORSCHLAG_FAELLE = json.loads(
+    (Path(__file__).parent / "vorschlag_faelle.json").read_text(encoding="utf-8")
+)
+
+
+@pytest.mark.parametrize("fall", VORSCHLAG_FAELLE["faelle"], ids=lambda f: f["name"])
+def test_vorschlag_faelle(tmp_path, fall):
+    """Gemeinsame Fälle (vorschlag_faelle.json): der Vorschlag, den das Formular baut
+    (test_web.py), passt zum Modell und kommt so in den Bestand."""
+    assert modell.pruefe(modell.Vorschlag, fall["vorschlag"]) == []
+    daten = tmp_path / "daten"
+    schreibe_bestand([VORSCHLAG_FAELLE["bestand"]], daten, "RP", _kreis)
+    e = uebernimm(lies_export(_export(tmp_path, [(fall["vorschlag"], "")])), daten, _kreis)
+    assert e.warnungen == []
+    erwartet = fall["ergebnis"]
+    st = next(x for x in lies_bestand(daten) if x["name"] == erwartet["name"])
+    for k, w in erwartet["sportstaette"].items():
+        assert st.get(k) == w, k
+
+    def reihe(anlagen):  # die Ablage sortiert die Anlagen selbst
+        return sorted(json.dumps(a, sort_keys=True, ensure_ascii=False) for a in anlagen)
+
+    anlagen = [{k: v for k, v in a.items() if k != "id"} for a in st["anlagen"]]
+    assert reihe(anlagen) == reihe(erwartet["anlagen"])

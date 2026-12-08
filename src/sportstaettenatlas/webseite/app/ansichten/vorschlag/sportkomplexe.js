@@ -7,9 +7,8 @@ import { neueStaette, neueStaettenDaten, unvollstaendig } from "./neue_objekte.j
 import { planePruefung } from "./pruefung.js";
 import { sende } from "./senden.js";
 import { neuChip } from "./stuetzpunkte.js";
-import { regelFehler } from "./hilfen.js";
 import { orgVon } from "../../daten/organisationen.js";
-import { enthaeltEmail } from "../../daten/schema.js";
+import { enthaeltEmail, regelFehler } from "../../daten/schema.js";
 import { SPORTKOMPLEXE, komplexName } from "../../daten/sportkomplexe.js";
 import { esc, leer } from "../../lib/text.js";
 import { hole, setze } from "../../lib/vergleich.js";
