@@ -5,7 +5,8 @@
   "adresse": {
     "strasse": "Blindtal",
     "hausnummer": "3",
-    "plz": "56077"
+    "plz": "56077",
+    "ort": "Koblenz"
   },
   "lage": {
     "lon": 7.614121,
@@ -16,9 +17,9 @@
   "wlan": "nein",
   "betriebsstatus": "in Betrieb",
   "eigentuemer": "Turnverein Ehrenbreitstein 1892 e.V.",
-  "eigentuemer_typ": "Sonstiger Sportverein",
+  "eigentuemer_typ": "Sportverein im LSB RLP",
   "betreiber": "Turnverein Ehrenbreitstein 1892 e.V.",
-  "betreiber_typ": "Sonstiger Sportverein",
+  "betreiber_typ": "Sportverein im LSB RLP",
   "website": "https://www.tv-ehrenbreitstein.de",
   "funktionsraeume": {
     "Umkleide- und Sanitärräume - Sporttreibende": 4,
