@@ -113,16 +113,28 @@ def regelfolgen(
     kreis_von: Callable,
     gebiete: dict | None,
     alle: bool = False,
+    melde: Callable[[str], None] = lambda _: None,
 ) -> Folgen:
     """Vorschläge probeweise übernehmen und die Regelverstöße vorher und nachher vergleichen.
-    `gebiete`: Verwaltungsgebiete (ohne entfallen Ort, Lage im Land, Eigentum, Kreis-Ordner)."""
+    `gebiete`: Verwaltungsgebiete (ohne entfallen Ort, Lage im Land, Eigentum, Kreis-Ordner).
+    `melde` bekommt kurze Zeilen zum Stand (Standard: still); dabei laufen Balken über die
+    Prüfungen, denn das Prüfen des ganzen Bestands dauert."""
     daten = Path(daten).resolve()
-    vorher = [(_relativ(d, daten), p, m) for d, p, m in alle_meldungen(daten, gebiete)]
+    melde("Bestand vor der Übernahme prüfen …")
+    vorher = [
+        (_relativ(d, daten), p, m)
+        for d, p, m in alle_meldungen(daten, gebiete, fortschritt=True, desc="Prüfen (vorher)")
+    ]
     with tempfile.TemporaryDirectory(prefix="vorschlaege_") as tmp:
         kopie = Path(tmp) / "daten"
+        melde("Vorschläge in eine Kopie übernehmen …")
         shutil.copytree(daten, kopie)
         e = uebernimm(antworten, kopie, kreis_von, alle=alle)
-        nachher = [(_relativ(d, kopie), p, m) for d, p, m in alle_meldungen(kopie, gebiete)]
+        melde("Bestand nach der Übernahme prüfen …")
+        nachher = [
+            (_relativ(d, kopie), p, m)
+            for d, p, m in alle_meldungen(kopie, gebiete, fortschritt=True, desc="Prüfen (nachher)")
+        ]
         cache: dict = {}
         namen = _namen(e, daten, kopie, cache)
         liste = []

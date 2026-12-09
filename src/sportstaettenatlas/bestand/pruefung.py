@@ -518,10 +518,13 @@ def pruefe(
     organisationen: list[dict],
     gebiete: dict | None,
     daten: Path,
+    fortschritt: bool = False,
+    desc: str = "Bestand prüfen",
 ) -> list[tuple[str, str, str]]:
     """Alle Prüfungen über den Bestand → (Datei, Prüfung, Meldung); die Namen der Prüfungen
     sind die aus README.md. `gebiete`: Verwaltungsgebiete (gebiete.lade); ohne entfallen die
-    Prüfungen, die sie brauchen (Ort, Land, Kreis-Ordner, Eigentum)."""
+    Prüfungen, die sie brauchen (Ort, Land, Kreis-Ordner, Eigentum). Mit `fortschritt` ein
+    Balken (tqdm, auf stderr) über die Sportstätten, mit `desc` als Beschriftung."""
     ordner = {k: v for land in _laender(daten) for k, v in _staetten_ordner(land).items()}
     org_datei = {p.stem: str(p) for p in org_dateien(daten)}
     komplexe = lies_sportkomplexe(daten)
@@ -557,7 +560,12 @@ def pruefe(
             yield ("Lage im Land" if m.startswith("lage:") else "Ort"), m
 
     out: list[tuple[str, str, str]] = []
-    for st in bestand:
+    lauf = bestand
+    if fortschritt and bestand:
+        from tqdm import tqdm
+
+        lauf = tqdm(bestand, desc=desc, unit=" Sportstätte", dynamic_ncols=True)
+    for st in lauf:
         draussen = st.get("_land") == OUTSIDE  # außerhalb des Landes: keine Prüfungen des Landes
         meldungen: list[tuple[str, str]] = [
             *(
@@ -627,10 +635,16 @@ def pruefe(
     return out
 
 
-def alle_meldungen(daten: Path, gebiete: dict | None) -> list[tuple[str, str, str]]:
+def alle_meldungen(
+    daten: Path,
+    gebiete: dict | None,
+    fortschritt: bool = False,
+    desc: str = "Bestand prüfen",
+) -> list[tuple[str, str, str]]:
     """Alles, was `pruefen` meldet – Regeln des Modells (Prüfung „Datenmodell“) und die
     Prüfungen hier –, für den Bestand unter `daten`, ohne etwas zu schreiben: sortierte Liste
-    (Datei, Prüfung, Meldung). Für den Vergleich vor und nach einer Übernahme."""
+    (Datei, Prüfung, Meldung). Für den Vergleich vor und nach einer Übernahme. `fortschritt`
+    und `desc` reicht sie an `pruefe` weiter (Balken über die Sportstätten)."""
     from .ablage import lies_bestand, lies_organisationen
 
     verstoesse: list = []
@@ -639,7 +653,7 @@ def alle_meldungen(daten: Path, gebiete: dict | None) -> list[tuple[str, str, st
     lies_sportkomplexe(daten, verstoesse)
     lies_stuetzpunkte(daten, verstoesse)
     alle = {(str(d), DATENMODELL, m) for d, m in verstoesse}
-    return sorted(alle | set(pruefe(bestand, organisationen, gebiete, daten)))
+    return sorted(alle | set(pruefe(bestand, organisationen, gebiete, daten, fortschritt, desc)))
 
 
 def name_zu(datei: str | Path, cache: dict | None = None) -> str:

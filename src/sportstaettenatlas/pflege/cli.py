@@ -229,7 +229,7 @@ def cmd_vorschlaege(args):
             print(f"{exc} Ort, Lage im Land, Eigentum und Kreis-Ordner werden nicht verglichen.")
             gebiete = None
         try:
-            folgen = regelfolgen(antworten, DATEN, kreis_von, gebiete, alle=args.alle)
+            folgen = regelfolgen(antworten, DATEN, kreis_von, gebiete, alle=args.alle, melde=print)
         except ValueError as exc:  # Fehler im Aufbau von daten/ (wie bei pruefen)
             raise SystemExit(f"Datenbestand: {exc}") from None
     weg = folgen.mit_neuen() if folgen and args.ohne_neue_verstoesse else set()

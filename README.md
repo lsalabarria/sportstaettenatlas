@@ -366,7 +366,9 @@ Verwaltungsgebiete lädt der erste Lauf einmal herunter (braucht Netz).
    ```bash
    uv run sportstaettenatlas vorschlaege results/vorschlaege/2026-12.csv
    ```
-   Er schreibt nichts (erste und letzte Zeile sagen das) und zeigt:
+   Er prüft dafür den ganzen Bestand vor und nach der Übernahme, das dauert; der Stand und zwei
+   Balken (Prüfen vorher/nachher) laufen auf stderr mit. Er schreibt nichts (erste und letzte
+   Zeile sagen das) und zeigt:
    - wie viele Antworten welcher Art übernommen würden, neue Sportstätten, Befunde;
    - **„würde gelöscht“**: Sportstätten, die ein Vorschlag löschen will – jede ansehen;
    - Kommentare der Einsendenden (werden nicht gespeichert, nur hier gezeigt);
