@@ -15,7 +15,7 @@ from ..modell import QUELLEN
 
 # Standardwerte für `vorschlaege --karte`; die Karte selbst baut pflege/vorschlag_karte.py
 VORSCHLAG_KARTE = ERGEBNISSE / "vorschlaege_karte.html"
-SEITE_URL = "https://sportstaettenatlas-rlp.de"
+SEITE_URL = "https://lsalabarria.github.io/sportstaettenatlas/"
 
 
 def cmd_bestand(args):
@@ -209,9 +209,11 @@ def cmd_vorschlaege(args):
     """Vorschläge aus einem LimeSurvey-Export in daten/ übernehmen (vorschlaege.py); vorher
     in einer Kopie, um zu zeigen, welche Regelverstöße das neu erzeugt (regelfolgen.py).
     Ohne --schreiben nur ein Probelauf: zeigen, was sich ändern würde, nichts schreiben."""
-    from .vorschlaege import UEBERNOMMEN, lies_export, uebernimm
+    from .vorschlaege import ABGELEHNT, UEBERNOMMEN, lies_export, uebernimm
 
     probe = not args.schreiben
+    nur = set(args.nur) if getattr(args, "nur", None) is not None else None
+    ablehnen = set(getattr(args, "ablehnen", None) or ())
     print(
         f"Probelauf: zeigt, was sich ändern würde – {DATEN}/ bleibt, wie es ist."
         if probe
@@ -233,7 +235,16 @@ def cmd_vorschlaege(args):
             print(f"{exc} Ort, Lage im Land, Eigentum und Kreis-Ordner werden nicht verglichen.")
             gebiete = None
         try:
-            folgen = regelfolgen(antworten, DATEN, kreis_von, gebiete, alle=args.alle, melde=print)
+            folgen = regelfolgen(
+                antworten,
+                DATEN,
+                kreis_von,
+                gebiete,
+                alle=args.alle,
+                melde=print,
+                nur=nur,
+                ablehnen=ablehnen,
+            )
         except ValueError as exc:  # Fehler im Aufbau von daten/ (wie bei pruefen)
             raise SystemExit(f"Datenbestand: {exc}") from None
     weg = folgen.mit_neuen() if folgen and args.ohne_neue_verstoesse else set()
@@ -241,12 +252,21 @@ def cmd_vorschlaege(args):
         e = folgen.ergebnis  # dieselbe Übernahme, nur in der Kopie
     else:
         rest = [a for a in antworten if a.id not in weg]
-        e = uebernimm(rest, DATEN, kreis_von, probe=probe, alle=args.alle)
+        e = uebernimm(
+            rest, DATEN, kreis_von, probe=probe, alle=args.alle, nur=nur, ablehnen=ablehnen
+        )
     arten = ", ".join(f"{n}× {art}" for art, n in e.uebernommen.items()) or "keine"
     wie = "würden übernommen" if probe else "übernommen"
     print(f"{len(antworten)} Antworten im Export; {wie}: {arten}")
     if e.uebersprungen:
-        print(f"  {e.uebersprungen} schon früher übernommen (siehe {DATEN}/{UEBERNOMMEN}; --alle)")
+        print(
+            f"  {e.uebersprungen} übersprungen (schon übernommen/abgelehnt oder nicht in --nur; "
+            f"siehe {DATEN}/{UEBERNOMMEN}, {DATEN}/{ABGELEHNT}; --alle)"
+        )
+    if e.abgelehnt:
+        wie = "würden abgelehnt" if probe else f"abgelehnt (nach {DATEN}/{ABGELEHNT})"
+        ids = ", ".join(sorted(e.abgelehnt, key=lambda x: (len(x), x)))
+        print(f"  {wie}: Antwort {ids}")
     for sid in e.neue_ids:
         print(f"  neue Sportstätte: {sid}")
     for sid, name, grund in e.geloescht:
@@ -274,15 +294,26 @@ def cmd_vorschlaege(args):
             f"{', '.join(sorted(weg, key=lambda x: (len(x), x)))} – korrigieren, dann erneut"
         )
     if getattr(args, "karte", None) is not None:
+        import webbrowser
+
         from .vorschlag_karte import schreibe as schreibe_karte
 
-        # nur, was auch übernommen würde: schon Übernommenes (nicht in e.beruehrt) und per
-        # --ohne-neue-verstoesse Zurückgehaltenes (weg) bleiben weg
+        # nur, was auch übernommen würde: schon Übernommenes/Abgelehntes (nicht in e.beruehrt) und
+        # per --ohne-neue-verstoesse Zurückgehaltenes (weg) bleiben weg
         anzuzeigen = [a for a in antworten if a.id in e.beruehrt and a.id not in weg]
         pfad = schreibe_karte(
-            anzuzeigen, DATEN, Path(args.karte), getattr(args, "seite_url", SEITE_URL)
+            anzuzeigen,
+            DATEN,
+            Path(args.karte),
+            getattr(args, "seite_url", SEITE_URL),
+            export=args.export,
         )
-        print(f"Karte der Änderungen: {pfad} (im Browser öffnen)")
+        print(f"Karte der Änderungen: {pfad}")
+        if not getattr(args, "nicht_oeffnen", False):
+            try:
+                webbrowser.open(pfad.resolve().as_uri())
+            except OSError:
+                print("  (konnte den Browser nicht öffnen – Datei von Hand öffnen)")
     if probe:
         print(
             f"Probelauf: nichts geschrieben. Übernehmen mit: "
@@ -375,6 +406,18 @@ def befehle(sub) -> None:
     )
     sp.add_argument("--alle", action="store_true", help="auch schon übernommene Antworten")
     sp.add_argument(
+        "--nur",
+        nargs="*",
+        metavar="ID",
+        help="nur diese Antworten übernehmen (Antwort-IDs; ohne IDs: keine übernehmen)",
+    )
+    sp.add_argument(
+        "--ablehnen",
+        nargs="*",
+        metavar="ID",
+        help="diese Antworten ablehnen (nach vorschlaege_abgelehnt.txt; tauchen nicht wieder auf)",
+    )
+    sp.add_argument(
         "--ohne-neue-verstoesse",
         action="store_true",
         help="Antworten überspringen, die neue Regelverstöße erzeugen (bleiben für später)",
@@ -396,6 +439,11 @@ def befehle(sub) -> None:
         "--seite-url",
         default=SEITE_URL,
         help=f"Basis-URL der Webseite für die Links in der Karte (Standard: {SEITE_URL})",
+    )
+    sp.add_argument(
+        "--nicht-oeffnen",
+        action="store_true",
+        help="die Karte nicht automatisch im Browser öffnen",
     )
     sp.set_defaults(func=cmd_vorschlaege)
 

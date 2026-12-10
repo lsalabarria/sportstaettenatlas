@@ -114,11 +114,13 @@ def regelfolgen(
     gebiete: dict | None,
     alle: bool = False,
     melde: Callable[[str], None] = lambda _: None,
+    nur: set[str] | None = None,
+    ablehnen: set[str] | None = None,
 ) -> Folgen:
     """Vorschläge probeweise übernehmen und die Regelverstöße vorher und nachher vergleichen.
     `gebiete`: Verwaltungsgebiete (ohne entfallen Ort, Lage im Land, Eigentum, Kreis-Ordner).
     `melde` bekommt kurze Zeilen zum Stand (Standard: still); dabei laufen Balken über die
-    Prüfungen, denn das Prüfen des ganzen Bestands dauert."""
+    Prüfungen, denn das Prüfen des ganzen Bestands dauert. `nur`/`ablehnen` wie in `uebernimm`."""
     daten = Path(daten).resolve()
     melde("Bestand vor der Übernahme prüfen …")
     vorher = [
@@ -129,7 +131,7 @@ def regelfolgen(
         kopie = Path(tmp) / "daten"
         melde("Vorschläge in eine Kopie übernehmen …")
         shutil.copytree(daten, kopie)
-        e = uebernimm(antworten, kopie, kreis_von, alle=alle)
+        e = uebernimm(antworten, kopie, kreis_von, alle=alle, nur=nur, ablehnen=ablehnen)
         melde("Bestand nach der Übernahme prüfen …")
         nachher = [
             (_relativ(d, kopie), p, m)

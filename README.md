@@ -94,7 +94,7 @@ Alle mit `uv run sportstaettenatlas …`; `--help` zeigt die Optionen.
 | Befehl | macht |
 |---|---|
 | `bestand DATEI.csv …` | CSV-Dateien in `daten/` übernehmen, auch Einträge entfernen (`--probe`, `--modus`; Regeln: [CSV einlesen](daten/README.md#csv-einlesen)) |
-| `vorschlaege EXPORT.csv` | Vorschläge aus einem LimeSurvey-Export zeigen und mit `--schreiben` in `daten/` übernehmen; zeigt, welche Regelverstöße das neu erzeugt (`--alle`, `--ohne-neue-verstoesse`, `--ohne-pruefung`, `--karte` für eine Karte der Änderungen; siehe [Anleitung](#vorschläge-übernehmen-anleitung)) |
+| `vorschlaege EXPORT.csv` | Vorschläge aus einem LimeSurvey-Export zeigen und mit `--schreiben` in `daten/` übernehmen; zeigt, welche Regelverstöße das neu erzeugt (`--nur ID…` nur bestimmte übernehmen, `--ablehnen ID…` ablehnen, `--alle`, `--ohne-neue-verstoesse`, `--ohne-pruefung`, `--karte` für eine Karte der Änderungen mit Ja/Nein; siehe [Anleitung](#vorschläge-übernehmen-anleitung)) |
 | `vorlage` | Vorlagen für eigene CSV-Dateien nach `results/vorlagen/` |
 | `organisationen` | Stand des Verzeichnisses; `--gebiete` legt alle Landkreise, Städte, Verbands- und Ortsgemeinden an, `--aus-bestand` fehlende Eigentümer, Betreiber und Nutzer |
 | `einordnen` | Sportstätten und Sportkomplexe in den Ordner ihres Kreises, Organisationen in den ihrer Art verschieben |
@@ -360,8 +360,9 @@ Verwaltungsgebiete lädt der erste Lauf einmal herunter (braucht Netz).
    vollständige Antworten; Fragetexte oder Fragecodes, Zeichensatz und Trennzeichen sind egal).
    Die Datei nach `results/` legen, z. B. `results/vorschlaege/2026-12.csv` – nicht ins Git,
    die Kommentare können persönliche Angaben enthalten. Es darf immer der ganze Export sein:
-   Schon übernommene Antworten stehen in `daten/vorschlaege_uebernommen.txt` und werden
-   übersprungen.
+   Schon übernommene Antworten stehen in `daten/vorschlaege_uebernommen.txt`, abgelehnte in
+   der Datei `vorschlaege_abgelehnt.txt` daneben; beide werden übersprungen (beide ins Git, damit
+   nichts wieder auftaucht).
 3. **Probelauf:**
    ```bash
    uv run sportstaettenatlas vorschlaege results/vorschlaege/2026-12.csv
@@ -376,16 +377,19 @@ Verwaltungsgebiete lädt der erste Lauf einmal herunter (braucht Netz).
      „passt nicht zum Modell“ (wird nicht übernommen), „fehlt“ / „gibt es nicht“;
    - **Regelverstöße durch die Übernahme**: je Antwort, was sie neu auslöst (`NEU`), dazu Folgen
      an anderer Stelle und wie viele Meldungen behoben sind.
-   - Mit `--karte` schreibt der Lauf zusätzlich `results/vorschlaege_karte.html`: eine Karte mit
-     den Punkten, die übernommen würden (neu, geändert, gelöscht, Befund), farbig nach Art,
-     daneben eine Liste mit Antwort-Nummer, Objekt-ID und – bei „geändert“ – den geänderten
-     Feldern und einem Link zur Sportstätte. Gezeigt wird nur, was auch übernommen würde: schon
-     übernommene und mit `--ohne-neue-verstoesse` zurückgehaltene Antworten fehlen. Änderungen
-     ohne Ort (Organisation, Sportkomplex, Stützpunkt) stehen unter der Karte. Im Browser öffnen.
+   - Mit `--karte` schreibt der Lauf zusätzlich `results/vorschlaege_karte.html` und öffnet sie
+     im Browser (`--nicht-oeffnen` lässt das): eine Karte mit den Punkten, die übernommen würden
+     (neu, geändert, gelöscht, Befund), farbig nach Art, daneben eine Liste mit Antwort-Nummer,
+     Objekt-ID und – bei „geändert“ – den geänderten Feldern und einem Link zur Sportstätte
+     (Basis-URL mit `--seite-url`, Standard die GitHub-Pages-Seite). Je Vorschlag „Annehmen“ oder
+     „Ablehnen“ wählen; unten baut die Seite daraus den Befehl (`--nur` für die Angenommenen,
+     `--ablehnen` für die Abgelehnten). Gezeigt wird nur, was auch übernommen würde: schon
+     übernommene, abgelehnte und mit `--ohne-neue-verstoesse` zurückgehaltene Antworten fehlen.
+     Änderungen ohne Ort (Organisation, Sportkomplex, Stützpunkt) stehen unter der Karte.
 4. **Entscheiden:**
-   - Ist ein Vorschlag offensichtlich falsch oder Unsinn, die Antwort in LimeSurvey löschen und
-     neu exportieren (oder mit dem Export so lassen und nach dem Übernehmen von Hand
-     zurücknehmen).
+   - Ist ein Vorschlag offensichtlich falsch oder Unsinn, ihn ablehnen: `--ablehnen ID …` (oder
+     über die Ja/Nein-Karte). Er landet in `vorschlaege_abgelehnt.txt` (in `daten/`) und taucht
+     nicht wieder auf. Nur einzelne übernehmen: `--nur ID …`.
    - Neue Regelverstöße sind oft echte Fehler im Vorschlag (PLZ, Ort). Mit
      `--ohne-neue-verstoesse` bleiben diese Antworten zurück und kommen bei einem späteren Lauf
      wieder, nachdem sie korrigiert sind; ohne die Option kommen sie mit.

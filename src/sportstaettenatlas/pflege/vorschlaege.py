@@ -31,7 +31,8 @@ Sportkomplex und Stützpunkt (ihre `ref` in den Listen wird zur neuen ID) und
 Eine Änderung überschreibt den Wert in daten/. Setzen zwei Vorschläge im Export dasselbe Feld
 verschieden, steht dort „a|b“ (mit | getrennt), und es gibt eine Warnung. Übernommene
 Antwort-IDs stehen in daten/vorschlaege_uebernommen.txt und werden beim nächsten Mal
-übersprungen. Die Spalte „Kommentar“ wird nur angezeigt, nie gespeichert.
+übersprungen. Abgelehnte Antwort-IDs stehen entsprechend in daten/vorschlaege_abgelehnt.txt
+und werden ebenso übersprungen. Die Spalte „Kommentar“ wird nur angezeigt, nie gespeichert.
 """
 
 from __future__ import annotations
@@ -74,6 +75,7 @@ from ..bestand import (
 from ..modell import QUELLEN, Vorschlag, pruefe, werte
 
 UEBERNOMMEN = "vorschlaege_uebernommen.txt"
+ABGELEHNT = "vorschlaege_abgelehnt.txt"
 _NAMENSRAUM = uuid.UUID("5d0c7a52-6b8e-4c1f-9a3e-2f4b8c6d1e07")
 _FEST = ("id",)  # bleibt beim Ersetzen einer Anlage
 
@@ -88,7 +90,8 @@ class Antwort:
 @dataclass
 class Ergebnis:
     uebernommen: Counter = field(default_factory=Counter)  # Art → Anzahl
-    uebersprungen: int = 0  # schon früher übernommen
+    uebersprungen: int = 0  # schon früher übernommen oder abgelehnt, oder nicht in --nur
+    abgelehnt: list[str] = field(default_factory=list)  # jetzt abgelehnte Antworten (--ablehnen)
     warnungen: list[str] = field(default_factory=list)
     kommentare: list[tuple[str, str]] = field(default_factory=list)
     neue_ids: list[str] = field(default_factory=list)
@@ -592,17 +595,30 @@ def uebernimm(
     kreis_von: Callable,
     probe: bool = False,
     alle: bool = False,
+    nur: set[str] | None = None,
+    ablehnen: set[str] | None = None,
 ) -> Ergebnis:
     """Vorschläge in daten/ übernehmen (siehe oben). Mit probe wird nichts geschrieben;
-    mit alle auch Antworten, die schon übernommen sind."""
+    mit alle auch Antworten, die schon übernommen oder abgelehnt sind. `nur` (falls gesetzt)
+    übernimmt nur diese Antworten; `ablehnen` legt diese nach vorschlaege_abgelehnt.txt (werden
+    nicht übernommen und beim nächsten Mal übersprungen)."""
     daten = Path(daten)
     e = Ergebnis()
     liste = daten / UEBERNOMMEN
+    liste_ab = daten / ABGELEHNT
     frueher = set(liste.read_text("utf-8").split()) if liste.exists() else set()
+    abgelehnt_frueher = set(liste_ab.read_text("utf-8").split()) if liste_ab.exists() else set()
+    ablehnen = set(ablehnen or ())
     u = _Uebernahme(daten, e)
     neu_uebernommen = []
     for a in antworten:
-        if a.id in frueher and not alle:
+        if a.id in ablehnen:  # jetzt abgelehnt: nicht übernehmen, unten merken
+            e.abgelehnt.append(a.id)
+            continue
+        if (a.id in frueher or a.id in abgelehnt_frueher) and not alle:
+            e.uebersprungen += 1
+            continue
+        if nur is not None and a.id not in nur:  # nur die ausgewählten übernehmen
             e.uebersprungen += 1
             continue
         v = bereinigen(a.vorschlag, Counter())  # ohne leere Angaben und E-Mail-Adressen
@@ -634,4 +650,7 @@ def uebernimm(
         if neu_uebernommen:
             ids = sorted(frueher | set(neu_uebernommen), key=lambda x: (len(x), x))
             liste.write_text("\n".join(ids) + "\n", encoding="utf-8")
+        if e.abgelehnt:
+            ids = sorted(abgelehnt_frueher | set(e.abgelehnt), key=lambda x: (len(x), x))
+            liste_ab.write_text("\n".join(ids) + "\n", encoding="utf-8")
     return e

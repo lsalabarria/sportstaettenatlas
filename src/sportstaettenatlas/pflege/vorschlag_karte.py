@@ -26,7 +26,7 @@ LEAFLET = ERGEBNISSE / "cache" / "leaflet"
 # Fassung statt aus webseite/ zu importieren (der Kern importiert nicht aus der Ausgabe-Schicht).
 LEAFLET_URL = "https://unpkg.com/leaflet@1.9.4/dist"
 LEAFLET_DATEIEN = ("leaflet.js", "leaflet.css")
-SEITE_URL = "https://sportstaettenatlas-rlp.de"
+SEITE_URL = "https://lsalabarria.github.io/sportstaettenatlas/"
 
 BASEMAP = (
     "https://sgx.geodatenzentrum.de/wmts_basemapde/tile/1.0.0/"
@@ -188,9 +188,11 @@ def schreibe(
     ziel: Path = KARTE,
     seite_url: str = SEITE_URL,
     leaflet: Path = LEAFLET,
+    export: str = "",
 ) -> Path:
     """Die Karte als eigenständige HTML-Datei schreiben; gibt ihren Pfad zurück. Leaflet wird
-    lokal eingebunden (einmalig geladen); fehlt es (kein Netz), lädt die Seite es vom CDN."""
+    lokal eingebunden (einmalig geladen); fehlt es (kein Netz), lädt die Seite es vom CDN.
+    `export` ist der Pfad des Exports für den Befehl, den die Seite zum Übernehmen/Ablehnen baut."""
     ziel = Path(ziel)
     ziel.parent.mkdir(parents=True, exist_ok=True)
     daten = Path(daten)
@@ -216,6 +218,7 @@ def schreibe(
         mit=mit_punkt,
         ohne=ohne,
         daten=daten_json,
+        export=json.dumps(export).replace("</", "<\\/"),
     )
     ziel.write_text(html, encoding="utf-8")
     return ziel
@@ -231,18 +234,21 @@ _VORLAGE = """<!DOCTYPE html>
 <style>
   :root {{ color-scheme: light; }}
   * {{ box-sizing: border-box; }}
-  body {{ margin: 0; font: 15px/1.45 system-ui, sans-serif; color: #1a1a1a; }}
+  body {{ margin: 0 0 120px; font: 15px/1.45 system-ui, sans-serif; color: #1a1a1a; }}
   header {{ padding: 10px 16px; border-bottom: 1px solid #ddd; }}
   header h1 {{ font-size: 18px; margin: 0 0 2px; }}
   header p {{ margin: 0; color: #555; font-size: 13px; }}
   #oben {{ display: flex; gap: 0; height: 70vh; min-height: 420px; }}
   #karte {{ flex: 1 1 60%; }}
-  #liste {{ flex: 1 1 40%; max-width: 520px; overflow-y: auto; border-left: 1px solid #ddd;
+  #liste {{ flex: 1 1 40%; max-width: 560px; overflow-y: auto; border-left: 1px solid #ddd;
             padding: 8px 12px; }}
-  #unten {{ padding: 10px 16px 32px; }}
+  #unten {{ padding: 10px 16px 24px; }}
   .e {{ border: 1px solid #e3e3e3; border-left-width: 5px; border-radius: 6px; padding: 8px 10px;
-        margin: 8px 0; cursor: pointer; }}
-  .e:hover, .e.aktiv {{ background: #f4f8fb; }}
+        margin: 8px 0; }}
+  .e.anklickbar {{ cursor: pointer; }}
+  .e.anklickbar:hover, .e.aktiv {{ background: #f4f8fb; }}
+  .e.ja {{ background: #eef8ef; border-color: #1a9850; }}
+  .e.nein {{ background: #fdeeee; border-color: #d73027; }}
   .e .kopf {{ display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }}
   .e .art {{ font-weight: 600; }}
   .e .name {{ font-weight: 600; }}
@@ -251,24 +257,48 @@ _VORLAGE = """<!DOCTYPE html>
             word-break: break-all; }}
   .e ul {{ margin: 4px 0 0; padding-left: 18px; }}
   .e a {{ font-size: 13px; }}
-  #unten .e {{ cursor: default; }}
+  .wahl {{ margin-top: 6px; display: flex; gap: 6px; }}
+  .wahl button {{ font: inherit; font-size: 13px; padding: 3px 12px; border: 1px solid #bbb;
+                  border-radius: 999px; background: #fff; cursor: pointer; }}
+  .wahl button.an.ja {{ background: #1a9850; border-color: #1a9850; color: #fff; }}
+  .wahl button.an.nein {{ background: #d73027; border-color: #d73027; color: #fff; }}
   h2 {{ font-size: 15px; margin: 16px 0 4px; }}
   .leer {{ color: #777; }}
+  #befehlbar {{ position: fixed; left: 0; right: 0; bottom: 0; background: #1a1a1a; color: #eee;
+                padding: 10px 16px; font-size: 13px; }}
+  #befehlbar .zeile {{ display: flex; gap: 10px; align-items: center; }}
+  #befehl {{ flex: 1; font-family: ui-monospace, monospace; white-space: pre-wrap;
+             word-break: break-all; }}
+  #kopieren {{ font: inherit; padding: 5px 14px; border: 0; border-radius: 6px; cursor: pointer;
+               background: #2c7fb8; color: #fff; }}
+  #befehlbar p {{ margin: 6px 0 0; color: #aaa; }}
 </style>
 </head>
 <body>
 <header>
   <h1>Vorschläge auf der Karte</h1>
-  <p>{anzahl} Vorschläge · {mit} mit Ort auf der Karte · {ohne} ohne Ort (unten)</p>
+  <p>{anzahl} Vorschläge · {mit} mit Ort auf der Karte · {ohne} ohne Ort (unten). Je Vorschlag
+     „Annehmen“ oder „Ablehnen“ wählen; unten steht der Befehl dazu.</p>
 </header>
 <div id="oben">
   <div id="karte"></div>
   <div id="liste"></div>
 </div>
 <div id="unten"></div>
+<footer id="befehlbar">
+  <div class="zeile">
+    <code id="befehl"></code>
+    <button id="kopieren" type="button">Kopieren</button>
+  </div>
+  <p>Angenommene werden übernommen (<code>--nur</code>), Abgelehnte kommen nach
+     vorschlaege_abgelehnt.txt (<code>--ablehnen</code>) und tauchen nicht wieder auf. Offen
+     gelassene bleiben. Danach committen.</p>
+</footer>
 <script src="{js}"></script>
 <script>
 const DATEN = {daten};
+const EXPORT = {export};
+const WAHL = {{}};  // Antwort-ID → "ja" | "nein"
 const karte = L.map("karte", {{ preferCanvas: true }});
 L.tileLayer("{basemap}", {{ maxNativeZoom: 18, maxZoom: 19, attribution: "{bkg}" }}).addTo(karte);
 karte.setView([49.95, 7.45], 8);
@@ -286,8 +316,6 @@ function inhalt(e) {{
   return h;
 }}
 
-const liste = document.getElementById("liste");
-const unten = document.getElementById("unten");
 const marker = [], karten = [];
 let aktiv = null;
 function waehle(i) {{
@@ -298,31 +326,64 @@ function waehle(i) {{
   if (marker[i]) {{ karte.flyTo(marker[i].getLatLng(), Math.max(karte.getZoom(), 14)); marker[i].openPopup(); }}
 }}
 
+function karteEl(e, i, anklickbar) {{
+  const el = document.createElement("div");
+  el.className = "e" + (anklickbar ? " anklickbar" : "");
+  el.style.borderLeftColor = e.farbe;
+  el.innerHTML = inhalt(e);
+  const w = document.createElement("div"); w.className = "wahl";
+  for (const [wert, text] of [["ja", "Annehmen"], ["nein", "Ablehnen"]]) {{
+    const b = document.createElement("button"); b.textContent = text; b.className = wert;
+    b.onclick = ev => {{ ev.stopPropagation(); WAHL[e.antwort] = (WAHL[e.antwort] === wert ? undefined : wert); aktualisiere(); }};
+    w.appendChild(b);
+  }}
+  el.appendChild(w);
+  if (anklickbar) el.onclick = ev => {{ if (ev.target.tagName !== "A" && ev.target.tagName !== "BUTTON") waehle(i); }};
+  karten[i] = el;
+  return el;
+}}
+
+function aktualisiere() {{
+  karten.forEach((el, i) => {{
+    const w = WAHL[DATEN[i].antwort];
+    el.classList.toggle("ja", w === "ja");
+    el.classList.toggle("nein", w === "nein");
+    el.querySelectorAll(".wahl button").forEach(b =>
+      b.classList.toggle("an", w === b.className.split(" ")[0]));
+  }});
+  const ja = DATEN.filter(e => WAHL[e.antwort] === "ja").map(e => e.antwort);
+  const nein = DATEN.filter(e => WAHL[e.antwort] === "nein").map(e => e.antwort);
+  let cmd = "uv run sportstaettenatlas vorschlaege " + EXPORT + " --schreiben --nur " + ja.join(" ");
+  if (nein.length) cmd += " --ablehnen " + nein.join(" ");
+  const el = document.getElementById("befehl");
+  el.textContent = (ja.length || nein.length) ? cmd
+    : "Noch nichts gewählt – oben je Vorschlag Annehmen oder Ablehnen.";
+}}
+
+const liste = document.getElementById("liste");
 const punkte = [];
 DATEN.forEach((e, i) => {{
-  if (e.lat != null && e.lon != null) {{
-    const el = document.createElement("div");
-    el.className = "e"; el.style.borderLeftColor = e.farbe; el.innerHTML = inhalt(e);
-    el.onclick = ev => {{ if (ev.target.tagName !== "A") waehle(i); }};
-    liste.appendChild(el); karten[i] = el;
-    const m = L.circleMarker([e.lat, e.lon], {{ radius: 8, weight: 2, color: "#fff",
-      fillColor: e.farbe, fillOpacity: 0.9 }}).addTo(karte);
-    m.bindPopup(inhalt(e), {{ maxWidth: 360 }});
-    m.on("click", () => waehle(i));
-    marker[i] = m; punkte.push([e.lat, e.lon]);
-  }}
+  if (e.lat == null || e.lon == null) return;
+  liste.appendChild(karteEl(e, i, true));
+  const m = L.circleMarker([e.lat, e.lon], {{ radius: 8, weight: 2, color: "#fff",
+    fillColor: e.farbe, fillOpacity: 0.9 }}).addTo(karte);
+  m.bindPopup(inhalt(e), {{ maxWidth: 360 }});
+  m.on("click", () => waehle(i));
+  marker[i] = m; punkte.push([e.lat, e.lon]);
 }});
 if (punkte.length) karte.fitBounds(punkte, {{ padding: [40, 40], maxZoom: 15 }});
 if (!liste.children.length) liste.innerHTML = '<p class="leer">Keine Änderung mit Ort.</p>';
 
-const ohnePunkt = DATEN.filter(e => e.lat == null || e.lon == null);
-let h = `<h2>Ohne Ort (${{ohnePunkt.length}})</h2>`;
-if (!ohnePunkt.length) h += '<p class="leer">keine</p>';
-h += ohnePunkt.map(e => {{
-  const el = document.createElement("div"); el.className = "e"; el.style.borderLeftColor = e.farbe;
-  el.innerHTML = inhalt(e); return el.outerHTML;
-}}).join("");
-unten.innerHTML = h;
+const unten = document.getElementById("unten");
+const ohne = DATEN.map((e, i) => [e, i]).filter(([e]) => e.lat == null || e.lon == null);
+const h2 = document.createElement("h2"); h2.textContent = `Ohne Ort (${{ohne.length}})`;
+unten.appendChild(h2);
+if (!ohne.length) {{ const p = document.createElement("p"); p.className = "leer"; p.textContent = "keine"; unten.appendChild(p); }}
+ohne.forEach(([e, i]) => unten.appendChild(karteEl(e, i, false)));
+
+document.getElementById("kopieren").onclick = () => navigator.clipboard &&
+  navigator.clipboard.writeText(document.getElementById("befehl").textContent);
+aktualisiere();
 </script>
 </body>
 </html>

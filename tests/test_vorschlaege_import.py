@@ -310,7 +310,7 @@ def test_befehl_ohne_neue_verstoesse(befehl, capsys):
     assert [d["name"] for d in lies_bestand(daten)] == ["Sportplatz Am Weg"]
     laufe([(NEU, ""), (NAME, "")], ohne_pruefung=True)
     aus = capsys.readouterr().out
-    assert "übernommen: 1× neu" in aus and "1 schon früher übernommen" in aus
+    assert "übernommen: 1× neu" in aus and "1 übersprungen" in aus
     assert "Regelverstöße durch" not in aus  # ohne Prüfung
     assert sorted(d["name"] for d in lies_bestand(daten)) == ["Halle am Bad", "Sportplatz Am Weg"]
 
@@ -352,7 +352,48 @@ def test_befehl_karte_nur_neue(befehl, tmp_path, monkeypatch):
     karte = tmp_path / "karte.html"
     laufe([(NEU, "")], ohne_pruefung=True)  # Antwort 1 übernehmen
     laufe(  # erneut: Antwort 1 ist schon drin, Antwort 2 (NAME) ist neu
-        [(NEU, ""), (NAME, "")], ohne_pruefung=True, karte=str(karte), seite_url="https://x"
+        [(NEU, ""), (NAME, "")],
+        ohne_pruefung=True,
+        karte=str(karte),
+        seite_url="https://x",
+        nicht_oeffnen=True,
     )
     roh = json.loads(karte.read_text("utf-8").split("const DATEN = ", 1)[1].split(";\n", 1)[0])
     assert {e["antwort"] for e in roh} == {"2"}
+
+
+def test_befehl_ablehnen(befehl):
+    """--ablehnen legt die Antwort nach vorschlaege_abgelehnt.txt und übernimmt sie nicht; beim
+    nächsten Lauf wird sie übersprungen."""
+    daten, laufe = befehl
+    laufe([(NEU, ""), (NAME, "")], ohne_pruefung=True, ablehnen=["1"])  # 1 ablehnen, 2 übernehmen
+    assert (daten / "vorschlaege_abgelehnt.txt").read_text("utf-8").split() == ["1"]
+    assert (daten / "vorschlaege_uebernommen.txt").read_text("utf-8").split() == ["2"]
+    # erneut derselbe Export: beide schon entschieden → nichts mehr zu tun
+    from sportstaettenatlas.pflege.vorschlaege import lies_export, uebernimm
+
+    e = uebernimm(
+        lies_export(_export(daten.parent, [(NEU, ""), (NAME, "")])), daten, _kreis, probe=True
+    )
+    assert sum(e.uebernommen.values()) == 0
+    assert e.uebersprungen == 2
+
+
+def test_befehl_nur(befehl):
+    """--nur übernimmt nur die genannten Antworten."""
+    daten, laufe = befehl
+    laufe([(NEU, ""), (NAME, "")], ohne_pruefung=True, nur=["2"])  # nur Antwort 2
+    assert (daten / "vorschlaege_uebernommen.txt").read_text("utf-8").split() == ["2"]
+
+
+def test_befehl_karte_mit_befund(befehl, tmp_path, monkeypatch):
+    """ALKIS-Befunde (art quelle) kommen auch auf die Karte."""
+    from sportstaettenatlas.pflege import vorschlag_karte
+
+    monkeypatch.setattr(vorschlag_karte, "_leaflet_bereit", lambda ziel: False)
+    _, laufe = befehl
+    karte = tmp_path / "karte.html"
+    laufe([(BEFUND, "")], ohne_pruefung=True, karte=str(karte), nicht_oeffnen=True)
+    roh = json.loads(karte.read_text("utf-8").split("const DATEN = ", 1)[1].split(";\n", 1)[0])
+    assert [e["art"] for e in roh] == ["befund"]
+    assert roh[0]["lat"] == 50.36 and roh[0]["link"] == ""

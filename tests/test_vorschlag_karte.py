@@ -74,7 +74,9 @@ def test_eintraege_je_art(tmp_path):
     assert any("baujahr" in z for z in es["5"]["zeilen"])
     assert sid in es["5"]["link"]
     assert es["8"]["art"] == "geloescht" and es["8"]["lat"] == 50.5
+    # ALKIS-Befund ohne Sportstätte: Punkt am Bezugspunkt, aber kein Objekt-Link
     assert es["9"]["art"] == "befund" and es["9"]["lat"] == 50.1
+    assert es["9"]["link"] == ""
     # ohne eigenen Punkt
     assert es["12"]["art"] == "sonst" and es["12"]["lat"] is None
 
