@@ -276,8 +276,11 @@ def cmd_vorschlaege(args):
     if getattr(args, "karte", None) is not None:
         from .vorschlag_karte import schreibe as schreibe_karte
 
+        # nur, was auch übernommen würde: schon Übernommenes (nicht in e.beruehrt) und per
+        # --ohne-neue-verstoesse Zurückgehaltenes (weg) bleiben weg
+        anzuzeigen = [a for a in antworten if a.id in e.beruehrt and a.id not in weg]
         pfad = schreibe_karte(
-            antworten, DATEN, Path(args.karte), getattr(args, "seite_url", SEITE_URL)
+            anzuzeigen, DATEN, Path(args.karte), getattr(args, "seite_url", SEITE_URL)
         )
         print(f"Karte der Änderungen: {pfad} (im Browser öffnen)")
     if probe:

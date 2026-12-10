@@ -3,6 +3,7 @@ nicht passen, und der ganze Befehl `vorschlaege` – synthetische Daten."""
 
 import argparse
 import hashlib
+import json
 
 import pytest
 from test_vorschlaege import A1, AENDERUNG, SID, _bestand, _export, _kreis
@@ -340,3 +341,18 @@ def test_befehl_loeschen(befehl, capsys):
     assert "  gelöscht: Sportstätte „Sportplatz Musterdorf“ (11111111) – abgerissen" in aus
     assert "Geschrieben nach daten/. Prüfen mit `git status` und `git diff`" in aus
     assert list(lies_bestand(daten)) == []
+
+
+def test_befehl_karte_nur_neue(befehl, tmp_path, monkeypatch):
+    """--karte zeigt nur, was übernommen würde: schon übernommene Antworten fehlen."""
+    from sportstaettenatlas.pflege import vorschlag_karte
+
+    monkeypatch.setattr(vorschlag_karte, "_leaflet_bereit", lambda ziel: False)  # kein Netz im Test
+    _, laufe = befehl
+    karte = tmp_path / "karte.html"
+    laufe([(NEU, "")], ohne_pruefung=True)  # Antwort 1 übernehmen
+    laufe(  # erneut: Antwort 1 ist schon drin, Antwort 2 (NAME) ist neu
+        [(NEU, ""), (NAME, "")], ohne_pruefung=True, karte=str(karte), seite_url="https://x"
+    )
+    roh = json.loads(karte.read_text("utf-8").split("const DATEN = ", 1)[1].split(";\n", 1)[0])
+    assert {e["antwort"] for e in roh} == {"2"}

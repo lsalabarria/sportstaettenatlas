@@ -377,10 +377,11 @@ Verwaltungsgebiete lädt der erste Lauf einmal herunter (braucht Netz).
    - **Regelverstöße durch die Übernahme**: je Antwort, was sie neu auslöst (`NEU`), dazu Folgen
      an anderer Stelle und wie viele Meldungen behoben sind.
    - Mit `--karte` schreibt der Lauf zusätzlich `results/vorschlaege_karte.html`: eine Karte mit
-     den geänderten Punkten (neu, geändert, gelöscht, Befund), farbig nach Art, daneben eine
-     Liste mit Antwort-Nummer, Objekt-ID und – bei „geändert“ – den geänderten Feldern und einem
-     Link zur Sportstätte. Änderungen ohne Ort (Organisation, Sportkomplex, Stützpunkt) stehen
-     unter der Karte. Im Browser öffnen.
+     den Punkten, die übernommen würden (neu, geändert, gelöscht, Befund), farbig nach Art,
+     daneben eine Liste mit Antwort-Nummer, Objekt-ID und – bei „geändert“ – den geänderten
+     Feldern und einem Link zur Sportstätte. Gezeigt wird nur, was auch übernommen würde: schon
+     übernommene und mit `--ohne-neue-verstoesse` zurückgehaltene Antworten fehlen. Änderungen
+     ohne Ort (Organisation, Sportkomplex, Stützpunkt) stehen unter der Karte. Im Browser öffnen.
 4. **Entscheiden:**
    - Ist ein Vorschlag offensichtlich falsch oder Unsinn, die Antwort in LimeSurvey löschen und
      neu exportieren (oder mit dem Export so lassen und nach dem Übernehmen von Hand
