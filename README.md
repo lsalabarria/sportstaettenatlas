@@ -94,7 +94,7 @@ Alle mit `uv run sportstaettenatlas …`; `--help` zeigt die Optionen.
 | Befehl | macht |
 |---|---|
 | `bestand DATEI.csv …` | CSV-Dateien in `daten/` übernehmen, auch Einträge entfernen (`--probe`, `--modus`; Regeln: [CSV einlesen](daten/README.md#csv-einlesen)) |
-| `vorschlaege EXPORT.csv` | Vorschläge aus einem LimeSurvey-Export zeigen und mit `--schreiben` in `daten/` übernehmen; zeigt, welche Regelverstöße das neu erzeugt (`--alle`, `--ohne-neue-verstoesse`, `--ohne-pruefung`; siehe [Anleitung](#vorschläge-übernehmen-anleitung)) |
+| `vorschlaege EXPORT.csv` | Vorschläge aus einem LimeSurvey-Export zeigen und mit `--schreiben` in `daten/` übernehmen; zeigt, welche Regelverstöße das neu erzeugt (`--alle`, `--ohne-neue-verstoesse`, `--ohne-pruefung`, `--karte` für eine Karte der Änderungen; siehe [Anleitung](#vorschläge-übernehmen-anleitung)) |
 | `vorlage` | Vorlagen für eigene CSV-Dateien nach `results/vorlagen/` |
 | `organisationen` | Stand des Verzeichnisses; `--gebiete` legt alle Landkreise, Städte, Verbands- und Ortsgemeinden an, `--aus-bestand` fehlende Eigentümer, Betreiber und Nutzer |
 | `einordnen` | Sportstätten und Sportkomplexe in den Ordner ihres Kreises, Organisationen in den ihrer Art verschieben |
@@ -376,6 +376,11 @@ Verwaltungsgebiete lädt der erste Lauf einmal herunter (braucht Netz).
      „passt nicht zum Modell“ (wird nicht übernommen), „fehlt“ / „gibt es nicht“;
    - **Regelverstöße durch die Übernahme**: je Antwort, was sie neu auslöst (`NEU`), dazu Folgen
      an anderer Stelle und wie viele Meldungen behoben sind.
+   - Mit `--karte` schreibt der Lauf zusätzlich `results/vorschlaege_karte.html`: eine Karte mit
+     den geänderten Punkten (neu, geändert, gelöscht, Befund), farbig nach Art, daneben eine
+     Liste mit Antwort-Nummer, Objekt-ID und – bei „geändert“ – den geänderten Feldern und einem
+     Link zur Sportstätte. Änderungen ohne Ort (Organisation, Sportkomplex, Stützpunkt) stehen
+     unter der Karte. Im Browser öffnen.
 4. **Entscheiden:**
    - Ist ein Vorschlag offensichtlich falsch oder Unsinn, die Antwort in LimeSurvey löschen und
      neu exportieren (oder mit dem Export so lassen und nach dem Übernehmen von Hand

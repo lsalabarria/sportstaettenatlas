@@ -10,8 +10,12 @@ from ..bestand.cli import (
     kreis_von_bei_bedarf,
     lade_gebiete,
 )
-from ..hilfen import DATEN, land
+from ..hilfen import DATEN, ERGEBNISSE, land
 from ..modell import QUELLEN
+
+# Standardwerte für `vorschlaege --karte`; die Karte selbst baut pflege/vorschlag_karte.py
+VORSCHLAG_KARTE = ERGEBNISSE / "vorschlaege_karte.html"
+SEITE_URL = "https://sportstaettenatlas-rlp.de"
 
 
 def cmd_bestand(args):
@@ -269,6 +273,13 @@ def cmd_vorschlaege(args):
             f"Nicht übernommen (neue Regelverstöße, --ohne-neue-verstoesse): Antwort "
             f"{', '.join(sorted(weg, key=lambda x: (len(x), x)))} – korrigieren, dann erneut"
         )
+    if getattr(args, "karte", None) is not None:
+        from .vorschlag_karte import schreibe as schreibe_karte
+
+        pfad = schreibe_karte(
+            antworten, DATEN, Path(args.karte), getattr(args, "seite_url", SEITE_URL)
+        )
+        print(f"Karte der Änderungen: {pfad} (im Browser öffnen)")
     if probe:
         print(
             f"Probelauf: nichts geschrieben. Übernehmen mit: "
@@ -369,6 +380,19 @@ def befehle(sub) -> None:
         "--ohne-pruefung",
         action="store_true",
         help="Regelverstöße vorher/nachher nicht vergleichen (schneller)",
+    )
+    sp.add_argument(
+        "--karte",
+        nargs="?",
+        const=str(VORSCHLAG_KARTE),
+        default=None,
+        metavar="PFAD",
+        help=f"die Änderungen als Karte (HTML) schreiben (Standard: {VORSCHLAG_KARTE})",
+    )
+    sp.add_argument(
+        "--seite-url",
+        default=SEITE_URL,
+        help=f"Basis-URL der Webseite für die Links in der Karte (Standard: {SEITE_URL})",
     )
     sp.set_defaults(func=cmd_vorschlaege)
 
