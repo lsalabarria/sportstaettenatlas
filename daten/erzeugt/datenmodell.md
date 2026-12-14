@@ -29,7 +29,7 @@ Der Standort, z. B. ein Sportpark, ein Schulsportzentrum oder ein Freibad.
 | `website` | Webseite | Text |  | Muster `^https?://\S+\.\S+$` | vollständige Adresse mit https:// |
 | `nutzer` | Nutzer | Liste von Text |  | Hinweis „Organisation“ | Vereine und andere Organisationen, die die Sportstätte nutzen (Verzeichnis daten/organisationen/) |
 | `sportarten` | Sportarten | Liste von Text |  |  |  |
-| `wettkampfanlage` | Wettkampfanlage | Auswahl [Wettkampfanlage](#auswahllisten) |  |  |  |
+| `wettkampfanlage` | Wettkampfanlage | Auswahl [Wettkampfanlage](#auswahllisten) |  | nur für bestimmte Kategorien (Sportplatz) |  |
 | `baujahr` | Baujahr | ganze Zahl |  | ≥ 1800; ≤ 2100 | des Gebäudes bzw. Geländes |
 | `letzte_sanierung` | Letzte Sanierung | ganze Zahl |  | ≥ 1800; ≤ 2100; Hinweis „Sanierung“ | Jahr |
 | `fassadenmaterial` | Fassadenmaterial | Auswahl [Fassade](#auswahllisten) |  |  |  |

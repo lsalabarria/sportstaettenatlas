@@ -13,6 +13,7 @@ from .klassen import (
     PRUEFUNG,
     QUELLEN,
     fuer_von,
+    kat_fuer_von,
 )
 
 
@@ -45,6 +46,9 @@ def schema() -> dict:
     for name, p in s["$defs"]["Sportanlage"]["properties"].items():
         if fuer := fuer_von(name):
             p["fuer"] = fuer
+    for name, p in s["$defs"]["Sportstaette"]["properties"].items():
+        if fuer_kat := kat_fuer_von(name):
+            p["fuer_kat"] = fuer_kat
     # Zuordnungen und Regeln, die nicht an einem Feld hängen (für die Webseite)
     s["atlas"] = {
         "organisationstypen": ORGANISATIONSTYPEN,

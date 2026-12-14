@@ -131,6 +131,21 @@ def hoechstens_ausdehnung(aus: str, pruefung: str, meldung: str) -> dict:
     return {"regel": "hoechstens_ausdehnung", "aus": aus, "pruefung": pruefung, "meldung": meldung}
 
 
+def braucht_anlage(wennfeld: str, werte: list[str], anlagentyp: str, pruefung: str,
+                   meldung: str) -> dict:  # fmt: skip
+    """Hat das Feld `wennfeld` einen Wert aus `werte`, muss unter den Anlagen eine vom Typ
+    `anlagentyp` sein. Vorlage: {feld}, {wert}, {anlage}."""
+    return {"regel": "braucht_anlage", "wennfeld": wennfeld, "werte": list(werte),
+            "anlagentyp": anlagentyp, "pruefung": pruefung, "meldung": meldung}  # fmt: skip
+
+
+def passt_zur_kategorie(kategoriefeld: str, pruefung: str, meldung: str) -> dict:
+    """Jedes angegebene Feld gehört zur Kategorie im Feld `kategoriefeld` (KATEGORIE_MERKMALE);
+    Felder ohne Einschränkung gelten für alle Kategorien. Vorlage: {feld}, {kategorie}."""
+    return {"regel": "passt_zur_kategorie", "kategoriefeld": kategoriefeld, "pruefung": pruefung,
+            "meldung": meldung}  # fmt: skip
+
+
 # --- Auswerten --------------------------------------------------------------------------
 
 
@@ -294,6 +309,26 @@ def _klassenregel(r: dict, modell: type[BaseModel], werte: dict, kontext: dict) 
             and (fuer := fuer_von(name))
             and typ not in fuer
         ]
+    if art == "passt_zur_kategorie":
+        from .klassen import kat_fuer_von
+
+        kat = werte.get(r["kategoriefeld"])
+        return [
+            m.format(feld=name, kategorie=kat)
+            for name, wert in werte.items()
+            if not _leer(wert)
+            and name in modell.model_fields
+            and (fuer := kat_fuer_von(name))
+            and kat not in fuer
+        ]
+    if art == "braucht_anlage":
+        wert = werte.get(r["wennfeld"])
+        if wert not in r["werte"]:
+            return []
+        anlagen = werte.get("anlagen") or []
+        if any(isinstance(a, dict) and a.get("typ") == r["anlagentyp"] for a in anlagen):
+            return []
+        return [m.format(feld=r["wennfeld"], wert=wert, anlage=r["anlagentyp"])]
     mitglieder = kontext.get("mitglieder")
     if mitglieder is None or r["aus"] not in profil:
         return []

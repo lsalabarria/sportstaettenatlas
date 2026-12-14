@@ -454,6 +454,14 @@ PRUEFUNGEN: dict[str, tuple[str, bool]] = {
         "Kein Feld ist befüllt, das nicht zum Typ der Sportanlage passt (`MERKMALE`).",
         True,
     ),
+    "Kategorie": (
+        "Kein Feld ist befüllt, das nicht zur Sportstättenkategorie passt (`KATEGORIE_MERKMALE`).",
+        True,
+    ),
+    "Wettkampfanlage": (
+        "Eine Wettkampfanlage Typ A/B/C (am Sportplatz) hat eine Rundlaufbahn als Anlage.",
+        True,
+    ),
     "Sportarten": (
         "Die Sportarten einer Anlage stehen auch bei ihrer Sportstätte.",
         True,

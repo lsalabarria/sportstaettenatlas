@@ -96,6 +96,18 @@ function klassenregel(r, modell, werte, kontext) {
     return Object.entries(werte).filter(([k, w]) => !leer(w) && felder[k] && felder[k].fuer && !felder[k].fuer.includes(typ))
       .map(([k]) => vorlage(m, { feld: k, typ }));
   }
+  if (art === "passt_zur_kategorie") {
+    const kat = werte[r.kategoriefeld], felder = (SCHEMA.$defs[modell] || {}).properties || {};
+    return Object.entries(werte).filter(([k, w]) => !leer(w) && felder[k] && felder[k].fuer_kat && !felder[k].fuer_kat.includes(kat))
+      .map(([k]) => vorlage(m, { feld: k, kategorie: kat }));
+  }
+  if (art === "braucht_anlage") {
+    const wert = werte[r.wennfeld];
+    if (!r.werte.includes(wert)) return [];
+    const anlagen = werte.anlagen || [];
+    if (anlagen.some(a => a && a.typ === r.anlagentyp)) return [];
+    return [vorlage(m, { feld: r.wennfeld, wert, anlage: r.anlagentyp })];
+  }
   const mitglieder = kontext.mitglieder;
   if (!mitglieder || !(r.aus in p)) return [];
   if (art === "mindestens_mitglieder") {

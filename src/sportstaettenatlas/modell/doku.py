@@ -28,6 +28,7 @@ from .klassen import (
     Vorschlag,
     beispiel,
     fuer_von,
+    kat_fuer_von,
 )
 
 ERZEUGT = "erzeugt"  # daten/erzeugt/: aus Code erzeugt, im Git (für alle ohne Installation)
@@ -117,6 +118,8 @@ def _regeln_text(p: dict) -> str:
             out.append(text.format(p[k]))
     if p.get("fuer"):
         out.append("nur für bestimmte Typen ([Felder je Anlagentyp](#felder-je-anlagentyp))")
+    if p.get("fuer_kat"):
+        out.append("nur für bestimmte Kategorien (" + ", ".join(p["fuer_kat"]) + ")")
     for r in p.get("hinweise") or []:
         out.append(f"Hinweis „{r['pruefung']}“")
     return "; ".join(out)
@@ -138,6 +141,10 @@ def felder_tabelle(modell: type[BaseModel]) -> str:
         for name, p in s["properties"].items():
             if fuer := fuer_von(name):
                 p["fuer"] = fuer
+    if modell is Sportstaette:
+        for name, p in s["properties"].items():
+            if fuer_kat := kat_fuer_von(name):
+                p["fuer_kat"] = fuer_kat
     pflicht = set(s.get("required", []))
     zeilen = [
         "| Feld | Bezeichnung | Typ | Pflicht | Regeln | Beschreibung |",

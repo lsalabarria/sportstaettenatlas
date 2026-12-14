@@ -602,6 +602,63 @@
      "typ: Art der Organisation fehlt"
     ]
    ]
+  },
+  {
+   "modell": "Sportstaette",
+   "kontext": {},
+   "objekt": {
+    "name": "Stadion",
+    "kategorie": "Sportplatz",
+    "wettkampfanlage": "Wettkampfanlage Typ A",
+    "anlagen": [
+     {
+      "typ": "Großspielfeld"
+     }
+    ]
+   },
+   "funde": [
+    [
+     "Wettkampfanlage",
+     "wettkampfanlage: „Wettkampfanlage Typ A“ braucht eine Anlage vom Typ „Rundlaufbahn“"
+    ]
+   ]
+  },
+  {
+   "modell": "Sportstaette",
+   "kontext": {},
+   "objekt": {
+    "name": "Stadion",
+    "kategorie": "Sportplatz",
+    "wettkampfanlage": "Wettkampfanlage Typ A",
+    "anlagen": [
+     {
+      "typ": "Großspielfeld"
+     },
+     {
+      "typ": "Rundlaufbahn"
+     }
+    ]
+   },
+   "funde": []
+  },
+  {
+   "modell": "Sportstaette",
+   "kontext": {},
+   "objekt": {
+    "name": "Halle",
+    "kategorie": "Sporthalle",
+    "wettkampfanlage": "Wettkampfanlage Typ C"
+   },
+   "funde": [
+    [
+     "Kategorie",
+     "wettkampfanlage: ist befüllt, gehört aber nicht zur Kategorie „Sporthalle“"
+    ],
+    [
+     "Wettkampfanlage",
+     "wettkampfanlage: „Wettkampfanlage Typ C“ braucht eine Anlage vom Typ „Rundlaufbahn“"
+    ]
+   ]
   }
  ]
 }

@@ -180,6 +180,8 @@ stehen in `src/sportstaettenatlas/bestand/pruefung.py`:
 - **Sanierung:** Die letzte Sanierung liegt nicht vor dem Baujahr. *(Modell)*
 - **Baujahr:** Keine Sportanlage ist älter als ihre Sportstätte (gleiches Jahr ist in Ordnung, fehlende Jahre zählen nicht). *(Modell)*
 - **Anlagentyp:** Kein Feld ist befüllt, das nicht zum Typ der Sportanlage passt (`MERKMALE`). *(Modell)*
+- **Kategorie:** Kein Feld ist befüllt, das nicht zur Sportstättenkategorie passt (`KATEGORIE_MERKMALE`). *(Modell)*
+- **Wettkampfanlage:** Eine Wettkampfanlage Typ A/B/C (am Sportplatz) hat eine Rundlaufbahn als Anlage. *(Modell)*
 - **Sportarten:** Die Sportarten einer Anlage stehen auch bei ihrer Sportstätte. *(Modell)*
 - **Schreibweise der Sportarten:** Keine Varianten wie „Fussball“ neben „Fußball“.
 - **Licht:** Kein Lux-Wert oder Leuchtmittel, wenn Flutlicht „nein“ ist. *(Modell)*

@@ -647,6 +647,20 @@ def fuer_von(feld: str) -> list[str] | None:
     return list(dict.fromkeys(typen)) or None
 
 
+# Welche Sportstätten-Felder es nur bei bestimmten Kategorien gibt (wie MERKMALE, aber nach
+# Sportstättenkategorie statt Anlagentyp). Felder, die hier nicht stehen, gelten für alle
+# Kategorien. „Wettkampfanlage“ (Bauart Typ A/B/C) ist nur am Sportplatz sinnvoll.
+KATEGORIE_MERKMALE: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...] = (
+    (("Sportplatz",), ("wettkampfanlage",)),
+)
+
+
+def kat_fuer_von(feld: str) -> list[str] | None:
+    """Kategorien, für die ein Sportstätten-Feld gedacht ist (KATEGORIE_MERKMALE); None: alle."""
+    kats = [k for kats_, felder in KATEGORIE_MERKMALE if feld in felder for k in kats_]
+    return list(dict.fromkeys(kats)) or None
+
+
 def _general(titel, beschreibung=None, gruppe="Allgemein", **angaben):
     return _field(titel, beschreibung, gruppe=gruppe, **angaben)
 
@@ -1008,6 +1022,20 @@ class Sportstaette(Basis):
     model_config = ConfigDict(
         json_schema_extra={
             "gruppen": list(GRUPPEN),
+            "hinweise": [
+                h.passt_zur_kategorie(
+                    "kategorie",
+                    "Kategorie",
+                    "{feld}: ist befüllt, gehört aber nicht zur Kategorie „{kategorie}“",
+                ),
+                h.braucht_anlage(
+                    "wettkampfanlage",
+                    ["Wettkampfanlage Typ A", "Wettkampfanlage Typ B", "Wettkampfanlage Typ C"],
+                    "Rundlaufbahn",
+                    "Wettkampfanlage",
+                    "{feld}: „{wert}“ braucht eine Anlage vom Typ „{anlage}“",
+                ),
+            ],
             "examples": [
                 {
                     "id": "9c24bfa6-71c1-4164-b226-061f0a139997",
