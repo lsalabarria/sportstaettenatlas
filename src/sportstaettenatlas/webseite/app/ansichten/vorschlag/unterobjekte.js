@@ -3,7 +3,7 @@
 // Rendern, Lesen und Füllen – analog zu den Angaben einer Sportanlage (anlagen.js), aber auf
 // Ebene der Sportstätte.
 import { z } from "./zustand.js";
-import { F, istZahl } from "./formular.js";
+import { istZahl } from "./formular.js";
 import { planePruefung } from "./pruefung.js";
 import { modellFelder } from "../../daten/schema.js";
 import { esc, leer } from "../../lib/text.js";
