@@ -49,9 +49,28 @@ auseinanderlaufen.
 
 | Nr | Titel | Status | Folgt aus |
 |----|-------|--------|-----------|
-| 0001 | Serverlos betreiben, Code-Infrastruktur nutzen, fachlicher Kern (Technikwahl) | geplant | – |
-| 0002 | Statische Website | geplant | 0001 |
-| 0003 | Daten dateibasiert in Git ablegen (Option: privates Git) | geplant | 0001 |
-| 0004 | Vorschlagsprozess über LimeSurvey und Git | geplant | 0001 |
-| 0005 | Nutzermanagement | geplant | 0001, 0004 |
-| 0006 | Datenqualität: Regeln im Modell, Prüfung im Bestand | geplant | 0001, 0003 |
+| [0001](0001-technikwahl-serverlos-code-infrastruktur.md) | Serverlos betreiben, Code-Infrastruktur nutzen, fachlicher Kern (Technikwahl) | Vorgeschlagen | – |
+| [0002](0002-statische-website.md) | Statische Website | Vorgeschlagen | 0001 |
+| [0003](0003-daten-dateibasiert-in-git.md) | Daten dateibasiert in Git ablegen (Option: privates Git) | Vorgeschlagen | 0001 |
+| [0004](0004-vorschlagsprozess-limesurvey-git.md) | Vorschlagsprozess über LimeSurvey und Git | Vorgeschlagen | 0001 |
+| [0005](0005-nutzermodell-offen.md) | Offenes Nutzermodell, Nachschärfen bei Missbrauch | Vorgeschlagen | 0001, 0004 |
+| [0006](0006-datenqualitaet.md) | Datenqualität: Regeln im Modell, Prüfung im Bestand | Vorgeschlagen | 0001, 0003 |
+
+## Mögliche weitere ADRs
+
+Themen, die noch eine eigene Entscheidung verdienen könnten:
+
+- **Datenschutz und Kontaktdaten** – Kontakt- und Ansprechpartnerdaten werden nie
+  öffentlich gemacht und nicht importiert. Eigene Entscheidung neben ADR-0003 und
+  ADR-0005.
+- **Lizenzen** – unter welcher Lizenz Daten und Code stehen und wie sie
+  nachgenutzt werden dürfen.
+- **Verwaltungsgrenzen und Geodaten** – Bezug der Gebiete (BKG VG250,
+  dl-de/by-2-0), Koordinatensystem, Vereinfachung.
+- **Typ- und Merkmalssystem** – datengetriebene Felder je Anlagentyp und
+  Kategorie (`MERKMALE`, `KATEGORIE_MERKMALE`), eigene Typcodes.
+- **Abgleich mit externen Quellen** – ALKIS, Schulregister, fussball.de (nur über
+  eine geklärte Lieferung, nicht crawlen).
+- **Bauen und Auslieferung** – die GitHub Action hält die erzeugten Dateien
+  aktuell; Pre-commit-Hooks prüfen vor jedem Commit.
+- **Mehrere Länder** – Struktur für weitere Bundesländer (zuerst Rheinland-Pfalz).
