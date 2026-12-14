@@ -268,9 +268,15 @@ def _aehnliche_paare(namen: list[str], schwelle: float) -> list[tuple[int, int]]
         praefix = len(m) - math.ceil(schwelle / (2 - schwelle) * len(m) - 1e-9) + 1
         kandidaten = {j for x in m[:praefix] for j in index[x]}
         menge = mengen[i]
+        lm = len(m)
         for j in kandidaten:
+            lj = len(marken[j])
+            # Dice-Obergrenze ist 2·min/(lm+lj); liegt sie schon unter der Schwelle, kann der
+            # Schnitt sie nicht erreichen – dann den teuren Mengenschnitt sparen.
+            if 2 * min(lm, lj) < schwelle * (lm + lj):
+                continue
             gemeinsam = len(menge & mengen[j])
-            if 2 * gemeinsam / (len(m) + len(marken[j])) >= schwelle:
+            if 2 * gemeinsam / (lm + lj) >= schwelle:
                 paare.add((min(i, j), max(i, j)))
         for x in m[:praefix]:
             index[x].append(i)
