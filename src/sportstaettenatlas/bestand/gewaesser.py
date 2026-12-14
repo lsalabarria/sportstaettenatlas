@@ -10,7 +10,6 @@ ist ohne Geo-Bibliotheken testbar – wie bei gebiete.py.
 
 from __future__ import annotations
 
-import io
 import itertools
 import json
 import logging
@@ -23,12 +22,13 @@ from .gebiete import _ringe, punkt_in
 
 log = logging.getLogger(__name__)
 
-BKG_WFS = "https://sg.geodatenzentrum.de/wfs_dlm250_inspire"
+BKG_WFS = "https://sgx.geodatenzentrum.de/wfs_dlm250_inspire"
 QUELLENVERMERK = "© GeoBasis-DE / BKG ({jahr}) dl-de/by-2-0 (DLM250, Gewässer)"
 # Anlagentypen, die am Wasser liegen müssen: die Gruppe Wassersport und das Naturbad.
 WASSER_TYPEN = frozenset(GRUPPEN["wasser"][1]) | {"Naturbad"}
-# INSPIRE-Objektarten der physischen Gewässer (Fließgewässer als Linien, Standgewässer als Flächen)
-_WASSER_TYP = re.compile(r"watercourse|standingwater|wetland|gewaesser", re.IGNORECASE)
+# INSPIRE-Objektarten der physischen Gewässer: Fließgewässer (Linien), Standgewässer und
+# Feuchtgebiete (Flächen). Das Präfix hy-p grenzt gegen das Gewässernetz (hy-n) ab.
+_WASSER_TYP = re.compile(r"hy-p:(Watercourse|StandingWater|Wetland)\b", re.IGNORECASE)
 
 
 # --- Laden (braucht geopandas) ---------------------------------------------------------
@@ -41,52 +41,44 @@ def _typnamen(session, url: str) -> list[str]:
         timeout=60,
     )
     r.raise_for_status()
-    namen = re.findall(r"<(?:wfs:)?Name>\s*([^<\s]+)\s*</(?:wfs:)?Name>", r.text)
-    treffer = [n for n in namen if _WASSER_TYP.search(n)]
+    # Die <Name>-Tags der Feature-Typen tragen Attribute, daher [^>]* vor dem schließenden >.
+    namen = re.findall(r"<([\w.-]*Name)\b[^>]*>\s*([^<]+?)\s*</\1>", r.text)
+    treffer = [txt for _, txt in namen if _WASSER_TYP.search(txt)]
     if not treffer:
         raise RuntimeError(f"{url}: keine Gewässer-Objektart in den Capabilities")
     return treffer
 
 
-def _hole(session, url: str, typ: str, land: str, seite: int = 1000):
+def _hole(url: str, typ: str, land: str, seite: int = 1000):
+    """Alle Features eines Typs im Ausschnitt des Landes. Der Dienst liefert nur GML 3.2 in
+    ETRS89 (EPSG:4258, Achsreihenfolge lat, lon); GDAL/geopandas parst es."""
     import geopandas as gpd
     import pandas as pd
+    from pyproj import Transformer
 
     from ..hilfen import LAENDER
 
-    xmin, ymin, xmax, ymax = LAENDER[land].ausschnitt
-    teile, start, json_geht = [], 0, True
+    xmin, ymin, xmax, ymax = LAENDER[land].ausschnitt  # EPSG:25832
+    tf = Transformer.from_crs("EPSG:25832", "EPSG:4326", always_xy=True)
+    (lon1, lat1), (lon2, lat2) = tf.transform(xmin, ymin), tf.transform(xmax, ymax)
+    bbox = (
+        f"{min(lat1, lat2)},{min(lon1, lon2)},{max(lat1, lat2)},{max(lon1, lon2)}"
+        ",urn:ogc:def:crs:EPSG::4258"
+    )
+    teile, start = [], 0
     while True:
-        params = {
-            "SERVICE": "WFS",
-            "VERSION": "2.0.0",
-            "REQUEST": "GetFeature",
-            "TYPENAMES": typ,
-            "SRSNAME": "urn:ogc:def:crs:EPSG::25832",
-            "BBOX": f"{xmin},{ymin},{xmax},{ymax},urn:ogc:def:crs:EPSG::25832",
-            "COUNT": seite,
-            "STARTINDEX": start,
-        }
-        if json_geht:
-            params["OUTPUTFORMAT"] = "application/json"
-        r = session.get(url, params=params, timeout=300)
-        inhalt = r.content
-        if json_geht and (not r.ok or b"ExceptionReport" in inhalt[:2000]):
-            json_geht = False  # Dienst kann kein JSON → GML
-            continue
-        r.raise_for_status()
-        if inhalt.lstrip()[:1] == b"{":
-            fc = json.loads(inhalt)
-            teil = gpd.GeoDataFrame.from_features(fc.get("features", []), crs="EPSG:25832")
-        else:
-            teil = gpd.read_file(io.BytesIO(inhalt))
+        seite_url = (
+            f"{url}?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature"
+            f"&TYPENAMES={typ}&COUNT={seite}&STARTINDEX={start}&BBOX={bbox}"
+        )
+        teil = gpd.read_file(seite_url)
         if len(teil):
-            teile.append(teil)
+            teile.append(teil[[teil.geometry.name]])  # nur die Geometrie
         if len(teil) < seite:
             break
         start += seite
     if not teile:
-        return gpd.GeoDataFrame(geometry=[], crs="EPSG:25832")
+        return gpd.GeoDataFrame(geometry=[], crs="EPSG:4258")
     return gpd.GeoDataFrame(pd.concat(teile, ignore_index=True), crs=teile[0].crs)
 
 
@@ -97,7 +89,7 @@ def _aufbereiten(gdf, vereinfachen_m: float = 20) -> list[dict]:
     if len(gdf) == 0:
         return []
     if gdf.crs is None:
-        gdf = gdf.set_crs("EPSG:25832")
+        gdf = gdf.set_crs("EPSG:4258")
     gdf = gdf.to_crs("EPSG:25832")
     gdf = gdf.set_geometry(gdf.geometry.simplify(vereinfachen_m, preserve_topology=True))
     gdf = gdf.to_crs("EPSG:4326")
@@ -120,7 +112,7 @@ def lade(land: str) -> dict:
     features: list[dict] = []
     for typ in _typnamen(s, BKG_WFS):
         log.info("Gewässer: lade %s", typ)
-        features += _aufbereiten(_hole(s, BKG_WFS, typ, land))
+        features += _aufbereiten(_hole(BKG_WFS, typ, land))
     out = {"type": "FeatureCollection", "features": features}
     cache.parent.mkdir(parents=True, exist_ok=True)
     cache.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
