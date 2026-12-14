@@ -46,7 +46,6 @@ from .ablage import (
     stuetzpunkt_dateien,
 )
 from .gebiete import EBENEN, Zuordnung, _ringe, schluessel
-from .gewaesser import WASSER_TYPEN, Gewaesser
 
 NAH_M = modell.PRUEFUNG["nah_m"]  # Doppelung: höchstens so weit auseinander …
 ORT_TOLERANZ_M = 250  # Ort: VG250 ist generalisiert (1:250 000) – Grenzen weichen so weit ab
@@ -192,28 +191,6 @@ def eigentum_der_kommune(st: dict, verzeichnis: dict, gebiete: Gebiete) -> Itera
         wo = gebiete.name.get(ars, ars)
         weit = f", {_entfernung(d)} außerhalb" if d is not None else ""
         yield f"eigentuemer: „{o['name']}“, die Sportstätte liegt aber in {wo}{weit}"
-
-
-WASSER_NAEHE_M = (
-    300  # ein Wassersport-Objekt oder Naturbad sollte höchstens so weit vom Wasser sein
-)
-
-
-def lage_am_wasser(st: dict, gewaesser: Gewaesser) -> Iterable[str]:
-    """Liegt eine Sportstätte mit einer Wassersport-Anlage oder einem Naturbad am Wasser?
-    Fängt vor allem fehlplatzierte Koordinaten ab (weit weg von jedem Gewässer)."""
-    typen = {a.get("typ") for a in (st.get("anlagen") or [])} & WASSER_TYPEN
-    if not typen:
-        return
-    lage = _lage(st)
-    if lage is None:
-        return
-    d = gewaesser.abstand_m(lage[1], lage[0])  # _lage: (lat, lon) → (lon, lat)
-    welche = ", ".join(sorted(typen))
-    if d is None:
-        yield f"lage: „{welche}“ – kein Gewässer in der Nähe, bitte Lage prüfen"
-    elif d > WASSER_NAEHE_M:
-        yield f"lage: „{welche}“ – {_entfernung(d)} zum nächsten Gewässer, bitte Lage prüfen"
 
 
 def gleiche_lage(bestand: list[dict]) -> dict[str, int]:
@@ -454,10 +431,6 @@ PRUEFUNGEN: dict[str, tuple[str, bool]] = {
         "Die Koordinate liegt in einer Gemeinde des Landes.",
         False,
     ),
-    "Lage am Wasser": (
-        "Eine Anlage für Wassersport oder ein Naturbad liegt am oder nahe einem Gewässer (DLM250).",
-        False,
-    ),
     "Kreis-Ordner": (
         "Sportstätte und Sportkomplex liegen im Ordner ihres Kreises (`einordnen` verschiebt).",
         False,
@@ -564,7 +537,6 @@ def pruefe(
     daten: Path,
     fortschritt: bool = False,
     desc: str = "Bestand prüfen",
-    gewaesser: dict | None = None,
 ) -> list[tuple[str, str, str]]:
     """Alle Prüfungen über den Bestand → (Datei, Prüfung, Meldung); die Namen der Prüfungen
     sind die aus README.md. `gebiete`: Verwaltungsgebiete (gebiete.lade); ohne entfallen die
@@ -583,7 +555,6 @@ def pruefe(
     verzeichnis = org_verzeichnis(organisationen)
     kontext = {"profil": profil(), "finde": _finde(verzeichnis)}
     gebiete_ = Gebiete(gebiete) if gebiete else None
-    gewaesser_ = Gewaesser(gewaesser) if gewaesser else None
     gleich = gleiche_lage(bestand)
     komplexe_je_lage: dict[tuple[float, float] | None, set] = defaultdict(
         set
@@ -640,8 +611,6 @@ def pruefe(
                     for m in eigentum_der_kommune(st, verzeichnis, gebiete_)
                 ),
             ]
-        if gewaesser_ and not draussen:
-            meldungen += [("Lage am Wasser", m) for m in lage_am_wasser(st, gewaesser_)]
         out += [(datei(st), p, m) for p, m in meldungen]
         for a in st.get("anlagen") or []:
             meldungen = [
@@ -688,7 +657,6 @@ def alle_meldungen(
     gebiete: dict | None,
     fortschritt: bool = False,
     desc: str = "Bestand prüfen",
-    gewaesser: dict | None = None,
 ) -> list[tuple[str, str, str]]:
     """Alles, was `pruefen` meldet – Regeln des Modells (Prüfung „Datenmodell“) und die
     Prüfungen hier –, für den Bestand unter `daten`, ohne etwas zu schreiben: sortierte Liste
@@ -702,9 +670,7 @@ def alle_meldungen(
     lies_sportkomplexe(daten, verstoesse)
     lies_stuetzpunkte(daten, verstoesse)
     alle = {(str(d), DATENMODELL, m) for d, m in verstoesse}
-    return sorted(
-        alle | set(pruefe(bestand, organisationen, gebiete, daten, fortschritt, desc, gewaesser))
-    )
+    return sorted(alle | set(pruefe(bestand, organisationen, gebiete, daten, fortschritt, desc)))
 
 
 def name_zu(datei: str | Path, cache: dict | None = None) -> str:

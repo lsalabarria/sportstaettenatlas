@@ -2,13 +2,10 @@
 
 from __future__ import annotations
 
-import logging
 from collections import Counter
 from pathlib import Path
 
 from ..hilfen import DATEN, land
-
-log = logging.getLogger(__name__)
 
 # in daten/, im Git (Verlauf, Lesen ohne die Webseite); schreibt `pruefen`, auf main die GitHub Action
 REGELVERSTOESSE = Path("erzeugt") / "regelverstoesse.csv"
@@ -22,18 +19,6 @@ def lade_gebiete():
         return gb.lade(land().kuerzel)
     except Exception as exc:  # noqa: BLE001 – Netz, Dienst geändert …
         raise SystemExit(f"Verwaltungsgebiete nicht verfügbar ({exc}).") from None
-
-
-def lade_gewaesser():
-    """Gewässer für die Prüfung „Lage am Wasser" (BKG DLM250, einmal geladen, dann aus
-    results/cache). Fehlt der Dienst, entfällt nur diese eine Prüfung – `pruefen` läuft weiter."""
-    from . import gewaesser as gw
-
-    try:
-        return gw.lade(land().kuerzel)
-    except Exception as exc:  # noqa: BLE001 – Netz, Dienst geändert …
-        log.warning("Gewässer nicht verfügbar – Prüfung „Lage am Wasser“ entfällt (%s).", exc)
-        return None
 
 
 def kreis_von_bei_bedarf():
@@ -68,14 +53,14 @@ def lies_daten():
 
 
 def pruefe_und_melde(
-    bestand, organisationen, verstoesse, gebiete, datei: Path | None = None, gewaesser=None
+    bestand, organisationen, verstoesse, gebiete, datei: Path | None = None
 ) -> list[tuple]:
     """Regeln des Modells und Prüfungen aus bestand/pruefung.py: Zeilen (Datei, Name, Prüfung,
     Meldung), sortiert, mit einer Zusammenfassung im Log. Mit `datei` auch als CSV dorthin."""
     from .pruefung import DATENMODELL, name_zu, pruefe
 
     alle = [(d, DATENMODELL, m) for d, m in verstoesse]
-    alle += pruefe(bestand, organisationen, gebiete, DATEN, gewaesser=gewaesser)
+    alle += pruefe(bestand, organisationen, gebiete, DATEN)
     alle = sorted(set(alle))
     cache: dict = {}
     zeilen = [(str(d), name_zu(d, cache), p, m) for d, p, m in alle]
@@ -106,9 +91,7 @@ def cmd_pruefen(args):
     daten/erzeugt/regelverstoesse.csv (im Git; die GitHub Action hält sie aktuell)."""
     bestand, organisationen, verstoesse = lies_daten()
     datei = DATEN / REGELVERSTOESSE
-    zeilen = pruefe_und_melde(
-        bestand, organisationen, verstoesse, lade_gebiete(), datei, lade_gewaesser()
-    )
+    zeilen = pruefe_und_melde(bestand, organisationen, verstoesse, lade_gebiete(), datei)
     print(
         f"{len(bestand)} Sportstätten, {len(organisationen)} Organisationen geprüft, "
         f"{len(zeilen)} Auffälligkeiten – Liste: {datei}"
