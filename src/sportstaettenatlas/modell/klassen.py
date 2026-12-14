@@ -1202,13 +1202,12 @@ class Sportstaette(Basis):
         default_factory=dict,
         gruppe="Gebäude und Energie",
         widget="zaehler",
-        formular=False,
     )
     energietraeger: list[Energietraeger] = _field(
-        "Energieträger", default_factory=list, gruppe="Gebäude und Energie", formular=False
+        "Energieträger", default_factory=list, gruppe="Gebäude und Energie", widget="objektliste"
     )
     verbraeuche: list[Verbrauch] = _field(
-        "Jahresverbräuche", default_factory=list, gruppe="Gebäude und Energie", formular=False
+        "Jahresverbräuche", default_factory=list, gruppe="Gebäude und Energie", widget="objektliste"
     )
     sanierungen: list[Sanierung] = _field(
         "Sanierungen", default_factory=list, gruppe="Kosten", formular=False

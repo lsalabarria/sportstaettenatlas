@@ -246,6 +246,19 @@ details.befuellung summary .w { float: right; color: #555; font-variant-numeric:
 .anlage-felder .zaehler input { width: 56px; flex: 0 0 56px; }
 .anlage-mehr [hidden] { display: none !important; }
 .anlage-mehr .alle { display: block; cursor: pointer; }
+/* Zähler (Anzahl je Wert) und Objektlisten auf Ebene der Sportstätte */
+.vorschlag .zaehler-feld, .vorschlag .objektliste { margin: 8px 0; }
+.vorschlag .zaehler-feld .zaehler { display: grid; gap: 4px 12px;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.vorschlag .zaehler-feld .zaehler label { display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; font-size: 13px; color: #444; }
+.vorschlag .zaehler-feld .zaehler input { width: 64px; flex: 0 0 64px; }
+.vorschlag .ol-zeile { display: grid; gap: 6px 10px; align-items: end; margin: 4px 0; padding: 8px;
+  background: #f7f7f7; border-radius: 6px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) 28px; }
+.vorschlag .ol-zeile label { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: #555; }
+.vorschlag .ol-zeile .weg { align-self: center; border: 0; background: none; cursor: pointer;
+  font-size: 16px; color: #666; padding: 0 4px; }
+.vorschlag .ol-dazu { margin-top: 2px; }
 /* Filter: Sportanlagen nach Gruppen */
 .an-liste { max-height: 260px; overflow: auto; margin-top: 4px; }
 .an-kopf { display: flex; align-items: center; gap: 2px; }

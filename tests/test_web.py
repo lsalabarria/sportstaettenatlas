@@ -992,6 +992,38 @@ def test_angaben_aendern(oeffne):
     assert d["geaendert"] == ["zuschauerplaetze"] and d["sportstaette"]["zuschauerplaetze"] == 120
 
 
+def test_gebaeude_und_energie_felder(oeffne):
+    """Funktionsräume (Zähler) und die Objektlisten Energieträger und Jahresverbräuche."""
+    page = oeffne("#ansicht=vorschlag")
+    page.evaluate("ANSICHTEN.vorschlag.neu({ lage: { lat: 50.0012, lon: 7.0034 } })")
+    page.fill("input[name=name]", "Neue Halle")
+    page.select_option("select[name=kategorie]", "Sporthalle")
+    page.click("#v-anlage-dazu")
+    page.locator("#v-anlagen tr.anlage").last.locator("input[data-f=typ]").fill("Einfeldhalle")
+    page.fill(
+        ".zaehler-feld[data-feld=funktionsraeume] "
+        'input[data-wert="Umkleide- und Sanitärräume - Sporttreibende"]',
+        "4",
+    )
+    page.click(".objektliste[data-feld=energietraeger] .ol-dazu")
+    et = page.locator(".objektliste[data-feld=energietraeger] .ol-zeile").last
+    et.locator("select[data-k=bereich]").select_option("Heizung")
+    et.locator("select[data-k=art]").select_option("Erdgas")
+    et.locator("input[data-k=einbaujahr]").fill("2015")
+    page.click(".objektliste[data-feld=verbraeuche] .ol-dazu")
+    vb = page.locator(".objektliste[data-feld=verbraeuche] .ol-zeile").last
+    vb.locator("select[data-k=art]").select_option("Erdgas")
+    vb.locator("input[data-k=menge]").fill("1000")
+    vb.locator("select[data-k=einheit]").select_option("kWh")
+    _senden(page)
+    d = _gesendet(page)
+    assert modell.pruefe(modell.Vorschlag, d) == []
+    s = d["sportstaette"]
+    assert s["funktionsraeume"] == {"Umkleide- und Sanitärräume - Sporttreibende": 4}
+    assert s["energietraeger"] == [{"bereich": "Heizung", "art": "Erdgas", "einbaujahr": 2015}]
+    assert s["verbraeuche"] == [{"art": "Erdgas", "menge": 1000, "einheit": "kWh"}]
+
+
 def test_sportanlagen_aendern(oeffne):
     page = oeffne("#ansicht=vorschlag")
     page.evaluate(f"ANSICHTEN.vorschlag.bearbeite('{SID}', 'anlagen')")

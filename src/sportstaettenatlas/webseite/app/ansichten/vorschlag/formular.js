@@ -13,6 +13,7 @@ import { planePruefung } from "./pruefung.js";
 import { weiter } from "./senden.js";
 import { waehleKomplex, zeigeArten, zeigeKoStaetten } from "./sportkomplexe.js";
 import { waehleStuetzpunkt, zeigeSpStaetten } from "./stuetzpunkte.js";
+import { objektlisteEingabe, verdrahteObjektlisten, zaehlerEingabe } from "./unterobjekte.js";
 import { ausEintrag, bearbeite, fuelle, neu, zeigeGewaehlt } from "./werte.js";
 import { ANLAGEN_GRUPPEN, ANLAGEN_TYPEN, anlagenGruppe, gruppenText } from "../../daten/anlagen.js";
 import { SCHEMA, modellFelder } from "../../daten/schema.js";
@@ -151,6 +152,8 @@ export function eingabe(f) {
         aria-label="${label}"><button type="button" class="knopf2">Hinzufügen</button></div></div>`;
   }
   if (p.widget === "ja_nein") return `<div class="zeile-feld"><span>${label}</span>${jaNein(pfad)}</div>`;
+  if (p.widget === "zaehler") return zaehlerEingabe(f);
+  if (p.widget === "objektliste") return objektlisteEingabe(f);
   if (p.widget === "sportkomplex") {
     return feld(label, `<select name="${n}" title="Nur wählen, wenn mehrere Sportstätten an einem Ort `
       + `zusammengehören."></select>`)
@@ -298,6 +301,7 @@ export function baue() {
     box.querySelector("button").addEventListener("click", dazu);
     eing.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); dazu(); } });
   }
+  verdrahteObjektlisten();
   z.el.querySelector("#v-anlage-dazu").addEventListener("click", () => {
     anlageZeile({ typ: "", bezeichnung: "", id: "" }, 1); planePruefung();
     const zahlen = z.el.querySelectorAll("#v-anlagen tr"); zahlen[zahlen.length - 1].querySelector("input").focus();

@@ -70,7 +70,17 @@ export function sucheDubletten(v) {
 export function aenderungen(v) {
   if (!z.original) return [];
   const alt = ausEintrag(z.original), out = [];
-  const text = x => Array.isArray(x) ? [...x].sort().join(", ") : (x == null ? "" : String(x));
+  // Vergleichstext: Listen von Objekten und dicts (Energieträger, Verbräuche, Funktionsräume)
+  // stabil als JSON (Objekt-Schlüssel sortiert); einfache Listen sortiert, Skalare als Text.
+  const stabil = x => JSON.stringify(x, (_, v) => (v && typeof v === "object" && !Array.isArray(v)
+    ? Object.fromEntries(Object.keys(v).sort().map(k => [k, v[k]])) : v));
+  const text = x => {
+    if (x == null) return "";
+    if (Array.isArray(x)) return !x.length ? ""
+      : x.some(y => y && typeof y === "object") ? stabil(x) : [...x].sort().join(", ");
+    if (typeof x === "object") return Object.keys(x).length ? stabil(x) : "";
+    return String(x);
+  };
   if (v.art === "anlagen") {
     const a = anlagenAenderung(v.anlagenliste);
     return a.length ? [["anlagen", "", a.join("\n")]] : [];

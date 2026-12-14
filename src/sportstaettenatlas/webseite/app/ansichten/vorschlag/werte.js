@@ -9,6 +9,7 @@ import { orgWerte } from "./organisationen.js";
 import { planePruefung } from "./pruefung.js";
 import { zeigeFormular } from "./pruefschritt.js";
 import { zeigeArten } from "./sportkomplexe.js";
+import { fuelleObjektliste, fuelleZaehler, leseObjektliste, leseZaehler } from "./unterobjekte.js";
 import { NEUER_KOMPLEX } from "./hilfen.js";
 import { esc, leer, verbinde } from "../../lib/text.js";
 import { hole, listeAus, setze } from "../../lib/vergleich.js";
@@ -18,6 +19,8 @@ export function leseFeld(f) {
   if (f.p.widget === "sportkomplex" && F(f.pfad).value === NEUER_KOMPLEX) return null;
   if (f.p.widget === "karte") return z.lage ? { lon: +z.lage[1].toFixed(6), lat: +z.lage[0].toFixed(6) } : null;
   if (f.p.widget === "chips" || f.p.widget === "organisationen") return [...z.chips[f.pfad]];
+  if (f.p.widget === "zaehler") return leseZaehler(f);
+  if (f.p.widget === "objektliste") return leseObjektliste(f);
   const x = String(F(f.pfad).value || "").trim();
   if (x === "") return f.t.type === "array" ? [] : null;
   if (istZahl(f.t)) return Number(x.replace(",", "."));
@@ -41,6 +44,8 @@ export function setzeFeld(f, w) {
     z.form.querySelectorAll(`input[name="${f.pfad}"]`).forEach(i => { i.checked = i.value === x; });
     return;
   }
+  if (f.p.widget === "zaehler") return fuelleZaehler(f, w);
+  if (f.p.widget === "objektliste") return fuelleObjektliste(f, w);
   const e = F(f.pfad);
   if (e.tagName === "SELECT" && !leer(w) && ![...e.options].some(o => o.value === w)) e.add(new Option(w));
   e.value = leer(w) ? "" : Array.isArray(w) ? w.join(", ") : w;
