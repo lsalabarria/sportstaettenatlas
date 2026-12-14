@@ -55,16 +55,13 @@ auseinanderlaufen.
 | [0004](0004-vorschlagsprozess-limesurvey-git.md) | Vorschlagsprozess über LimeSurvey und Git | Vorgeschlagen | 0001 |
 | [0005](0005-nutzermodell-offen.md) | Offenes Nutzermodell, Nachschärfen bei Missbrauch | Vorgeschlagen | 0001, 0004 |
 | [0006](0006-datenqualitaet.md) | Datenqualität: Regeln im Modell, Prüfung im Bestand | Vorgeschlagen | 0001, 0003 |
+| [0007](0007-datenschutz-kontaktdaten.md) | Datenschutz: keine personenbezogenen Kontaktdaten im öffentlichen Bestand | Vorgeschlagen | 0001, 0003 |
+| [0008](0008-lizenzen.md) | Lizenzen für Code und Daten | Vorgeschlagen | 0001 |
 
 ## Mögliche weitere ADRs
 
 Themen, die noch eine eigene Entscheidung verdienen könnten:
 
-- **Datenschutz und Kontaktdaten** – Kontakt- und Ansprechpartnerdaten werden nie
-  öffentlich gemacht und nicht importiert. Eigene Entscheidung neben ADR-0003 und
-  ADR-0005.
-- **Lizenzen** – unter welcher Lizenz Daten und Code stehen und wie sie
-  nachgenutzt werden dürfen.
 - **Verwaltungsgrenzen und Geodaten** – Bezug der Gebiete (BKG VG250,
   dl-de/by-2-0), Koordinatensystem, Vereinfachung.
 - **Typ- und Merkmalssystem** – datengetriebene Felder je Anlagentyp und
