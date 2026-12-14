@@ -26,6 +26,7 @@ from __future__ import annotations
 
 from datetime import date
 from enum import Enum
+from functools import cache
 from typing import Annotated, Any, Literal, cast, get_args
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
@@ -394,29 +395,47 @@ def _leer(w) -> bool:
     return w in (None, "", [], {})
 
 
+@cache
+def _zwischen_plan(
+    modell: type[BaseModel],
+) -> tuple[tuple[str, str | None, str | None, int | None, str | None, str | None], ...]:
+    """Je Modelltyp einmal: pro Feld (Name, Titel, braucht, nachkommastellen, teil_von,
+    Titel des teil_von-Feldes) – die wertunabhängigen Angaben für zwischen_feldern."""
+    felder = modell.model_fields
+    plan = []
+    for name, feld in felder.items():
+        extra = feld_angaben(feld)
+        teil_von = extra.get("teil_von")
+        plan.append(
+            (
+                name,
+                feld.title,
+                extra.get("braucht"),
+                extra.get("nachkommastellen"),
+                teil_von,
+                felder[teil_von].title if teil_von else None,
+            )
+        )
+    return tuple(plan)
+
+
 def zwischen_feldern(modell: type[BaseModel], werte: dict) -> list[tuple[str, str, str]]:
     """Regeln zwischen Feldern (Angaben braucht, nachkommastellen, teil_von) für die Werte eines
     Objekts → [(Regel, Feld, Meldung)]. Dieselbe Rechnung wie regelFunde in webseite/app/daten/schema.js."""
-    felder = modell.model_fields
     out = []
-    for name, feld in felder.items():
-        extra = feld_angaben(feld)
+    for name, titel, braucht, nachkommastellen, teil_von, teil_von_titel in _zwischen_plan(modell):
         wert = werte.get(name)
-        if extra.get("braucht") and not _leer(wert) and _leer(werte.get(extra["braucht"])):
-            m = MELDUNGEN["braucht"].format(feld=extra["braucht"], wenn=feld.title)
-            out.append(("braucht", extra["braucht"], m))
-        n = extra.get("nachkommastellen")
+        if braucht and not _leer(wert) and _leer(werte.get(braucht)):
+            out.append(("braucht", braucht, MELDUNGEN["braucht"].format(feld=braucht, wenn=titel)))
         zahl = isinstance(wert, (int, float)) and not isinstance(wert, bool)
-        if n and zahl and len(repr(wert).partition(".")[2]) < n:  # 50.35: nur auf ~1 km genau
-            m = MELDUNGEN["nachkommastellen"].format(feld=name, n=n, wert=wert)
+        if nachkommastellen and zahl and len(repr(wert).partition(".")[2]) < nachkommastellen:
+            m = MELDUNGEN["nachkommastellen"].format(feld=name, n=nachkommastellen, wert=wert)
             out.append(("nachkommastellen", name, m))
-        if extra.get("teil_von") and isinstance(wert, list) and wert:
-            alle = werte.get(extra["teil_von"]) or []
+        if teil_von and isinstance(wert, list) and wert:
+            alle = werte.get(teil_von) or []
             if fehlt := [w for w in wert if w not in alle]:
                 m = MELDUNGEN["teil_von"].format(
-                    feld=name,
-                    fehlt=", ".join(map(str, fehlt)),
-                    unter=felder[extra["teil_von"]].title,
+                    feld=name, fehlt=", ".join(map(str, fehlt)), unter=teil_von_titel
                 )
                 out.append(("teil_von", name, m))
     return out

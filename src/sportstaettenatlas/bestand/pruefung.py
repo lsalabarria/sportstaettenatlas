@@ -23,6 +23,7 @@ import re
 from collections import Counter, defaultdict
 from collections.abc import Iterable
 from datetime import date
+from functools import cache
 from pathlib import Path
 
 from .. import modell
@@ -70,6 +71,7 @@ def aehnlich(a, b) -> float:
     return 2 * sum((x & y).values()) / n if n else 0.0
 
 
+@cache
 def _ort_kern(t: str) -> str:
     """„Koblenz, Stadt“, „Berg (Pfalz)“, „Stadt Daun“ → „koblenz“, „berg“, „daun“."""
     t = re.sub(r"\(.*?\)|,.*$", "", str(t or ""))
@@ -255,6 +257,7 @@ def _aehnliche_paare(namen: list[str], schwelle: float) -> list[tuple[int, int]]
                 m.append((t[k : k + 2], zaehler[t[k : k + 2]]))
         marken.append(m)
     haeufig = Counter(x for m in marken for x in m)
+    mengen = [set(m) for m in marken]  # einmal als Menge, statt bei jedem Vergleich neu
     index: dict[tuple[str, int], list[int]] = defaultdict(list)
     paare = set()
     for i in sorted(range(len(namen)), key=lambda i: len(marken[i])):
@@ -264,9 +267,9 @@ def _aehnliche_paare(namen: list[str], schwelle: float) -> list[tuple[int, int]]
         # Dice >= s heißt: gemeinsam >= s/(2-s) · |m|, also teilen sie eines der ersten Paare
         praefix = len(m) - math.ceil(schwelle / (2 - schwelle) * len(m) - 1e-9) + 1
         kandidaten = {j for x in m[:praefix] for j in index[x]}
-        menge = set(m)
+        menge = mengen[i]
         for j in kandidaten:
-            gemeinsam = len(menge.intersection(marken[j]))
+            gemeinsam = len(menge & mengen[j])
             if 2 * gemeinsam / (len(m) + len(marken[j])) >= schwelle:
                 paare.add((min(i, j), max(i, j)))
         for x in m[:praefix]:

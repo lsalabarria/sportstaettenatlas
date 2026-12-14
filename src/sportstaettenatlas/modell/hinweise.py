@@ -24,6 +24,7 @@ from __future__ import annotations
 import math
 import re
 from collections.abc import Callable
+from functools import cache
 from typing import Any, get_args
 
 from pydantic import BaseModel
@@ -149,6 +150,7 @@ def passt_zur_kategorie(kategoriefeld: str, pruefung: str, meldung: str) -> dict
 # --- Auswerten --------------------------------------------------------------------------
 
 
+@cache
 def norm_name(s) -> str:
     """Wie normName in webseite/app/lib/vergleich.js: klein, Umlaute ausgeschrieben, nur a-z, 0-9, Leerzeichen."""
     t = str(s or "").lower()
@@ -351,6 +353,20 @@ def _klassenregel(r: dict, modell: type[BaseModel], werte: dict, kontext: dict) 
     raise ValueError(f"unbekannte Hinweis-Regel: {art}")
 
 
+@cache
+def _feld_plan(
+    modell: type[BaseModel],
+) -> tuple[list[dict], tuple[tuple[str, list[dict], type[BaseModel] | None], ...]]:
+    """Je Modelltyp einmal berechnet: Klassenregeln und je Feld (Name, Feldregeln, Untermodell).
+    Hängt nur vom Typ ab, nicht von den Werten – spart die Introspektion je Objekt."""
+    klassen = _regeln(modell.model_config.get("json_schema_extra"))
+    felder = tuple(
+        (name, _regeln(feld.json_schema_extra), _untermodell(feld))
+        for name, feld in modell.model_fields.items()
+    )
+    return klassen, felder
+
+
 def finde_hinweise(
     modell: type[BaseModel], werte: dict, kontext: dict | None = None, praefix: str = ""
 ) -> list[tuple[str, str]]:
@@ -362,12 +378,13 @@ def finde_hinweise(
     brauchen. Dieselbe Rechnung wie hinweisFunde in webseite/app/daten/hinweise.js."""
     kontext = kontext or {}
     out: list[tuple[str, str]] = []
-    for r in _regeln(modell.model_config.get("json_schema_extra")):
+    klassen, felder = _feld_plan(modell)
+    for r in klassen:
         out += [(r["pruefung"], praefix + m) for m in _klassenregel(r, modell, werte, kontext)]
-    for name, feld in modell.model_fields.items():
+    for name, regeln, unter in felder:
         wert = werte.get(name)
-        for r in _regeln(feld.json_schema_extra):
+        for r in regeln:
             out += [(r["pruefung"], praefix + m) for m in _feldregel(r, name, wert, werte, kontext)]
-        if (unter := _untermodell(feld)) and isinstance(wert, dict):
+        if unter and isinstance(wert, dict):
             out += finde_hinweise(unter, wert, {**kontext, "oben": werte}, f"{praefix}{name}.")
     return out
