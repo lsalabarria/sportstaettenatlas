@@ -1,0 +1,7 @@
+{
+  "titel": "Erreichbarkeit",
+  "dateien": {
+    "gitter.json": "Bewohnte 100-m-Zellen im Land mit Einwohnern und Gemeinde (Zensus 2022)"
+  },
+  "quellenvermerk": "Einwohner: Zensus 2022, Bevölkerungszahl im 100-m-Gitter (Stichtag 15.05.2022) © Statistische Ämter des Bundes und der Länder, dl-de/by-2-0 (abgerufen 2026-12-15)"
+}
