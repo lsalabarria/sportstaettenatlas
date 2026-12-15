@@ -24,8 +24,8 @@ window.KONFIG = {
   impressum_url: "",
   datenschutz_url: "",
 
-  // Link zum Datenmodell (Definitionen aller Felder und Typen) für das Handbuch. Leer = kein Link.
-  // Beispiel: "https://github.com/BENUTZER/sportstaettenatlas/blob/main/daten/erzeugt/datenmodell.md"
+  // Link zur Datendefinition (Begriffe, Felder, Typen) im Handbuch. Leer = die Datendefinition
+  // auf openCode: https://dsa-definition-acb5c2.usercontent.opencode.de/
   datenmodell_url: "",
   // Kontakt für Rückfragen und Daten-Fehler, die kein GitHub-Ticket sein sollen (Handbuch).
   // Leer = kein E-Mail-Link. Beispiel: "mailto:vorname.nachname@hs-koblenz.de"

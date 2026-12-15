@@ -25,7 +25,7 @@ Felder stehen. Stand: __STAND__.</p>
  <li><b>Suchen und eingrenzen:</b> oben nach Name oder Ort suchen und ein Gebiet (Kreis,
  Verbandsgemeinde, Gemeinde) wählen – Karte und Liste zeigen dann nur dieses Gebiet.</li>
  <li><b>Details:</b> ein Objekt auf der Karte oder in der Liste anklicken öffnet seine Angaben.
- Was die einzelnen Felder und Werte bedeuten, steht im <a id="dm-inline" href="#">Datenmodell</a>.</li>
+ Was die einzelnen Felder und Werte bedeuten, steht in der <a class="dm" href="https://dsa-definition-acb5c2.usercontent.opencode.de/" target="_blank" rel="noopener">Datendefinition</a>.</li>
 </ul>
 
 <h2>Vorschläge machen</h2>
@@ -39,9 +39,10 @@ Felder stehen. Stand: __STAND__.</p>
  den Bestand übernommen.</li>
 </ul>
 
-<h2>Definitionen (Datenmodell)</h2>
-<p>Alle Felder, Typen und Regeln sind im Datenmodell beschrieben. <span id="dm">Es ist in der
-Projektdokumentation hinterlegt.</span></p>
+<h2>Definitionen</h2>
+<p>Alle Begriffe, Felder und Typen – was etwa eine Sportstätte, eine Sportanlage oder ein
+Sportkomplex ist – sind in der <a class="dm" href="https://dsa-definition-acb5c2.usercontent.opencode.de/" target="_blank" rel="noopener">Datendefinition</a>
+beschrieben.</p>
 
 <h2>Fehler oder Unstimmigkeiten in den Daten</h2>
 <p>Wenn dir ein Fehler oder eine Unstimmigkeit in den Daten auffällt:</p>
@@ -61,16 +62,8 @@ Projektdokumentation hinterlegt.</span></p>
   const a = (href, text) => { const e = document.createElement("a"); e.href = href; e.textContent = text;
     if (/^https?:/.test(href)) { e.target = "_blank"; e.rel = "noopener"; } return e; };
 
-  // Datenmodell-Link (Definitionen), wenn in konfig.js hinterlegt
-  if (k.datenmodell_url) {
-    const inline = document.getElementById("dm-inline");
-    inline.href = k.datenmodell_url;
-    if (/^https?:/.test(k.datenmodell_url)) { inline.target = "_blank"; inline.rel = "noopener"; }
-    const dm = document.getElementById("dm"); dm.textContent = "Es steht hier zum Nachlesen bereit: ";
-    dm.append(a(k.datenmodell_url, "Datenmodell"), ".");
-  } else {
-    document.getElementById("dm-inline").removeAttribute("href");
-  }
+  // Datendefinition: anderer Link, wenn in konfig.js hinterlegt
+  if (k.datenmodell_url) document.querySelectorAll("a.dm").forEach(e => { e.href = k.datenmodell_url; });
 
   // „Bitte melden": Bug-Ticket (GitHub) und/oder E-Mail, je nach konfig.js
   const melden = document.getElementById("melden"), teile = [];
