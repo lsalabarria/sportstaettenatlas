@@ -184,6 +184,7 @@ stehen in `src/sportstaettenatlas/bestand/pruefung.py`:
 - **Wettkampfanlage:** Eine Wettkampfanlage Typ A/B/C (am Sportplatz) hat eine Rundlaufbahn als Anlage. *(Modell)*
 - **Sportarten:** Die Sportarten einer Anlage stehen auch bei ihrer Sportstätte. *(Modell)*
 - **Schreibweise der Sportarten:** Keine Varianten wie „Fussball“ neben „Fußball“.
+- **Name nur Sportart:** Eine Sportstätte heißt nicht nur wie eine Sportart (z. B. „Segeln“).
 - **Licht:** Kein Lux-Wert oder Leuchtmittel, wenn Flutlicht „nein“ ist. *(Modell)*
 - **Fläche:** Weicht höchstens 25 % von Länge × Breite ab. *(Modell)*
 - **Betriebsstatus:** Keine Öffnungsstunden, wenn die Anlage stillgelegt ist. *(Modell)*

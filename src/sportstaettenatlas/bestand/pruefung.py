@@ -205,6 +205,24 @@ def _sportart_kern(s) -> str:
     return norm_name(s).replace(" ", "")  # „Beach-Volleyball“ = „Beachvolleyball“
 
 
+def sportart_kerne(bestand: list[dict]) -> dict[str, str]:
+    """Kern (klein, ohne Leer- und Sonderzeichen) → Schreibweise jeder Sportart im Bestand."""
+    return {
+        _sportart_kern(s): s
+        for st in bestand
+        for x in [st, *(st.get("anlagen") or [])]
+        for s in _liste(x.get("sportarten"))
+        if isinstance(s, str) and _sportart_kern(s)
+    }
+
+
+def name_nur_sportart(st: dict, kerne: dict[str, str]) -> Iterable[str]:
+    """Heißt eine Sportstätte nur wie eine Sportart (z. B. „Segeln“)?"""
+    name = st.get("name")
+    if isinstance(name, str) and (s := kerne.get(_sportart_kern(name))):
+        yield f"name: „{name}“ ist nur die Sportart „{s}“ – bitte einen eigenen Namen (z. B. mit Ort oder Verein)"
+
+
 def sportarten_schreibweisen(bestand: list[dict]) -> dict[str, tuple[str, int]]:
     """Seltenere Schreibweise einer Sportart → (häufigste Schreibweise, wie oft)."""
     zahl = Counter(
@@ -479,6 +497,10 @@ PRUEFUNGEN: dict[str, tuple[str, bool]] = {
         "Keine Varianten wie „Fussball“ neben „Fußball“.",
         False,
     ),
+    "Name nur Sportart": (
+        "Eine Sportstätte heißt nicht nur wie eine Sportart (z. B. „Segeln“).",
+        False,
+    ),
     "Licht": (
         "Kein Lux-Wert oder Leuchtmittel, wenn Flutlicht „nein“ ist.",
         True,
@@ -563,6 +585,7 @@ def pruefe(
         if st["id"] in gleich:
             komplexe_je_lage[_lage(st)].add(st.get("sportkomplex"))
     schreibweise = sportarten_schreibweisen(bestand)
+    kerne = sportart_kerne(bestand)
 
     def sportarten(x: dict) -> Iterable[str]:
         for s in _liste(x.get("sportarten")):
@@ -591,6 +614,7 @@ def pruefe(
                 if not (draussen and p == "PLZ")
             ),
             *(("Schreibweise der Sportarten", m) for m in sportarten(st)),
+            *(("Name nur Sportart", m) for m in name_nur_sportart(st, kerne)),
         ]
         if st["id"] in gleich:
             n = gleich[st["id"]]
