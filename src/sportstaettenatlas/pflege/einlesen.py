@@ -19,6 +19,7 @@ from pathlib import Path
 
 from .. import modell
 from ..bestand import KONTAKT, NUR_ANLAGEN
+from ..hilfen import normiert as _norm
 from ..modell import werte
 from . import atlas_export as atlas
 
@@ -31,13 +32,6 @@ _LAGE = {
     "lat": ("latitude", "breite", "y", "hochwert"),
     "lon": ("longitude", "lng", "x", "rechtswert"),
 }
-
-
-def _norm(text: str) -> str:
-    t = str(text).lower().strip()
-    for a, b in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss")):
-        t = t.replace(a, b)
-    return re.sub(r"[^a-z0-9]+", "", t)
 
 
 @dataclass

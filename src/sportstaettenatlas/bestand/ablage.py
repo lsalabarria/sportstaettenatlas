@@ -24,6 +24,7 @@ from typing import Any
 from pydantic import BaseModel
 
 from ..hilfen import land as aktuelles_land
+from ..hilfen import leer as _leer
 from ..modell import (
     EMAIL_MUSTER,
     KONTAKT_NAME,
@@ -187,10 +188,6 @@ def _lies_ordner(st_ordner: Path) -> dict:
     d = _lies_json(meta_pfad) if meta_pfad.exists() else {"id": st_ordner.name}
     d["anlagen"] = [_lies_json(p) for p in sorted(st_ordner.glob("*.json")) if p != meta_pfad]
     return d
-
-
-def _leer(v) -> bool:
-    return v in (None, "", [], {})
 
 
 def _uebernimm(alt: dict, neu: dict, modus: str) -> dict:

@@ -8,7 +8,7 @@ import json
 import pytest
 from test_vorschlaege import A1, AENDERUNG, SID, _bestand, _export, _kreis
 
-from sportstaettenatlas.bestand import lies_bestand, lies_organisationen
+from sportstaettenatlas.bestand import lies_bestand, lies_organisationen, schreibe_bestand
 from sportstaettenatlas.pflege import cli as pflege_cli
 from sportstaettenatlas.pflege.vorschlaege import lies_export, uebernimm
 
@@ -232,9 +232,93 @@ def test_widerspruechliche_listen(tmp_path):
     assert e.warnungen == [
         (
             "Antworten 1, 2: Sportstätte Sportplatz Musterdorf, sportarten widersprüchlich – "
-            "„Fußball|Tennis; Golf“ eingetragen"
+            "„Fußball“ (Antwort 1) bleibt, „Tennis; Golf“ (Antwort 2) nicht eingetragen"
         )
     ]
+
+
+def _anlage(daten, aid=A1):
+    (st,) = lies_bestand(daten)
+    return next(a for a in st["anlagen"] if a["id"] == aid)
+
+
+def _anlage_aendern(**neu):
+    """Vorschlag wie aus dem Formular: die ganze Anlage (alter Stand) mit den neuen Werten und
+    in anlagen_geaendert die geänderten Felder."""
+    return {
+        "version": 1,
+        "art": "anlagen",
+        "sportstaette_id": SID,
+        "anlagen": [{"id": A1[:8], "typ": "Großspielfeld", "baujahr": 1990, **neu}],
+        "anlagen_geaendert": {A1[:8]: sorted(neu)},
+    }
+
+
+def test_anlage_nur_geaenderte_felder(tmp_path):
+    """Zwei Vorschläge ändern verschiedene Felder derselben Anlage – im selben Export und in zwei
+    Exporten nacheinander: beide Änderungen bleiben, kein Widerspruch."""
+    eins, zwei = _anlage_aendern(baujahr=2005), _anlage_aendern(letzte_sanierung=2020)
+    zwei["anlagen"][0]["baujahr"] = 1990  # Vorschlag 2 kennt die neue Angabe noch nicht
+    daten = _bestand(tmp_path / "a")
+    e = _uebernimm(tmp_path / "a", daten, [(eins, ""), (zwei, "")])
+    assert e.warnungen == [] and e.konflikte == {}
+    assert (_anlage(daten)["baujahr"], _anlage(daten)["letzte_sanierung"]) == (2005, 2020)
+
+    daten = _bestand(tmp_path / "b")
+    _uebernimm(tmp_path / "b", daten, [(eins, "")])
+    (tmp_path / "b" / "zwei").mkdir()
+    e = uebernimm(
+        lies_export(_export(tmp_path / "b" / "zwei", [(NEU, ""), (zwei, "")])), daten, _kreis
+    )
+    assert (_anlage(daten)["baujahr"], _anlage(daten)["letzte_sanierung"]) == (2005, 2020)
+
+
+def test_anlage_feld_leeren_und_unbekanntes_feld(tmp_path):
+    """Ein genanntes Feld, das in der Anlage fehlt, wird geleert; ein unbekanntes: Warnung."""
+    daten = _bestand(tmp_path)
+    v = _anlage_aendern()
+    del v["anlagen"][0]["baujahr"]
+    v["anlagen_geaendert"] = {A1[:8]: ["baujahr", "gibtsnicht"]}
+    e = _uebernimm(tmp_path, daten, [(v, "")])
+    assert "baujahr" not in _anlage(daten)
+    assert e.warnungen == [
+        "Antwort 1: Anlage Großspielfeld aaaaaaaa (Sportplatz Musterdorf), Feld gibtsnicht unbekannt"
+    ]
+
+
+def test_anlage_ersetzen_behaelt_felder_ausserhalb_des_formulars(tmp_path):
+    """Ohne anlagen_geaendert (alte Exporte) wird die Anlage ersetzt – Förderungen, die das
+    Formular nicht kennt, bleiben aber stehen."""
+    daten = _bestand(tmp_path)
+    (st,) = lies_bestand(daten)
+    for a in st["anlagen"]:
+        if a["id"] == A1:
+            a["foerderungen"] = [{"programm": "Goldener Plan", "jahr": 1995}]
+    st = {k: v for k, v in st.items() if not k.startswith("_")}
+    schreibe_bestand([st], daten, "RP", _kreis, modus="aktualisieren")
+    assert _anlage(daten)["foerderungen"]
+    v = _anlage_aendern(baujahr=2005)
+    del v["anlagen_geaendert"]
+    _uebernimm(tmp_path, daten, [(v, "")])
+    assert _anlage(daten)["baujahr"] == 2005
+    assert _anlage(daten)["foerderungen"] == [{"programm": "Goldener Plan", "jahr": 1995}]
+
+
+def test_widerspruch_text_und_zahl(tmp_path):
+    """Text: „a|b“; Zahl: der erste Wert bleibt (passt weiter zum Modell). Beide Antworten in
+    konflikte."""
+    daten = _bestand(tmp_path)
+    vorschlaege = [
+        (_anlage_aendern(baujahr=2001, bezeichnung="Platz A"), ""),
+        (_anlage_aendern(baujahr=2003, bezeichnung="Platz B"), ""),
+    ]
+    e = _uebernimm(tmp_path, daten, vorschlaege)
+    assert _anlage(daten)["baujahr"] == 2001
+    assert _anlage(daten)["bezeichnung"] == "Platz A|Platz B"
+    assert e.konflikte == {"1": {"2"}, "2": {"1"}}
+    assert any(
+        "„2001“ (Antwort 1) bleibt, „2003“ (Antwort 2) nicht eingetragen" in w for w in e.warnungen
+    )
 
 
 def test_anlagen_einer_sportstaette_die_fehlt(tmp_path):

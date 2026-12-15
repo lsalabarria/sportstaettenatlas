@@ -27,6 +27,7 @@ from functools import cache
 from pathlib import Path
 
 from .. import modell
+from ..hilfen import als_liste as _liste
 from ..hilfen import land
 from ..modell.hinweise import abstand_m, finde_hinweise, norm_name
 from .ablage import (
@@ -95,10 +96,6 @@ def _lage(d: dict) -> tuple[float, float] | None:
         return float(lage["lat"]), float(lage["lon"])
     except (KeyError, TypeError, ValueError):
         return None
-
-
-def _liste(v) -> list:
-    return v if isinstance(v, list) else [v] if v else []
 
 
 # --- die Prüfungen --------------------------------------------------------------------------

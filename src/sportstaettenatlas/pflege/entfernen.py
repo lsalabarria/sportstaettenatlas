@@ -25,6 +25,7 @@ from ..bestand import (
     org_schluessel,
     stuetzpunkt_dateien,
 )
+from ..hilfen import normiert as _norm
 from ..modell import werte
 
 PROTOKOLL = "entfernt.csv"  # in daten/
@@ -53,13 +54,6 @@ class Ergebnis:
 
 def ist_tabelle(normierte_spalten: set[str]) -> bool:
     return set(SPALTEN) <= normierte_spalten
-
-
-def _norm(text: str) -> str:
-    t = str(text or "").lower().strip()
-    for a, b in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss")):
-        t = t.replace(a, b)
-    return "".join(c for c in t if c.isalnum())
 
 
 def lies(pfad: Path) -> list[dict]:

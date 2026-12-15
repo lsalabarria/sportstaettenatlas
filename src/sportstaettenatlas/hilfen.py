@@ -1,9 +1,11 @@
-"""Kleine Hilfen für alle Teile: Ordner, User-Agent, Datum als Text. Importiert nichts aus
-dem Paket."""
+"""Kleine Hilfen für alle Teile: Ordner, User-Agent, Datum als Text, leere Werte, Leaflet laden.
+Importiert nichts aus dem Paket."""
 
 from __future__ import annotations
 
 import os
+import re
+import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -102,6 +104,49 @@ def datum_text(s):
     roh = s.where(werte.isna()).map(lambda v: None if pd.isna(v) else str(v))
     erg = text.where(werte.notna(), roh).astype("object")
     return pd.Series([None if pd.isna(v) else v for v in erg], index=s.index, dtype="object")
+
+
+# --- Werte ------------------------------------------------------------------------------
+
+
+def leer(w) -> bool:
+    """Keine Angabe: None, "", [] oder {}."""
+    return w is None or w == "" or w == [] or w == {}
+
+
+def als_liste(w) -> list:
+    """Liste bleibt Liste, ein einzelner Wert wird zur Liste, nichts zu []."""
+    return w if isinstance(w, list) else [w] if w else []
+
+
+def normiert(text) -> str:
+    """Text zum Vergleichen von Spaltennamen und Schlüsseln: klein, Umlaute ausgeschrieben, nur
+    a–z und 0–9 („Sportstätten-ID“ → „sportstaettenid“)."""
+    t = str(text or "").lower().strip()
+    for a, b in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss")):
+        t = t.replace(a, b)
+    return re.sub(r"[^a-z0-9]+", "", t)
+
+
+# --- Leaflet (Kartenbibliothek) ---------------------------------------------------------
+
+LEAFLET_URL = "https://unpkg.com/leaflet@1.9.4/dist"
+
+
+def lade_einmal(ziel: Path, url: str, dateien: tuple[str, ...]) -> bool:
+    """Dateien (Pfade relativ zu `url`) einmalig nach `ziel` laden. True, wenn danach alle da
+    sind; ohne Netz False."""
+    if all((ziel / d).exists() for d in dateien):
+        return True
+    try:
+        for d in dateien:
+            pfad = ziel / d
+            pfad.parent.mkdir(parents=True, exist_ok=True)
+            with urllib.request.urlopen(f"{url}/{d}", timeout=30) as r:
+                pfad.write_bytes(r.read())
+        return True
+    except OSError:
+        return False
 
 
 # --- Ergebnisse für die Webseite ----------------------------------------------------------

@@ -38,7 +38,9 @@ import json
 from importlib import resources
 from pathlib import Path
 
-LEAFLET = "https://unpkg.com/leaflet@1.9.4/dist"
+from ...hilfen import LEAFLET_URL
+
+LEAFLET = LEAFLET_URL
 STIL = "stil.css"
 EINSTIEG = "start.js"
 # Schrift: liegt der Seite bei (kein Abruf bei Google Fonts o. Ä.), stil.css bindet sie ein

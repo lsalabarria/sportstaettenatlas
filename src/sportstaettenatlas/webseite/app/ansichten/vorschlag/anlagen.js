@@ -150,6 +150,13 @@ export const anlageTitel = k => k === "typ" ? z.FELD_TYP.p.title : k === "bezeic
   : z.ANLAGE_EINGABEN.find(e => e.k === k).titel;
 export const anlageFelderGeaendert = a => ["typ", "bezeichnung", ...z.ANLAGE_EINGABEN.map(e => e.k)]
   .filter(k => (a[k] || "") !== ((a.alt || {})[k] || "")).map(k => [k, anlageTitel(k), (a.alt || {})[k] || "", a[k] || ""]);
+// Felder des Modells, die sich an einer vorhandenen Anlage ändern (Vorschlag: anlagen_geaendert,
+// damit der Import nur diese setzt); dazu das Ziel von teil_von, das anlageModell mit füllt
+export function anlageModellFelder(a) {
+  const felder = new Set(anlageFelderGeaendert(a).map(([k]) => k.split("|")[0]));
+  for (const d of z.ANLAGE_DETAILS) if (d.p.teil_von && felder.has(d.pfad)) felder.add(d.p.teil_von);
+  return [...felder];
+}
 export function anlagenAenderung(liste) {
   const out = [];
   for (const a of liste) {

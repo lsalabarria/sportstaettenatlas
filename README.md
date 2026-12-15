@@ -284,9 +284,12 @@ Datenmodell, bleibt die Umfrage, wie sie ist. Die Umfrage zum Importieren:
 **Übernehmen** (Schritt für Schritt: [Anleitung](#vorschläge-übernehmen-anleitung)): In
 LimeSurvey die Antworten als CSV exportieren, dann
 `uv run sportstaettenatlas vorschlaege EXPORT.csv` – ein Probelauf, der nur zeigt, was sich
-ändern würde – und mit `--schreiben` wirklich übernehmen. Eine Änderung überschreibt den Wert in `daten/`. Setzen zwei Vorschläge dasselbe
-Feld verschieden, steht dort „a|b“ mit einer Warnung – von Hand auflösen; `seite` meldet solche
-Werte als Regelverstoß, bis sie aufgelöst sind. Übernommene Antwort-IDs stehen in
+ändern würde – und mit `--schreiben` wirklich übernehmen. Eine Änderung überschreibt den Wert in `daten/`; bei vorhandenen Sportanlagen nur
+die Felder, die im Formular geändert wurden. Setzen zwei Vorschläge im selben Export dasselbe
+Feld verschieden, gibt es eine Warnung, und die Karte (`--karte`) markiert beide. Bei Text steht
+dann „a|b“ im Feld (von Hand auflösen; `seite` meldet es als Regelverstoß, bis es aufgelöst
+ist), bei Zahlen, Listen und Objekten bleibt der Wert des ersten Vorschlags – besser vorher
+einen der beiden ablehnen. Übernommene Antwort-IDs stehen in
 `daten/vorschlaege_uebernommen.txt` und werden beim nächsten Export übersprungen. Kommentare
 zeigt der Befehl nur an, gespeichert werden sie nicht. Liegt eine geänderte Lage danach in
 einem anderen Kreis, verschiebt `einordnen` die Sportstätte.
@@ -389,6 +392,8 @@ Verwaltungsgebiete lädt der erste Lauf einmal herunter (braucht Netz).
      `--ablehnen` für die Abgelehnten). Gezeigt wird nur, was auch übernommen würde: schon
      übernommene, abgelehnte und mit `--ohne-neue-verstoesse` zurückgehaltene Antworten fehlen.
      Änderungen ohne Ort (Organisation, Sportkomplex, Stützpunkt) stehen unter der Karte.
+     Widersprechen sich zwei Vorschläge (dasselbe Feld, anderer Wert), steht bei beiden
+     „Widerspricht Antwort …“ – nur einen annehmen.
 4. **Entscheiden:**
    - Ist ein Vorschlag offensichtlich falsch oder Unsinn, ihn ablehnen: `--ablehnen ID …` (oder
      über die Ja/Nein-Karte). Er landet in `vorschlaege_abgelehnt.txt` (in `daten/`) und taucht
@@ -403,8 +408,9 @@ Verwaltungsgebiete lädt der erste Lauf einmal herunter (braucht Netz).
    uv run sportstaettenatlas vorschlaege results/vorschlaege/2026-12.csv --schreiben
    ```
 6. **Nacharbeiten:**
-   - Steht in einem Feld „a|b“ (widersprüchlich), die Datei in `daten/` öffnen und einen Wert
-     wählen.
+   - Steht in einem Feld „a|b“ (widersprüchlicher Text), die Datei in `daten/` öffnen und einen
+     Wert wählen. Bei widersprüchlichen Zahlen oder Listen steht der erste Wert dort – prüfen,
+     ob er stimmt.
    - Liegt eine geänderte Lage jetzt in einem anderen Kreis: `uv run sportstaettenatlas einordnen`.
    - Ansehen, was sich geändert hat: `git status`, `git diff` (gelöschte Sportstätten stehen auch
      in `daten/entfernt.csv`). Lokal ansehen: `uv run sportstaettenatlas seite --vorschau`.

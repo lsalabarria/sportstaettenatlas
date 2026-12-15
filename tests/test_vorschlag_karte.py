@@ -146,3 +146,22 @@ def test_regelfolgen_je_vorschlag(tmp_path):
     assert es["6"]["verstoesse"] == [] and es["6"]["behoben"] == 0
     # ohne Folgen (z. B. --ohne-pruefung): leer, die Karte geht trotzdem
     assert eintraege(antworten, daten)[0]["verstoesse"] == []
+
+
+def test_widerspruch_und_geaenderte_anlagen(tmp_path):
+    """Widersprechen sich zwei Antworten, nennt jeder Eintrag die andere; geänderte Anlagen
+    stehen mit ihren Feldern da."""
+    sid = "33333333-3333-3333-3333-333333333333"
+    daten = _daten_mit_staette(tmp_path / "daten", sid)
+    v = {"art": "anlagen", "sportstaette_id": sid, "anlagen": [{"id": "aaaaaaaa", "typ": "x"}]}
+    antworten = [
+        Antwort("5", {**v, "anlagen_geaendert": {"aaaaaaaa": ["baujahr", "bodenbelag"]}}),
+        Antwort("6", v),
+    ]
+    es = eintraege(antworten, daten, konflikte={"5": {"6"}, "6": {"5"}})
+    assert [e["widerspricht"] for e in es] == [["6"], ["5"]]
+    assert "Anlage aaaaaaaa: baujahr, bodenbelag" in es[0]["zeilen"]
+    html = schreibe(antworten, daten, tmp_path / "k.html", konflikte={"5": {"6"}}).read_text(
+        "utf-8"
+    )
+    assert "Widerspricht Antwort" in html

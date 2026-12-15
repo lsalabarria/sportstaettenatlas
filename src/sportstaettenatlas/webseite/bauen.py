@@ -31,7 +31,6 @@ import datetime as dt
 import html
 import json
 import shutil
-import urllib.request
 from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
@@ -40,7 +39,7 @@ from typing import Any
 from .. import modell
 from ..bestand import OUTSIDE, adresse_text
 from ..bestand.ergebnisse import oeffentlich
-from ..hilfen import land
+from ..hilfen import lade_einmal, land
 from ..modell import anlagen as anlagen_typen
 from . import app as web
 
@@ -159,17 +158,7 @@ def bestand_geojson(datensaetze, praezision: int = 5, organisationen=None) -> di
 
 def leaflet_lokal(ziel: Path, version_url: str = web.LEAFLET) -> bool:
     """Leaflet einmalig nach docs/vendor/leaflet laden. True, wenn danach vorhanden."""
-    if all((ziel / d).exists() for d in LEAFLET_DATEIEN):
-        return True
-    try:
-        for d in LEAFLET_DATEIEN:
-            pfad = ziel / d
-            pfad.parent.mkdir(parents=True, exist_ok=True)
-            with urllib.request.urlopen(f"{version_url}/{d}", timeout=30) as r:
-                pfad.write_bytes(r.read())
-        return True
-    except OSError:
-        return False
+    return lade_einmal(ziel, version_url, LEAFLET_DATEIEN)
 
 
 def _groesse(n: int) -> str:

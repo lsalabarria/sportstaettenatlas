@@ -4,11 +4,10 @@
 // Ebene der Sportstätte.
 import { z } from "./zustand.js";
 import { istZahl } from "./formular.js";
+import { zahlAus } from "./anlagen.js";
 import { planePruefung } from "./pruefung.js";
 import { modellFelder } from "../../daten/schema.js";
 import { esc, leer } from "../../lib/text.js";
-
-const zahlAus = x => Number(String(x).replace(",", "."));
 
 // --- Zähler: Anzahl je Wert eines Auswahltyps (dict[Wert, Anzahl]) ---
 export function zaehlerEingabe(f) {

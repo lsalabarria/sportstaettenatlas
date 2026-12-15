@@ -32,6 +32,7 @@ from typing import Annotated, Any, Literal, cast, get_args
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 from pydantic.fields import FieldInfo
 
+from ..hilfen import leer as _leer
 from . import hinweise as h
 
 # --- Auswahllisten ----------------------------------------------------------------------
@@ -392,10 +393,6 @@ def beispiel(modell: type[BaseModel]) -> dict[str, Any]:
     beispiele = extra.get("examples") if isinstance(extra, dict) else None
     erstes = beispiele[0] if isinstance(beispiele, list) and beispiele else None
     return dict(erstes) if isinstance(erstes, dict) else {}
-
-
-def _leer(w) -> bool:
-    return w in (None, "", [], {})
 
 
 @cache
@@ -1475,6 +1472,7 @@ class Vorschlag(Basis):
                         {"typ": "Kleinspielfeld"},
                     ],
                     "entfernte_anlagen": ["1fb06acd"],
+                    "anlagen_geaendert": {"17abb3c4": ["baujahr"]},
                 }
             ]
         }
@@ -1506,6 +1504,13 @@ class Vorschlag(Basis):
     )
     entfernte_anlagen: list[str] = _field(
         "Entfernte Sportanlagen", "Kurz-IDs", default_factory=list
+    )
+    anlagen_geaendert: dict[str, list[str]] = _field(
+        "Geänderte Felder je Sportanlage",
+        "Kurz-ID einer vorhandenen Anlage → ihre geänderten Felder; nur diese werden gesetzt "
+        "(ein genanntes Feld, das in der Anlage fehlt, wird geleert). Fehlt eine Anlage hier, "
+        "wird sie ganz ersetzt",
+        default_factory=dict,
     )
     organisation_id: str | None = _field(
         "Organisation", "ID der geänderten oder gelöschten Organisation (fehlt bei einer neuen)"

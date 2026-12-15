@@ -13,18 +13,15 @@ from __future__ import annotations
 
 import json
 import os
-import urllib.request
 from html import escape
 from pathlib import Path
 
-from ..hilfen import ERGEBNISSE
+from ..hilfen import ERGEBNISSE, LEAFLET_URL, lade_einmal
 from .vorschlaege import Antwort
 
 KARTE = ERGEBNISSE / "vorschlaege_karte.html"
 LEAFLET = ERGEBNISSE / "cache" / "leaflet"
-# Leaflet lokal einbinden (einmalig geladen), damit die Seite ohne Netz läuft; eigene, kleine
-# Fassung statt aus webseite/ zu importieren (der Kern importiert nicht aus der Ausgabe-Schicht).
-LEAFLET_URL = "https://unpkg.com/leaflet@1.9.4/dist"
+# Leaflet lokal einbinden (einmalig geladen), damit die Seite ohne Netz läuft
 LEAFLET_DATEIEN = ("leaflet.js", "leaflet.css")
 SEITE_URL = "https://lsalabarria.github.io/sportstaettenatlas/"
 
@@ -126,23 +123,13 @@ def _eintrag(a: Antwort, daten: Path, seite_url: str) -> dict:
             zeilen.append(
                 f"{feld}: {_wert(w)}" if w not in (None, "", []) else f"{feld}: (geleert)"
             )
-        extra = []
-        if v.get("anlagen"):
-            extra.append(f"{len(v['anlagen'])} Anlage(n) gesetzt")
-        if v.get("entfernte_anlagen"):
-            extra.append(f"{len(v['entfernte_anlagen'])} Anlage(n) entfernt")
-        return basis(sid, "geaendert", name, lat, lon, zeilen + extra)
+        return basis(sid, "geaendert", name, lat, lon, zeilen + _anlagen_zeilen(v))
 
     if art == "anlagen":
         vorhanden = _meta(daten, sid)
         lat, lon = _lage(vorhanden)
         name = (vorhanden or {}).get("name") or ""
-        zeilen = []
-        if v.get("anlagen"):
-            zeilen.append(f"{len(v['anlagen'])} Anlage(n) gesetzt")
-        if v.get("entfernte_anlagen"):
-            zeilen.append(f"{len(v['entfernte_anlagen'])} Anlage(n) entfernt")
-        return basis(sid, "geaendert", name, lat, lon, zeilen)
+        return basis(sid, "geaendert", name, lat, lon, _anlagen_zeilen(v))
 
     if art == "quelle":
         p = v.get("bezugspunkt") or {}
@@ -160,6 +147,18 @@ def _eintrag(a: Antwort, daten: Path, seite_url: str) -> dict:
     objekt_id = v.get("id") or sid or "(neu)"
     name = st.get("name") or v.get("name") or ""
     return basis(objekt_id, "sonst", f"{art}: {name}".strip(": "), None, None, [])
+
+
+def _anlagen_zeilen(v: dict) -> list[str]:
+    """Was ein Vorschlag an den Anlagen ändert: Anzahl, je vorhandener Anlage die Felder."""
+    zeilen = []
+    if v.get("anlagen"):
+        zeilen.append(f"{len(v['anlagen'])} Anlage(n) gesetzt")
+    for kurz, felder in (v.get("anlagen_geaendert") or {}).items():
+        zeilen.append(f"Anlage {kurz}: {', '.join(felder)}")
+    if v.get("entfernte_anlagen"):
+        zeilen.append(f"{len(v['entfernte_anlagen'])} Anlage(n) entfernt")
+    return zeilen
 
 
 def _regelfolgen(folgen) -> dict[str, dict]:
@@ -184,17 +183,26 @@ def _regelfolgen(folgen) -> dict[str, dict]:
 
 
 def eintraege(
-    antworten: list[Antwort], daten: Path, seite_url: str = SEITE_URL, folgen=None
+    antworten: list[Antwort],
+    daten: Path,
+    seite_url: str = SEITE_URL,
+    folgen=None,
+    konflikte: dict[str, set[str]] | None = None,
 ) -> list[dict]:
     """Alle Vorschläge als Karteneinträge, in der Reihenfolge des Exports; mit `folgen`
-    (regelfolgen.Folgen) je Eintrag auch die Regelverstöße, die er neu erzeugt oder behebt."""
+    (regelfolgen.Folgen) je Eintrag auch die Regelverstöße, die er neu erzeugt oder behebt;
+    mit `konflikte` (Ergebnis.konflikte, Vorgabe: aus `folgen`) die Antworten, die demselben
+    Feld einen anderen Wert geben."""
     rf = _regelfolgen(folgen)
+    if konflikte is None:
+        konflikte = folgen.ergebnis.konflikte if folgen and folgen.ergebnis else {}
     out = []
     for a in antworten:
         e = _eintrag(a, Path(daten), seite_url)
         f = rf.get(a.id, {})
         e["verstoesse"] = f.get("verstoesse", [])
         e["behoben"] = f.get("behoben", 0)
+        e["widerspricht"] = sorted(konflikte.get(a.id, ()), key=lambda x: (len(x), x))
         out.append(e)
     return out
 
@@ -202,16 +210,7 @@ def eintraege(
 def _leaflet_bereit(ziel: Path) -> bool:
     """Leaflet (js und css) in `ziel` sicherstellen; True, wenn danach vorhanden. Lädt einmalig
     vom CDN; ohne Netz False, dann bindet die Seite Leaflet direkt vom CDN ein."""
-    if all((ziel / d).exists() for d in LEAFLET_DATEIEN):
-        return True
-    try:
-        ziel.mkdir(parents=True, exist_ok=True)
-        for d in LEAFLET_DATEIEN:
-            with urllib.request.urlopen(f"{LEAFLET_URL}/{d}", timeout=30) as r:
-                (ziel / d).write_bytes(r.read())
-        return True
-    except OSError:
-        return False
+    return lade_einmal(ziel, LEAFLET_URL, LEAFLET_DATEIEN)
 
 
 def schreibe(
@@ -222,23 +221,25 @@ def schreibe(
     leaflet: Path = LEAFLET,
     export: str = "",
     folgen=None,
+    konflikte: dict[str, set[str]] | None = None,
 ) -> Path:
     """Die Karte als eigenständige HTML-Datei schreiben; gibt ihren Pfad zurück. Leaflet wird
     lokal eingebunden (einmalig geladen); fehlt es (kein Netz), lädt die Seite es vom CDN.
     `export` ist der Pfad des Exports für den Befehl, den die Seite zum Übernehmen/Ablehnen baut;
-    `folgen` (regelfolgen.Folgen): je Vorschlag die Regelverstöße, die er neu erzeugt."""
+    `folgen` (regelfolgen.Folgen): je Vorschlag die Regelverstöße, die er neu erzeugt;
+    `konflikte`: Antworten, die sich widersprechen (siehe eintraege)."""
     ziel = Path(ziel)
     ziel.parent.mkdir(parents=True, exist_ok=True)
     daten = Path(daten)
-    liste = eintraege(antworten, daten, seite_url, folgen)
+    liste = eintraege(antworten, daten, seite_url, folgen, konflikte)
 
     if _leaflet_bereit(Path(leaflet)):
         rel = os.path.relpath(Path(leaflet), ziel.parent)
         css = f"{rel}/leaflet.css"
         js = f"{rel}/leaflet.js"
     else:  # ohne Netz nicht lokal vorhanden: als Rückfall das CDN
-        css = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-        js = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        css = f"{LEAFLET_URL}/leaflet.css"
+        js = f"{LEAFLET_URL}/leaflet.js"
 
     daten_json = json.dumps(liste, ensure_ascii=False).replace("</", "<\\/")
     mit_punkt = sum(1 for e in liste if e["lat"] is not None and e["lon"] is not None)
@@ -358,6 +359,9 @@ function inhalt(e) {{
       `<li${{r.vermutlich ? ' class="verm"' : ""}}>${{r.art === "geaendert" ? "geändert – " : ""}}`
       + `<b>${{esc(r.pruefung)}}:</b> ${{esc(r.meldung.replace(/^[A-Za-z_.]+: /, ""))}}${{r.vermutlich ? " (vermutlich)" : ""}}</li>`).join("")
       + "</ul></div>";
+  if (e.widerspricht && e.widerspricht.length)
+    h += `<div class="regeln"><b>Widerspricht Antwort ${{e.widerspricht.map(esc).join(", ")}}</b> – `
+      + "setzt dasselbe Feld anders; nur einen der Vorschläge übernehmen</div>";
   if (e.behoben) h += `<div class="ok">behebt ${{e.behoben === 1 ? "1 Regelverstoß" : e.behoben + " Regelverstöße"}}</div>`;
   if (e.link) h += `<div><a href="${{esc(e.link)}}" target="_blank" rel="noopener">Zur Seite der Sportstätte</a></div>`;
   return h;

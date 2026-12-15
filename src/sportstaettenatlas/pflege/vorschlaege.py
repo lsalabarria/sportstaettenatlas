@@ -10,8 +10,9 @@ der Antwort-ID:
                 Mit `loeschen` wird die Sportstätte mit ihren Anlagen gelöscht (Grund in
                 `loeschgrund`, mit Datum nach daten/entfernt.csv wie bei `entfernen`);
                 Stützpunkte verlieren sie, bei einer Doppelung nennen sie die, die bleibt
-- anlagen:      die genannten Anlagen (vorhandene über die Kurz-ID, ganz ersetzt), neue dazu,
-                `entfernte_anlagen` gelöscht
+- anlagen:      die genannten Anlagen, neue dazu, `entfernte_anlagen` gelöscht. Vorhandene über
+                die Kurz-ID: mit `anlagen_geaendert` nur die dort genannten Felder, sonst ganz
+                ersetzt (Felder, die das Formular nicht kennt, z. B. Förderungen, bleiben)
 - organisation: Organisation anlegen, die geänderten Felder ändern oder löschen
 - sportkomplex: Sportkomplex anlegen oder seine geänderten Felder ändern; die genannten
                 Sportstätten bekommen ihn in `sportkomplex`, bisherige, die fehlen, verlieren
@@ -29,7 +30,9 @@ Sportkomplex und Stützpunkt (ihre `ref` in den Listen wird zur neuen ID) und
 `neuer_sportkomplex` bei neu und aenderung (mit der Sportstätte und denen in `sportstaetten`).
 
 Eine Änderung überschreibt den Wert in daten/. Setzen zwei Vorschläge im Export dasselbe Feld
-verschieden, steht dort „a|b“ (mit | getrennt), und es gibt eine Warnung. Übernommene
+verschieden, gibt es eine Warnung, und beide Antworten stehen in `konflikte` (die Vorschlagskarte
+zeigt das). Bei Text steht dann „a|b“ (mit | getrennt) im Feld; bei Zahlen, Listen und Objekten
+bleibt der erste Wert, damit das Feld zum Modell passt. Übernommene
 Antwort-IDs stehen in daten/vorschlaege_uebernommen.txt und werden beim nächsten Mal
 übersprungen. Abgelehnte Antwort-IDs stehen entsprechend in daten/vorschlaege_abgelehnt.txt
 und werden ebenso übersprungen. Die Spalte „Kommentar“ wird nur angezeigt, nie gespeichert.
@@ -73,11 +76,18 @@ from ..bestand import (
     sportkomplexe_einordnen,
 )
 from ..modell import QUELLEN, Vorschlag, pruefe, werte
+from ..modell.klassen import Sportanlage
 
 UEBERNOMMEN = "vorschlaege_uebernommen.txt"
 ABGELEHNT = "vorschlaege_abgelehnt.txt"
 _NAMENSRAUM = uuid.UUID("5d0c7a52-6b8e-4c1f-9a3e-2f4b8c6d1e07")
 _FEST = ("id",)  # bleibt beim Ersetzen einer Anlage
+# Felder einer Anlage, die das Formular nicht kennt: bleiben beim Ersetzen, wenn sie fehlen
+_NICHT_IM_FORMULAR = frozenset(
+    k
+    for k, f in Sportanlage.model_fields.items()
+    if isinstance(f.json_schema_extra, dict) and f.json_schema_extra.get("formular") is False
+)
 
 
 @dataclass
@@ -101,6 +111,8 @@ class Ergebnis:
     titel: dict[str, str] = field(default_factory=dict)  # Antwort → „Art „Name““
     geloescht: list[tuple[str, str, str]] = field(default_factory=list)  # (ID, Name, Grund)
     befunde: list[tuple[str, dict]] = field(default_factory=list)  # (Quelle, Zeile der CSV)
+    # Antwort → Antworten, die dasselbe Feld anders setzen (Widerspruch im selben Export)
+    konflikte: dict[str, set[str]] = field(default_factory=dict)
 
 
 def lies_export(pfad: Path) -> list[Antwort]:
@@ -192,13 +204,22 @@ class _Uebernahme:
         if len(werte_) == 1:
             werte.setze(obj, pfad, w)
             return
-        werte.setze(obj, pfad, "|".join(_text(x) for _, x in werte_))
-        quellen = ", ".join(a for a, _ in werte_)
-        self.e.warnungen.append(
-            f"Antworten {quellen}: {name}, {pfad} widersprüchlich – „"
-            + "|".join(_text(x) for _, x in werte_)
-            + "“ eingetragen"
-        )
+        antworten = [a for a, _ in werte_]
+        for a in antworten:
+            self.e.konflikte.setdefault(a, set()).update(x for x in antworten if x != a)
+        quellen = ", ".join(antworten)
+        if all(x is None or isinstance(x, str) for _, x in werte_):  # Text: beide Werte
+            werte.setze(obj, pfad, "|".join(_text(x) for _, x in werte_))
+            wie = "„" + "|".join(_text(x) for _, x in werte_) + "“ eingetragen"
+        else:  # Zahl, Liste, Objekt: „a|b“ passte nicht zum Modell – der erste Wert bleibt
+            erster, x0 = werte_[0]
+            werte.setze(obj, pfad, x0)
+            wie = (
+                f"„{_text(x0)}“ (Antwort {erster}) bleibt, "
+                + ", ".join(f"„{_text(x)}“ (Antwort {a})" for a, x in werte_[1:])
+                + " nicht eingetragen"
+            )
+        self.e.warnungen.append(f"Antworten {quellen}: {name}, {pfad} widersprüchlich – {wie}")
 
     def abdruck(self) -> dict[str, str]:
         """Stand aller berührten Objekte (ID → JSON), um zu sehen, was eine Antwort ändert."""
@@ -389,7 +410,16 @@ class _Uebernahme:
                 self.e.warnungen.append(f"Antwort {a.id}: Anlage {kurz} in {sid} nicht gefunden")
                 continue
             name = f"Anlage {alt.get('typ')} {kurz} ({st.get('name') or sid})"
-            for k in sorted(({*alt, *neu} - set(_FEST)), key=list({**alt, **neu}).index):
+            felder = (v.get("anlagen_geaendert") or {}).get(kurz)
+            if felder is not None:  # nur die geänderten Felder
+                for k in felder:
+                    if k in _FEST or k not in Sportanlage.model_fields:
+                        self.e.warnungen.append(f"Antwort {a.id}: {name}, Feld {k} unbekannt")
+                        continue
+                    self.setze(alt["id"], alt, k, neu.get(k), a.id, name)
+                continue
+            fest = {*_FEST, *(_NICHT_IM_FORMULAR - set(neu))}
+            for k in sorted(({*alt, *neu} - fest), key=list({**alt, **neu}).index):
                 self.setze(alt["id"], alt, k, neu.get(k), a.id, name)
         for kurz in v.get("entfernte_anlagen") or []:
             alt = finde(kurz)

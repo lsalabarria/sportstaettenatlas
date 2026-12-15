@@ -29,6 +29,9 @@ from typing import Any, get_args
 
 from pydantic import BaseModel
 
+from ..hilfen import als_liste as _liste
+from ..hilfen import leer as _leer
+
 # --- Regeln (für klassen.py) ------------------------------------------------------------
 
 
@@ -167,14 +170,6 @@ def abstand_m(lat1, lon1, lat2, lon2) -> float:
         + math.cos(lat1 * r) * math.cos(lat2 * r) * math.sin((lon2 - lon1) * r / 2) ** 2
     )
     return 12_742_000 * math.asin(math.sqrt(h))
-
-
-def _leer(w) -> bool:
-    return w is None or w == "" or w == [] or w == {}
-
-
-def _liste(w) -> list:
-    return w if isinstance(w, list) else [w] if w else []
 
 
 def _ganz(w) -> bool:

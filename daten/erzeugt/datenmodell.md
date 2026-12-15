@@ -337,6 +337,7 @@ Was das Formular „Vorschlag“ als JSON in die LimeSurvey-Frage „data“ sch
 | `sportstaette` | Angaben der Sportstätte | Sportstaette |  |  | vollständig, nach der Änderung (bei neu und aenderung) |
 | `anlagen` | Sportanlagen | Liste von Sportanlage |  |  | bei neu alle Anlagen; bei aenderung und anlagen die geänderten (vorhandene mit ihrer Kurz-ID, dem Anfang der UUID) und neuen (ohne ID) |
 | `entfernte_anlagen` | Entfernte Sportanlagen | Liste von Text |  |  | Kurz-IDs |
+| `anlagen_geaendert` | Geänderte Felder je Sportanlage | Objekt |  |  | Kurz-ID einer vorhandenen Anlage → ihre geänderten Felder; nur diese werden gesetzt (ein genanntes Feld, das in der Anlage fehlt, wird geleert). Fehlt eine Anlage hier, wird sie ganz ersetzt |
 | `organisation_id` | Organisation | Text |  |  | ID der geänderten oder gelöschten Organisation (fehlt bei einer neuen) |
 | `organisation` | Angaben der Organisation | Organisation |  |  | vollständig, nach der Änderung (nicht beim Löschen) |
 | `sportkomplex_id` | Sportkomplex | Text |  |  | ID des geänderten oder aufgelösten Sportkomplexes (fehlt bei einem neuen) |
@@ -375,7 +376,12 @@ Was das Formular „Vorschlag“ als JSON in die LimeSurvey-Frage „data“ sch
   ],
   "entfernte_anlagen": [
     "1fb06acd"
-  ]
+  ],
+  "anlagen_geaendert": {
+    "17abb3c4": [
+      "baujahr"
+    ]
+  }
 }
 ```
 

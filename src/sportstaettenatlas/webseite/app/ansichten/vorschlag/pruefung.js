@@ -1,6 +1,6 @@
 // Prüfungen: Regeln, Doppelungen, Änderungen anzeigen.
 import { z } from "./zustand.js";
-import { anlageGeaendert, anlageModell, anlagenAenderung } from "./anlagen.js";
+import { anlageGeaendert, anlageModell, anlageModellFelder, anlagenAenderung } from "./anlagen.js";
 import { typListe } from "./formular.js";
 import { komplexText, zeigeNeueOrgs, zeigePfad } from "./neue_objekte.js";
 import { zeigeListe } from "./aenderungsliste.js";
@@ -137,6 +137,8 @@ export function vorschlagDaten(v, geaendert, geprueft) {
     d.anlagen = liste.flatMap(a => Array.from({ length: a.id ? 1 : a.n }, () => anlageModell(a)));
   }
   if (weg.length) d.entfernte_anlagen = weg;
+  const felder = Object.fromEntries(liste.filter(a => a.id).map(a => [a.id, anlageModellFelder(a)]));
+  if (v.art !== "neu" && Object.keys(felder).length) d.anlagen_geaendert = felder;
   if (v.neuer_sportkomplex) { d.neuer_sportkomplex = v.neuer_sportkomplex; d.sportstaetten = [...z.nkStaetten]; }
   if (geaendert.length) d.geaendert = geaendert;
   if (z.ars) d.gemeinde = z.ars;

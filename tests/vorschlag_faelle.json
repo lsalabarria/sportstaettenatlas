@@ -238,7 +238,12 @@
     ],
     "entfernte_anlagen": [
      "aaaaaaaa"
-    ]
+    ],
+    "anlagen_geaendert": {
+     "bbbbbbbb": [
+      "bahnen"
+     ]
+    }
    },
    "ergebnis": {
     "name": "Sportplatz Musterdorf",
