@@ -6,14 +6,12 @@
 import { GEBIET, ladeUmrisse } from "../../karte/gebiete.js";
 import { karte, panelDiv } from "../../karte/karte.js";
 import { ladeCsv } from "../../lib/csv.js";
+import { OHNE, farbe, grenzen as quintile, stufe } from "../../lib/stufen.js";
 import { esc, zahl } from "../../lib/text.js";
 import { fertig, holeJson, zeigeLaden } from "../../seite.js";
 import { umschalter, unterseite } from "../karte_liste.js";
 import { merkeZustand } from "../umschalten.js";
 
-// Sequentiell, eine Farbe, hell → dunkel (dataviz: blaue Rampe, Stufen 100/250/400/550/700)
-const STUFEN = ["#cce3fd", "#84b9f3", "#338ced", "#1b64be", "#0e3d7e"];
-const OHNE = "#d9d8d4";
 const dezimal = (x, n = 1) => (x == null ? "–" : x.toLocaleString("de-DE", { minimumFractionDigits: n, maximumFractionDigits: n }));
 
 export function analyseVersorgung(start = new URLSearchParams()) {
@@ -27,15 +25,7 @@ export function analyseVersorgung(start = new URLSearchParams()) {
   const titelVon = k => (kennzahlen().find(x => x[0] === k) || [k, k])[1];
   const anzahl = (z, k) => (k === "sportstaetten" || k === "sportanlagen" ? z[k] : z.gruppen[k] || 0);
   const wert = (z, k) => (z.je[k] ?? (z.einwohner ? 0 : null));
-  function grenzen() {  // Quintile über alle Kreise; gleiche Grenzen fallen zusammen
-    const w = D.kreise.map(z => wert(z, kennzahl)).filter(x => x != null).sort((a, b) => a - b);
-    if (!w.length) return [];
-    const g = [1, 2, 3, 4].map(i => w[Math.min(w.length - 1, Math.floor(i * w.length / 5))]);
-    return [...new Set(g)].filter(b => b > w[0]);
-  }
-  const stufe = (x, g) => (x == null ? -1 : g.filter(b => x >= b).length);
-  // Farbe der Stufe i von n: über die ganze Rampe verteilt (bei einer Stufe die mittlere)
-  const farbe = (i, n) => (i < 0 ? OHNE : STUFEN[n < 2 ? 2 : Math.round(i * (STUFEN.length - 1) / (n - 1))]);
+  const grenzen = () => quintile(D.kreise.map(z => wert(z, kennzahl)));
 
   async function starte() {
     zeigeLaden("Versorgung je Kreis wird geladen …");

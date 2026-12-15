@@ -45,10 +45,12 @@ CSV-Dateien ──bestand──▶ daten/ ────────────�
                            └──pruefen──▶ daten/erzeugt/regelverstoesse.csv
 ALKIS (WFS)     ──alkis─────▶ webseite/abgleich/ ─────┼──seite──▶ docs/ ──▶ GitHub Pages
 Schuldatenbank  ──schulen───▶ webseite/abgleich/ ─────┤
-BKG (VG250-EW)  ──einwohner─▶ webseite/analysen/ ─────┘
+BKG (VG250-EW)  ──einwohner─▶ webseite/analysen/ ─────┤
+Zensus-Gitter ─einwohner-gitter▶ webseite/analysen/ ──┘
 ```
 
-Jede Datei im Git hat genau einen Befehl, der sie erzeugt: `alkis`, `schulen` und `einwohner`
+Jede Datei im Git hat genau einen Befehl, der sie erzeugt: `alkis`, `schulen`, `einwohner` und
+`einwohner-gitter`
 halten in `webseite/` fest, was aus ihrer Quelle kam – so baut auch die GitHub Action die Seite,
 ohne die Quellen neu abzufragen; `pruefen` und `modell` schreiben `daten/erzeugt/` (beide als
 Pre-Commit-Hook, siehe „Code prüfen“). `seite` liest nur und schreibt nur nach `docs/`. Was vom
@@ -107,6 +109,7 @@ Alle mit `uv run sportstaettenatlas …`; `--help` zeigt die Optionen.
 | `schulen` | Schulen der Schuldatenbank lesen, ihre Lage bestimmen und speichern (`--export DATEI`, `--fehlende`, `--neu`; siehe [Schulen](#schulen)) |
 | `crawler` | Webseiten für Vereine ohne Webseite suchen (siehe unten) |
 | `einwohner` | Einwohner je Kreis (BKG, VG250-EW) für die Versorgung je Kreis laden (siehe [Versorgung je Kreis](#versorgung-je-kreis)) |
+| `einwohner-gitter` | Einwohner im 100-m-Gitter (Zensus 2022) für die Erreichbarkeit laden (`--datei` für ein schon geladenes ZIP; siehe [Erreichbarkeit](#erreichbarkeit)) |
 
 Danach: `git add -A daten webseite && git commit -m "…" && git push` – die Webseite baut
 die GitHub Action (siehe „Auf GitHub einrichten“).
@@ -520,6 +523,29 @@ legt sie unter `webseite/analysen/versorgung/` ab (ins Git), `seite` zählt bei 
 Kreise), Kennzahl wählbar, Tooltip mit Anzahl und Landeswert; als Tabelle sortierbar mit
 Landeszeile und CSV.
 
+## Erreichbarkeit
+
+```bash
+uv run sportstaettenatlas einwohner-gitter   # Einwohner im 100-m-Gitter laden (einmalig, einige Minuten)
+uv run sportstaettenatlas seite              # Abstände rechnen, auf die Webseite
+```
+
+Wie weit es für die Einwohner bis zur nächsten Sportstätte einer Art ist: jede Sportstätte,
+Sporthalle, Hallenbad (auch Kombi- und Cabriobad), Großspielfeld, Rundlaufbahn (die Arten und
+ihre Schwellen stehen in `ARTEN` in `analysen/erreichbarkeit.py`). Je bewohnter 100-m-Zelle des
+Zensus 2022 der Abstand in Luftlinie vom Mittelpunkt der Zelle zur nächsten solchen Sportstätte,
+mit den Einwohnern gewichtet: Mittel, Median und Anteil der Einwohner innerhalb der Schwellen,
+je Kreis, Verbandsgemeinde und Gemeinde. Gezählt werden alle Sportstätten des Bestands, auch
+außerhalb des Landes; stillgelegte, im Bau oder in Planung nicht. So vollständig wie der
+Bestand: Fehlt eine Sportstätte, wird der Weg zu lang.
+
+Quelle: Zensus 2022, Bevölkerungszahl im 100-m-Gitter (Stichtag 15.05.2022), © Statistische
+Ämter des Bundes und der Länder, dl-de/by-2-0. `einwohner-gitter` lädt das ZIP vom
+Statistischen Bundesamt (etwa 18 MB), behält die bewohnten Zellen im Land mit ihrer Gemeinde und
+legt sie unter `webseite/analysen/erreichbarkeit/` ab (ins Git); `seite` rechnet bei jedem Lauf
+neu. Im Reiter „Analysen“: die Gebiete einer Ebene in fünf Stufen nach dem mittleren Abstand,
+als Tabelle sortierbar mit Landeszeile und CSV.
+
 ## Schulen
 
 ```bash
@@ -582,7 +608,8 @@ src/sportstaettenatlas/
     raum.py            Umkreissuche (Raster) und Zählung je Gemeinde, ohne Geo-Bibliotheken
     alkis/             ALKIS-Abgleich (Aufbau im Kopf von __init__.py)
     schulen/           Schulen: Sportstätte im Umkreis? (Befehl `schulen`)
-  analysen/          Aufsatz: Auswertungen – lesen daten/ nur (Befehle `crawler`, `einwohner`)
+  analysen/          Aufsatz: Auswertungen – lesen daten/ nur (Befehle `crawler`, `einwohner`,
+                     `einwohner-gitter`)
     crawler.py         Webseiten für Vereine suchen
     versorgung.py      Versorgung je Kreis (je 10.000 Einwohner)
   webseite/          Darstellung (Befehl `seite`)

@@ -9,7 +9,7 @@ from pathlib import Path
 
 from ..abgleich.alkis import cli as alkis_cli
 from ..abgleich.schulen import cli as schulen_cli
-from ..analysen import versorgung
+from ..analysen import erreichbarkeit, versorgung
 from ..bestand.cli import lade_gebiete, lies_daten, pruefe_und_melde
 from ..bestand.ergebnisse import lade_ergebnisse
 from ..bestand.pruefung import fuer_webseite as regeln_fuer_webseite
@@ -17,7 +17,7 @@ from ..hilfen import DATEN, DOCS, WEBSEITE, Kontext, land
 
 # Ergebnisse des Datenabgleichs und der Analysen (hilfen.Kontext); eine neue Quelle oder
 # Analyse kommt hier dazu (im Browser: abgleich.js bzw. analysen.js)
-ERGEBNISSE = (alkis_cli, schulen_cli, versorgung)
+ERGEBNISSE = (alkis_cli, schulen_cli, versorgung, erreichbarkeit)
 
 
 def baue_ergebnisse(

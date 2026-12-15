@@ -22,6 +22,7 @@ expect = sync_api.expect  # wartet, bis die Bedingung gilt (statt fester Pausen)
 
 from sportstaettenatlas import modell
 from sportstaettenatlas.bestand import gebiete as gb
+from sportstaettenatlas.hilfen import Kontext
 from sportstaettenatlas.webseite import bauen as seite
 
 WURZEL = Path(__file__).resolve().parents[1]
@@ -274,6 +275,20 @@ def _versorgung():
     return (versorgung.TITEL, dateien, versorgung.DATEIEN)
 
 
+def _erreichbarkeit():
+    """Erreichbarkeit (synthetisch): eine bewohnte Zelle 1 km östlich des Sportplatzes Berg."""
+    import pyproj
+
+    from sportstaettenatlas.analysen import erreichbarkeit as er
+
+    x, y = pyproj.Transformer.from_crs("EPSG:4326", "EPSG:3035", always_xy=True).transform(
+        BESTAND[0]["lage"]["lon"], BESTAND[0]["lage"]["lat"]
+    )
+    gitter = er.im_land([(x + 1000, y, 120)], GEBIETE["gemeinde"])
+    assert gitter["gemeinden"] == ["071375001001"]
+    return (er.TITEL, *er.auf_seite(Kontext(BESTAND, None, "rp"), {er.GESPEICHERT: gitter}))
+
+
 @pytest.fixture(scope="module")
 def url(tmp_path_factory):
     docs = tmp_path_factory.mktemp("docs")
@@ -287,7 +302,7 @@ def url(tmp_path_factory):
         gebiete=GEBIETE,
         ars_von=gb.Zuordnung(GEBIETE["gemeinde"]).ars,
         abgleich={"alkis": ALKIS, "schulen": _schulen(), "regeln": _regeln()},
-        analysen={"versorgung": _versorgung()},
+        analysen={"versorgung": _versorgung(), "erreichbarkeit": _erreichbarkeit()},
     )
     konfig = docs / "konfig.js"
     konfig.write_text(
@@ -639,6 +654,38 @@ def test_versorgung_je_kreis(oeffne):
     page.click("#seite-analysen [data-versorgung-modus]")
     expect(page.locator("#seite-analysen")).to_be_hidden()
     expect(panel.locator("h1")).to_have_text("Versorgung je Kreis")
+
+
+def test_erreichbarkeit(oeffne):
+    page = oeffne("#ansicht=analysen&analyse=erreichbarkeit&art=grossspielfeld")
+    panel = page.locator(".panel.filter")
+    expect(panel.locator("h1")).to_have_text("Erreichbarkeit")
+    # die einzige Zelle liegt etwa 1 km vom Großspielfeld entfernt
+    expect(panel.locator(".landwert")).to_contain_text(
+        "im Mittel 1,0 km Luftlinie, 100 % der Einwohner bis 2 km"
+    )
+    panel.locator("[data-ebene]").select_option("gemeinde")
+    assert "ebene=gemeinde" in page.evaluate("location.hash")
+    panel.locator("[data-tabelle]").click()
+    tabelle = page.locator("#seite-analysen table.erreichbarkeit")
+    expect(tabelle).to_be_visible()
+    kopf = tabelle.locator("thead th").all_inner_texts()
+    assert kopf == [
+        "Gemeinde",
+        "Einwohner",
+        "Ø Abstand (km)",
+        "Median (km)",
+        "bis 1 km",
+        "bis 2 km",
+        "bis 5 km",
+    ]
+    zeile = tabelle.locator("tbody tr").first
+    expect(zeile).to_contain_text("Bergland")
+    expect(zeile).to_contain_text("120")
+    expect(tabelle.locator("tfoot")).to_contain_text("Land gesamt")
+    # Hallenbad: keins im Bestand
+    page.locator("#seite-analysen [data-art]").select_option("hallenbad")
+    expect(tabelle.locator("tbody tr").first.locator("td").nth(2)).to_have_text("–")
 
 
 def test_alkis_unklar(oeffne):
