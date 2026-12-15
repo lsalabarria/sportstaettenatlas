@@ -24,6 +24,13 @@ window.KONFIG = {
   impressum_url: "",
   datenschutz_url: "",
 
+  // Link zum Datenmodell (Definitionen aller Felder und Typen) für das Handbuch. Leer = kein Link.
+  // Beispiel: "https://github.com/BENUTZER/sportstaettenatlas/blob/main/daten/erzeugt/datenmodell.md"
+  datenmodell_url: "",
+  // Kontakt für Rückfragen und Daten-Fehler, die kein GitHub-Ticket sein sollen (Handbuch).
+  // Leer = kein E-Mail-Link. Beispiel: "mailto:vorname.nachname@hs-koblenz.de"
+  kontakt_url: "",
+
   // Lizenz der Daten (Download-Seite). Vorschlag: dieselbe Lizenz wie die ALKIS-Daten.
   // Vorher klären, ob die Rechte am bisherigen Atlas-Bestand das zulassen.
   lizenz: "Datenlizenz Deutschland – Namensnennung – Version 2.0 (dl-de/by-2-0)",

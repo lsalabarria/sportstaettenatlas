@@ -5,6 +5,7 @@
     docs/konfig.js                      Einstellungen, von Hand gepflegt in webseite/konfig.js
                                         (Impressum und Datenschutz sind dort nur Links)
     docs/daten/index.html               Download-Seite
+    docs/handbuch.html                  Kurzes Nutzer-Handbuch (verlinkt in der Fußzeile)
     docs/daten/bestand.geojson          Datenbestand aus daten/ (bestand_geojson)
     docs/daten/gebiete.json,            Kreise, Verbandsgemeinden, Gemeinden zur Auswahl
     docs/daten/gebiete_*.geojson        (Umrisse werden erst bei Bedarf geladen)
@@ -198,6 +199,14 @@ def download_seite(
         .replace("__ZEILEN__", zeilen)
         .replace("__VERMERK_JS__", web.einbetten(quellenvermerk))
         .replace("__VERMERK__", html.escape(quellenvermerk) or "–")
+    )
+
+
+def handbuch_seite(titel: str) -> str:
+    return (
+        web.datei("vorlagen/handbuch.html")
+        .replace("__TITEL__", html.escape(titel))
+        .replace("__STAND__", dt.datetime.now(dt.UTC).strftime("%d.%m.%Y"))
     )
 
 
@@ -413,6 +422,7 @@ def schreibe_webseite(
     (daten / "index.html").write_text(
         download_seite(titel, quellenvermerk, liste), encoding="utf-8"
     )
+    (ausgabe / "handbuch.html").write_text(handbuch_seite(titel), encoding="utf-8")
     (ausgabe / ".nojekyll").write_text("", encoding="utf-8")
     return {
         "dateien": liste,
