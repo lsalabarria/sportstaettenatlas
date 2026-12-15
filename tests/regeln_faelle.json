@@ -660,5 +660,159 @@
     ]
    ]
   }
- ]
+ ],
+ "ort": {
+  "_doc": "Prüfung „Ort“: ort_und_land (Python) und ortMeldung (vergleich.js) auf synthetischen Gemeinden",
+  "gemeinden": [
+   {
+    "name": "Koblenz, Stadt",
+    "ars": "071110000000",
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        7.5,
+        50.3
+       ],
+       [
+        7.6,
+        50.3
+       ],
+       [
+        7.6,
+        50.4
+       ],
+       [
+        7.5,
+        50.4
+       ],
+       [
+        7.5,
+        50.3
+       ]
+      ]
+     ]
+    }
+   },
+   {
+    "name": "Vallendar, Stadt",
+    "ars": "071385001084",
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        7.6,
+        50.3
+       ],
+       [
+        7.7,
+        50.3
+       ],
+       [
+        7.7,
+        50.4
+       ],
+       [
+        7.6,
+        50.4
+       ],
+       [
+        7.6,
+        50.3
+       ]
+      ]
+     ]
+    }
+   },
+   {
+    "name": "Berg (Pfalz)",
+    "ars": "073345001003",
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        8.0,
+        49.0
+       ],
+       [
+        8.1,
+        49.0
+       ],
+       [
+        8.1,
+        49.1
+       ],
+       [
+        8.0,
+        49.1
+       ],
+       [
+        8.0,
+        49.0
+       ]
+      ]
+     ]
+    }
+   }
+  ],
+  "faelle": [
+   [
+    "Koblenz",
+    7.55,
+    50.35,
+    null
+   ],
+   [
+    "Koblenz-Metternich",
+    7.55,
+    50.35,
+    null
+   ],
+   [
+    "Vallendar",
+    7.55,
+    50.35,
+    "adresse.ort: „Vallendar“, die Koordinate liegt aber in Koblenz, Stadt, 3,6 km außerhalb von Vallendar"
+   ],
+   [
+    "Vallendar",
+    7.599,
+    50.35,
+    null
+   ],
+   [
+    "Musterstadt",
+    7.55,
+    50.35,
+    "adresse.ort: „Musterstadt“ ist keine Gemeinde, die Koordinate liegt in Koblenz, Stadt"
+   ],
+   [
+    "Berg",
+    7.55,
+    50.35,
+    "adresse.ort: „Berg“, die Koordinate liegt aber in Koblenz, Stadt, 142,8 km außerhalb von Berg"
+   ],
+   [
+    "",
+    7.55,
+    50.35,
+    null
+   ],
+   [
+    "Koblenz",
+    9.0,
+    52.0,
+    null
+   ],
+   [
+    "Stadt Vallendar",
+    7.65,
+    50.35,
+    null
+   ]
+  ]
+ }
 }

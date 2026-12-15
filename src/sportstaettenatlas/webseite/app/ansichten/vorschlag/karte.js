@@ -69,6 +69,9 @@ export async function bestimmeGemeinde() {
   z.ars = "";
   if (!z.lage || !GEBIETE.length) { ziel.textContent = ""; return; }
   const fc = await ladeUmrisse("gemeinde"), [lat, lon] = z.lage;
+  // für die Prüfung „Ort“ im Prüfschritt (regelfolgen.js): Name und Fläche jeder Gemeinde
+  if (fc && !z.gemeinden) z.gemeinden = fc.features.filter(x => x.geometry && NACH_S[x.properties.s])
+    .map(x => ({ name: NACH_S[x.properties.s].n, geometry: x.geometry }));
   if (!fc || !z.lage || z.lage[0] !== lat) return;
   const f = fc.features.find(x => x.geometry && punktIn(lon, lat, x.geometry));
   const g = f && NACH_S[f.properties.s];

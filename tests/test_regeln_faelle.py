@@ -7,7 +7,14 @@ from pathlib import Path
 import pytest
 
 from sportstaettenatlas import modell
-from sportstaettenatlas.bestand.pruefung import abstand_m, aehnlich, norm_name, org_kern
+from sportstaettenatlas.bestand.pruefung import (
+    Gebiete,
+    abstand_m,
+    aehnlich,
+    norm_name,
+    org_kern,
+    ort_und_land,
+)
 
 FAELLE = json.loads((Path(__file__).parent / "regeln_faelle.json").read_text(encoding="utf-8"))
 FELDER = json.loads((Path(__file__).parent / "felder_faelle.json").read_text(encoding="utf-8"))
@@ -72,3 +79,24 @@ def test_felder(fall):
     """Regeln je Feld (felder_faelle.json): beanstandete Felder wie im Formular (test_web.py)."""
     meldungen = modell.pruefe(getattr(modell, fall["modell"]), fall["objekt"])
     assert sorted({m.split(":")[0] for m in meldungen}) == fall["fehler"]
+
+
+def _gemeinden():
+    feats = [
+        {
+            "type": "Feature",
+            "properties": {"ars": g["ars"], "name": g["name"]},
+            "geometry": g["geometry"],
+        }
+        for g in FAELLE["ort"]["gemeinden"]
+    ]
+    return Gebiete({"gemeinde": {"type": "FeatureCollection", "features": feats}})
+
+
+@pytest.mark.parametrize("fall", FAELLE["ort"]["faelle"], ids=lambda f: f"{f[0]} @ {f[1]},{f[2]}")
+def test_ort(fall):
+    """Prüfung „Ort“ (Ort der Adresse ↔ Gemeinde an der Koordinate) wie ortMeldung im Formular."""
+    ort, lon, lat, erwartet = fall
+    st = {"lage": {"lat": lat, "lon": lon}, "adresse": {"ort": ort}}
+    m = [x for x in ort_und_land(st, _gemeinden()) if x.startswith("adresse.ort")]
+    assert m == ([erwartet] if erwartet else [])

@@ -307,6 +307,7 @@ def cmd_vorschlaege(args):
             Path(args.karte),
             getattr(args, "seite_url", SEITE_URL),
             export=args.export,
+            folgen=folgen,
         )
         print(f"Karte der Änderungen: {pfad}")
         if not getattr(args, "nicht_oeffnen", False):

@@ -290,6 +290,9 @@ PRUEFUNG: dict[str, Any] = {
     "kategorie_nah_m": 250,  # Formular: gleiche Kategorie so nah – mögliche Doppelung
     "name_nah_m": 3000,  # Formular: ein ähnlicher Name zählt nur so nah
     "komplex_nah_m": 3000,  # Formular: Sportkomplexe in diesem Umkreis zur Auswahl
+    # Ort der Adresse ↔ Gemeinde an der Koordinate (Prüfung „Ort“, auch im Formular): VG250 ist
+    # generalisiert (1:250 000), Grenzen weichen so weit ab
+    "ort_toleranz_m": 250,
     # Rechtsform, zählt beim Vergleich von Organisationen nicht (auf den Namen nach norm_name)
     "rechtsform": r"\b(e ?v|g?gmbh|mbh|ag|kg|ug|gbr)\b",
     # Hinweis-Regeln (hinweise.py): Grenzwerte des Atlas; die Postleitzahlen des Landes ergänzt

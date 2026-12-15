@@ -3,8 +3,9 @@
 // `sportstaettenatlas vorschlaege` mit pflege/regelfolgen.py beim Übernehmen). Verglichen wird
 // je Objekt, Prüfung und Feld: Ändert sich nur der Text einer Meldung, ist sie nicht neu.
 // Die harten Regeln des Modells prüft das Formular schon vorher (sie verhindern die Übergabe);
-// Doppelungen bestätigt man im Formular. Prüfungen mit Verwaltungsgebieten oder über den ganzen
-// Bestand (Ort, Kreis, Schreibweise …) rechnet nur `sportstaettenatlas pruefen`.
+// Doppelungen bestätigt man im Formular. Von den Prüfungen mit Verwaltungsgebieten rechnet das
+// Formular nur „Ort“ (Ort der Adresse ↔ Gemeinde an der Koordinate, wie ort_und_land); die übrigen
+// und die über den ganzen Bestand (Kreis, Schreibweise …) rechnet nur `sportstaettenatlas pruefen`.
 import { z } from "./zustand.js";
 import { anlageModell } from "./anlagen.js";
 import { F } from "./formular.js";
@@ -16,7 +17,9 @@ import { hinweisFunde, profil } from "../../daten/hinweise.js";
 import { orgVon } from "../../daten/organisationen.js";
 import { SPORTKOMPLEXE, komplexName } from "../../daten/sportkomplexe.js";
 import { STUETZPUNKTE } from "../../daten/stuetzpunkte.js";
+import { PRUEFUNG } from "../../daten/schema.js";
 import { schluesselName } from "../../lib/text.js";
+import { ortMeldung } from "../../lib/vergleich.js";
 
 const feld = m => m.split(":")[0];
 const schluessel = f => `${f.ziel}|${f.pruefung}|${feld(f.meldung)}`;
@@ -45,6 +48,12 @@ const kontextVorher = () => ({ profil: profil(), finde: n => orgVon(n) });
 const orgFunde = neue => [...neue.values()].flatMap(o => hinweisFunde("Organisation", o, kontextMit(neue))
   .map(mitOrt("org:" + schluesselName(o.name), name("Organisation", o.name))));
 
+// Prüfung „Ort“ für eine Sportstätte an einer Lage (braucht die Gemeinden, karte.js lädt sie)
+function ortFunde(st, lage, ziel, wo) {
+  if (!z.gemeinden || !lage || lage.lat == null) return [];
+  const m = ortMeldung((st.adresse || {}).ort, lage.lon, lage.lat, z.gemeinden, PRUEFUNG().ort_toleranz_m);
+  return m ? [{ pruefung: "Ort", meldung: m, ziel, wo }] : [];
+}
 // Eine Sportstätte (nach dem Modell, mit anlagen) → Funde mit Ziel und Ort
 function staette(st, ziel, wo, kontext) {
   return [...hinweisFunde("Sportstaette", st, kontext).map(mitOrt(ziel, wo)),
@@ -94,7 +103,11 @@ function fuerStaette(v) {
   const alt = z.original ? { ...ausEintrag(z.original), anlagen: anlagenVorher(v) } : null;
   const st = { ...(v.art === "anlagen" && alt ? alt : v.sportstaette), anlagen: anlagenNachher(v) };
   const wo = name(z.original ? "Sportstätte" : "Neue Sportstätte", st.name || st.kategorie || "ohne Name");
-  const out = nurNeue(alt ? staette(alt, "staette:" + id, wo, kontextVorher()) : [], staette(st, "staette:" + id, wo, kontextMit(neue)));
+  const ziel = "staette:" + id;
+  const lageAlt = z.original ? { lat: z.original.lat, lon: z.original.lon } : null;
+  const lageNeu = v.art === "anlagen" ? lageAlt : z.lage ? { lat: z.lage[0], lon: z.lage[1] } : null;
+  const out = nurNeue(alt ? [...staette(alt, ziel, wo, kontextVorher()), ...ortFunde(alt, lageAlt, ziel, wo)] : [],
+    [...staette(st, ziel, wo, kontextMit(neue)), ...ortFunde(st, lageNeu, ziel, wo)]);
   if (v.art !== "anlagen") {
     const lage = z.lage ? { lat: z.lage[0], lon: z.lage[1] } : {}, nk = v.neuer_sportkomplex;
     const nachher = new Map([[id, { kid: nk ? "+komplex" : st.sportkomplex || null, ...lage }]]);

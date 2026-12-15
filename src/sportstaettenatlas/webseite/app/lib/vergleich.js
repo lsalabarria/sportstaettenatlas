@@ -40,6 +40,46 @@ export function punktIn(lon, lat, g) {
   const polys = g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : [];
   return polys.some(p => p.length && imRing(lon, lat, p[0]) && !p.slice(1).some(l => imRing(lon, lat, l)));
 }
+// --- Ort der Adresse ↔ Gemeinde an der Koordinate (wie ort_und_land in bestand/pruefung.py) ---
+// „Koblenz, Stadt“, „Berg (Pfalz)“, „Stadt Daun“ → „koblenz“, „berg“, „daun“
+export function ortKern(t) {
+  return normName(String(t || "").replace(/\(.*?\)|,.*$/g, "")).split(" ")
+    .filter(w => w && !["stadt", "gemeinde", "ortsgemeinde"].includes(w)).join(" ");
+}
+// Passt der Ort zur Gemeinde? Auch Ortsteile („Koblenz-Metternich“) und Gemeinden mit Zusatz
+export function ortPasst(ort, gemeinde) {
+  const o = ortKern(ort), g = ortKern(gemeinde);
+  if (!o || !g) return true;
+  const os = o.split(" "), gs = g.split(" ");
+  return o === g || os[0] === gs[0] || os.includes(g) || gs.includes(o);
+}
+// Kürzester Abstand eines Punkts zur Grenze einer Fläche, in Metern (genähert, wie
+// abstand_zum_rand_m)
+export function abstandZumRand(lon, lat, g) {
+  const polys = g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : [];
+  const k = Math.cos(lat * Math.PI / 180);
+  let best = Infinity;
+  for (const p of polys) for (const ring of p) for (let i = 0; i + 1 < ring.length; i++) {
+    const ax = ring[i][0] * k, ay = ring[i][1], bx = ring[i + 1][0] * k, by = ring[i + 1][1], px = lon * k;
+    const dx = bx - ax, dy = by - ay;
+    const t = Math.min(1, Math.max(0, ((px - ax) * dx + (lat - ay) * dy) / (dx * dx + dy * dy || 1)));
+    best = Math.min(best, Math.hypot(px - ax - t * dx, lat - ay - t * dy));
+  }
+  return best * 111320;
+}
+const entfernung = m => m >= 1000 ? `${(m / 1000).toFixed(1).replace(".", ",")} km` : `${Math.round(m)} m`;
+// Meldung der Prüfung „Ort“ (oder null): ort aus der Adresse, Punkt, gemeinden [{ name, geometry }]
+export function ortMeldung(ort, lon, lat, gemeinden, toleranz) {
+  if (!ort || lon == null || lat == null) return null;
+  const hier = gemeinden.find(g => punktIn(lon, lat, g.geometry));
+  if (!hier || !hier.name || ortPasst(ort, hier.name)) return null;
+  const passend = gemeinden.filter(g => ortPasst(ort, g.name));
+  if (!passend.length) return `adresse.ort: „${ort}“ ist keine Gemeinde, die Koordinate liegt in ${hier.name}`;
+  const d = Math.min(...passend.map(g => abstandZumRand(lon, lat, g.geometry)));
+  if (d <= toleranz) return null;
+  return `adresse.ort: „${ort}“, die Koordinate liegt aber in ${hier.name}, ${entfernung(d)} außerhalb von `
+    + String(ort).replace(/,.*$/, "").trim();
+}
 // Name, unter dem eine Kommune als Eigentümer/Betreiber erscheint: "Ortsgemeinde X", "Stadt Y"
 export function zerlegeAdresse(text) {
   // "Musterstraße 12a, 56068 Koblenz" → Teile; sonst alles als Straße

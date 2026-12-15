@@ -109,3 +109,40 @@ def test_schreibe_html(tmp_path):
     assert any(e["lat"] == 50.5 for e in roh)  # geänderte Stätte mit Lage
     assert "leaflet.css" in html  # lokal eingebunden, kein CDN
     assert "unpkg.com" not in html
+
+
+def test_regelfolgen_je_vorschlag(tmp_path):
+    """Mit den Regelfolgen (regelfolgen.py) zeigt die Karte je Vorschlag, was er neu auslöst
+    oder behebt – auch „vermutlich“ zugeordnete Meldungen."""
+    from sportstaettenatlas.pflege.regelfolgen import Folge, Folgen
+
+    sid = "33333333-3333-3333-3333-333333333333"
+    daten = _daten_mit_staette(tmp_path / "daten", sid)
+    antworten = [
+        Antwort(
+            "5",
+            {
+                "art": "aenderung",
+                "sportstaette_id": sid,
+                "geaendert": ["adresse"],
+                "sportstaette": {"adresse": {"ort": "Musterstadt"}},
+            },
+        ),
+        Antwort("6", {"art": "organisation", "name": "Turnverein"}),
+    ]
+    ort = "adresse.ort: „Musterstadt“ ist keine Gemeinde, die Koordinate liegt in Koblenz, Stadt"
+    folgen = Folgen(
+        [
+            Folge("neu", "x/a_meta.json", "SV Beispiel", "Ort", ort, antworten=["5"]),
+            Folge("neu", "y/b_meta.json", "Andere", "Doppelung", "name: ähnlich", vermutlich=["5"]),
+            Folge("behoben", "x/a_meta.json", "SV Beispiel", "PLZ", "plz: …", antworten=["5"]),
+        ],
+        ergebnis=None,
+    )
+    es = {e["antwort"]: e for e in eintraege(antworten, daten, folgen=folgen)}
+    v = es["5"]["verstoesse"]
+    assert [(x["pruefung"], x["vermutlich"]) for x in v] == [("Ort", False), ("Doppelung", True)]
+    assert v[0]["meldung"] == ort and es["5"]["behoben"] == 1
+    assert es["6"]["verstoesse"] == [] and es["6"]["behoben"] == 0
+    # ohne Folgen (z. B. --ohne-pruefung): leer, die Karte geht trotzdem
+    assert eintraege(antworten, daten)[0]["verstoesse"] == []

@@ -162,9 +162,41 @@ def _eintrag(a: Antwort, daten: Path, seite_url: str) -> dict:
     return basis(objekt_id, "sonst", f"{art}: {name}".strip(": "), None, None, [])
 
 
-def eintraege(antworten: list[Antwort], daten: Path, seite_url: str = SEITE_URL) -> list[dict]:
-    """Alle Vorschläge als Karteneinträge, in der Reihenfolge des Exports."""
-    return [_eintrag(a, Path(daten), seite_url) for a in antworten]
+def _regelfolgen(folgen) -> dict[str, dict]:
+    """Antwort → ihre Regelfolgen aus regelfolgen.py: neue und geänderte Regelverstöße (auch
+    „vermutlich“ zugeordnete) und wie viele sie behebt."""
+    out: dict[str, dict] = {}
+    for x in folgen.liste if folgen else []:
+        for a in dict.fromkeys([*x.antworten, *x.vermutlich]):
+            f = out.setdefault(a, {"verstoesse": [], "behoben": 0})
+            if x.art == "behoben":
+                f["behoben"] += a in x.antworten
+            else:
+                f["verstoesse"].append(
+                    {
+                        "art": x.art,
+                        "pruefung": x.pruefung,
+                        "meldung": x.meldung,
+                        "vermutlich": a not in x.antworten,
+                    }
+                )
+    return out
+
+
+def eintraege(
+    antworten: list[Antwort], daten: Path, seite_url: str = SEITE_URL, folgen=None
+) -> list[dict]:
+    """Alle Vorschläge als Karteneinträge, in der Reihenfolge des Exports; mit `folgen`
+    (regelfolgen.Folgen) je Eintrag auch die Regelverstöße, die er neu erzeugt oder behebt."""
+    rf = _regelfolgen(folgen)
+    out = []
+    for a in antworten:
+        e = _eintrag(a, Path(daten), seite_url)
+        f = rf.get(a.id, {})
+        e["verstoesse"] = f.get("verstoesse", [])
+        e["behoben"] = f.get("behoben", 0)
+        out.append(e)
+    return out
 
 
 def _leaflet_bereit(ziel: Path) -> bool:
@@ -189,14 +221,16 @@ def schreibe(
     seite_url: str = SEITE_URL,
     leaflet: Path = LEAFLET,
     export: str = "",
+    folgen=None,
 ) -> Path:
     """Die Karte als eigenständige HTML-Datei schreiben; gibt ihren Pfad zurück. Leaflet wird
     lokal eingebunden (einmalig geladen); fehlt es (kein Netz), lädt die Seite es vom CDN.
-    `export` ist der Pfad des Exports für den Befehl, den die Seite zum Übernehmen/Ablehnen baut."""
+    `export` ist der Pfad des Exports für den Befehl, den die Seite zum Übernehmen/Ablehnen baut;
+    `folgen` (regelfolgen.Folgen): je Vorschlag die Regelverstöße, die er neu erzeugt."""
     ziel = Path(ziel)
     ziel.parent.mkdir(parents=True, exist_ok=True)
     daten = Path(daten)
-    liste = eintraege(antworten, daten, seite_url)
+    liste = eintraege(antworten, daten, seite_url, folgen)
 
     if _leaflet_bereit(Path(leaflet)):
         rel = os.path.relpath(Path(leaflet), ziel.parent)
@@ -253,6 +287,12 @@ _VORLAGE = """<!DOCTYPE html>
   .e .art {{ font-weight: 600; }}
   .e .name {{ font-weight: 600; }}
   .e .meta {{ color: #666; font-size: 12px; font-variant-numeric: tabular-nums; }}
+  .e .regeln {{ margin-top: 6px; padding: 6px 8px; border-radius: 4px; background: #fff4e5;
+                border: 1px solid #f0c27b; font-size: 13px; }}
+  .e .regeln ul {{ margin: 2px 0 0; }}
+  .e .regeln .verm {{ color: #777; }}
+  .e .ok {{ margin-top: 6px; color: #1a9850; font-size: 13px; }}
+  .e .warn {{ color: #b35806; font-weight: 600; margin-left: 6px; }}
   .e .id {{ font-family: ui-monospace, monospace; font-size: 12px; color: #555;
             word-break: break-all; }}
   .e ul {{ margin: 4px 0 0; padding-left: 18px; }}
@@ -312,6 +352,13 @@ function inhalt(e) {{
   h += `<div class="id">ID: ${{esc(e.objekt_id)}}</div>`;
   if (e.zeilen && e.zeilen.length)
     h += "<ul>" + e.zeilen.map(z => `<li>${{esc(z)}}</li>`).join("") + "</ul>";
+  const v = e.verstoesse || [];
+  if (v.length)
+    h += `<div class="regeln"><b>${{v.length === 1 ? "1 neuer Regelverstoß" : v.length + " neue Regelverstöße"}}</b><ul>` + v.map(r =>
+      `<li${{r.vermutlich ? ' class="verm"' : ""}}>${{r.art === "geaendert" ? "geändert – " : ""}}`
+      + `<b>${{esc(r.pruefung)}}:</b> ${{esc(r.meldung.replace(/^[A-Za-z_.]+: /, ""))}}${{r.vermutlich ? " (vermutlich)" : ""}}</li>`).join("")
+      + "</ul></div>";
+  if (e.behoben) h += `<div class="ok">behebt ${{e.behoben === 1 ? "1 Regelverstoß" : e.behoben + " Regelverstöße"}}</div>`;
   if (e.link) h += `<div><a href="${{esc(e.link)}}" target="_blank" rel="noopener">Zur Seite der Sportstätte</a></div>`;
   return h;
 }}

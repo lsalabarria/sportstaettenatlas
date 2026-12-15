@@ -48,7 +48,7 @@ from .ablage import (
 from .gebiete import EBENEN, Zuordnung, _ringe, schluessel
 
 NAH_M = modell.PRUEFUNG["nah_m"]  # Doppelung: höchstens so weit auseinander …
-ORT_TOLERANZ_M = 250  # Ort: VG250 ist generalisiert (1:250 000) – Grenzen weichen so weit ab
+ORT_TOLERANZ_M = modell.PRUEFUNG["ort_toleranz_m"]  # Ort: VG250 generalisiert (auch im Formular)
 AEHNLICH = modell.PRUEFUNG["aehnlich"]  # … und mindestens so ähnliche Namen (auch im Formular)
 GLEICHE_LAGE_AB = 3  # so viele Sportstätten auf exakt einer Koordinate: wohl ein Ersatzwert
 RECHTSFORM = re.compile(modell.PRUEFUNG["rechtsform"])  # nach norm_name; zählt nicht
@@ -72,7 +72,7 @@ def aehnlich(a, b) -> float:
 
 
 @cache
-def _ort_kern(t: str) -> str:
+def _ort_kern(t: str) -> str:  # wie ortKern in webseite/app/lib/vergleich.js
     """„Koblenz, Stadt“, „Berg (Pfalz)“, „Stadt Daun“ → „koblenz“, „berg“, „daun“."""
     t = re.sub(r"\(.*?\)|,.*$", "", str(t or ""))
     return " ".join(
@@ -80,7 +80,7 @@ def _ort_kern(t: str) -> str:
     )
 
 
-def ort_passt(ort: str, gemeinde: str) -> bool:
+def ort_passt(ort: str, gemeinde: str) -> bool:  # wie ortPasst (vergleich.js)
     """Passt der Ort der Adresse zur Gemeinde an der Koordinate? Auch Ortsteile, die mit dem
     Gemeindenamen beginnen („Koblenz-Metternich“), und Gemeinden mit Zusatz zählen."""
     o, g = _ort_kern(ort), _ort_kern(gemeinde)

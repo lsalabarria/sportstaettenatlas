@@ -1242,6 +1242,25 @@ def test_neue_sportstaette_mit_sanierung_vor_baujahr(oeffne):
     )
 
 
+def test_vorschlag_ort_passt_nicht_zur_koordinate(oeffne):
+    """Prüfung „Ort“ schon im Prüfschritt: Ort der Adresse ↔ Gemeinde an der Koordinate."""
+    page = oeffne("#ansicht=vorschlag")
+    page.evaluate("ANSICHTEN.vorschlag.neu({ lage: { lat: 50.3012, lon: 7.7034 } })")
+    expect(page.locator("#v-gemeinde")).to_contain_text("Bergland")
+    expect(page.locator("input[name='adresse.ort']")).to_have_value("Bergland")  # vorbefüllt
+    page.fill("input[name=name]", "Neue Halle")
+    page.select_option("select[name=kategorie]", "Sporthalle")
+    page.click(".knopf-gross")
+    expect(page.locator("#v-regelfolgen")).to_contain_text("keine neuen Auffälligkeiten")
+    page.click("#v-zurueck")
+    page.fill("input[name='adresse.ort']", "Musterstadt")
+    page.click(".knopf-gross")
+    expect(page.locator("#v-regelfolgen")).to_contain_text(
+        "Ort · Neue Sportstätte „Neue Halle“: „Musterstadt“ ist keine Gemeinde, "
+        "die Koordinate liegt in Bergland"
+    )
+
+
 def test_neue_regelverstoesse_anlagen_und_organisation(oeffne):
     page = oeffne("#ansicht=vorschlag")
     page.evaluate(f"ANSICHTEN.vorschlag.bearbeite('{SID}')")
@@ -1638,6 +1657,8 @@ def test_regeln_wie_in_python(oeffne):
             return hinweisFunde(modell, objekt, kontext).map(x => [x.pruefung, x.meldung]).sort();
           }),
           zahl_g: [0.5, 820, 1234.5, 3000000.5, 0.0001234, 123456.7, 1e-5].map(zahlG),
+          ort: f.ort.faelle.map(([ort, lon, lat]) =>
+            ortMeldung(ort, lon, lat, f.ort.gemeinden, PRUEFUNG().ort_toleranz_m)),
         })""",
         faelle,
     )
@@ -1652,5 +1673,7 @@ def test_regeln_wie_in_python(oeffne):
     # Hinweis-Regeln: dieselben Funde wie finde_hinweise (sortiert wie in test_regeln_faelle.py)
     for fall, funde in zip(faelle["hinweise"], ergebnis["hinweise"], strict=True):
         assert sorted(funde) == fall["funde"], fall["modell"]
+    # Prüfung „Ort“: dieselben Meldungen wie ort_und_land (test_regeln_faelle.test_ort)
+    assert ergebnis["ort"] == [f[3] for f in faelle["ort"]["faelle"]]
     zahlen = [0.5, 820, 1234.5, 3000000.5, 0.0001234, 123456.7, 1e-5]
     assert ergebnis["zahl_g"] == [format(x, "g") for x in zahlen]
