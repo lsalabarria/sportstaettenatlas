@@ -808,6 +808,18 @@ def test_koordinaten_mit_google_maps_und_luftbild(oeffne):
     page = oeffne()
     zeile = page.evaluate("koord(50.4555, 7.2885)")
     assert "google.com/maps?q=50.455500%2C%207.288500" in zeile and ">Luftbild</a>" in zeile
+    assert ">Umgebung</a>" in zeile
+    # Umgebung: fünfmal so groß wie das nahe Luftbild, gleiche Mitte
+    breite = [
+        float(b[3]) - float(b[1])
+        for b in (
+            urllib.parse.parse_qs(
+                urllib.parse.urlsplit(page.evaluate(f"luftbildUrl(50.4555, 7.2885{m})")).query
+            )["BBOX"][0].split(",")
+            for m in ("", ", 500")
+        )
+    ]
+    assert abs(breite[1] / breite[0] - 5) < 1e-2  # BBOX mit 6 Nachkommastellen
     url = page.evaluate("luftbildUrl(50.4555, 7.2885)")
     assert url.startswith("https://geo4.service24.rlp.de/wms/rp_dop20.fcgi?")
     bbox = [

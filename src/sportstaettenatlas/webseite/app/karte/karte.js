@@ -53,8 +53,9 @@ export function hervorheben(layer) {
   });
   return layer;
 }
-// Amtliches Luftbild (DOP20, LVermGeo RLP, dl-de/by-2-0): Bild von etwa 200 × 200 m mit der
-// Stelle in der Mitte, direkt vom WMS des Landes
+// Amtliches Luftbild (DOP20, LVermGeo RLP, dl-de/by-2-0): festes Bild (1000 × 1000 Pixel) mit
+// der Stelle in der Mitte, direkt vom WMS des Landes – nah etwa 200 × 200 m, als Umgebung
+// etwa 1 × 1 km
 const LUFTBILD_WMS = "https://geo4.service24.rlp.de/wms/rp_dop20.fcgi";
 export function luftbildUrl(lat, lon, halbeSeiteM = 100) {
   const dLat = halbeSeiteM / 111320, dLon = dLat / Math.cos(lat * Math.PI / 180);
@@ -62,13 +63,15 @@ export function luftbildUrl(lat, lon, halbeSeiteM = 100) {
   return `${LUFTBILD_WMS}?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=rp_dop20&STYLES=`
     + `&SRS=EPSG:4326&BBOX=${bbox}&WIDTH=1000&HEIGHT=1000&FORMAT=image/jpeg`;
 }
-// Links zu Google Maps und zum Luftbild für eine Stelle
+// Links zu Google Maps und zum Luftbild (nah und Umgebung) für eine Stelle
+const LUFTBILD_TITEL = "Amtliches Luftbild (DOP20, © GeoBasis-DE / LVermGeoRP, dl-de/by-2-0), ";
 export function kartenLinks(lat, lon) {
   const t = `${(+lat).toFixed(6)}, ${(+lon).toFixed(6)}`;
   return `<a href="https://www.google.com/maps?q=${encodeURIComponent(t)}" target="_blank" `
     + `rel="noopener">Google Maps</a> · <a href="${luftbildUrl(+lat, +lon)}" target="_blank" `
-    + `rel="noopener" title="Amtliches Luftbild (DOP20, © GeoBasis-DE / LVermGeoRP, dl-de/by-2-0), `
-    + `etwa 200 × 200 m, die Stelle in der Mitte">Luftbild</a>`;
+    + `rel="noopener" title="${LUFTBILD_TITEL}etwa 200 × 200 m, die Stelle in der Mitte">Luftbild</a> `
+    + `(<a href="${luftbildUrl(+lat, +lon, 500)}" target="_blank" rel="noopener" `
+    + `title="${LUFTBILD_TITEL}etwa 1 × 1 km, die Stelle in der Mitte">Umgebung</a>)`;
 }
 // Koordinaten im Format von Google Maps ("Breite, Länge"), zum Kopieren
 export function koord(lat, lon) {
