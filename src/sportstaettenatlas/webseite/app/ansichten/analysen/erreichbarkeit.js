@@ -2,7 +2,8 @@
 // ist – Luftlinie, mit den Einwohnern im 100-m-Gitter des Zensus 2022 gewichtet (Code:
 // src/sportstaettenatlas/analysen/erreichbarkeit.py, Datei docs/daten/analysen/erreichbarkeit/
 // erreichbarkeit.json). Auf der Karte die Gebiete der gewählten Ebene in fünf Stufen nach dem
-// mittleren Abstand, als Tabelle Mittel, Median und Anteile innerhalb der Schwellen, sortierbar,
+// mittleren Abstand (dunkel: kürzer – wie überall dunkel = besser), als Tabelle Mittel, Median
+// und Anteile innerhalb der Schwellen, sortierbar,
 // mit CSV. Liefert ein Objekt wie eine Ansicht (siehe bereich.js).
 import { EBENE_TEXT, GEBIET, NACH_S, gebietTitel, ladeUmrisse } from "../../karte/gebiete.js";
 import { karte, panelDiv } from "../../karte/karte.js";
@@ -84,7 +85,7 @@ export function analyseErreichbarkeit(start = new URLSearchParams()) {
       style: f => {
         const i = stufe(mittel(nach.get(f.properties.s)), g);
         const gewaehlt = GEBIET && (GEBIET.s.startsWith(f.properties.s) || f.properties.s.startsWith(GEBIET.s));
-        return { color: gewaehlt ? "#871D33" : "#fff", weight: gewaehlt ? 2 : 0.6, fillColor: farbe(i, g.length + 1), fillOpacity: 0.85 };
+        return { color: gewaehlt ? "#871D33" : "#fff", weight: gewaehlt ? 2 : 0.6, fillColor: farbe(i, g.length + 1, true), fillOpacity: 0.85 };
       },
       onEachFeature: (f, l) => l.bindTooltip(() => tooltip(nach.get(f.properties.s)), { sticky: true }),
     }).addTo(karte);
@@ -98,7 +99,7 @@ export function analyseErreichbarkeit(start = new URLSearchParams()) {
       : `${km(g[i - 1])} bis unter ${km(g[i])} km`);
     div.querySelector(".auswahl").innerHTML = auswahlHtml();
     div.querySelector(".stufen").innerHTML = `<div class="hinweis">Abstand im Mittel</div>`
-      + Array.from({ length: n }, (_, i) => `<div class="stufe"><span class="swatch" style="background:${farbe(i, n)}"></span>${bis(i)}</div>`).join("")
+      + Array.from({ length: n }, (_, i) => `<div class="stufe"><span class="swatch" style="background:${farbe(i, n, true)}"></span>${bis(i)}</div>`).join("")
       + (D[ebene].some(z => !werte(z)) ? `<div class="stufe"><span class="swatch" style="background:${OHNE}"></span>ohne Wert</div>` : "");
     div.querySelector(".landwert").textContent = landText();
   }
@@ -111,7 +112,7 @@ export function analyseErreichbarkeit(start = new URLSearchParams()) {
         + `<div class="stufen"></div><div class="landwert hinweis"></div>`
         + `<hr><span style="color:#666">Luftlinie vom Wohnort (100-m-Gitter, Zensus 2022) zur nächsten Sportstätte `
         + `dieser Art im Atlas, gewichtet mit den Einwohnern; so vollständig wie der Bestand. Fünf Stufen mit je etwa `
-        + `gleich vielen Gebieten.</span>`;
+        + `gleich vielen Gebieten; dunkel: kürzerer Weg.</span>`;
       div.querySelector("[data-tabelle]").addEventListener("click", () => modus.wechsle("tabelle"));
       div.addEventListener("change", aenderung);
       return div;

@@ -664,6 +664,10 @@ def test_erreichbarkeit(oeffne):
     expect(panel.locator(".landwert")).to_contain_text(
         "im Mittel 1,0 km Luftlinie, 100 % der Einwohner bis 2 km"
     )
+    # dunkel heißt „gut“: beim Abstand die kleinste Stufe am dunkelsten, bei der Versorgung die größte
+    assert page.evaluate("[farbe(0, 5, true), farbe(4, 5, true), farbe(4, 5)]") == page.evaluate(
+        "[STUFEN[4], STUFEN[0], STUFEN[4]]"
+    )
     panel.locator("[data-ebene]").select_option("gemeinde")
     assert "ebene=gemeinde" in page.evaluate("location.hash")
     panel.locator("[data-tabelle]").click()
