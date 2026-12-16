@@ -97,11 +97,20 @@ def komplex_kurz(k: dict, praezision: int = 5) -> dict:
     return {x: v for x, v in out.items() if v not in (None, "")}
 
 
-def bestand_geojson(datensaetze, praezision: int = 5, organisationen=None) -> dict:
+def bestand_geojson(
+    datensaetze,
+    praezision: int = 5,
+    organisationen=None,
+    versionen: tuple[dict[str, tuple[str, str]], str] | None = None,
+) -> dict:
     """Sportstätten → GeoJSON-Punkte (flache Eigenschaften, Anlagen als Liste) und die
     Gruppen der Anlagentypen für den Filter (`anlagengruppen`, `anlagentypen`).
     Steht ein Eigentümer oder Betreiber im Verzeichnis der Organisationen, gilt dessen Art,
-    wenn bei der Sportstätte keine angegeben ist."""
+    wenn bei der Sportstätte keine angegeben ist.
+    versionen: aus versionen.je_sportstaette – je Sportstätte `geaendert` (Tag der letzten
+    Änderung im Git) und `ordner` (Pfad im Repository), dazu `versionen` (Adresse bei GitHub,
+    davor gesetzt ergibt sie den Link zum Ordner). Nicht Teil des Datenmodells."""
+    je_id, versionen_url = versionen or ({}, "")
     from ..bestand import org_schluessel, org_verzeichnis
 
     verzeichnis = org_verzeichnis(organisationen or [])
@@ -134,6 +143,8 @@ def bestand_geojson(datensaetze, praezision: int = 5, organisationen=None) -> di
             if org and org.get("typ") and not p.get(f"{rolle}_typ"):
                 p[f"{rolle}_typ"] = org["typ"]
             p[f"{rolle}_art"] = betreiber_art(d.get(rolle), p.get(f"{rolle}_typ"))
+        if d.get("id") in je_id:
+            p["geaendert"], p["ordner"] = je_id[d["id"]]
         punkt = [round(float(lage["lon"]), praezision), round(float(lage["lat"]), praezision)]
         features.append(
             {
@@ -142,7 +153,7 @@ def bestand_geojson(datensaetze, praezision: int = 5, organisationen=None) -> di
                 "properties": {k: v for k, v in p.items() if v not in (None, "", [])},
             }
         )
-    return {
+    out = {
         "type": "FeatureCollection",
         "features": features,
         "anlagengruppen": [[g, text] for g, (text, _) in modell.ANLAGENGRUPPEN.items()],
@@ -151,6 +162,9 @@ def bestand_geojson(datensaetze, praezision: int = 5, organisationen=None) -> di
             t: anlagen_typen.gruppe(t) for t in sorted(typen | set(modell.ANLAGENGRUPPE_VON))
         },
     }
+    if versionen_url and je_id:
+        out["versionen"] = versionen_url
+    return out
 
 
 # --- Veröffentlichen --------------------------------------------------------------------
@@ -270,6 +284,7 @@ def schreibe_webseite(
     konfig: Path | None = None,
     sportkomplexe: list[dict] | None = None,
     stuetzpunkte: list[dict] | None = None,
+    versionen: tuple[dict[str, tuple[str, str]], str] | None = None,
 ) -> dict:
     """Webseite nach `ausgabe` (z. B. docs/) schreiben. Liefert eine kleine Statistik.
 
@@ -282,6 +297,7 @@ def schreibe_webseite(
     organisationen: Verzeichnis der Organisationen (Eigentümer, Betreiber, Nutzer) (bestand.lies_organisationen)
     sportkomplexe: Sportkomplexe (bestand.lies_sportkomplexe)
     stuetzpunkte: Stützpunkte (bestand.lies_stuetzpunkte)
+    versionen: letzte Änderung und Ordner je Sportstätte aus Git (versionen.je_sportstaette)
     konfig:   die von Hand gepflegte konfig.js (webseite/konfig.js), nach `ausgabe` kopiert.
               Fehlt sie (oder ohne `konfig`), bleibt eine vorhandene in `ausgabe`, sonst kommt
               die Vorlage dorthin (info["konfig_vorlage"]). Geschrieben wird nur in `ausgabe`.
@@ -308,7 +324,7 @@ def schreibe_webseite(
     # (Pfad unter daten/, Beschreibung, Inhalt)
     schreiben: list[tuple[str, str, dict]] = []
     if bestand is not None:
-        fc = bestand_geojson(bestand, organisationen=organisationen)
+        fc = bestand_geojson(bestand, organisationen=organisationen, versionen=versionen)
         if ars_von:
             for f in fc["features"]:
                 if ars := ars_von(*f["geometry"]["coordinates"]):

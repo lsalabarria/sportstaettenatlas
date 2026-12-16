@@ -60,6 +60,7 @@ def cmd_seite(args):
     from ..bestand import gebiete as gb
     from ..bestand import lies_sportkomplexe, lies_stuetzpunkte
     from .bauen import schreibe_webseite
+    from .versionen import je_sportstaette
 
     bestand, organisationen, verstoesse = lies_daten()
     gebiete = lade_gebiete()
@@ -81,7 +82,12 @@ def cmd_seite(args):
         konfig=WEBSEITE / "konfig.js",
         sportkomplexe=lies_sportkomplexe(DATEN),
         stuetzpunkte=lies_stuetzpunkte(DATEN),
+        versionen=(versionen := je_sportstaette(bestand, DATEN)),
     )
+    if not versionen[0]:
+        print(
+            "Hinweis: ohne Git-Historie (oder flacher Klon) – die Liste zeigt kein Änderungsdatum."
+        )
     print(f"Webseite: {DOCS}/  ({info['gesamt'] / 1e6:.1f} MB)")
     for name, _, anzahl, groesse in info["dateien"]:
         objekte = "" if anzahl is None else f"{anzahl} Objekte, "

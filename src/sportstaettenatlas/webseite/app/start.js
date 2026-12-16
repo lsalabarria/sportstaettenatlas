@@ -10,6 +10,7 @@ import {
 } from "./ansichten/umschalten.js";
 import { ansichtVorschlag } from "./ansichten/vorschlag/ansicht.js";
 import { setzeAnlagengruppen } from "./daten/anlagen.js";
+import { setzeVersionen } from "./daten/versionen.js";
 import { setzeOrganisationen } from "./daten/organisationen.js";
 import { setzeSchema } from "./daten/schema.js";
 import { setzeSportkomplexe } from "./daten/sportkomplexe.js";
@@ -42,6 +43,7 @@ karte.on("moveend", () => { const a = ANSICHTEN[AKTIV]; if (a && a.aktualisiere)
   starteGebietswahl(gebiete);
   if (bestand && bestand.features.length) {
     setzeAnlagengruppen(bestand);
+    setzeVersionen(bestand);
     const b = ANSICHTEN.bestand = ansichtBestand(bestand);
     ANSICHTEN.liste = ansichtListe(b, hash.get("ansicht") === "liste" ? hash : new URLSearchParams());
     ANSICHTEN.uebersicht = ansichtUebersicht(b);

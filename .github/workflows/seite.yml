@@ -44,6 +44,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0  # ganze Historie: Tag der letzten Änderung je Sportstätte (Liste)
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true

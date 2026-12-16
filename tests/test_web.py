@@ -303,6 +303,10 @@ def url(tmp_path_factory):
         ars_von=gb.Zuordnung(GEBIETE["gemeinde"]).ars,
         abgleich={"alkis": ALKIS, "schulen": _schulen(), "regeln": _regeln()},
         analysen={"versorgung": _versorgung(), "erreichbarkeit": _erreichbarkeit()},
+        versionen=(
+            {BESTAND[0]["id"]: ("2026-03-01", f"daten/RP/k1/{BESTAND[0]['id']}")},
+            "https://github.com/beispiel/atlas/tree/main/",
+        ),
     )
     konfig = docs / "konfig.js"
     konfig.write_text(
@@ -943,6 +947,21 @@ def test_liste_filtert_nach_sportart(oeffne):
     expect(page.locator("table.liste tr.zeile")).to_have_count(1)
     zeilen = page.locator("table.liste tr.zeile").all_inner_texts()
     assert len(zeilen) == 1 and "Tennisanlage Bergen" in zeilen[0]
+
+
+def test_liste_zeigt_letzte_aenderung(oeffne):
+    """Tag der letzten Änderung aus Git, als Link auf den Ordner bei GitHub (versionen.py)."""
+    page = oeffne("#ansicht=liste")
+    link = page.locator(f'table.liste tr[data-id="{BESTAND[0]["id"]}"] a[target=_blank]')
+    expect(link).to_have_text("01.03.2026")
+    assert link.get_attribute("href") == (
+        f"https://github.com/beispiel/atlas/tree/main/daten/RP/k1/{BESTAND[0]['id']}"
+    )
+    # ohne Git-Angabe: leer
+    zelle = page.locator(f'table.liste tr[data-id="{BESTAND[1]["id"]}"] td').nth(6)
+    expect(zelle).to_have_text("")
+    page.click('th[data-sort="geaendert"]')  # sortierbar
+    assert "sort=geaendert" in page.evaluate("location.hash")
 
 
 def test_nach_sportkomplex_filtern(oeffne):

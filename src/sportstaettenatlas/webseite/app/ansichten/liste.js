@@ -12,6 +12,7 @@ import {
 import {
   STUETZPUNKTE, datumText, stpAuswahlHtml, stpPasst, stuetzpunkteNachName,
 } from "../daten/stuetzpunkte.js";
+import { ordnerUrl } from "../daten/versionen.js";
 import { GEBIET, gebietName, gemeindeName, imGebiet } from "../karte/gebiete.js";
 import { karte, koord } from "../karte/karte.js";
 import { esc, leer, schluesselName, suchtext, url, zahl } from "../lib/text.js";
@@ -61,6 +62,12 @@ export function ansichtListe(bestand, start = new URLSearchParams()) {
   const suchtextE = e => (e._such ??= suchtext([e.p.name, e.p.adresse, e.p.kategorie, e.p.id, e.p.betreiber,
     e.p.eigentuemer, ...(e.p.nutzer || []), e.p.sportkomplex ? komplexName(e.p.sportkomplex) : ""]));
   const worte = () => z.q.toLowerCase().split(/\s+/).filter(Boolean);
+  // Tag der letzten Änderung im Git, als Link auf den Ordner bei GitHub (dort die Historie)
+  const geaendertHtml = p => {
+    const text = p.geaendert ? esc(datumText(p.geaendert)) : "", ziel = ordnerUrl(p);
+    return ziel ? `<a href="${esc(ziel)}" target="_blank" rel="noopener" `
+      + `title="Dateien und Historie bei GitHub">${text || "GitHub"}</a>` : text;
+  };
   const imKomplex = e => !z.komplex || (z.komplex === IN_KOMPLEX ? !!e.p.sportkomplex : e.p.sportkomplex === z.komplex);
 
   // --- Zeilen der beiden Listen ---
@@ -88,6 +95,7 @@ export function ansichtListe(bestand, start = new URLSearchParams()) {
       ["sportarten", "Sportarten", e => [...e.sp].join(", ")],
       ["anlagen", "Anlagen", e => e.anlagen.length, true],
       ["befuellt", "Angaben", e => e._b ??= anteilVon(e.p, FELDER_STAETTE()), true],
+      ["geaendert", "Geändert", e => e.p.geaendert || ""],
     ],
     anlagen: [
       ["typ", "Sportanlage", x => x.a.typ + (x.a.bezeichnung ? ` (${x.a.bezeichnung})` : "")],
@@ -113,6 +121,7 @@ export function ansichtListe(bestand, start = new URLSearchParams()) {
         + `<td>${symbol(symbolFuerKategorie(e.kat), e.kat)}${esc(e.p.name || e.kat)}</td><td class="klein">${esc(e.kat)}</td>`
         + `<td class="klein">${esc(e.p.ort || "")}</td><td class="klein">${sportText([...e.sp])}</td>`
         + `<td class="zahl">${e.anlagen.length}</td><td class="zahl">${balkenKlein(SPALTEN.staetten[5][2](e))}</td>`
+        + `<td class="klein">${geaendertHtml(e.p)}</td>`
         + `<td><a data-karte="${esc(e.p.id)}" title="Auf der Karte zeigen">Karte</a></td></tr>`
       : x => `<tr class="zeile${x.e.p.id === z.id && x.a.id === z.anlage ? " offen" : ""}" data-id="${esc(x.e.p.id)}" data-anlage="${esc(x.a.id)}">`
         + `<td>${symbol(symbolFuerTyp(x.a.typ))}${esc(x.a.typ)}${x.a.bezeichnung ? ` <span class="klein">(${esc(x.a.bezeichnung)})</span>` : ""}</td>`
@@ -315,6 +324,7 @@ export function ansichtListe(bestand, start = new URLSearchParams()) {
       z.ab = z.sort === k ? !z.ab : SPALTEN[z.teil].find(s => s[0] === k)[3] === true;
       z.sort = k; zeichne(); return;
     }
+    if (t.closest("a[target=_blank]")) return;  // Link nach außen (GitHub): Zeile nicht öffnen
     const zeile = t.closest("table.liste tr.zeile");
     if (zeile) { z.id = zeile.dataset.id; z.anlage = zeile.dataset.anlage || ""; zeichne(); }
   });
