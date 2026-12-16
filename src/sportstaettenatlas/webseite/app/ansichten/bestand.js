@@ -16,7 +16,7 @@ import {
   hervorheben, info, karte, koord, nSpan, panelDiv, punktGrenzen, setzeZahlen, svgRenderer,
 } from "../karte/karte.js";
 import { esc, leer, schluesselName, suchtext, url, verbinde, zaehle, zahl } from "../lib/text.js";
-import { AKTIV, zeige } from "./umschalten.js";
+import { AKTIV, merkeZustand, zeige } from "./umschalten.js";
 import { aendernLink } from "./vorschlag/links.js";
 
 // Alle Sportstätten in einer Farbe: was man sucht, zeigen die Filter (viele Farben auf
@@ -98,6 +98,7 @@ export function ansichtBestand(fc) {
     umriss: umrissZeigen,
   });
   const eintraege = [];
+  let offenId = "";  // ID der Sportstätte, deren Fenster offen ist
   for (const f of fc.features) {
     const p = f.properties, [lon, lat] = f.geometry.coordinates;
     // Anlagen: [Typ, Kurz-ID, Name?, {Angaben}?] → Objekte; p.anlagen bleibt die Liste der Typen
@@ -111,6 +112,9 @@ export function ansichtBestand(fc) {
     e.layer = info(hervorheben(symbolPunkt([lat, lon], symbolFuerKategorie(kat), { radius: 4, weight: 1,
       color: "#fff", fillColor: PUNKT_FARBE, fillOpacity: 0.95 })), () => tipBestand(e));
     if (p.ars) arsVon.set(e.layer, p.ars);
+    // offenes Fenster einer Sportstätte steht in der Adresse (#id=…): Link darauf öffnet es wieder
+    e.layer.on("popupopen", () => { offenId = p.id; merkeZustand(); });
+    e.layer.on("popupclose", () => { if (offenId === p.id) { offenId = ""; merkeZustand(); } });
     eintraege.push(e);
   }
   // Nah herangezoomt größere Punkte mit dem Symbol der Kategorie
@@ -207,7 +211,7 @@ export function ansichtBestand(fc) {
     for (const t of Object.keys(anAlle)) (typenJe[anlagenGruppe(t)] ??= []).push(t);
     const gruppen = ANLAGEN_GRUPPEN.filter(([g]) => typenJe[g]);
     if (!gruppen.length) return "";
-    return `<details open class="anlagen-filter"><summary>Sportanlagen darin <span id="b-an-n"></span></summary>`
+    return `<details class="anlagen-filter"><summary>Sportanlagen darin <span id="b-an-n"></span></summary>`
       + `<div class="hinweis">Eine Sportstätte enthält eine oder mehrere Sportanlagen. Auswahl: `
       + `Sportstätten mit mindestens einer davon. Zahl = Sportstätten.</div>`
       + `<input type="search" placeholder="Sportanlage suchen, z. B. Rundlaufbahn" aria-label="Sportanlage suchen">`
@@ -232,7 +236,7 @@ export function ansichtBestand(fc) {
         + `${symbol(symbolFuerKategorie(k))}${esc(k)}${nSpan("k:" + k)}</label>`).join("")
       + `</details>`
       + anlagenFilterHtml()
-      + `<details open><summary>Betreiber</summary>`
+      + `<details><summary>Betreiber</summary>`
       + ARTEN.filter(a => eintraege.some(e => e.art === a)).map(a => `<label><input type="checkbox" data-a="${a}" checked>`
         + `${artText(a)}${nSpan("a:" + a)}</label>`).join("")
       + `<div class="hinweis">Art bei der Sportstätte oder im Verzeichnis der Organisationen angegeben; sonst unbekannt</div></details>`
@@ -450,12 +454,24 @@ export function ansichtBestand(fc) {
     eintraege,
     zeigen() {
       komplexEbene.addTo(karte); ebene.addTo(karte); panel.addTo(karte); aktualisiere();
-      if (erstmals && !GEBIET && eintraege.length) {
+      const start = erstmals && this.startId;  // #id=… beim Laden: gleich diese Sportstätte
+      if (erstmals && !start && !GEBIET && eintraege.length) {
         karte.fitBounds(L.latLngBounds(eintraege.map(e => [e.lat, e.lon])), { padding: [20, 20] });
       }
       erstmals = false;
+      if (start && !this.oeffneId(start) && !GEBIET && eintraege.length) {  // unbekannte ID
+        karte.fitBounds(L.latLngBounds(eintraege.map(e => [e.lat, e.lon])), { padding: [20, 20] });
+      }
     },
     verbergen() { ebene.remove(); komplexEbene.remove(); panel.remove(); },
+    zustand: () => (offenId ? `id=${encodeURIComponent(offenId)}` : ""),
+    // Sportstätte über ihre ID (auch die ersten 8 Zeichen) auf der Karte öffnen (#id=… beim Laden)
+    oeffneId(id) {
+      const e = eintraege.find(x => x.p.id === id)
+        || (id.length >= 8 ? eintraege.find(x => x.p.id.startsWith(id)) : null);
+      if (e) this.zeigeEintrag(e);
+      return !!e;
+    },
     gebietGeaendert() { zaehleGebiet(); aktualisiere(); },
     suchindex: () => such,
     // Sportstätten einer Organisation zeigen; ids: die Sportstätten (sonst über den Namen)
@@ -488,7 +504,7 @@ export function ansichtBestand(fc) {
     },
     zeigeEintrag(e) {
       zeige("bestand").then(() => {
-        karte.setView([e.lat, e.lon], Math.max(karte.getZoom(), 16));
+        karte.setView([e.lat, e.lon], Math.max(karte.getZoom(), 16), { animate: false });
         oeffne(e);
       });
     },

@@ -26,6 +26,11 @@ L.control.layers(hintergruende, null, { position: "topleft" }).addTo(karte);
 karte.setView([49.95, 7.45], 8);
 
 const POPUP = { maxWidth: 460, minWidth: 260, autoPanPadding: [30, 30] };
+// Ein langes Fenster passt in die Karte (scrollt darin), statt oben abgeschnitten zu werden
+karte.on("popupopen", ev => {
+  const h = Math.max(200, karte.getSize().y - 90);
+  if (ev.popup.options.maxHeight !== h) { ev.popup.options.maxHeight = h; ev.popup.update(); }
+});
 const KOPIERHINWEIS = `<div class="hinweis">Text markieren und kopieren möglich</div>`;
 export function info(layer, html) {
   // Darüberfahren: kurze Vorschau; Klicken: bleibt stehen, Text lässt sich markieren.

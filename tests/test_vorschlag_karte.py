@@ -72,7 +72,7 @@ def test_eintraege_je_art(tmp_path):
     assert (es["5"]["lat"], es["5"]["lon"]) == (50.5, 7.5)
     assert es["5"]["name"] == "SV Beispiel"
     assert any("baujahr" in z for z in es["5"]["zeilen"])
-    assert sid in es["5"]["link"]
+    assert sid in es["5"]["link"] and es["5"]["link_karte"].endswith(f"/#id={sid}")
     assert es["8"]["art"] == "geloescht" and es["8"]["lat"] == 50.5
     # ALKIS-Befund ohne Sportstätte: Punkt am Bezugspunkt, aber kein Objekt-Link
     assert es["9"]["art"] == "befund" and es["9"]["lat"] == 50.1

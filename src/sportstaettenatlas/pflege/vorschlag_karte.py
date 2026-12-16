@@ -78,7 +78,9 @@ def _eintrag(a: Antwort, daten: Path, seite_url: str) -> dict:
     art = v.get("art", "?")
     sid = v.get("sportstaette_id") or ""
     st = v.get("sportstaette") or {}
-    link = f"{seite_url.rstrip('/')}/#ansicht=liste&id={sid}" if (seite_url and sid) else ""
+    seite = seite_url.rstrip("/")
+    link = f"{seite}/#ansicht=liste&id={sid}" if (seite_url and sid) else ""  # alle Angaben
+    link_karte = f"{seite}/#id={sid}" if (seite_url and sid) else ""  # Karte mit offenem Fenster
 
     def basis(objekt_id: str, anzeige: str, name: str, lat, lon, zeilen: list[str]) -> dict:
         return {
@@ -92,6 +94,7 @@ def _eintrag(a: Antwort, daten: Path, seite_url: str) -> dict:
             "lon": lon,
             "zeilen": zeilen,
             "link": link,
+            "link_karte": link_karte,
         }
 
     if art == "aenderung" and v.get("loeschen"):
@@ -376,7 +379,8 @@ function inhalt(e) {{
       + "setzt dasselbe Feld anders; nur einen der Vorschläge übernehmen</div>";
   if (e.behoben) h += `<div class="ok">behebt ${{e.behoben === 1 ? "1 Regelverstoß" : e.behoben + " Regelverstöße"}}`
     + `${{e.behoben_welche ? ` (${{esc(e.behoben_welche)}})` : ""}}</div>`;
-  if (e.link) h += `<div><a href="${{esc(e.link)}}" target="_blank" rel="noopener">Zur Seite der Sportstätte</a></div>`;
+  if (e.link) h += `<div><a href="${{esc(e.link_karte)}}" target="_blank" rel="noopener">Auf der Karte</a> · `
+    + `<a href="${{esc(e.link)}}" target="_blank" rel="noopener">Alle Angaben</a></div>`;
   return h;
 }}
 

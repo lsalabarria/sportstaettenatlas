@@ -964,6 +964,18 @@ def test_liste_zeigt_letzte_aenderung(oeffne):
     assert "sort=geaendert" in page.evaluate("location.hash")
 
 
+def test_link_oeffnet_sportstaette_auf_der_karte(oeffne):
+    """#id=<ID> zoomt auf die Sportstätte und öffnet ihr Fenster; ein offenes Fenster steht
+    umgekehrt in der Adresse."""
+    sid = BESTAND[0]["id"]
+    page = oeffne(f"#id={sid[:8]}")  # auch die Kurz-ID
+    expect(page.locator(".leaflet-popup")).to_contain_text(BESTAND[0]["name"])
+    assert f"id={sid}" in page.evaluate("location.hash")
+    page.locator(".leaflet-popup-close-button").dispatch_event("click")  # Fenster bewegt sich noch
+    expect(page.locator(".leaflet-popup")).to_have_count(0)
+    assert "id=" not in page.evaluate("location.hash")
+
+
 def test_nach_sportkomplex_filtern(oeffne):
     page = oeffne("#ansicht=liste")
     page.select_option('[data-f="komplex"]', "*")

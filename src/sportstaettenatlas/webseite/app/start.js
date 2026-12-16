@@ -74,6 +74,9 @@ karte.on("moveend", () => { const a = ANSICHTEN[AKTIV]; if (a && a.aktualisiere)
   const g = hash.get("gebiet");
   if (g && NACH_S[g]) setzeGebiet(NACH_S[g], false);
   const gewuenscht = hash.get("ansicht");
+  // #id=<ID> auf der Karte: die Sportstätte heranzoomen und ihr Fenster öffnen
+  const startId = ANSICHTEN.bestand && (gewuenscht || STANDARD) === "bestand" ? hash.get("id") : "";
+  if (startId) ANSICHTEN.bestand.startId = startId;
   await zeige(ANSICHTEN[gewuenscht] ? gewuenscht : STANDARD);
-  if (GEBIET) karte.fitBounds(grenzenVon(GEBIET), GEBIET_RAND);
+  if (GEBIET && !startId) karte.fitBounds(grenzenVon(GEBIET), GEBIET_RAND);
 })();
