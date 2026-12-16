@@ -13,9 +13,11 @@ from __future__ import annotations
 
 import json
 import os
+from collections import Counter
 from html import escape
 from pathlib import Path
 
+from ..bestand.pruefung import PRUEFUNGEN
 from ..hilfen import ERGEBNISSE, LEAFLET_URL, lade_einmal
 from .vorschlaege import Antwort
 
@@ -161,15 +163,19 @@ def _anlagen_zeilen(v: dict) -> list[str]:
     return zeilen
 
 
+_REIHE = {p: i for i, p in enumerate(PRUEFUNGEN)}  # Reihenfolge der Prüfungen
+
+
 def _regelfolgen(folgen) -> dict[str, dict]:
     """Antwort → ihre Regelfolgen aus regelfolgen.py: neue und geänderte Regelverstöße (auch
-    „vermutlich“ zugeordnete) und wie viele sie behebt."""
+    „vermutlich“ zugeordnete) und welche sie behebt (Namen der Prüfungen)."""
     out: dict[str, dict] = {}
     for x in folgen.liste if folgen else []:
         for a in dict.fromkeys([*x.antworten, *x.vermutlich]):
-            f = out.setdefault(a, {"verstoesse": [], "behoben": 0})
+            f = out.setdefault(a, {"verstoesse": [], "behoben": []})
             if x.art == "behoben":
-                f["behoben"] += a in x.antworten
+                if a in x.antworten:
+                    f["behoben"].append(x.pruefung)
             else:
                 f["verstoesse"].append(
                     {
@@ -201,7 +207,13 @@ def eintraege(
         e = _eintrag(a, Path(daten), seite_url)
         f = rf.get(a.id, {})
         e["verstoesse"] = f.get("verstoesse", [])
-        e["behoben"] = f.get("behoben", 0)
+        behoben = Counter(f.get("behoben", []))
+        e["behoben"] = sum(behoben.values())
+        # welche: „Ort, 2× Fläche“ (in der Reihenfolge der Prüfungen)
+        e["behoben_welche"] = ", ".join(
+            f"{n}× {p}" if n > 1 else p
+            for p, n in sorted(behoben.items(), key=lambda x: _REIHE.get(x[0], len(_REIHE)))
+        )
         e["widerspricht"] = sorted(konflikte.get(a.id, ()), key=lambda x: (len(x), x))
         out.append(e)
     return out
@@ -362,7 +374,8 @@ function inhalt(e) {{
   if (e.widerspricht && e.widerspricht.length)
     h += `<div class="regeln"><b>Widerspricht Antwort ${{e.widerspricht.map(esc).join(", ")}}</b> – `
       + "setzt dasselbe Feld anders; nur einen der Vorschläge übernehmen</div>";
-  if (e.behoben) h += `<div class="ok">behebt ${{e.behoben === 1 ? "1 Regelverstoß" : e.behoben + " Regelverstöße"}}</div>`;
+  if (e.behoben) h += `<div class="ok">behebt ${{e.behoben === 1 ? "1 Regelverstoß" : e.behoben + " Regelverstöße"}}`
+    + `${{e.behoben_welche ? ` (${{esc(e.behoben_welche)}})` : ""}}</div>`;
   if (e.link) h += `<div><a href="${{esc(e.link)}}" target="_blank" rel="noopener">Zur Seite der Sportstätte</a></div>`;
   return h;
 }}

@@ -136,14 +136,22 @@ def test_regelfolgen_je_vorschlag(tmp_path):
             Folge("neu", "x/a_meta.json", "SV Beispiel", "Ort", ort, antworten=["5"]),
             Folge("neu", "y/b_meta.json", "Andere", "Doppelung", "name: ähnlich", vermutlich=["5"]),
             Folge("behoben", "x/a_meta.json", "SV Beispiel", "PLZ", "plz: …", antworten=["5"]),
+            Folge("behoben", "x/a1.json", "SV Beispiel", "Fläche", "flaeche: …", antworten=["5"]),
+            Folge("behoben", "x/a2.json", "SV Beispiel", "Fläche", "flaeche: …", antworten=["5"]),
+            Folge(
+                "behoben", "y/b_meta.json", "Andere", "Ort", "…", vermutlich=["5"]
+            ),  # zählt nicht
         ],
         ergebnis=None,
     )
     es = {e["antwort"]: e for e in eintraege(antworten, daten, folgen=folgen)}
     v = es["5"]["verstoesse"]
     assert [(x["pruefung"], x["vermutlich"]) for x in v] == [("Ort", False), ("Doppelung", True)]
-    assert v[0]["meldung"] == ort and es["5"]["behoben"] == 1
-    assert es["6"]["verstoesse"] == [] and es["6"]["behoben"] == 0
+    assert v[0]["meldung"] == ort and es["5"]["behoben"] == 3
+    assert es["5"]["behoben_welche"] == "PLZ, 2× Fläche"  # welche, in der Reihenfolge der Prüfungen
+    assert (
+        es["6"]["verstoesse"] == [] and es["6"]["behoben"] == 0 and es["6"]["behoben_welche"] == ""
+    )
     # ohne Folgen (z. B. --ohne-pruefung): leer, die Karte geht trotzdem
     assert eintraege(antworten, daten)[0]["verstoesse"] == []
 
