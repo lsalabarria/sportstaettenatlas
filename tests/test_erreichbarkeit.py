@@ -113,3 +113,14 @@ def test_kennzahlen():
     land = k["land"]
     assert land["ew"] == 400 and land["w"]["sporthalle"] == [1740, 1990, 25.0, 100.0, 100.0]
     assert k["vg"][0]["s"] == "071375001"
+
+
+def test_typen_und_status_gibt_es_im_modell():
+    """Die Auswertung wählt Typen und Betriebsstatus aus; umbenannt im Modell, fiele das sonst
+    nicht auf."""
+    from sportstaettenatlas import modell
+
+    for _, typen, _ in er.ARTEN.values():
+        for t in typen or ():
+            assert t in modell.ANLAGENGRUPPE_VON, t
+    assert er.NICHT_IN_BETRIEB <= set(modell.BETRIEBSSTATUS)

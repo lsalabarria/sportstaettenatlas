@@ -245,9 +245,11 @@ class _Jahr:
         return "Jahr"
 
 
-# Ein Kalenderjahr (Baujahr, Sanierungsjahr …); die Grenzen stehen am Feld
+# Ein Kalenderjahr (Baujahr, Sanierungsjahr …) zwischen JAHR_VON und JAHR_BIS; ein Feld kann
+# enger sein (Jahresverbrauch: ab 1990)
 JAHR = _Jahr()
-Jahr = Annotated[int, JAHR]
+JAHR_VON, JAHR_BIS = 1800, 2100
+Jahr = Annotated[int, JAHR, Field(ge=JAHR_VON, le=JAHR_BIS)]
 
 UUID_MUSTER = r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
 
@@ -359,6 +361,37 @@ def zwischen_feldern(modell: type[BaseModel], werte: dict) -> list[tuple[str, st
                 )
                 out.append(("teil_von", name, m))
     return out
+
+
+# --- Hinweise, die an mehreren Feldern gelten -------------------------------------------
+
+_SANIERUNG_NICHT_VOR_BAUJAHR = h.nicht_vor(
+    "baujahr", "Sanierung", "{feld}: {wert} liegt vor dem Baujahr {bezug}"
+)
+_LEER_OHNE_FLUTLICHT = h.leer_wenn(
+    "flutlicht", ["nein"], "Licht", "{feld}: angegeben, aber Flutlicht „{bezug}“"
+)
+# Öffnungsstunden: leer, wenn die Anlage (oder sonst ihre Sportstätte) stillgelegt ist
+_LEER_WENN_GESCHLOSSEN = h.leer_wenn(
+    ["betriebsstatus", "../betriebsstatus"],
+    list(GESCHLOSSEN),
+    "Betriebsstatus",
+    "{feld}: angegeben, aber Betriebsstatus „{bezug}“",
+)
+_IM_VERZEICHNIS = h.im_verzeichnis(
+    "Organisation", "{feld}: „{wert}“ steht nicht im Verzeichnis der Organisationen"
+)
+
+
+def _art_wie_verzeichnis(artfeld: str) -> dict:
+    """Die Art im Feld `artfeld` passt zur Art der Organisation im Verzeichnis."""
+    return h.art_wie_verzeichnis(
+        artfeld,
+        "Stadt/Gemeinde",
+        list(GEMEINDE_EBENEN),
+        "Art der Organisation",
+        "{artfeld}: „{art}“, im Verzeichnis ist „{name}“ aber „{art_verzeichnis}“",
+    )
 
 
 # --- Datenbestand -----------------------------------------------------------------------
@@ -732,7 +765,7 @@ class Energietraeger(Basis):
 
     bereich: Energiebereich | None = _field("Bereich", "Heizung, Warmwasser oder Strom")
     art: Energietraegerart = _field("Art", pflicht=True)
-    einbaujahr: Jahr | None = _field("Einbaujahr", ge=1800, le=2100)
+    einbaujahr: Jahr | None = _field("Einbaujahr")
     beschreibung: str | None = _field("Beschreibung", max_length=500)
 
 
@@ -742,7 +775,7 @@ class Verbrauch(Basis):
     art: Verbrauchsart = _field("Art", pflicht=True)
     menge: float = _field("Menge", pflicht=True, ge=0)
     einheit: Einheit | None = _field("Einheit")
-    jahr: Jahr | None = _field("Jahr", ge=1990, le=2100)
+    jahr: Jahr | None = _field("Jahr", ge=1990)
 
 
 class Sanierung(Basis):
@@ -752,7 +785,7 @@ class Sanierung(Basis):
         "Objekt der Sanierung", "was saniert wurde, z. B. „Dach der Halle“", max_length=200
     )
     kosten: float | None = _field("Sanierungskosten", "in Euro", ge=0, einheit="€")
-    jahr: Jahr | None = _field("Sanierungsjahr", ge=1800, le=2100)
+    jahr: Jahr | None = _field("Sanierungsjahr")
     kommentar: str | None = _field("Kommentar", "was wurde saniert", max_length=1000)
 
 
@@ -763,7 +796,7 @@ class Foerderung(Basis):
         "Objekt der Förderung", "was gefördert wurde, z. B. „Kunstrasenplatz“", max_length=200
     )
     hoehe: float | None = _field("Förderhöhe", "in Euro", ge=0, einheit="€")
-    jahr: Jahr | None = _field("Förderjahr", ge=1800, le=2100)
+    jahr: Jahr | None = _field("Förderjahr")
     programm: str | None = _field("Förderprogramm", max_length=300)
 
 
@@ -804,8 +837,6 @@ class Sportanlage(Basis):
     betriebsstatus: Betriebsstatus | None = _field("Betriebsstatus")
     baujahr: Jahr | None = _field(
         "Baujahr",
-        ge=1800,
-        le=2100,
         hinweise=[
             h.nicht_vor(
                 "../baujahr",
@@ -817,11 +848,7 @@ class Sportanlage(Basis):
     letzte_sanierung: Jahr | None = _field(
         "Letzte Sanierung",
         "Jahr",
-        ge=1800,
-        le=2100,
-        hinweise=[
-            h.nicht_vor("baujahr", "Sanierung", "{feld}: {wert} liegt vor dem Baujahr {bezug}")
-        ],
+        hinweise=[_SANIERUNG_NICHT_VOR_BAUJAHR],
     )
     # Sportarten
     sportarten: list[str] = _field(
@@ -925,20 +952,12 @@ class Sportanlage(Basis):
     flutlicht: JaNein | None = _field("Flutlicht")
     leuchtmittel: Leuchtmittel | None = _field(
         "Leuchtmittel",
-        hinweise=[
-            h.leer_wenn(
-                "flutlicht", ["nein"], "Licht", "{feld}: angegeben, aber Flutlicht „{bezug}“"
-            )
-        ],
+        hinweise=[_LEER_OHNE_FLUTLICHT],
     )
     lux: Luxwert | None = _field(
         "Beleuchtungsstärke",
         einheit="lx",
-        hinweise=[
-            h.leer_wenn(
-                "flutlicht", ["nein"], "Licht", "{feld}: angegeben, aber Flutlicht „{bezug}“"
-            )
-        ],
+        hinweise=[_LEER_OHNE_FLUTLICHT],
     )
     # Nutzung
     oeffnungsstunden: int | None = _field(
@@ -946,14 +965,7 @@ class Sportanlage(Basis):
         "im Jahr, insgesamt",
         le=8784,
         einheit="h",
-        hinweise=[
-            h.leer_wenn(
-                ["betriebsstatus", "../betriebsstatus"],
-                list(GESCHLOSSEN),
-                "Betriebsstatus",
-                "{feld}: angegeben, aber Betriebsstatus „{bezug}“",
-            )
-        ],
+        hinweise=[_LEER_WENN_GESCHLOSSEN],
         ge=0,
     )
     oeffnungsstunden_schule: int | None = _field(
@@ -961,14 +973,7 @@ class Sportanlage(Basis):
         "Stunden im Jahr",
         le=8784,
         einheit="h",
-        hinweise=[
-            h.leer_wenn(
-                ["betriebsstatus", "../betriebsstatus"],
-                list(GESCHLOSSEN),
-                "Betriebsstatus",
-                "{feld}: angegeben, aber Betriebsstatus „{bezug}“",
-            )
-        ],
+        hinweise=[_LEER_WENN_GESCHLOSSEN],
         ge=0,
     )
     oeffnungsstunden_verein: int | None = _field(
@@ -976,14 +981,7 @@ class Sportanlage(Basis):
         "Stunden im Jahr",
         le=8784,
         einheit="h",
-        hinweise=[
-            h.leer_wenn(
-                ["betriebsstatus", "../betriebsstatus"],
-                list(GESCHLOSSEN),
-                "Betriebsstatus",
-                "{feld}: angegeben, aber Betriebsstatus „{bezug}“",
-            )
-        ],
+        hinweise=[_LEER_WENN_GESCHLOSSEN],
         ge=0,
     )
     altersempfehlung: str | None = _field(
@@ -1066,8 +1064,6 @@ class Sportstaette(Basis):
     stillgelegt_seit: Jahr | None = _field(
         "Stillgelegt seit",
         "Jahr des Abrisses bzw. der Schließung",
-        ge=1800,
-        le=2100,
         hinweise=[
             h.nur_mit(
                 "betriebsstatus", "Betriebsstatus", "{feld}: angegeben, aber kein Betriebsstatus"
@@ -1092,16 +1088,8 @@ class Sportstaette(Basis):
         "Name einer Organisation (Verzeichnis daten/organisationen/), keine Personen",
         max_length=200,
         hinweise=[
-            h.im_verzeichnis(
-                "Organisation", "{feld}: „{wert}“ steht nicht im Verzeichnis der Organisationen"
-            ),
-            h.art_wie_verzeichnis(
-                "eigentuemer_typ",
-                "Stadt/Gemeinde",
-                list(GEMEINDE_EBENEN),
-                "Art der Organisation",
-                "{artfeld}: „{art}“, im Verzeichnis ist „{name}“ aber „{art_verzeichnis}“",
-            ),
+            _IM_VERZEICHNIS,
+            _art_wie_verzeichnis("eigentuemer_typ"),
         ],
     )
     eigentuemer_typ: Organisationstyp | None = _field(
@@ -1113,16 +1101,8 @@ class Sportstaette(Basis):
         "Name einer Organisation (Verzeichnis daten/organisationen/), keine Personen",
         max_length=200,
         hinweise=[
-            h.im_verzeichnis(
-                "Organisation", "{feld}: „{wert}“ steht nicht im Verzeichnis der Organisationen"
-            ),
-            h.art_wie_verzeichnis(
-                "betreiber_typ",
-                "Stadt/Gemeinde",
-                list(GEMEINDE_EBENEN),
-                "Art der Organisation",
-                "{artfeld}: „{art}“, im Verzeichnis ist „{name}“ aber „{art_verzeichnis}“",
-            ),
+            _IM_VERZEICHNIS,
+            _art_wie_verzeichnis("betreiber_typ"),
         ],
     )
     betreiber_typ: Organisationstyp | None = _field(
@@ -1139,28 +1119,18 @@ class Sportstaette(Basis):
         "Vereine und andere Organisationen, die die Sportstätte nutzen (Verzeichnis "
         "daten/organisationen/)",
         default_factory=list,
-        hinweise=[
-            h.im_verzeichnis(
-                "Organisation", "{feld}: „{wert}“ steht nicht im Verzeichnis der Organisationen"
-            )
-        ],
+        hinweise=[_IM_VERZEICHNIS],
     )
     sportarten: list[str] = _field("Sportarten", default_factory=list)
     wettkampfanlage: Wettkampfanlage | None = _field("Wettkampfanlage")
     baujahr: Jahr | None = _field(
         "Baujahr",
         "des Gebäudes bzw. Geländes",
-        ge=1800,
-        le=2100,
     )
     letzte_sanierung: Jahr | None = _field(
         "Letzte Sanierung",
         "Jahr",
-        ge=1800,
-        le=2100,
-        hinweise=[
-            h.nicht_vor("baujahr", "Sanierung", "{feld}: {wert} liegt vor dem Baujahr {bezug}")
-        ],
+        hinweise=[_SANIERUNG_NICHT_VOR_BAUJAHR],
     )
     fassadenmaterial: Fassade | None = _field("Fassadenmaterial")
     funktionsraeume: dict[Funktionsraum, Anzahl] = _field(

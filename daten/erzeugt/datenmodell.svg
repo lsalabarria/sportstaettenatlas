@@ -920,7 +920,7 @@
 <polygon fill="none" stroke="black" points="0,-1884.75 0,-1907.25 117.75,-1907.25 117.75,-1884.75 0,-1884.75"/>
 <text xml:space="preserve" text-anchor="start" x="19.5" y="-1891.5" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">stillgelegt_seit</text>
 <polygon fill="none" stroke="black" points="117.75,-1884.75 117.75,-1907.25 600,-1907.25 600,-1884.75 117.75,-1884.75"/>
-<text xml:space="preserve" text-anchor="start" x="331.88" y="-1891.5" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">int | None</text>
+<text xml:space="preserve" text-anchor="start" x="323.62" y="-1891.5" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">Optional[int]</text>
 <polygon fill="none" stroke="black" points="0,-1862.25 0,-1884.75 117.75,-1884.75 117.75,-1862.25 0,-1862.25"/>
 <text xml:space="preserve" text-anchor="start" x="3" y="-1869" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">neue_organisationen</text>
 <polygon fill="none" stroke="black" points="117.75,-1862.25 117.75,-1884.75 600,-1884.75 600,-1862.25 117.75,-1862.25"/>

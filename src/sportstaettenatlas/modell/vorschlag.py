@@ -14,6 +14,7 @@ from .definition import (
     UUID_MUSTER,
     Basis,
     Bezugspunkt,
+    Jahr,
     Organisation,
     Sportanlage,
     Sportkomplex,
@@ -167,12 +168,10 @@ class Vorschlag(Basis):
         "beim Grund „Doppelung“: ID der Sportstätte, die bleibt",
         pattern=UUID_MUSTER,
     )
-    stillgelegt_seit: int | None = _field(
+    stillgelegt_seit: Jahr | None = _field(
         "Stillgelegt seit",
         "beim Grund „abgerissen oder aufgegeben“: Jahr des Abrisses bzw. der Schließung, wenn "
         "bekannt",
-        ge=1800,
-        le=2100,
     )
     neue_organisationen: list[Organisation] = _field(
         "Neue Organisationen",

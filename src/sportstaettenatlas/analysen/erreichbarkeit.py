@@ -25,6 +25,7 @@ import zipfile
 from pathlib import Path
 
 from ..hilfen import Kontext
+from ..modell import GESCHLOSSEN
 
 GITTER_URL = "https://www.destatis.de/static/DE/zensus/gitterdaten/Zensus2022_Bevoelkerungszahl.zip"
 QUELLENVERMERK = (
@@ -65,7 +66,8 @@ ARTEN: dict[str, tuple[str, tuple[str, ...] | None, tuple[float, ...]]] = {
     "grossspielfeld": ("Großspielfeld", ("Großspielfeld",), (1, 2, 5)),
     "rundlaufbahn": ("Rundlaufbahn (Leichtathletik)", ("Rundlaufbahn",), (2, 5, 10)),
 }
-NICHT_IN_BETRIEB = frozenset({"stillgelegt/geschlossen", "im Bau", "in Planung"})
+# zählt nicht (Werte aus modell.BETRIEBSSTATUS; tests/test_erreichbarkeit.py prüft, dass es sie gibt)
+NICHT_IN_BETRIEB = frozenset({*GESCHLOSSEN, "im Bau", "in Planung"})
 
 
 # --- Gitter laden ---------------------------------------------------------------------------

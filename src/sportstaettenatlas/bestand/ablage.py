@@ -27,6 +27,7 @@ from ..hilfen import land as aktuelles_land
 from ..hilfen import leer as _leer
 from ..modell import (
     EMAIL_MUSTER,
+    GESCHLOSSEN,
     KONTAKT_NAME,
     Organisation,
     Sportanlage,
@@ -49,7 +50,7 @@ OUTSIDE = "outside"
 # Aufbau wie der Bestand, aber nicht im Bestand (nicht auf der Webseite, nicht in den Prüfungen
 # und Analysen); die Geschichte bleibt mit derselben ID im Git
 STILLGELEGT = "stillgelegt"
-STILLGELEGT_STATUS = "stillgelegt/geschlossen"  # Betriebsstatus, der dorthin gehört
+STILLGELEGT_STATUS = GESCHLOSSEN[0]  # Betriebsstatus, der dorthin gehört
 KreisVon = Callable[[float | None, float | None], str]  # (lon, lat) → Name des Kreis-Ordners
 
 # feste Basis, damit dieselbe Anlage bei jedem Einlesen dieselbe ID bekommt

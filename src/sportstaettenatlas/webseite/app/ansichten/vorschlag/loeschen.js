@@ -14,6 +14,8 @@ const feld = k => (modellFelder("Vorschlag").find(([x]) => x === k) || []);
 export const GRUENDE = () => (feld("loeschgrund")[3] || {}).enum || [];
 export const ABRISS = () => GRUENDE()[0];  // wie modell.LOESCHGRUENDE
 export const DOPPELUNG = () => GRUENDE()[1];
+// Grenzen der Jahreszahl aus dem Modell (Vorschlag.stillgelegt_seit)
+const SEIT = () => feld("stillgelegt_seit")[3] || {};
 
 export function teilHtml() {
   return `<fieldset id="v-teil-weg" hidden><legend>Sportstätte löschen</legend>
@@ -24,7 +26,7 @@ export function teilHtml() {
         <select name="st-loeschgrund"><option value="">bitte wählen</option>`
     + GRUENDE().map(g => `<option>${esc(g)}</option>`).join("") + `</select></label>
       <div id="v-weg-seit" hidden><label class="feld"><span>${esc(feld("stillgelegt_seit")[1]?.title || "Stillgelegt seit")}</span>
-        <input type="number" name="st-stillgelegt-seit" min="1800" max="2100" step="1" placeholder="Jahr, wenn bekannt"></label></div>
+        <input type="number" name="st-stillgelegt-seit" min="${SEIT().minimum ?? ""}" max="${SEIT().maximum ?? ""}" step="1" placeholder="Jahr, wenn bekannt"></label></div>
       <div id="v-weg-doppelung" hidden><span class="chips-titel">Die Sportstätte, die bleibt *</span>
         <div id="v-weg-ziel"></div>
         <input type="search" id="v-weg-suche" placeholder="Name, Ort oder ID der Sportstätte, die bleibt"
@@ -58,7 +60,7 @@ export function wegFehler(w) {
   const out = [];
   if (!w.grund) out.push("Grund des Löschens: bitte wählen");
   else if (w.grund === DOPPELUNG() && !w.doppelung_von) out.push("Doppelung: bitte die Sportstätte wählen, die bleibt");
-  if (w.stillgelegt_seit != null && !(Number.isInteger(w.stillgelegt_seit) && w.stillgelegt_seit >= 1800 && w.stillgelegt_seit <= 2100)) {
+  if (w.stillgelegt_seit != null && !(Number.isInteger(w.stillgelegt_seit) && w.stillgelegt_seit >= SEIT().minimum && w.stillgelegt_seit <= SEIT().maximum)) {
     out.push("Stillgelegt seit: bitte eine Jahreszahl (z. B. 2025)");
   }
   return out;

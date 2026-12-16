@@ -35,7 +35,7 @@ from ..bestand import (
     stuetzpunkt_dateien,
 )
 from ..hilfen import normiert as _norm
-from ..modell import werte
+from ..modell import JAHR_BIS, JAHR_VON, werte
 from ..modell.vorschlag import LOESCHGRUENDE
 
 PROTOKOLL = "entfernt.csv"  # in daten/
@@ -207,7 +207,7 @@ def entferne(eintraege: list[dict], daten: Path, probe: bool = False) -> Ergebni
                 jahr = int(float(z["jahr"].replace(",", ".")))
             except ValueError:
                 jahr = 0
-            if not 1800 <= jahr <= 2100 or grund != LOESCHGRUENDE[0]:
+            if not JAHR_VON <= jahr <= JAHR_BIS or grund != LOESCHGRUENDE[0]:
                 e.warnungen.append(
                     f"{wo}: Jahr „{z['jahr']}“ nur als Jahreszahl beim Grund „abgerissen“ "
                     "(übersprungen)"
