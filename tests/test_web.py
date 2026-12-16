@@ -148,7 +148,9 @@ ALKIS = (
     "ALKIS-Abgleich",
     {
         "sportanlagen.geojson": _ebene(
-            _punkt(7.6501, 50.3001, typ="Großspielfeld", sportstaette_id="ST000001", ars=GEMEINDE)
+            _punkt(7.6501, 50.3001, typ="Großspielfeld", sportstaette_id="ST000001", ars=GEMEINDE),
+            _punkt(7.6601, 50.3101, typ="Großspielfeld", sportstaette_id="ST000002", ars=GEMEINDE),
+            _punkt(7.6701, 50.3201, typ="Kleinspielfeld", sportstaette_id="ST000003", ars=GEMEINDE),
         ),
         "sportstaetten.geojson": _ebene(
             _punkt(
@@ -726,6 +728,22 @@ def test_alkis_unklar(oeffne):
     d = _gesendet(page)
     assert modell.pruefe(modell.Vorschlag, d) == []
     assert d["befund"] == "unklar" and d["bezugspunkt"] == {"lat": 50.3201, "lon": 7.6701}
+
+
+def test_alkis_karte_filter_befund(oeffne):
+    """Auf der Karte lassen sich die Einträge nach Befund filtern (wie die Gruppen der Liste)."""
+    page = oeffne("#ansicht=abgleich&quelle=alkis")
+    panel = page.locator(".panel.filter")
+    expect(panel.locator("h2", has_text="Befund")).to_be_visible()
+    for k, text in (("", "ohne Befund"), ("unklar", "unklar (geprüft)"),
+                    ("fehler", "Fehler in ALKIS (geprüft)")):  # fmt: skip
+        label = panel.locator(f'label:has(input[data-b="{k}"])')
+        expect(label).to_contain_text(text)
+        expect(label).to_contain_text("1")  # je eine Anlage
+    # nur die unklaren: die anderen ausblenden
+    panel.locator('input[data-b=""]').uncheck()
+    panel.locator('input[data-b="fehler"]').uncheck()
+    assert panel.locator('input[data-b="unklar"]').is_checked()
 
 
 def test_regelverstoesse(oeffne):

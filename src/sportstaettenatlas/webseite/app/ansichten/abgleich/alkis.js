@@ -82,6 +82,10 @@ function schraffurCss(stufe) {
 const NICHT_AKTUELL = "bestätigt – aber nicht aktuell";
 const STUFEN = ["nur ALKIS", "bestätigt", "nur ALKIS – unbestimmt", NICHT_AKTUELL];
 const LEGENDE_STUFEN = ["nur ALKIS – unbestimmt", "nur ALKIS", "bestätigt", NICHT_AKTUELL];
+// Befund aus daten/abgleich/alkis.csv (wie die Gruppen der Liste, alkis_liste.js): Filter neben
+// der Stufe; „gehört zu Sportstätte“ zeigt schon die Stufe „bestätigt“
+const BEFUNDE = [["", "ohne Befund"], ["unklar", "unklar (geprüft)"],
+  ["fehler", "Fehler in ALKIS (geprüft)"]];
 
 export function abgleichAlkis(start = new URLSearchParams()) {
   const ebene = L.layerGroup();
@@ -196,6 +200,11 @@ export function abgleichAlkis(start = new URLSearchParams()) {
     // Sportanlagen: je Typgruppe zwei Ebenen – Punkt (weit) und Umriss (nah)
     const gruppen = {};
     const stufeAn = { "nur ALKIS – unbestimmt": true, "nur ALKIS": true, "bestätigt": true, [NICHT_AKTUELL]: true, "": true };
+    const befundAn = { "": true, unklar: true, fehler: true };
+    function befundVon(p) {
+      const s = STAETTE[p.sportstaette_id], b = s && s.befund, q = SCHEMA_ATLAS().quellen.alkis;
+      return leer(b) || b === q.zuordnung ? "" : b === q.offen ? "unklar" : "fehler";
+    }
     const gruppe = name => gruppen[name] ??= { punkte: [], flaechen: [], n: 0, an: true };
     const anlagenZahl = [];  // { g, stufe, ars } je Anlage, für die Zahlen der Legende
     function stufeVon(p) {
@@ -209,10 +218,10 @@ export function abgleichAlkis(start = new URLSearchParams()) {
       const stil = { color: farbe(p.typgruppe), weight: 1.5, fillColor: farbe(p.typgruppe),
                      fillOpacity: 0.45, dashArray: p.pruefen ? "3 3" : null };
       const tip = () => tipAnlage(p);  // erst beim Anzeigen bauen
-      const stufe = stufeVon(p);
-      anlagenZahl.push({ g: name, stufe, ars: p.ars });
+      const stufe = stufeVon(p), befund = befundVon(p);
+      anlagenZahl.push({ g: name, stufe, befund, ars: p.ars });
       if (p.lat != null && p.lon != null) {
-        g.punkte.push({ stufe, ars: p.ars, layer: info(L.circleMarker([p.lat, p.lon], { ...stil,
+        g.punkte.push({ stufe, befund, ars: p.ars, layer: info(L.circleMarker([p.lat, p.lon], { ...stil,
           weight: 1, radius: p.rolle === "zubehoer" ? 2 : 3.5, fillOpacity: 0.85 }), tip) });
       }
       if (f.geometry) {
@@ -224,7 +233,7 @@ export function abgleichAlkis(start = new URLSearchParams()) {
             fill: true, fillColor: `url(#${SCHRAFFUR_ID[stufe]})`, fillOpacity: 1,
             interactive: false } }));
         }
-        g.flaechen.push({ stufe, ars: p.ars, bbox: bboxVon(f.geometry), layer: L.layerGroup(schicht) });
+        g.flaechen.push({ stufe, befund, ars: p.ars, bbox: bboxVon(f.geometry), layer: L.layerGroup(schicht) });
       }
     }
     const sichtbar = L.layerGroup().addTo(ebene);
@@ -306,7 +315,8 @@ export function abgleichAlkis(start = new URLSearchParams()) {
       for (const g of Object.values(gruppen)) {
         if (!g.an) continue;
         for (const e of (nah ? g.flaechen : g.punkte)) {
-          if (stufeAn[e.stufe] !== false && imGebiet(e.ars) && (!nah || imBild(e))) soll.add(e.layer);
+          if (stufeAn[e.stufe] !== false && befundAn[e.befund] !== false && imGebiet(e.ars)
+            && (!nah || imBild(e))) soll.add(e.layer);
         }
       }
       for (const e of atlasPunkte) if (atlasAn[e.status] && imGebiet(e.ars)) soll.add(e.layer);
@@ -346,6 +356,10 @@ export function abgleichAlkis(start = new URLSearchParams()) {
             + `color:${st.color}">${esc(st.kurz)}</span>`
             + `${nSpan("a:" + k)}</label>`).join("");
       }
+      if (anlagenZahl.some(e => e.befund)) {
+        h += `<h2>Befund</h2>` + BEFUNDE.map(([k, text]) =>
+          `<label><input type="checkbox" data-b="${k}" checked>${esc(text)}${nSpan("b:" + k)}</label>`).join("");
+      }
       h += `<hr><span style="color:#666">Füllfarbe = Klasse, Schraffur = Verifikation `
         + `(ab Zoom ${ZOOM_FLAECHEN})<br>gestrichelt = zu prüfen`
         + (atlasPunkte.length ? `<br>rote/orange Kreise = nur im Sportstättenatlas RLP` : "")
@@ -357,6 +371,7 @@ export function abgleichAlkis(start = new URLSearchParams()) {
         const d = ev.target.dataset;
         if (d.g) gruppen[d.g].an = ev.target.checked;
         if (d.s) stufeAn[d.s] = ev.target.checked;
+        if ("b" in d) befundAn[d.b] = ev.target.checked;
         if (d.a) atlasAn[d.a] = ev.target.checked;
         aktualisiere();
       });
@@ -391,6 +406,7 @@ export function abgleichAlkis(start = new URLSearchParams()) {
         if (!imGebiet(e.ars)) continue;
         anlagen++; plus("g:" + e.g);
         if (e.stufe) plus("s:" + e.stufe);
+        plus("b:" + e.befund);
       }
       for (const e of atlasPunkte) if (imGebiet(e.ars)) plus("a:" + e.status);
       const staettenN = STAETTEN.features.filter(f => imGebiet(f.properties.ars)).length;
