@@ -801,8 +801,7 @@ class Foerderung(Basis):
 
 
 class Sportanlage(Basis):
-    """Eine Einheit einer Sportstätte, z. B. ein Großspielfeld, eine Halle oder ein Becken.
-    Zu welcher Sportstätte sie gehört, sagt der Ordner, in dem ihre Datei liegt."""
+    """Eine Einheit einer Sportstätte, z. B. ein Großspielfeld, eine Halle oder ein Becken."""
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -819,7 +818,7 @@ class Sportanlage(Basis):
 
     id: str | None = _field(
         "ID",
-        "UUID, zugleich der Dateiname (in der Datei Pflicht)",
+        "UUID, eindeutig und dauerhaft",
     )
     # Sportanlage
     typ: str = _field(
@@ -1032,7 +1031,7 @@ class Sportstaette(Basis):
 
     id: str | None = _field(
         "ID",
-        "UUID, zugleich Name des Ordners (in der Datei Pflicht)",
+        "UUID, eindeutig und dauerhaft",
     )
     name: str = _field(
         "Name",
@@ -1079,13 +1078,12 @@ class Sportstaette(Basis):
     )
     sportkomplex: str | None = _field(
         "Sportkomplex",
-        "ID eines Sportkomplexes (daten/<LAND>/<Kreis>/sportkomplexe/), nur wenn mehrere "
-        "Sportstätten an einem Ort zusammengehören",
+        "ID eines Sportkomplexes, nur wenn mehrere Sportstätten an einem Ort zusammengehören",
         pattern=UUID_MUSTER,
     )
     eigentuemer: str | None = _field(
         "Eigentümer",
-        "Name einer Organisation (Verzeichnis daten/organisationen/), keine Personen",
+        "Name einer Organisation aus dem Verzeichnis der Organisationen, keine Personen",
         max_length=200,
         hinweise=[
             _IM_VERZEICHNIS,
@@ -1098,7 +1096,7 @@ class Sportstaette(Basis):
     )
     betreiber: str | None = _field(
         "Betreiber",
-        "Name einer Organisation (Verzeichnis daten/organisationen/), keine Personen",
+        "Name einer Organisation aus dem Verzeichnis der Organisationen, keine Personen",
         max_length=200,
         hinweise=[
             _IM_VERZEICHNIS,
@@ -1116,8 +1114,8 @@ class Sportstaette(Basis):
     )
     nutzer: list[str] = _field(
         "Nutzer",
-        "Vereine und andere Organisationen, die die Sportstätte nutzen (Verzeichnis "
-        "daten/organisationen/)",
+        "Vereine und andere Organisationen, die die Sportstätte nutzen (Namen aus dem "
+        "Verzeichnis der Organisationen)",
         default_factory=list,
         hinweise=[_IM_VERZEICHNIS],
     )
@@ -1144,14 +1142,14 @@ class Sportstaette(Basis):
     foerderungen: list[Foerderung] = _field("Förderungen", default_factory=list)
     anlagen: list[Sportanlage] = _field(
         "Sportanlagen",
-        "stehen als eigene Dateien im Ordner der Sportstätte, nicht in `<id>_meta.json`",
+        "Einheiten der Sportstätte, z. B. Spielfelder, Hallen, Becken",
         default_factory=list,
     )
 
 
 class Sportkomplex(Basis):
     """Optionale Klammer um mehrere Sportstätten an einem Ort, z. B. ein Sportzentrum mit
-    Halle, Stadion und Freibad (daten/<LAND>/<Kreis>/sportkomplexe/<id>.json). Die
+    Halle, Stadion und Freibad. Die
     Sportstätten verweisen in `sportkomplex` auf ihn; Eigentümer, Betreiber und Anlagen
     stehen weiter bei den Sportstätten. Nur anlegen, wenn mindestens zwei Sportstätten
     dazugehören."""
@@ -1177,33 +1175,33 @@ class Sportkomplex(Basis):
 
     id: str | None = _field(
         "ID",
-        "UUID, zugleich der Dateiname (in der Datei Pflicht)",
+        "UUID, eindeutig und dauerhaft",
     )
     name: str = _field("Name", pflicht=True, min_length=1, max_length=200)
     adresse: Adresse = _field("Adresse", default_factory=Adresse)
     lage: Lage | None = _field(
         "Lage",
-        "Mittelpunkt; ohne Lage bestimmen die Sportstätten den Kreis-Ordner",
+        "Mittelpunkt",
     )
 
 
 class Stuetzpunkt(Basis):
     """Anerkennung als Stützpunkt des Leistungssports (Olympia-, Bundes-, Landesstützpunkt,
-    Landesleistungszentrum) für Sportarten an einer oder mehreren Sportstätten
-    (daten/stuetzpunkte/<id>.json). Eine Sportstätte kann zu mehreren Stützpunkten gehören.
+    Landesleistungszentrum) für Sportarten an einer oder mehreren Sportstätten. Eine
+    Sportstätte kann zu mehreren Stützpunkten gehören.
     Statt einzelner Sportstätten kann ein Sportkomplex stehen, wenn alle seine Sportstätten
     dazugehören."""
 
     id: str | None = _field(
         "ID",
-        "UUID, zugleich der Dateiname (in der Datei Pflicht)",
+        "UUID, eindeutig und dauerhaft",
     )
     name: str = _field("Name", pflicht=True, min_length=1, max_length=200)
     art: Stuetzpunktart = _field("Art", pflicht=True)
     sportarten: list[str] = _field("Sportarten", default_factory=list)
     traeger: str | None = _field(
         "Träger",
-        "Name einer Organisation (Verzeichnis daten/organisationen/)",
+        "Name einer Organisation aus dem Verzeichnis der Organisationen",
         max_length=200,
         hinweise=[
             h.im_verzeichnis(
@@ -1249,13 +1247,13 @@ class Stuetzpunkt(Basis):
 
 class Organisation(Basis):
     """Verein, Kommune, Verband, Unternehmen … als Eigentümer, Betreiber oder Nutzer von
-    Sportstätten (daten/organisationen/<LAND>/<Ordner der Art>/<id>.json). Sportstätten nennen sie in
+    Sportstätten, zusammen das Verzeichnis der Organisationen. Sportstätten nennen sie in
     `eigentuemer`, `betreiber` und `nutzer` beim Namen; auch die weiteren Schreibweisen
     gelten. Keine Personen, keine Kontaktdaten."""
 
     id: str | None = _field(
         "ID",
-        "UUID, zugleich der Dateiname (in der Datei Pflicht)",
+        "UUID, eindeutig und dauerhaft",
     )
     name: str = _field(
         "Name",
@@ -1266,7 +1264,6 @@ class Organisation(Basis):
     )
     typ: Organisationstyp | None = _field(
         "Art",
-        "bestimmt auch den Ordner in daten/organisationen/",
         hinweise=[h.angeben("Organisation ohne Art", "{feld}: Art der Organisation fehlt")],
     )
     ars: str | None = _field(

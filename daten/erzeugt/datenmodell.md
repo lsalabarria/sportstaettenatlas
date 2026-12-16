@@ -10,7 +10,7 @@ Der Standort, z. B. ein Sportpark, ein Schulsportzentrum oder ein Freibad.
 
 | Feld | Bezeichnung | Typ | Pflicht | Regeln | Beschreibung |
 |---|---|---|---|---|---|
-| `id` | ID | Text |  |  | UUID, zugleich Name des Ordners (in der Datei Pflicht) |
+| `id` | ID | Text |  |  | UUID, eindeutig und dauerhaft; zugleich Name des Ordners, in der Datei Pflicht |
 | `name` | Name | Text | ja | höchstens 200 Zeichen; nicht leer |  |
 | `kategorie` | Sportstättenkategorie | Auswahl [Kategorie](#auswahllisten) | ja |  |  |
 | `adresse` | Adresse | Adresse |  |  |  |
@@ -22,13 +22,13 @@ Der Standort, z. B. ein Sportpark, ein Schulsportzentrum oder ein Freibad.
 | `zuschauerplaetze` | Zuschauerplätze | ganze Zahl |  | ≥ 0; ≤ 100000 |  |
 | `betriebsstatus` | Betriebsstatus | Auswahl [Betriebsstatus](#auswahllisten) |  |  |  |
 | `stillgelegt_seit` | Stillgelegt seit | ganze Zahl |  | ≥ 1800; ≤ 2100; Hinweis „Betriebsstatus“; Hinweis „Betriebsstatus“; Hinweis „Stilllegung“ | Jahr des Abrisses bzw. der Schließung |
-| `sportkomplex` | Sportkomplex | Text |  | Muster `^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$` | ID eines Sportkomplexes (daten/<LAND>/<Kreis>/sportkomplexe/), nur wenn mehrere Sportstätten an einem Ort zusammengehören |
-| `eigentuemer` | Eigentümer | Text |  | höchstens 200 Zeichen; Hinweis „Organisation“; Hinweis „Art der Organisation“ | Name einer Organisation (Verzeichnis daten/organisationen/), keine Personen |
+| `sportkomplex` | Sportkomplex | Text |  | Muster `^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$` | ID eines Sportkomplexes, nur wenn mehrere Sportstätten an einem Ort zusammengehören; Sportkomplexe liegen in daten/<LAND>/<Kreis>/sportkomplexe/ |
+| `eigentuemer` | Eigentümer | Text |  | höchstens 200 Zeichen; Hinweis „Organisation“; Hinweis „Art der Organisation“ | Name einer Organisation aus dem Verzeichnis der Organisationen, keine Personen; abgelegt in daten/organisationen/ |
 | `eigentuemer_typ` | Art des Eigentümers | Auswahl [Organisationstyp](#auswahllisten) |  | braucht `eigentuemer` |  |
-| `betreiber` | Betreiber | Text |  | höchstens 200 Zeichen; Hinweis „Organisation“; Hinweis „Art der Organisation“ | Name einer Organisation (Verzeichnis daten/organisationen/), keine Personen |
+| `betreiber` | Betreiber | Text |  | höchstens 200 Zeichen; Hinweis „Organisation“; Hinweis „Art der Organisation“ | Name einer Organisation aus dem Verzeichnis der Organisationen, keine Personen; abgelegt in daten/organisationen/ |
 | `betreiber_typ` | Art des Betreibers | Auswahl [Organisationstyp](#auswahllisten) |  | braucht `betreiber` |  |
 | `website` | Webseite | Text |  | Muster `^https?://\S+\.\S+$` | vollständige Adresse mit https:// |
-| `nutzer` | Nutzer | Liste von Text |  | Hinweis „Organisation“ | Vereine und andere Organisationen, die die Sportstätte nutzen (Verzeichnis daten/organisationen/) |
+| `nutzer` | Nutzer | Liste von Text |  | Hinweis „Organisation“ | Vereine und andere Organisationen, die die Sportstätte nutzen (Namen aus dem Verzeichnis der Organisationen); abgelegt in daten/organisationen/ |
 | `sportarten` | Sportarten | Liste von Text |  |  |  |
 | `wettkampfanlage` | Wettkampfanlage | Auswahl [Wettkampfanlage](#auswahllisten) |  | nur für bestimmte Kategorien (Sportplatz) |  |
 | `baujahr` | Baujahr | ganze Zahl |  | ≥ 1800; ≤ 2100 | des Gebäudes bzw. Geländes |
@@ -39,7 +39,7 @@ Der Standort, z. B. ein Sportpark, ein Schulsportzentrum oder ein Freibad.
 | `verbraeuche` | Jahresverbräuche | Liste von Verbrauch |  |  |  |
 | `sanierungen` | Sanierungen | Liste von Sanierung |  |  |  |
 | `foerderungen` | Förderungen | Liste von Foerderung |  |  |  |
-| `anlagen` | Sportanlagen | Liste von Sportanlage |  |  | stehen als eigene Dateien im Ordner der Sportstätte, nicht in `<id>_meta.json` |
+| `anlagen` | Sportanlagen | Liste von Sportanlage |  |  | Einheiten der Sportstätte, z. B. Spielfelder, Hallen, Becken; eigene Dateien im Ordner der Sportstätte, nicht in `<id>_meta.json` |
 
 ```json
 {
@@ -131,11 +131,12 @@ Eine Förderung (Sportstätte oder Sportanlage).
 ### Sportanlage (`<anlage-id>.json`)
 
 Eine Einheit einer Sportstätte, z. B. ein Großspielfeld, eine Halle oder ein Becken.
+
 Zu welcher Sportstätte sie gehört, sagt der Ordner, in dem ihre Datei liegt.
 
 | Feld | Bezeichnung | Typ | Pflicht | Regeln | Beschreibung |
 |---|---|---|---|---|---|
-| `id` | ID | Text |  |  | UUID, zugleich der Dateiname (in der Datei Pflicht) |
+| `id` | ID | Text |  |  | UUID, eindeutig und dauerhaft; zugleich der Dateiname, in der Datei Pflicht |
 | `typ` | Typ | Text | ja | höchstens 100 Zeichen; nicht leer | einheitlicher Typ einer Sportanlage (ANLAGENGRUPPEN), z. B. „Großspielfeld“ |
 | `bezeichnung` | Name | Text |  | höchstens 100 Zeichen | eigener Name der Anlage, z. B. „Halle 1“, „Kunstrasen B“ |
 | `betriebsstatus` | Betriebsstatus | Auswahl [Betriebsstatus](#auswahllisten) |  |  |  |
@@ -226,14 +227,14 @@ Zu welcher Sportstätte sie gehört, sagt der Ordner, in dem ihre Datei liegt.
 ### Sportkomplex (`<Kreis>/sportkomplexe/<id>.json`)
 
 Optionale Klammer um mehrere Sportstätten an einem Ort, z. B. ein Sportzentrum mit
-Halle, Stadion und Freibad (daten/<LAND>/<Kreis>/sportkomplexe/<id>.json). Die
+Halle, Stadion und Freibad. Die
 Sportstätten verweisen in `sportkomplex` auf ihn; Eigentümer, Betreiber und Anlagen
 stehen weiter bei den Sportstätten. Nur anlegen, wenn mindestens zwei Sportstätten
 dazugehören.
 
 | Feld | Bezeichnung | Typ | Pflicht | Regeln | Beschreibung |
 |---|---|---|---|---|---|
-| `id` | ID | Text |  |  | UUID, zugleich der Dateiname (in der Datei Pflicht) |
+| `id` | ID | Text |  |  | UUID, eindeutig und dauerhaft; zugleich der Dateiname, in der Datei Pflicht |
 | `name` | Name | Text | ja | höchstens 200 Zeichen; nicht leer |  |
 | `adresse` | Adresse | Adresse |  |  |  |
 | `lage` | Lage | Lage |  |  | Mittelpunkt; ohne Lage bestimmen die Sportstätten den Kreis-Ordner |
@@ -257,18 +258,18 @@ dazugehören.
 ### Stützpunkt (`stuetzpunkte/<id>.json`)
 
 Anerkennung als Stützpunkt des Leistungssports (Olympia-, Bundes-, Landesstützpunkt,
-Landesleistungszentrum) für Sportarten an einer oder mehreren Sportstätten
-(daten/stuetzpunkte/<id>.json). Eine Sportstätte kann zu mehreren Stützpunkten gehören.
+Landesleistungszentrum) für Sportarten an einer oder mehreren Sportstätten. Eine
+Sportstätte kann zu mehreren Stützpunkten gehören.
 Statt einzelner Sportstätten kann ein Sportkomplex stehen, wenn alle seine Sportstätten
 dazugehören.
 
 | Feld | Bezeichnung | Typ | Pflicht | Regeln | Beschreibung |
 |---|---|---|---|---|---|
-| `id` | ID | Text |  |  | UUID, zugleich der Dateiname (in der Datei Pflicht) |
+| `id` | ID | Text |  |  | UUID, eindeutig und dauerhaft; zugleich der Dateiname, in der Datei Pflicht |
 | `name` | Name | Text | ja | höchstens 200 Zeichen; nicht leer |  |
 | `art` | Art | Auswahl [Stuetzpunktart](#auswahllisten) | ja |  |  |
 | `sportarten` | Sportarten | Liste von Text |  |  |  |
-| `traeger` | Träger | Text |  | höchstens 200 Zeichen; Hinweis „Träger des Stützpunkts“ | Name einer Organisation (Verzeichnis daten/organisationen/) |
+| `traeger` | Träger | Text |  | höchstens 200 Zeichen; Hinweis „Träger des Stützpunkts“ | Name einer Organisation aus dem Verzeichnis der Organisationen; abgelegt in daten/organisationen/ |
 | `anerkannt_von` | Anerkannt von | Text |  | höchstens 200 Zeichen | z. B. BMI und DOSB, MdI und LSB |
 | `gueltig_ab` | Gültig ab | Text |  |  |  |
 | `gueltig_bis` | Gültig bis | Text |  | Hinweis „Stützpunkt abgelaufen“ | Ende der Anerkennung |
@@ -298,15 +299,15 @@ dazugehören.
 ### Organisation (`organisationen/<LAND>/<Art>/<id>.json`)
 
 Verein, Kommune, Verband, Unternehmen … als Eigentümer, Betreiber oder Nutzer von
-Sportstätten (daten/organisationen/<LAND>/<Ordner der Art>/<id>.json). Sportstätten nennen sie in
+Sportstätten, zusammen das Verzeichnis der Organisationen. Sportstätten nennen sie in
 `eigentuemer`, `betreiber` und `nutzer` beim Namen; auch die weiteren Schreibweisen
 gelten. Keine Personen, keine Kontaktdaten.
 
 | Feld | Bezeichnung | Typ | Pflicht | Regeln | Beschreibung |
 |---|---|---|---|---|---|
-| `id` | ID | Text |  |  | UUID, zugleich der Dateiname (in der Datei Pflicht) |
+| `id` | ID | Text |  |  | UUID, eindeutig und dauerhaft; zugleich der Dateiname, in der Datei Pflicht |
 | `name` | Name | Text | ja | höchstens 200 Zeichen; nicht leer | wie er bei den Sportstätten steht |
-| `typ` | Art | Auswahl [Organisationstyp](#auswahllisten) |  | Hinweis „Organisation ohne Art“ | bestimmt auch den Ordner in daten/organisationen/ |
+| `typ` | Art | Auswahl [Organisationstyp](#auswahllisten) |  | Hinweis „Organisation ohne Art“ | bestimmt den Ordner in daten/organisationen/ |
 | `ars` | Regionalschlüssel | Text |  | Muster `^\d{5}(\d{4}(\d{3})?)?$` | amtlicher Schlüssel einer Gebietskörperschaft: Kreis 5, Verbandsgemeinde 9, Gemeinde 12 Stellen |
 | `website` | Webseite | Text |  | Muster `^https?://\S+\.\S+$` | vollständige Adresse mit https:// |
 | `lsb_nummer` | Vereinsnummer im LSB | Text |  | Muster `^\d{7}$` | siebenstellig, nur bei Vereinen im LSB RLP |

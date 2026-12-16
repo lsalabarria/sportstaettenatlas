@@ -439,7 +439,8 @@ def test_profil_liegt_ueber_der_definition():
 
 def test_definition_ohne_atlas():
     """Die Definition (definition.py) soll eines Tages nach openCode: keine Werte, die nur der
-    Atlas oder Rheinland-Pfalz kennt (Kommentare und Docstrings ausgenommen)."""
+    Atlas oder Rheinland-Pfalz kennt, und keine Pfade der Ablage – auch nicht in den
+    Beschreibungen der Klassen (Kommentare und Docstrings von Modul und Funktionen ausgenommen)."""
     import ast
 
     from sportstaettenatlas.modell import definition
@@ -448,7 +449,7 @@ def test_definition_ohne_atlas():
     docstrings = {
         id(k.body[0].value)
         for k in ast.walk(baum)
-        if isinstance(k, (ast.Module, ast.ClassDef, ast.FunctionDef))
+        if isinstance(k, (ast.Module, ast.FunctionDef))
         and k.body
         and isinstance(k.body[0], ast.Expr)
         and isinstance(k.body[0].value, ast.Constant)
@@ -458,7 +459,7 @@ def test_definition_ohne_atlas():
         for k in ast.walk(baum)
         if isinstance(k, ast.Constant) and isinstance(k.value, str) and id(k) not in docstrings
     ]
-    treffer = [t for t in texte if re.search(r"RLP|Rheinland|LSB RLP|Koblenz", t)]
+    treffer = [t for t in texte if re.search(r"RLP|Rheinland|Koblenz|daten/|_meta\.json", t)]
     assert treffer == []
     for name in ("PRUEFUNG", "GRUPPEN", "Vorschlag", "LOESCHGRUENDE", "QUELLEN", "EMAIL_MUSTER"):
         assert not hasattr(definition, name), name

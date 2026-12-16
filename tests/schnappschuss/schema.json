@@ -329,7 +329,7 @@
   },
   "Organisation": {
    "additionalProperties": false,
-   "description": "Verein, Kommune, Verband, Unternehmen … als Eigentümer, Betreiber oder Nutzer von\nSportstätten (daten/organisationen/<LAND>/<Ordner der Art>/<id>.json). Sportstätten nennen sie in\n`eigentuemer`, `betreiber` und `nutzer` beim Namen; auch die weiteren Schreibweisen\ngelten. Keine Personen, keine Kontaktdaten.",
+   "description": "Verein, Kommune, Verband, Unternehmen … als Eigentümer, Betreiber oder Nutzer von\nSportstätten, zusammen das Verzeichnis der Organisationen. Sportstätten nennen sie in\n`eigentuemer`, `betreiber` und `nutzer` beim Namen; auch die weiteren Schreibweisen\ngelten. Keine Personen, keine Kontaktdaten.",
    "examples": [
     {
      "id": "3f0c2a8e-5b1d-4e57-9a0c-6d2e1b7f4a90",
@@ -368,7 +368,7 @@
       }
      ],
      "default": null,
-     "description": "UUID, zugleich der Dateiname (in der Datei Pflicht)",
+     "description": "UUID, eindeutig und dauerhaft; zugleich der Dateiname, in der Datei Pflicht",
      "formular": false,
      "title": "ID",
      "uebersicht": false
@@ -423,7 +423,7 @@
       }
      ],
      "default": null,
-     "description": "bestimmt auch den Ordner in daten/organisationen/",
+     "description": "bestimmt den Ordner in daten/organisationen/",
      "hinweise": [
       {
        "meldung": "{feld}: Art der Organisation fehlt",
@@ -546,7 +546,7 @@
   },
   "Sportanlage": {
    "additionalProperties": false,
-   "description": "Eine Einheit einer Sportstätte, z. B. ein Großspielfeld, eine Halle oder ein Becken.\nZu welcher Sportstätte sie gehört, sagt der Ordner, in dem ihre Datei liegt.",
+   "description": "Eine Einheit einer Sportstätte, z. B. ein Großspielfeld, eine Halle oder ein Becken.",
    "examples": [
     {
      "baujahr": 1998,
@@ -1428,7 +1428,7 @@
       }
      ],
      "default": null,
-     "description": "UUID, zugleich der Dateiname (in der Datei Pflicht)",
+     "description": "UUID, eindeutig und dauerhaft; zugleich der Dateiname, in der Datei Pflicht",
      "formular": false,
      "title": "ID",
      "uebersicht": false
@@ -2190,7 +2190,7 @@
   },
   "Sportkomplex": {
    "additionalProperties": false,
-   "description": "Optionale Klammer um mehrere Sportstätten an einem Ort, z. B. ein Sportzentrum mit\nHalle, Stadion und Freibad (daten/<LAND>/<Kreis>/sportkomplexe/<id>.json). Die\nSportstätten verweisen in `sportkomplex` auf ihn; Eigentümer, Betreiber und Anlagen\nstehen weiter bei den Sportstätten. Nur anlegen, wenn mindestens zwei Sportstätten\ndazugehören.",
+   "description": "Optionale Klammer um mehrere Sportstätten an einem Ort, z. B. ein Sportzentrum mit\nHalle, Stadion und Freibad. Die\nSportstätten verweisen in `sportkomplex` auf ihn; Eigentümer, Betreiber und Anlagen\nstehen weiter bei den Sportstätten. Nur anlegen, wenn mindestens zwei Sportstätten\ndazugehören.",
    "examples": [
     {
      "adresse": {
@@ -2237,7 +2237,7 @@
       }
      ],
      "default": null,
-     "description": "UUID, zugleich der Dateiname (in der Datei Pflicht)",
+     "description": "UUID, eindeutig und dauerhaft; zugleich der Dateiname, in der Datei Pflicht",
      "formular": false,
      "title": "ID",
      "uebersicht": false
@@ -2332,7 +2332,7 @@
     },
     "anlagen": {
      "datei": false,
-     "description": "stehen als eigene Dateien im Ordner der Sportstätte, nicht in `<id>_meta.json`",
+     "description": "Einheiten der Sportstätte, z. B. Spielfelder, Hallen, Becken; eigene Dateien im Ordner der Sportstätte, nicht in `<id>_meta.json`",
      "formular": false,
      "gruppe": "Sportstätte",
      "items": {
@@ -2369,7 +2369,7 @@
       }
      ],
      "default": null,
-     "description": "Name einer Organisation (Verzeichnis daten/organisationen/), keine Personen",
+     "description": "Name einer Organisation aus dem Verzeichnis der Organisationen, keine Personen; abgelegt in daten/organisationen/",
      "gruppe": "Organisationen",
      "hinweise": [
       {
@@ -2460,7 +2460,7 @@
       }
      ],
      "default": null,
-     "description": "Name einer Organisation (Verzeichnis daten/organisationen/), keine Personen",
+     "description": "Name einer Organisation aus dem Verzeichnis der Organisationen, keine Personen; abgelegt in daten/organisationen/",
      "gruppe": "Organisationen",
      "hinweise": [
       {
@@ -2618,7 +2618,7 @@
       }
      ],
      "default": null,
-     "description": "UUID, zugleich Name des Ordners (in der Datei Pflicht)",
+     "description": "UUID, eindeutig und dauerhaft; zugleich Name des Ordners, in der Datei Pflicht",
      "formular": false,
      "title": "ID",
      "uebersicht": false
@@ -2691,7 +2691,7 @@
      "type": "string"
     },
     "nutzer": {
-     "description": "Vereine und andere Organisationen, die die Sportstätte nutzen (Verzeichnis daten/organisationen/)",
+     "description": "Vereine und andere Organisationen, die die Sportstätte nutzen (Namen aus dem Verzeichnis der Organisationen); abgelegt in daten/organisationen/",
      "gruppe": "Organisationen",
      "hinweise": [
       {
@@ -2772,7 +2772,7 @@
       }
      ],
      "default": null,
-     "description": "ID eines Sportkomplexes (daten/<LAND>/<Kreis>/sportkomplexe/), nur wenn mehrere Sportstätten an einem Ort zusammengehören",
+     "description": "ID eines Sportkomplexes, nur wenn mehrere Sportstätten an einem Ort zusammengehören; Sportkomplexe liegen in daten/<LAND>/<Kreis>/sportkomplexe/",
      "gruppe": "Sportstätte",
      "title": "Sportkomplex",
      "widget": "sportkomplex"
@@ -2913,7 +2913,7 @@
   },
   "Stuetzpunkt": {
    "additionalProperties": false,
-   "description": "Anerkennung als Stützpunkt des Leistungssports (Olympia-, Bundes-, Landesstützpunkt,\nLandesleistungszentrum) für Sportarten an einer oder mehreren Sportstätten\n(daten/stuetzpunkte/<id>.json). Eine Sportstätte kann zu mehreren Stützpunkten gehören.\nStatt einzelner Sportstätten kann ein Sportkomplex stehen, wenn alle seine Sportstätten\ndazugehören.",
+   "description": "Anerkennung als Stützpunkt des Leistungssports (Olympia-, Bundes-, Landesstützpunkt,\nLandesleistungszentrum) für Sportarten an einer oder mehreren Sportstätten. Eine\nSportstätte kann zu mehreren Stützpunkten gehören.\nStatt einzelner Sportstätten kann ein Sportkomplex stehen, wenn alle seine Sportstätten\ndazugehören.",
    "examples": [
     {
      "anerkannt_von": "BMI und DOSB",
@@ -3003,7 +3003,7 @@
       }
      ],
      "default": null,
-     "description": "UUID, zugleich der Dateiname (in der Datei Pflicht)",
+     "description": "UUID, eindeutig und dauerhaft; zugleich der Dateiname, in der Datei Pflicht",
      "formular": false,
      "title": "ID",
      "uebersicht": false
@@ -3074,7 +3074,7 @@
       }
      ],
      "default": null,
-     "description": "Name einer Organisation (Verzeichnis daten/organisationen/)",
+     "description": "Name einer Organisation aus dem Verzeichnis der Organisationen; abgelegt in daten/organisationen/",
      "hinweise": [
       {
        "meldung": "{feld}: „{wert}“ steht nicht im Verzeichnis der Organisationen",

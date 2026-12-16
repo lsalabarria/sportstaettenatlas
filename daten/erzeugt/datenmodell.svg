@@ -126,7 +126,7 @@
 <!-- sportstaettenatlas.modell.definition.Organisation -->
 <g id="node6" class="node">
 <title>sportstaettenatlas.modell.definition.Organisation</title>
-<g id="a_node6"><a xlink:title="sportstaettenatlas.modell.definition.Organisation&#10;&#10;Verein, Kommune, Verband, Unternehmen … als Eigentümer, Betreiber oder Nutzer von&#10;Sportstätten (daten/organisationen/&lt;LAND&gt;/&lt;Ordner der Art&gt;/&lt;id&gt;.json). Sportstätten nennen sie in&#10;`eigentuemer`, `betreiber` und `nutzer` beim Namen; auch die weiteren Schreibweisen&#10;gelten. Keine Personen, keine Kontaktdaten.&#10;">
+<g id="a_node6"><a xlink:title="sportstaettenatlas.modell.definition.Organisation&#10;&#10;Verein, Kommune, Verband, Unternehmen … als Eigentümer, Betreiber oder Nutzer von&#10;Sportstätten, zusammen das Verzeichnis der Organisationen. Sportstätten nennen sie in&#10;`eigentuemer`, `betreiber` und `nutzer` beim Namen; auch die weiteren Schreibweisen&#10;gelten. Keine Personen, keine Kontaktdaten.&#10;">
 <polygon fill="none" stroke="black" points="708,-2110.75 708,-2133.25 935.25,-2133.25 935.25,-2110.75 708,-2110.75"/>
 <text xml:space="preserve" text-anchor="start" x="783.38" y="-2117.95" font-family="Times New Roman,Times,Liberation Serif,serif" font-weight="bold" font-size="14.00">Organisation</text>
 <polygon fill="none" stroke="black" points="708,-2088.25 708,-2110.75 797.25,-2110.75 797.25,-2088.25 708,-2088.25"/>
@@ -192,7 +192,7 @@
 <!-- sportstaettenatlas.modell.definition.Sportanlage -->
 <g id="node8" class="node">
 <title>sportstaettenatlas.modell.definition.Sportanlage</title>
-<g id="a_node8"><a xlink:title="sportstaettenatlas.modell.definition.Sportanlage&#10;&#10;Eine Einheit einer Sportstätte, z. B. ein Großspielfeld, eine Halle oder ein Becken.&#10;Zu welcher Sportstätte sie gehört, sagt der Ordner, in dem ihre Datei liegt.&#10;">
+<g id="a_node8"><a xlink:title="sportstaettenatlas.modell.definition.Sportanlage&#10;&#10;Eine Einheit einer Sportstätte, z. B. ein Großspielfeld, eine Halle oder ein Becken.&#10;">
 <polygon fill="none" stroke="black" points="1414.5,-1481 1414.5,-1503.5 1997.25,-1503.5 1997.25,-1481 1414.5,-1481"/>
 <text xml:space="preserve" text-anchor="start" x="1671" y="-1488.2" font-family="Times New Roman,Times,Liberation Serif,serif" font-weight="bold" font-size="14.00">Sportanlage</text>
 <polygon fill="none" stroke="black" points="1414.5,-1458.5 1414.5,-1481 1565.25,-1481 1565.25,-1458.5 1414.5,-1458.5"/>
@@ -479,7 +479,7 @@
 <!-- sportstaettenatlas.modell.definition.Sportkomplex -->
 <g id="node9" class="node">
 <title>sportstaettenatlas.modell.definition.Sportkomplex</title>
-<g id="a_node9"><a xlink:title="sportstaettenatlas.modell.definition.Sportkomplex&#10;&#10;Optionale Klammer um mehrere Sportstätten an einem Ort, z. B. ein Sportzentrum mit&#10;Halle, Stadion und Freibad (daten/&lt;LAND&gt;/&lt;Kreis&gt;/sportkomplexe/&lt;id&gt;.json). Die&#10;Sportstätten verweisen in `sportkomplex` auf ihn; Eigentümer, Betreiber und Anlagen&#10;stehen weiter bei den Sportstätten. Nur anlegen, wenn mindestens zwei Sportstätten&#10;dazugehören.&#10;">
+<g id="a_node9"><a xlink:title="sportstaettenatlas.modell.definition.Sportkomplex&#10;&#10;Optionale Klammer um mehrere Sportstätten an einem Ort, z. B. ein Sportzentrum mit&#10;Halle, Stadion und Freibad. Die&#10;Sportstätten verweisen in `sportkomplex` auf ihn; Eigentümer, Betreiber und Anlagen&#10;stehen weiter bei den Sportstätten. Nur anlegen, wenn mindestens zwei Sportstätten&#10;dazugehören.&#10;">
 <polygon fill="none" stroke="black" points="1115.62,-2399.75 1115.62,-2422.25 1234.12,-2422.25 1234.12,-2399.75 1115.62,-2399.75"/>
 <text xml:space="preserve" text-anchor="start" x="1133.62" y="-2406.95" font-family="Times New Roman,Times,Liberation Serif,serif" font-weight="bold" font-size="14.00">Sportkomplex</text>
 <polygon fill="none" stroke="black" points="1115.62,-2377.25 1115.62,-2399.75 1161.38,-2399.75 1161.38,-2377.25 1115.62,-2377.25"/>
@@ -751,7 +751,7 @@
 <!-- sportstaettenatlas.modell.definition.Stuetzpunkt -->
 <g id="node11" class="node">
 <title>sportstaettenatlas.modell.definition.Stuetzpunkt</title>
-<g id="a_node11"><a xlink:title="sportstaettenatlas.modell.definition.Stuetzpunkt&#10;&#10;Anerkennung als Stützpunkt des Leistungssports (Olympia&#45;, Bundes&#45;, Landesstützpunkt,&#10;Landesleistungszentrum) für Sportarten an einer oder mehreren Sportstätten&#10;(daten/stuetzpunkte/&lt;id&gt;.json). Eine Sportstätte kann zu mehreren Stützpunkten gehören.&#10;Statt einzelner Sportstätten kann ein Sportkomplex stehen, wenn alle seine Sportstätten&#10;dazugehören.&#10;">
+<g id="a_node11"><a xlink:title="sportstaettenatlas.modell.definition.Stuetzpunkt&#10;&#10;Anerkennung als Stützpunkt des Leistungssports (Olympia&#45;, Bundes&#45;, Landesstützpunkt,&#10;Landesleistungszentrum) für Sportarten an einer oder mehreren Sportstätten. Eine&#10;Sportstätte kann zu mehreren Stützpunkten gehören.&#10;Statt einzelner Sportstätten kann ein Sportkomplex stehen, wenn alle seine Sportstätten&#10;dazugehören.&#10;">
 <polygon fill="none" stroke="black" points="735.75,-1872.5 735.75,-1895 907.5,-1895 907.5,-1872.5 735.75,-1872.5"/>
 <text xml:space="preserve" text-anchor="start" x="786.38" y="-1879.7" font-family="Times New Roman,Times,Liberation Serif,serif" font-weight="bold" font-size="14.00">Stuetzpunkt</text>
 <polygon fill="none" stroke="black" points="735.75,-1850 735.75,-1872.5 822.75,-1872.5 822.75,-1850 735.75,-1850"/>

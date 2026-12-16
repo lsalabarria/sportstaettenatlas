@@ -14,6 +14,7 @@ Angaben je Feld:
   formular    False: nicht im Formular (`id` immer, sonst in BESONDERS)
   uebersicht  False: zählt nicht zur Vollständigkeit in der Übersicht (`id` immer)
   datei       False: steht nicht in der JSON-Datei (Sportanlagen haben eigene Dateien)
+  ablage      Zusatz zur Beschreibung: wo der Atlas die Daten ablegt – aus ABLAGE
 """
 
 from __future__ import annotations
@@ -154,4 +155,34 @@ BESONDERS: dict[str, dict[str, dict[str, Any]]] = {
         "website": {"widget": "url"},
         "uebergeordnet": {"widget": "organisation"},
     },
+}
+
+# Wo der Atlas die Daten ablegt (bestand/ablage.py): ergänzt die Beschreibung eines Feldes aus der
+# Definition, die selbst keine Pfade nennt. Klasse → Feld → Zusatz.
+ABLAGE: dict[str, dict[str, str]] = {
+    "Sportstaette": {
+        "id": "zugleich Name des Ordners, in der Datei Pflicht",
+        "sportkomplex": "Sportkomplexe liegen in daten/<LAND>/<Kreis>/sportkomplexe/",
+        "eigentuemer": "abgelegt in daten/organisationen/",
+        "betreiber": "abgelegt in daten/organisationen/",
+        "nutzer": "abgelegt in daten/organisationen/",
+        "anlagen": "eigene Dateien im Ordner der Sportstätte, nicht in `<id>_meta.json`",
+    },
+    "Sportanlage": {"id": "zugleich der Dateiname, in der Datei Pflicht"},
+    "Sportkomplex": {
+        "id": "zugleich der Dateiname, in der Datei Pflicht",
+        "lage": "ohne Lage bestimmen die Sportstätten den Kreis-Ordner",
+    },
+    "Stuetzpunkt": {
+        "id": "zugleich der Dateiname, in der Datei Pflicht",
+        "traeger": "abgelegt in daten/organisationen/",
+    },
+    "Organisation": {
+        "id": "zugleich der Dateiname, in der Datei Pflicht",
+        "typ": "bestimmt den Ordner in daten/organisationen/",
+    },
+}
+# … und zu einer Klasse (in daten/erzeugt/datenmodell.md nach ihrer Beschreibung)
+ABLAGE_KLASSEN: dict[str, str] = {
+    "Sportanlage": "Zu welcher Sportstätte sie gehört, sagt der Ordner, in dem ihre Datei liegt.",
 }

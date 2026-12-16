@@ -106,6 +106,8 @@ def ueberlagere(
         rest = dict(angaben)
         if "beschreibung" in rest:
             feld.description = rest.pop("beschreibung")
+        if zusatz := rest.pop("ablage", None):
+            feld.description = f"{feld.description}; {zusatz}" if feld.description else zusatz
         regeln: dict[str, Any] = {
             k: rest.pop(k) for k in ("ge", "le", "pattern", "min_length", "max_length") if k in rest
         }
@@ -165,12 +167,15 @@ def darstellung_von(modell: type[BaseModel]) -> dict[str, dict[str, Any]]:
             if feld in out:
                 raise ValueError(f"darstellung: {name}.{feld} steht in zwei Abschnitten")
             out[feld] = {"gruppe": gruppe}
-    for feld in besonders:
+    ablage = darstellung.ABLAGE.get(name, {})
+    for feld in [*besonders, *ablage]:
         if feld not in modell.model_fields:
             raise ValueError(f"darstellung: {name}.{feld} gibt es nicht")
     for feld, info in modell.model_fields.items():
         extra = besonders.get(feld, {})
         angaben = {**abgeleitet(feld, info, extra.get("formular", True)), **extra}
+        if feld in ablage:
+            angaben["ablage"] = ablage[feld]
         if angaben:
             out[feld] = {**out.get(feld, {}), **angaben}
     return out

@@ -9,6 +9,7 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
+from . import darstellung
 from .klassen import (
     ANLAGENGRUPPEN,
     AUSWAHL,
@@ -181,6 +182,8 @@ def readme_block() -> str:
         teile += [f"### {ueberschrift}", ""]
         if modell.__doc__:
             teile += [inspect.cleandoc(modell.__doc__), ""]  # ohne Einrückung: sonst Code-Block
+        if zusatz := darstellung.ABLAGE_KLASSEN.get(modell.__name__):
+            teile += [zusatz, ""]
         teile += [felder_tabelle(modell), ""]
         if b := beispiel(modell):
             teile += ["```json", json.dumps(b, ensure_ascii=False, indent=2), "```", ""]

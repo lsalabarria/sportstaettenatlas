@@ -37,7 +37,7 @@ Wir trennen das Modell in vier Schichten. Die fachliche Definition ist `modell/d
 |---|---|---|
 | Definition | Klassen, Felder, Auswahllisten, Regeln, Typen der Sportanlagen (`ANLAGENGRUPPEN`) und Merkmale je Typ | `modell/definition.py` |
 | Profil | was der Atlas für Rheinland-Pfalz festlegt oder einschränkt | `modell/profil.py` |
-| Darstellung | Abschnitte des Formulars und Besonderes je Feld; Eingaben wie Ja/Nein, Jahr oder „Anzahl je Wert“ folgen aus dem Typ | `modell/darstellung.py` |
+| Darstellung | Abschnitte des Formulars und Besonderes je Feld; Eingaben wie Ja/Nein, Jahr oder „Anzahl je Wert“ folgen aus dem Typ; wo der Atlas die Daten ablegt (Zusatz zur Beschreibung) | `modell/darstellung.py` |
 | Prozess | Vorschlag, Löschgründe, Datenquellen und Befunde | `modell/vorschlag.py` |
 
 `modell/klassen.py` setzt die Schichten zusammen: Profil und Darstellung werden über die Klassen
@@ -47,8 +47,9 @@ der Definition gelegt, danach entsteht der Vorschlag aus den fertigen Klassen. A
 Festlegungen dazu:
 
 - **Die Definition enthält nichts, was nur der Atlas kennt.** Ein Test prüft, dass in
-  `definition.py` keine Werte zu Rheinland-Pfalz stehen und Profil, Darstellung und Vorschlag dort
-  fehlen.
+  `definition.py` keine Werte zu Rheinland-Pfalz und keine Pfade der Ablage stehen und Profil,
+  Darstellung und Vorschlag dort fehlen. Wo der Atlas Dateien ablegt, ergänzt die Darstellung an
+  der Beschreibung des Feldes.
 - **Werte bleiben Titel:** Der Atlas speichert die Titel der Auswahllisten. Das Profil darf Titel
   für das Land festlegen (z. B. „Sportverein im LSB RLP“ für „Sportverein im Landessportbund“).
 - **Umfang:** Zur Definition gehört alles Fachliche, also auch Energieträger, Verbräuche,
@@ -80,9 +81,7 @@ Festlegungen dazu:
   fertige Pydantic-Klassen und baut sie neu (`model_rebuild`), das ist weniger offensichtlich als
   ein einzelner Feldaufruf. Die Definition ist vorerst Python-Code und nur mit Python nutzbar.
 - Folgeentscheidungen: Überführung in LinkML und Einbindung in den Atlas (Kopie mit
-  Versionsangabe oder Git-Submodul); ob die Daten auf Schlüssel statt Titel umsteigen; wie
-  Beschreibungen ohne Pfade des Atlas formuliert werden (heute nennen einige
-  `daten/organisationen/`).
+  Versionsangabe oder Git-Submodul); ob die Daten auf Schlüssel statt Titel umsteigen.
 
 ## Betrachtete Alternativen
 
