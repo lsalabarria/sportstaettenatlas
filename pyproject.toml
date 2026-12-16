@@ -76,5 +76,5 @@ follow_imports = "skip"
 [[tool.mypy.overrides]]
 # Die Auswahllisten (Enum aus den Werten in anlagen.py u. a.) entstehen zur Laufzeit;
 # als Typ der Felder sind sie für mypy unbekannt
-module = "sportstaettenatlas.modell.klassen"
+module = ["sportstaettenatlas.modell.definition", "sportstaettenatlas.modell.vorschlag"]
 disable_error_code = ["valid-type"]

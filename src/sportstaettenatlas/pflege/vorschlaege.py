@@ -79,8 +79,7 @@ from ..bestand import (
     stillgelegte_ordner,
     stilllegen,
 )
-from ..modell import QUELLEN, Vorschlag, pruefe, werte
-from ..modell.klassen import LOESCHGRUENDE, Sportanlage
+from ..modell import LOESCHGRUENDE, QUELLEN, Sportanlage, Vorschlag, pruefe, werte
 
 UEBERNOMMEN = "vorschlaege_uebernommen.txt"
 ABGELEHNT = "vorschlaege_abgelehnt.txt"

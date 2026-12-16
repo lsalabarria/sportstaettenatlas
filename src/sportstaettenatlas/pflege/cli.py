@@ -275,7 +275,7 @@ def cmd_vorschlaege(args):
     for sid in e.neue_ids:
         print(f"  neue Sportstätte: {sid}")
     from ..bestand import STILLGELEGT
-    from ..modell.klassen import LOESCHGRUENDE
+    from ..modell.vorschlag import LOESCHGRUENDE
 
     for sid, name, grund in e.geloescht:
         if grund.startswith(LOESCHGRUENDE[0]):  # abgerissen oder aufgegeben: ins Archiv

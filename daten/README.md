@@ -41,7 +41,8 @@ entfernt.csv                              was gelöscht wurde, mit Datum und Beg
   weiteren Schreibweisen. Ihre **Art** (Stadt/Gemeinde, Sportverein im LSB RLP …) steht bei der
   Sportstätte (`betreiber_typ`, `eigentuemer_typ`) oder sonst im Verzeichnis; fehlt sie, ist
   sie unbekannt – aus dem Namen wird nichts geschätzt. Auf der Karte zählt sie als Verein,
-  Kommune oder sonstige (`ORGANISATIONSTYPEN` in `modell/klassen.py`).
+  Kommune oder sonstige (`ORGANISATIONSTYPEN` in `modell/definition.py`, Titel für
+  Rheinland-Pfalz in `modell/profil.py`).
 - Der **Kreis-Ordner** ergibt sich aus der Lage (Verwaltungsgebiete VG250). Sportstätten
   ohne passenden Kreis liegen in `ohne-kreis`; nach einer Änderung der Lage bringt
   `uv run sportstaettenatlas einordnen` den Ordner in den richtigen Kreis.
@@ -267,7 +268,7 @@ Diagramm stehen in **[erzeugt/datenmodell.md](erzeugt/datenmodell.md)**. Die Dat
   Pflicht. Leere Angaben werden weggelassen; ein unbekanntes
   Feld ist ein Regelverstoß.
 - **nur für bestimmte Typen:** welche, steht unter [Felder je Anlagentyp](erzeugt/datenmodell.md#felder-je-anlagentyp)
-  (`MERKMALE` in `modell/klassen.py`). Das Formular zeigt das Feld nur dort, die Übersicht zählt es nur
+  (`MERKMALE` in `modell/definition.py`). Das Formular zeigt das Feld nur dort, die Übersicht zählt es nur
   unter ihnen; erlaubt ist es überall.
 - **Auswahl:** die Werte stehen einmal unter [Auswahllisten](erzeugt/datenmodell.md#auswahllisten).
 

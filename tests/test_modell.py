@@ -421,3 +421,46 @@ def test_kosten_in_euro():
     assert werte.kosten_in_euro(d) == []  # ein zweites Mal ändert nichts
     for s in d["sanierungen"]:
         assert modell.pruefe(modell.Sanierung, s) == []
+
+
+def test_profil_liegt_ueber_der_definition():
+    """ADR-0009: Lage im Land, Titel der Arten von Organisationen und das Format der LSB-Nummer
+    kommen aus profil.py, nicht aus der Definition."""
+    assert modell.pruefe(modell.Lage, {"lon": 9.5, "lat": 50.0}) == [
+        "lon: zu groß (höchstens 9.0): 9.5"
+    ]
+    org = {"name": "TuS Musterdorf", "typ": "Sportverein im LSB RLP", "lsb_nummer": "1234567"}
+    assert modell.pruefe(modell.Organisation, org) == []
+    assert modell.pruefe(modell.Organisation, {**org, "typ": "Sportverein im Landessportbund"})
+    assert modell.pruefe(modell.Organisation, {**org, "lsb_nummer": "12345"})
+    assert "Sportverein im LSB RLP" in modell.ORGANISATIONSTYPEN
+    assert modell.Organisationstyp in modell.AUSWAHL
+    # Vorschlag und Sportstätte des Vorschlags sehen dieselben Regeln
+    assert modell.Vorschlag.model_fields["sportstaette"].annotation == (modell.Sportstaette | None)
+
+
+def test_definition_ohne_atlas():
+    """Die Definition (definition.py) soll eines Tages nach openCode: keine Werte, die nur der
+    Atlas oder Rheinland-Pfalz kennt (Kommentare und Docstrings ausgenommen)."""
+    import ast
+
+    from sportstaettenatlas.modell import definition
+
+    baum = ast.parse(Path(definition.__file__).read_text(encoding="utf-8"))
+    docstrings = {
+        id(k.body[0].value)
+        for k in ast.walk(baum)
+        if isinstance(k, (ast.Module, ast.ClassDef, ast.FunctionDef))
+        and k.body
+        and isinstance(k.body[0], ast.Expr)
+        and isinstance(k.body[0].value, ast.Constant)
+    }
+    texte = [
+        k.value
+        for k in ast.walk(baum)
+        if isinstance(k, ast.Constant) and isinstance(k.value, str) and id(k) not in docstrings
+    ]
+    treffer = [t for t in texte if re.search(r"RLP|Rheinland|LSB RLP|Koblenz", t)]
+    assert treffer == []
+    for name in ("PRUEFUNG", "GRUPPEN", "Vorschlag", "LOESCHGRUENDE", "QUELLEN", "EMAIL_MUSTER"):
+        assert not hasattr(definition, name), name

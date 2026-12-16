@@ -36,7 +36,7 @@ from ..bestand import (
 )
 from ..hilfen import normiert as _norm
 from ..modell import werte
-from ..modell.klassen import LOESCHGRUENDE
+from ..modell.vorschlag import LOESCHGRUENDE
 
 PROTOKOLL = "entfernt.csv"  # in daten/
 SPALTEN = ("art", "id", "begruendung")

@@ -134,7 +134,12 @@ und lädt keine Seiten sozialer Netzwerke. Kontakt im User-Agent: `SPORTSTAETTEN
 
 Das Modell steht an **einer** Stelle: `src/sportstaettenatlas/modell/` (Pydantic) – Felder,
 Auswahllisten, Regeln, die Felder je Anlagentyp (`MERKMALE`) und die Zuordnungen ohne eigenes
-Feld (Organisationstypen, Muster für Kontaktdaten). Daraus folgt:
+Feld (Organisationstypen, Muster für Kontaktdaten). Darin sind vier Schichten getrennt
+(ADR-0009): die fachliche Definition (`definition.py`, soll eines Tages nach openCode), das
+Profil für Rheinland-Pfalz (`profil.py`), die Darstellung auf der Webseite (`darstellung.py`)
+und der Vorschlag (`vorschlag.py`); `klassen.py` setzt sie zusammen. Ein Schnappschuss-Test
+(`tests/test_schnappschuss.py`) meldet jede Änderung am Schema und an den Feldtabellen. Daraus
+folgt:
 
 - `bestand`, `seite` und `alkis` prüfen `daten/` beim Lesen. Ein Fehler im Aufbau bricht ab,
   ein Wert gegen die Regeln nicht; er steht in `daten/erzeugt/regelverstoesse.csv`.
@@ -144,7 +149,9 @@ Feld (Organisationstypen, Muster für Kontaktdaten). Daraus folgt:
   Auswahllisten) und das Diagramm daneben; ein Test meldet, wenn die Datei nicht mehr passt. Die Tabellen hängen von der Pydantic-Version ab – also mit der aus `uv.lock`
   erzeugen.
 
-Ein neues Feld ist eine Zeile in `modell/klassen.py`, danach `modell` und `seite`. Wird ein Feld
+Ein neues Feld ist eine Zeile in `modell/definition.py` (und, wenn es im Formular einen eigenen
+Abschnitt oder eine besondere Eingabe braucht, eine in `modell/darstellung.py`), danach `modell`
+und `seite`. Wie Definition, Profil, Darstellung und Vorschlag zusammenhängen: ADR-0009. Wird ein Feld
 umbenannt oder gestrichen, passt `migrieren` die Dateien an, z. B.
 `migrieren --umbenennen baukosten_eur=baukosten` oder `migrieren --entfernen quellen`.
 
@@ -447,7 +454,7 @@ Kreis-Ordner nicht.
 E-Mail-Adressen und Telefonnummern werden weder gespeichert noch veröffentlicht – im Bestand,
 im Verzeichnis der Organisationen, in Vorschlägen und im ALKIS-Abgleich. Felder und Spalten,
 die so heißen, werden nie gelesen, und jeder Wert mit einer E-Mail-Adresse entfällt (Muster
-`EMAIL_MUSTER` und `KONTAKT_NAME` in `modell/klassen.py`). Exporte und andere CSV-Dateien mit solchen
+`EMAIL_MUSTER` und `KONTAKT_NAME` in `modell/profil.py`). Exporte und andere CSV-Dateien mit solchen
 Angaben gehören nicht ins Repository.
 
 ## ALKIS-Abgleich
@@ -593,7 +600,12 @@ aus Aufsätzen oder Webseite; `tests/test_aufbau.py` meldet, wenn jemand das ver
 src/sportstaettenatlas/
   hilfen.py          Ordner, User-Agent – für alle
   modell/            Daten: das Datenmodell (importiert nichts aus den anderen Teilen)
-    klassen.py         Modelle, Auswahllisten, Regeln, Grenzwerte der Prüfungen
+    klassen.py         setzt das Modell aus den Schichten zusammen (ADR-0009); hier liest der Rest
+    definition.py      fachliche Definition: Klassen, Felder, Auswahllisten, Regeln
+    profil.py          Profil Rheinland-Pfalz: Lage im Land, Arten von Organisationen,
+                       Grenzwerte der Prüfungen, Datenschutz-Muster, Beispiele
+    darstellung.py     Abschnitte und Eingaben im Formular, Übersicht, Ablage
+    vorschlag.py       Vorschlag aus dem Formular, Löschgründe, Datenquellen und Befunde
     anlagen.py         Typen und Gruppen der Sportanlagen
     werte.py           Werte aus Text lesen und bereinigen
     export.py          schema.json für die Webseite
@@ -685,7 +697,8 @@ Manches rechnen Python und das Formular je für sich. Gemeinsame Testfälle prü
 | `tests/felder_faelle.json` | Regeln je Feld: Pflicht, Zahl, Auswahlliste, Grenzen, Format, Länge – auch in Unterobjekten und Zählern | `modell.pruefe` (`test_regeln_faelle.py`) | objektFehler in daten/schema.js |
 | `tests/vorschlag_faelle.json` | der Weg vom Formular bis `daten/`: Werte des Formulars → Vorschlag → Bestand | `pflege/vorschlaege.py` (`test_vorschlaege.py`) | vorschlagDaten in ansichten/vorschlag/pruefung.js |
 
-Grenzwerte und Meldungen stehen nur in `modell/klassen.py` (`PRUEFUNG`, `MELDUNGEN`) und kommen
+Grenzwerte und Meldungen stehen nur in `modell/profil.py` (`PRUEFUNG`) und `modell/definition.py`
+(`MELDUNGEN`) und kommen
 über `schema.json` ins Formular.
 
 Leaflet kommt dabei aus `docs/vendor/leaflet` oder wird einmal nach `results/cache/` geladen.

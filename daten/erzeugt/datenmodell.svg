@@ -10,10 +10,10 @@
 <title>Entity Relationship Diagram created by erdantic</title>
 <polygon fill="white" stroke="none" points="-4,4 -4,-2426.25 2248.75,-2426.25 2248.75,4 -4,4"/>
 <text xml:space="preserve" text-anchor="middle" x="1122.38" y="-5.95" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="9.00" fill="#a8a8a8">Created by erdantic v1.2.1 &lt;https://github.com/drivendataorg/erdantic&gt;</text>
-<!-- sportstaettenatlas.modell.klassen.Adresse -->
+<!-- sportstaettenatlas.modell.definition.Adresse -->
 <g id="node1" class="node">
-<title>sportstaettenatlas.modell.klassen.Adresse</title>
-<g id="a_node1"><a xlink:title="sportstaettenatlas.modell.klassen.Adresse&#10;&#10;Gemeinsame Einstellungen und die Regeln zwischen Feldern (Angaben braucht, teil_von).&#10;">
+<title>sportstaettenatlas.modell.definition.Adresse</title>
+<g id="a_node1"><a xlink:title="sportstaettenatlas.modell.definition.Adresse&#10;&#10;Gemeinsame Einstellungen und die Regeln zwischen Feldern (Angaben braucht, teil_von).&#10;">
 <polygon fill="none" stroke="black" points="1637.62,-2327 1637.62,-2349.5 1774.12,-2349.5 1774.12,-2327 1637.62,-2327"/>
 <text xml:space="preserve" text-anchor="start" x="1683" y="-2334.2" font-family="Times New Roman,Times,Liberation Serif,serif" font-weight="bold" font-size="14.00">Adresse</text>
 <polygon fill="none" stroke="black" points="1637.62,-2304.5 1637.62,-2327 1714.88,-2327 1714.88,-2304.5 1637.62,-2304.5"/>
@@ -39,10 +39,10 @@
 </a>
 </g>
 </g>
-<!-- sportstaettenatlas.modell.klassen.Bezugspunkt -->
+<!-- sportstaettenatlas.modell.definition.Bezugspunkt -->
 <g id="node2" class="node">
-<title>sportstaettenatlas.modell.klassen.Bezugspunkt</title>
-<g id="a_node2"><a xlink:title="sportstaettenatlas.modell.klassen.Bezugspunkt&#10;&#10;Punkt eines Eintrags einer Datenquelle (WGS84) – ohne Mindestzahl an Nachkommastellen,&#10;er kommt aus der Quelle.&#10;">
+<title>sportstaettenatlas.modell.definition.Bezugspunkt</title>
+<g id="a_node2"><a xlink:title="sportstaettenatlas.modell.definition.Bezugspunkt&#10;&#10;Punkt eines Eintrags einer Datenquelle (WGS84) – ohne Mindestzahl an Nachkommastellen,&#10;er kommt aus der Quelle.&#10;">
 <polygon fill="none" stroke="black" points="781.12,-1366.25 781.12,-1388.75 862.12,-1388.75 862.12,-1366.25 781.12,-1366.25"/>
 <text xml:space="preserve" text-anchor="start" x="784.12" y="-1373.45" font-family="Times New Roman,Times,Liberation Serif,serif" font-weight="bold" font-size="14.00">Bezugspunkt</text>
 <polygon fill="none" stroke="black" points="781.12,-1343.75 781.12,-1366.25 817.88,-1366.25 817.88,-1343.75 781.12,-1343.75"/>
@@ -56,10 +56,10 @@
 </a>
 </g>
 </g>
-<!-- sportstaettenatlas.modell.klassen.Energietraeger -->
+<!-- sportstaettenatlas.modell.definition.Energietraeger -->
 <g id="node3" class="node">
-<title>sportstaettenatlas.modell.klassen.Energietraeger</title>
-<g id="a_node3"><a xlink:title="sportstaettenatlas.modell.klassen.Energietraeger&#10;&#10;Ein Energieträger einer Sportstätte, z. B. Erdgas für die Heizung.&#10;">
+<title>sportstaettenatlas.modell.definition.Energietraeger</title>
+<g id="a_node3"><a xlink:title="sportstaettenatlas.modell.definition.Energietraeger&#10;&#10;Ein Energieträger einer Sportstätte, z. B. Erdgas für die Heizung.&#10;">
 <polygon fill="none" stroke="black" points="1603.12,-1926.75 1603.12,-1949.25 1808.62,-1949.25 1808.62,-1926.75 1603.12,-1926.75"/>
 <text xml:space="preserve" text-anchor="start" x="1662.38" y="-1933.95" font-family="Times New Roman,Times,Liberation Serif,serif" font-weight="bold" font-size="14.00">Energietraeger</text>
 <polygon fill="none" stroke="black" points="1603.12,-1904.25 1603.12,-1926.75 1681.12,-1926.75 1681.12,-1904.25 1603.12,-1904.25"/>
@@ -81,10 +81,10 @@
 </a>
 </g>
 </g>
-<!-- sportstaettenatlas.modell.klassen.Foerderung -->
+<!-- sportstaettenatlas.modell.definition.Foerderung -->
 <g id="node4" class="node">
-<title>sportstaettenatlas.modell.klassen.Foerderung</title>
-<g id="a_node4"><a xlink:title="sportstaettenatlas.modell.klassen.Foerderung&#10;&#10;Eine Förderung (Sportstätte oder Sportanlage).&#10;">
+<title>sportstaettenatlas.modell.definition.Foerderung</title>
+<g id="a_node4"><a xlink:title="sportstaettenatlas.modell.definition.Foerderung&#10;&#10;Eine Förderung (Sportstätte oder Sportanlage).&#10;">
 <polygon fill="none" stroke="black" points="2107.88,-745.75 2107.88,-768.25 2242.12,-768.25 2242.12,-745.75 2107.88,-745.75"/>
 <text xml:space="preserve" text-anchor="start" x="2140.88" y="-752.95" font-family="Times New Roman,Times,Liberation Serif,serif" font-weight="bold" font-size="14.00">Foerderung</text>
 <polygon fill="none" stroke="black" points="2107.88,-723.25 2107.88,-745.75 2171.62,-745.75 2171.62,-723.25 2107.88,-723.25"/>
@@ -106,10 +106,10 @@
 </a>
 </g>
 </g>
-<!-- sportstaettenatlas.modell.klassen.Lage -->
+<!-- sportstaettenatlas.modell.definition.Lage -->
 <g id="node5" class="node">
-<title>sportstaettenatlas.modell.klassen.Lage</title>
-<g id="a_node5"><a xlink:title="sportstaettenatlas.modell.klassen.Lage&#10;&#10;Immer WGS84 (EPSG:4326), Grad mit Dezimalstellen.&#10;">
+<title>sportstaettenatlas.modell.definition.Lage</title>
+<g id="a_node5"><a xlink:title="sportstaettenatlas.modell.definition.Lage&#10;&#10;Immer WGS84 (EPSG:4326), Grad mit Dezimalstellen.&#10;">
 <polygon fill="none" stroke="black" points="1678.88,-2144.25 1678.88,-2166.75 1732.88,-2166.75 1732.88,-2144.25 1678.88,-2144.25"/>
 <text xml:space="preserve" text-anchor="start" x="1691.62" y="-2151.45" font-family="Times New Roman,Times,Liberation Serif,serif" font-weight="bold" font-size="14.00">Lage</text>
 <polygon fill="none" stroke="black" points="1678.88,-2121.75 1678.88,-2144.25 1702.12,-2144.25 1702.12,-2121.75 1678.88,-2121.75"/>
@@ -123,31 +123,76 @@
 </a>
 </g>
 </g>
-<!-- sportstaettenatlas.modell.klassen.NeueSportstaette -->
+<!-- sportstaettenatlas.modell.definition.Organisation -->
 <g id="node6" class="node">
-<title>sportstaettenatlas.modell.klassen.NeueSportstaette</title>
-<g id="a_node6"><a xlink:title="sportstaettenatlas.modell.klassen.NeueSportstaette&#10;&#10;Eine neue Sportstätte innerhalb eines Vorschlags für einen Sportkomplex oder Stützpunkt;&#10;dessen Liste der Sportstätten nennt sie mit `ref`, die ID vergibt erst die Übernahme.&#10;">
-<polygon fill="none" stroke="black" points="739.88,-1492.5 739.88,-1515 903.38,-1515 903.38,-1492.5 739.88,-1492.5"/>
-<text xml:space="preserve" text-anchor="start" x="772.12" y="-1499.7" font-family="Times New Roman,Times,Liberation Serif,serif" font-weight="bold" font-size="14.00">NeueSportstaette</text>
-<polygon fill="none" stroke="black" points="739.88,-1470 739.88,-1492.5 807.38,-1492.5 807.38,-1470 739.88,-1470"/>
-<text xml:space="preserve" text-anchor="start" x="766.12" y="-1476.75" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">ref</text>
-<polygon fill="none" stroke="black" points="807.38,-1470 807.38,-1492.5 903.38,-1492.5 903.38,-1470 807.38,-1470"/>
-<text xml:space="preserve" text-anchor="start" x="848.62" y="-1476.75" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">str</text>
-<polygon fill="none" stroke="black" points="739.88,-1447.5 739.88,-1470 807.38,-1470 807.38,-1447.5 739.88,-1447.5"/>
-<text xml:space="preserve" text-anchor="start" x="742.88" y="-1454.25" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">sportstaette</text>
-<polygon fill="none" stroke="black" points="807.38,-1447.5 807.38,-1470 903.38,-1470 903.38,-1447.5 807.38,-1447.5"/>
-<text xml:space="preserve" text-anchor="start" x="823.5" y="-1454.25" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">Sportstaette</text>
-<polygon fill="none" stroke="black" points="739.88,-1425 739.88,-1447.5 807.38,-1447.5 807.38,-1425 739.88,-1425"/>
-<text xml:space="preserve" text-anchor="start" x="752.62" y="-1431.75" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">anlagen</text>
-<polygon fill="none" stroke="black" points="807.38,-1425 807.38,-1447.5 903.38,-1447.5 903.38,-1425 807.38,-1425"/>
-<text xml:space="preserve" text-anchor="start" x="810.38" y="-1431.75" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">list[Sportanlage]</text>
+<title>sportstaettenatlas.modell.definition.Organisation</title>
+<g id="a_node6"><a xlink:title="sportstaettenatlas.modell.definition.Organisation&#10;&#10;Verein, Kommune, Verband, Unternehmen … als Eigentümer, Betreiber oder Nutzer von&#10;Sportstätten (daten/organisationen/&lt;LAND&gt;/&lt;Ordner der Art&gt;/&lt;id&gt;.json). Sportstätten nennen sie in&#10;`eigentuemer`, `betreiber` und `nutzer` beim Namen; auch die weiteren Schreibweisen&#10;gelten. Keine Personen, keine Kontaktdaten.&#10;">
+<polygon fill="none" stroke="black" points="708,-2110.75 708,-2133.25 935.25,-2133.25 935.25,-2110.75 708,-2110.75"/>
+<text xml:space="preserve" text-anchor="start" x="783.38" y="-2117.95" font-family="Times New Roman,Times,Liberation Serif,serif" font-weight="bold" font-size="14.00">Organisation</text>
+<polygon fill="none" stroke="black" points="708,-2088.25 708,-2110.75 797.25,-2110.75 797.25,-2088.25 708,-2088.25"/>
+<text xml:space="preserve" text-anchor="start" x="747.38" y="-2095" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">id</text>
+<polygon fill="none" stroke="black" points="797.25,-2088.25 797.25,-2110.75 935.25,-2110.75 935.25,-2088.25 797.25,-2088.25"/>
+<text xml:space="preserve" text-anchor="start" x="839.62" y="-2095" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">str | None</text>
+<polygon fill="none" stroke="black" points="708,-2065.75 708,-2088.25 797.25,-2088.25 797.25,-2065.75 708,-2065.75"/>
+<text xml:space="preserve" text-anchor="start" x="737.62" y="-2072.5" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">name</text>
+<polygon fill="none" stroke="black" points="797.25,-2065.75 797.25,-2088.25 935.25,-2088.25 935.25,-2065.75 797.25,-2065.75"/>
+<text xml:space="preserve" text-anchor="start" x="859.5" y="-2072.5" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">str</text>
+<polygon fill="none" stroke="black" points="708,-2043.25 708,-2065.75 797.25,-2065.75 797.25,-2043.25 708,-2043.25"/>
+<text xml:space="preserve" text-anchor="start" x="744" y="-2050" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">typ</text>
+<polygon fill="none" stroke="black" points="797.25,-2043.25 797.25,-2065.75 935.25,-2065.75 935.25,-2043.25 797.25,-2043.25"/>
+<text xml:space="preserve" text-anchor="start" x="800.25" y="-2050" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">Organisationstyp | None</text>
+<polygon fill="none" stroke="black" points="708,-2020.75 708,-2043.25 797.25,-2043.25 797.25,-2020.75 708,-2020.75"/>
+<text xml:space="preserve" text-anchor="start" x="744.75" y="-2027.5" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">ars</text>
+<polygon fill="none" stroke="black" points="797.25,-2020.75 797.25,-2043.25 935.25,-2043.25 935.25,-2020.75 797.25,-2020.75"/>
+<text xml:space="preserve" text-anchor="start" x="839.62" y="-2027.5" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">str | None</text>
+<polygon fill="none" stroke="black" points="708,-1998.25 708,-2020.75 797.25,-2020.75 797.25,-1998.25 708,-1998.25"/>
+<text xml:space="preserve" text-anchor="start" x="732" y="-2005" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">website</text>
+<polygon fill="none" stroke="black" points="797.25,-1998.25 797.25,-2020.75 935.25,-2020.75 935.25,-1998.25 797.25,-1998.25"/>
+<text xml:space="preserve" text-anchor="start" x="839.62" y="-2005" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">str | None</text>
+<polygon fill="none" stroke="black" points="708,-1975.75 708,-1998.25 797.25,-1998.25 797.25,-1975.75 708,-1975.75"/>
+<text xml:space="preserve" text-anchor="start" x="718.12" y="-1982.5" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">lsb_nummer</text>
+<polygon fill="none" stroke="black" points="797.25,-1975.75 797.25,-1998.25 935.25,-1998.25 935.25,-1975.75 797.25,-1975.75"/>
+<text xml:space="preserve" text-anchor="start" x="839.62" y="-1982.5" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">str | None</text>
+<polygon fill="none" stroke="black" points="708,-1953.25 708,-1975.75 797.25,-1975.75 797.25,-1953.25 708,-1953.25"/>
+<text xml:space="preserve" text-anchor="start" x="714" y="-1960" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">uebergeordnet</text>
+<polygon fill="none" stroke="black" points="797.25,-1953.25 797.25,-1975.75 935.25,-1975.75 935.25,-1953.25 797.25,-1953.25"/>
+<text xml:space="preserve" text-anchor="start" x="839.62" y="-1960" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">str | None</text>
+<polygon fill="none" stroke="black" points="708,-1930.75 708,-1953.25 797.25,-1953.25 797.25,-1930.75 708,-1930.75"/>
+<text xml:space="preserve" text-anchor="start" x="711" y="-1937.5" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">weitere_namen</text>
+<polygon fill="none" stroke="black" points="797.25,-1930.75 797.25,-1953.25 935.25,-1953.25 935.25,-1930.75 797.25,-1930.75"/>
+<text xml:space="preserve" text-anchor="start" x="846.75" y="-1937.5" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">list[str]</text>
 </a>
 </g>
 </g>
-<!-- sportstaettenatlas.modell.klassen.Sportanlage -->
-<g id="node9" class="node">
-<title>sportstaettenatlas.modell.klassen.Sportanlage</title>
-<g id="a_node9"><a xlink:title="sportstaettenatlas.modell.klassen.Sportanlage&#10;&#10;Eine Einheit einer Sportstätte, z. B. ein Großspielfeld, eine Halle oder ein Becken.&#10;Zu welcher Sportstätte sie gehört, sagt der Ordner, in dem ihre Datei liegt.&#10;">
+<!-- sportstaettenatlas.modell.definition.Sanierung -->
+<g id="node7" class="node">
+<title>sportstaettenatlas.modell.definition.Sanierung</title>
+<g id="a_node7"><a xlink:title="sportstaettenatlas.modell.definition.Sanierung&#10;&#10;Eine Sanierung (Sportstätte oder Sportanlage).&#10;">
+<polygon fill="none" stroke="black" points="2105.25,-1257.75 2105.25,-1280.25 2244.75,-1280.25 2244.75,-1257.75 2105.25,-1257.75"/>
+<text xml:space="preserve" text-anchor="start" x="2145.38" y="-1264.95" font-family="Times New Roman,Times,Liberation Serif,serif" font-weight="bold" font-size="14.00">Sanierung</text>
+<polygon fill="none" stroke="black" points="2105.25,-1235.25 2105.25,-1257.75 2174.25,-1257.75 2174.25,-1235.25 2105.25,-1235.25"/>
+<text xml:space="preserve" text-anchor="start" x="2122.88" y="-1242" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">objekt</text>
+<polygon fill="none" stroke="black" points="2174.25,-1235.25 2174.25,-1257.75 2244.75,-1257.75 2244.75,-1235.25 2174.25,-1235.25"/>
+<text xml:space="preserve" text-anchor="start" x="2182.88" y="-1242" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">str | None</text>
+<polygon fill="none" stroke="black" points="2105.25,-1212.75 2105.25,-1235.25 2174.25,-1235.25 2174.25,-1212.75 2105.25,-1212.75"/>
+<text xml:space="preserve" text-anchor="start" x="2122.12" y="-1219.5" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">kosten</text>
+<polygon fill="none" stroke="black" points="2174.25,-1212.75 2174.25,-1235.25 2244.75,-1235.25 2244.75,-1212.75 2174.25,-1212.75"/>
+<text xml:space="preserve" text-anchor="start" x="2177.25" y="-1219.5" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">float | None</text>
+<polygon fill="none" stroke="black" points="2105.25,-1190.25 2105.25,-1212.75 2174.25,-1212.75 2174.25,-1190.25 2105.25,-1190.25"/>
+<text xml:space="preserve" text-anchor="start" x="2129.25" y="-1197" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">jahr</text>
+<polygon fill="none" stroke="black" points="2174.25,-1190.25 2174.25,-1212.75 2244.75,-1212.75 2244.75,-1190.25 2174.25,-1190.25"/>
+<text xml:space="preserve" text-anchor="start" x="2182.5" y="-1197" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">int | None</text>
+<polygon fill="none" stroke="black" points="2105.25,-1167.75 2105.25,-1190.25 2174.25,-1190.25 2174.25,-1167.75 2105.25,-1167.75"/>
+<text xml:space="preserve" text-anchor="start" x="2108.25" y="-1174.5" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">kommentar</text>
+<polygon fill="none" stroke="black" points="2174.25,-1167.75 2174.25,-1190.25 2244.75,-1190.25 2244.75,-1167.75 2174.25,-1167.75"/>
+<text xml:space="preserve" text-anchor="start" x="2182.88" y="-1174.5" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">str | None</text>
+</a>
+</g>
+</g>
+<!-- sportstaettenatlas.modell.definition.Sportanlage -->
+<g id="node8" class="node">
+<title>sportstaettenatlas.modell.definition.Sportanlage</title>
+<g id="a_node8"><a xlink:title="sportstaettenatlas.modell.definition.Sportanlage&#10;&#10;Eine Einheit einer Sportstätte, z. B. ein Großspielfeld, eine Halle oder ein Becken.&#10;Zu welcher Sportstätte sie gehört, sagt der Ordner, in dem ihre Datei liegt.&#10;">
 <polygon fill="none" stroke="black" points="1414.5,-1481 1414.5,-1503.5 1997.25,-1503.5 1997.25,-1481 1414.5,-1481"/>
 <text xml:space="preserve" text-anchor="start" x="1671" y="-1488.2" font-family="Times New Roman,Times,Liberation Serif,serif" font-weight="bold" font-size="14.00">Sportanlage</text>
 <polygon fill="none" stroke="black" points="1414.5,-1458.5 1414.5,-1481 1565.25,-1481 1565.25,-1458.5 1414.5,-1458.5"/>
@@ -413,19 +458,77 @@
 </a>
 </g>
 </g>
-<!-- sportstaettenatlas.modell.klassen.NeueSportstaette&#45;&gt;sportstaettenatlas.modell.klassen.Sportanlage -->
+<!-- sportstaettenatlas.modell.definition.Sportanlage&#45;&gt;sportstaettenatlas.modell.definition.Foerderung -->
 <g id="edge1" class="edge">
-<title>sportstaettenatlas.modell.klassen.NeueSportstaette:e&#45;&gt;sportstaettenatlas.modell.klassen.Sportanlage:w</title>
-<path fill="none" stroke="black" d="M914.29,-1436.29C1129.03,-1437.84 1187.11,-1489.78 1399.29,-1492.17"/>
-<polyline fill="none" stroke="black" points="904.38,-1436.25 909.37,-1436.27"/>
-<polyline fill="none" stroke="black" points="909.37,-1436.27 914.37,-1436.29"/>
-<polygon fill="black" stroke="black" points="1404.17,-1492.19 1414.14,-1496.75 1409.5,-1492.22 1413.83,-1492.25 1413.83,-1492.25 1413.83,-1492.25 1409.5,-1492.22 1414.19,-1487.75 1404.17,-1492.19"/>
-<polyline fill="none" stroke="black" points="1402.95,-1492.19 1397.95,-1492.16"/>
+<title>sportstaettenatlas.modell.definition.Sportanlage:e&#45;&gt;sportstaettenatlas.modell.definition.Foerderung:w</title>
+<path fill="none" stroke="black" d="M2007.03,-29.98C2307.98,-44.35 1800.71,-733.54 2091.46,-756.42"/>
+<polyline fill="none" stroke="black" points="1997.25,-29.75 2002.25,-29.87"/>
+<polyline fill="none" stroke="black" points="2002.25,-29.87 2007.25,-29.98"/>
+<polygon fill="black" stroke="black" points="2096.55,-756.61 2106.37,-761.48 2101.88,-756.81 2106.21,-756.97 2106.21,-756.97 2106.21,-756.97 2101.88,-756.81 2106.71,-752.49 2096.55,-756.61"/>
+<polyline fill="none" stroke="black" points="2095.33,-756.56 2090.33,-756.37"/>
 </g>
-<!-- sportstaettenatlas.modell.klassen.Sportstaette -->
-<g id="node11" class="node">
-<title>sportstaettenatlas.modell.klassen.Sportstaette</title>
-<g id="a_node11"><a xlink:title="sportstaettenatlas.modell.klassen.Sportstaette&#10;&#10;Der Standort, z. B. ein Sportpark, ein Schulsportzentrum oder ein Freibad.&#10;">
+<!-- sportstaettenatlas.modell.definition.Sportanlage&#45;&gt;sportstaettenatlas.modell.definition.Sanierung -->
+<g id="edge2" class="edge">
+<title>sportstaettenatlas.modell.definition.Sportanlage:e&#45;&gt;sportstaettenatlas.modell.definition.Sanierung:w</title>
+<path fill="none" stroke="black" d="M2006.88,-52.79C2253.16,-81.19 1853.7,-1221.93 2089.96,-1267.59"/>
+<polyline fill="none" stroke="black" points="1997.25,-52.25 2002.24,-52.53"/>
+<polyline fill="none" stroke="black" points="2002.24,-52.53 2007.23,-52.81"/>
+<polygon fill="black" stroke="black" points="2094.96,-1268.05 2104.5,-1273.45 2100.27,-1268.54 2104.58,-1268.94 2104.58,-1268.94 2104.58,-1268.94 2100.27,-1268.54 2105.33,-1264.49 2094.96,-1268.05"/>
+<polyline fill="none" stroke="black" points="2093.75,-1267.94 2088.77,-1267.48"/>
+</g>
+<!-- sportstaettenatlas.modell.definition.Sportkomplex -->
+<g id="node9" class="node">
+<title>sportstaettenatlas.modell.definition.Sportkomplex</title>
+<g id="a_node9"><a xlink:title="sportstaettenatlas.modell.definition.Sportkomplex&#10;&#10;Optionale Klammer um mehrere Sportstätten an einem Ort, z. B. ein Sportzentrum mit&#10;Halle, Stadion und Freibad (daten/&lt;LAND&gt;/&lt;Kreis&gt;/sportkomplexe/&lt;id&gt;.json). Die&#10;Sportstätten verweisen in `sportkomplex` auf ihn; Eigentümer, Betreiber und Anlagen&#10;stehen weiter bei den Sportstätten. Nur anlegen, wenn mindestens zwei Sportstätten&#10;dazugehören.&#10;">
+<polygon fill="none" stroke="black" points="1115.62,-2399.75 1115.62,-2422.25 1234.12,-2422.25 1234.12,-2399.75 1115.62,-2399.75"/>
+<text xml:space="preserve" text-anchor="start" x="1133.62" y="-2406.95" font-family="Times New Roman,Times,Liberation Serif,serif" font-weight="bold" font-size="14.00">Sportkomplex</text>
+<polygon fill="none" stroke="black" points="1115.62,-2377.25 1115.62,-2399.75 1161.38,-2399.75 1161.38,-2377.25 1115.62,-2377.25"/>
+<text xml:space="preserve" text-anchor="start" x="1133.25" y="-2384" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">id</text>
+<polygon fill="none" stroke="black" points="1161.38,-2377.25 1161.38,-2399.75 1234.12,-2399.75 1234.12,-2377.25 1161.38,-2377.25"/>
+<text xml:space="preserve" text-anchor="start" x="1171.12" y="-2384" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">str | None</text>
+<polygon fill="none" stroke="black" points="1115.62,-2354.75 1115.62,-2377.25 1161.38,-2377.25 1161.38,-2354.75 1115.62,-2354.75"/>
+<text xml:space="preserve" text-anchor="start" x="1123.5" y="-2361.5" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">name</text>
+<polygon fill="none" stroke="black" points="1161.38,-2354.75 1161.38,-2377.25 1234.12,-2377.25 1234.12,-2354.75 1161.38,-2354.75"/>
+<text xml:space="preserve" text-anchor="start" x="1191" y="-2361.5" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">str</text>
+<polygon fill="none" stroke="black" points="1115.62,-2332.25 1115.62,-2354.75 1161.38,-2354.75 1161.38,-2332.25 1115.62,-2332.25"/>
+<text xml:space="preserve" text-anchor="start" x="1118.62" y="-2339" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">adresse</text>
+<polygon fill="none" stroke="black" points="1161.38,-2332.25 1161.38,-2354.75 1234.12,-2354.75 1234.12,-2332.25 1161.38,-2332.25"/>
+<text xml:space="preserve" text-anchor="start" x="1176" y="-2339" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">Adresse</text>
+<polygon fill="none" stroke="black" points="1115.62,-2309.75 1115.62,-2332.25 1161.38,-2332.25 1161.38,-2309.75 1115.62,-2309.75"/>
+<text xml:space="preserve" text-anchor="start" x="1127.25" y="-2316.5" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">lage</text>
+<polygon fill="none" stroke="black" points="1161.38,-2309.75 1161.38,-2332.25 1234.12,-2332.25 1234.12,-2309.75 1161.38,-2309.75"/>
+<text xml:space="preserve" text-anchor="start" x="1164.38" y="-2316.5" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">Lage | None</text>
+</a>
+</g>
+</g>
+<!-- sportstaettenatlas.modell.definition.Sportkomplex&#45;&gt;sportstaettenatlas.modell.definition.Adresse -->
+<g id="edge3" class="edge">
+<title>sportstaettenatlas.modell.definition.Sportkomplex:e&#45;&gt;sportstaettenatlas.modell.definition.Adresse:w</title>
+<path fill="none" stroke="black" d="M1244.92,-2343.49C1410.46,-2343.31 1458.76,-2338.53 1622.05,-2338.26"/>
+<polyline fill="none" stroke="black" points="1235.12,-2343.5 1240.12,-2343.5"/>
+<polyline fill="none" stroke="black" points="1240.12,-2343.5 1245.12,-2343.49"/>
+<polyline fill="none" stroke="black" points="1636.62,-2338.25 1631.63,-2338.25"/>
+<polygon fill="black" stroke="black" points="1630.62,-2333.25 1630.63,-2343.25 1628.63,-2343.26 1628.62,-2333.26 1630.62,-2333.25"/>
+<polyline fill="none" stroke="black" points="1631.63,-2338.25 1626.63,-2338.26"/>
+<polygon fill="black" stroke="black" points="1625.62,-2333.26 1625.63,-2343.26 1623.63,-2343.26 1623.62,-2333.26 1625.62,-2333.26"/>
+<polyline fill="none" stroke="black" points="1626.63,-2338.26 1621.63,-2338.26"/>
+</g>
+<!-- sportstaettenatlas.modell.definition.Sportkomplex&#45;&gt;sportstaettenatlas.modell.definition.Lage -->
+<g id="edge4" class="edge">
+<title>sportstaettenatlas.modell.definition.Sportkomplex:e&#45;&gt;sportstaettenatlas.modell.definition.Lage:w</title>
+<path fill="none" stroke="black" d="M1244.98,-2320.7C1331.79,-2315.23 1329.85,-2236.73 1414.5,-2197 1517.16,-2148.81 1556.01,-2154.85 1663.04,-2155.46"/>
+<polyline fill="none" stroke="black" points="1235.12,-2321 1240.12,-2320.85"/>
+<polyline fill="none" stroke="black" points="1240.12,-2320.85 1245.12,-2320.69"/>
+<polyline fill="none" stroke="black" points="1677.88,-2155.5 1672.88,-2155.49"/>
+<polygon fill="black" stroke="black" points="1671.89,-2150.48 1671.86,-2160.48 1669.86,-2160.48 1669.89,-2150.48 1671.89,-2150.48"/>
+<polyline fill="none" stroke="black" points="1672.88,-2155.49 1667.88,-2155.47"/>
+<polygon fill="black" stroke="black" points="1666.89,-2150.47 1666.86,-2160.47 1664.86,-2160.46 1664.89,-2150.46 1666.89,-2150.47"/>
+<polyline fill="none" stroke="black" points="1667.88,-2155.47 1662.88,-2155.46"/>
+</g>
+<!-- sportstaettenatlas.modell.definition.Sportstaette -->
+<g id="node10" class="node">
+<title>sportstaettenatlas.modell.definition.Sportstaette</title>
+<g id="a_node10"><a xlink:title="sportstaettenatlas.modell.definition.Sportstaette&#10;&#10;Der Standort, z. B. ein Sportpark, ein Schulsportzentrum oder ein Freibad.&#10;">
 <polygon fill="none" stroke="black" points="1043.25,-2251.25 1043.25,-2273.75 1306.5,-2273.75 1306.5,-2251.25 1043.25,-2251.25"/>
 <text xml:space="preserve" text-anchor="start" x="1140" y="-2258.45" font-family="Times New Roman,Times,Liberation Serif,serif" font-weight="bold" font-size="14.00">Sportstaette</text>
 <polygon fill="none" stroke="black" points="1043.25,-2228.75 1043.25,-2251.25 1164,-2251.25 1164,-2228.75 1043.25,-2228.75"/>
@@ -551,154 +654,9 @@
 </a>
 </g>
 </g>
-<!-- sportstaettenatlas.modell.klassen.NeueSportstaette&#45;&gt;sportstaettenatlas.modell.klassen.Sportstaette -->
-<g id="edge2" class="edge">
-<title>sportstaettenatlas.modell.klassen.NeueSportstaette:e&#45;&gt;sportstaettenatlas.modell.klassen.Sportstaette:w</title>
-<path fill="none" stroke="black" d="M914.05,-1459.57C1072.69,-1487.46 877.46,-2217.78 1028.6,-2260.54"/>
-<polyline fill="none" stroke="black" points="904.38,-1458.75 909.36,-1459.17"/>
-<polyline fill="none" stroke="black" points="909.36,-1459.17 914.34,-1459.59"/>
-<polyline fill="none" stroke="black" points="1043.25,-2262.5 1038.29,-2261.84"/>
-<polygon fill="black" stroke="black" points="1037.96,-2256.75 1036.64,-2266.66 1034.66,-2266.4 1035.98,-2256.49 1037.96,-2256.75"/>
-<polyline fill="none" stroke="black" points="1038.29,-2261.84 1033.34,-2261.18"/>
-<polygon fill="black" stroke="black" points="1033.01,-2256.09 1031.69,-2266 1029.7,-2265.74 1031.03,-2255.82 1033.01,-2256.09"/>
-<polyline fill="none" stroke="black" points="1033.34,-2261.18 1028.38,-2260.52"/>
-</g>
-<!-- sportstaettenatlas.modell.klassen.Organisation -->
-<g id="node7" class="node">
-<title>sportstaettenatlas.modell.klassen.Organisation</title>
-<g id="a_node7"><a xlink:title="sportstaettenatlas.modell.klassen.Organisation&#10;&#10;Verein, Kommune, Verband, Unternehmen … als Eigentümer, Betreiber oder Nutzer von&#10;Sportstätten (daten/organisationen/&lt;LAND&gt;/&lt;Ordner der Art&gt;/&lt;id&gt;.json). Sportstätten nennen sie in&#10;`eigentuemer`, `betreiber` und `nutzer` beim Namen; auch die weiteren Schreibweisen&#10;gelten. Keine Personen, keine Kontaktdaten.&#10;">
-<polygon fill="none" stroke="black" points="708,-2110.75 708,-2133.25 935.25,-2133.25 935.25,-2110.75 708,-2110.75"/>
-<text xml:space="preserve" text-anchor="start" x="783.38" y="-2117.95" font-family="Times New Roman,Times,Liberation Serif,serif" font-weight="bold" font-size="14.00">Organisation</text>
-<polygon fill="none" stroke="black" points="708,-2088.25 708,-2110.75 797.25,-2110.75 797.25,-2088.25 708,-2088.25"/>
-<text xml:space="preserve" text-anchor="start" x="747.38" y="-2095" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">id</text>
-<polygon fill="none" stroke="black" points="797.25,-2088.25 797.25,-2110.75 935.25,-2110.75 935.25,-2088.25 797.25,-2088.25"/>
-<text xml:space="preserve" text-anchor="start" x="839.62" y="-2095" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">str | None</text>
-<polygon fill="none" stroke="black" points="708,-2065.75 708,-2088.25 797.25,-2088.25 797.25,-2065.75 708,-2065.75"/>
-<text xml:space="preserve" text-anchor="start" x="737.62" y="-2072.5" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">name</text>
-<polygon fill="none" stroke="black" points="797.25,-2065.75 797.25,-2088.25 935.25,-2088.25 935.25,-2065.75 797.25,-2065.75"/>
-<text xml:space="preserve" text-anchor="start" x="859.5" y="-2072.5" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">str</text>
-<polygon fill="none" stroke="black" points="708,-2043.25 708,-2065.75 797.25,-2065.75 797.25,-2043.25 708,-2043.25"/>
-<text xml:space="preserve" text-anchor="start" x="744" y="-2050" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">typ</text>
-<polygon fill="none" stroke="black" points="797.25,-2043.25 797.25,-2065.75 935.25,-2065.75 935.25,-2043.25 797.25,-2043.25"/>
-<text xml:space="preserve" text-anchor="start" x="800.25" y="-2050" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">Organisationstyp | None</text>
-<polygon fill="none" stroke="black" points="708,-2020.75 708,-2043.25 797.25,-2043.25 797.25,-2020.75 708,-2020.75"/>
-<text xml:space="preserve" text-anchor="start" x="744.75" y="-2027.5" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">ars</text>
-<polygon fill="none" stroke="black" points="797.25,-2020.75 797.25,-2043.25 935.25,-2043.25 935.25,-2020.75 797.25,-2020.75"/>
-<text xml:space="preserve" text-anchor="start" x="839.62" y="-2027.5" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">str | None</text>
-<polygon fill="none" stroke="black" points="708,-1998.25 708,-2020.75 797.25,-2020.75 797.25,-1998.25 708,-1998.25"/>
-<text xml:space="preserve" text-anchor="start" x="732" y="-2005" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">website</text>
-<polygon fill="none" stroke="black" points="797.25,-1998.25 797.25,-2020.75 935.25,-2020.75 935.25,-1998.25 797.25,-1998.25"/>
-<text xml:space="preserve" text-anchor="start" x="839.62" y="-2005" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">str | None</text>
-<polygon fill="none" stroke="black" points="708,-1975.75 708,-1998.25 797.25,-1998.25 797.25,-1975.75 708,-1975.75"/>
-<text xml:space="preserve" text-anchor="start" x="718.12" y="-1982.5" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">lsb_nummer</text>
-<polygon fill="none" stroke="black" points="797.25,-1975.75 797.25,-1998.25 935.25,-1998.25 935.25,-1975.75 797.25,-1975.75"/>
-<text xml:space="preserve" text-anchor="start" x="839.62" y="-1982.5" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">str | None</text>
-<polygon fill="none" stroke="black" points="708,-1953.25 708,-1975.75 797.25,-1975.75 797.25,-1953.25 708,-1953.25"/>
-<text xml:space="preserve" text-anchor="start" x="714" y="-1960" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">uebergeordnet</text>
-<polygon fill="none" stroke="black" points="797.25,-1953.25 797.25,-1975.75 935.25,-1975.75 935.25,-1953.25 797.25,-1953.25"/>
-<text xml:space="preserve" text-anchor="start" x="839.62" y="-1960" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">str | None</text>
-<polygon fill="none" stroke="black" points="708,-1930.75 708,-1953.25 797.25,-1953.25 797.25,-1930.75 708,-1930.75"/>
-<text xml:space="preserve" text-anchor="start" x="711" y="-1937.5" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">weitere_namen</text>
-<polygon fill="none" stroke="black" points="797.25,-1930.75 797.25,-1953.25 935.25,-1953.25 935.25,-1930.75 797.25,-1930.75"/>
-<text xml:space="preserve" text-anchor="start" x="846.75" y="-1937.5" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">list[str]</text>
-</a>
-</g>
-</g>
-<!-- sportstaettenatlas.modell.klassen.Sanierung -->
-<g id="node8" class="node">
-<title>sportstaettenatlas.modell.klassen.Sanierung</title>
-<g id="a_node8"><a xlink:title="sportstaettenatlas.modell.klassen.Sanierung&#10;&#10;Eine Sanierung (Sportstätte oder Sportanlage).&#10;">
-<polygon fill="none" stroke="black" points="2105.25,-1257.75 2105.25,-1280.25 2244.75,-1280.25 2244.75,-1257.75 2105.25,-1257.75"/>
-<text xml:space="preserve" text-anchor="start" x="2145.38" y="-1264.95" font-family="Times New Roman,Times,Liberation Serif,serif" font-weight="bold" font-size="14.00">Sanierung</text>
-<polygon fill="none" stroke="black" points="2105.25,-1235.25 2105.25,-1257.75 2174.25,-1257.75 2174.25,-1235.25 2105.25,-1235.25"/>
-<text xml:space="preserve" text-anchor="start" x="2122.88" y="-1242" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">objekt</text>
-<polygon fill="none" stroke="black" points="2174.25,-1235.25 2174.25,-1257.75 2244.75,-1257.75 2244.75,-1235.25 2174.25,-1235.25"/>
-<text xml:space="preserve" text-anchor="start" x="2182.88" y="-1242" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">str | None</text>
-<polygon fill="none" stroke="black" points="2105.25,-1212.75 2105.25,-1235.25 2174.25,-1235.25 2174.25,-1212.75 2105.25,-1212.75"/>
-<text xml:space="preserve" text-anchor="start" x="2122.12" y="-1219.5" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">kosten</text>
-<polygon fill="none" stroke="black" points="2174.25,-1212.75 2174.25,-1235.25 2244.75,-1235.25 2244.75,-1212.75 2174.25,-1212.75"/>
-<text xml:space="preserve" text-anchor="start" x="2177.25" y="-1219.5" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">float | None</text>
-<polygon fill="none" stroke="black" points="2105.25,-1190.25 2105.25,-1212.75 2174.25,-1212.75 2174.25,-1190.25 2105.25,-1190.25"/>
-<text xml:space="preserve" text-anchor="start" x="2129.25" y="-1197" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">jahr</text>
-<polygon fill="none" stroke="black" points="2174.25,-1190.25 2174.25,-1212.75 2244.75,-1212.75 2244.75,-1190.25 2174.25,-1190.25"/>
-<text xml:space="preserve" text-anchor="start" x="2182.5" y="-1197" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">int | None</text>
-<polygon fill="none" stroke="black" points="2105.25,-1167.75 2105.25,-1190.25 2174.25,-1190.25 2174.25,-1167.75 2105.25,-1167.75"/>
-<text xml:space="preserve" text-anchor="start" x="2108.25" y="-1174.5" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">kommentar</text>
-<polygon fill="none" stroke="black" points="2174.25,-1167.75 2174.25,-1190.25 2244.75,-1190.25 2244.75,-1167.75 2174.25,-1167.75"/>
-<text xml:space="preserve" text-anchor="start" x="2182.88" y="-1174.5" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">str | None</text>
-</a>
-</g>
-</g>
-<!-- sportstaettenatlas.modell.klassen.Sportanlage&#45;&gt;sportstaettenatlas.modell.klassen.Foerderung -->
-<g id="edge3" class="edge">
-<title>sportstaettenatlas.modell.klassen.Sportanlage:e&#45;&gt;sportstaettenatlas.modell.klassen.Foerderung:w</title>
-<path fill="none" stroke="black" d="M2007.03,-29.98C2307.98,-44.35 1800.71,-733.54 2091.46,-756.42"/>
-<polyline fill="none" stroke="black" points="1997.25,-29.75 2002.25,-29.87"/>
-<polyline fill="none" stroke="black" points="2002.25,-29.87 2007.25,-29.98"/>
-<polygon fill="black" stroke="black" points="2096.55,-756.61 2106.37,-761.48 2101.88,-756.81 2106.21,-756.97 2106.21,-756.97 2106.21,-756.97 2101.88,-756.81 2106.71,-752.49 2096.55,-756.61"/>
-<polyline fill="none" stroke="black" points="2095.33,-756.56 2090.33,-756.37"/>
-</g>
-<!-- sportstaettenatlas.modell.klassen.Sportanlage&#45;&gt;sportstaettenatlas.modell.klassen.Sanierung -->
-<g id="edge4" class="edge">
-<title>sportstaettenatlas.modell.klassen.Sportanlage:e&#45;&gt;sportstaettenatlas.modell.klassen.Sanierung:w</title>
-<path fill="none" stroke="black" d="M2006.88,-52.79C2253.16,-81.19 1853.7,-1221.93 2089.96,-1267.59"/>
-<polyline fill="none" stroke="black" points="1997.25,-52.25 2002.24,-52.53"/>
-<polyline fill="none" stroke="black" points="2002.24,-52.53 2007.23,-52.81"/>
-<polygon fill="black" stroke="black" points="2094.96,-1268.05 2104.5,-1273.45 2100.27,-1268.54 2104.58,-1268.94 2104.58,-1268.94 2104.58,-1268.94 2100.27,-1268.54 2105.33,-1264.49 2094.96,-1268.05"/>
-<polyline fill="none" stroke="black" points="2093.75,-1267.94 2088.77,-1267.48"/>
-</g>
-<!-- sportstaettenatlas.modell.klassen.Sportkomplex -->
-<g id="node10" class="node">
-<title>sportstaettenatlas.modell.klassen.Sportkomplex</title>
-<g id="a_node10"><a xlink:title="sportstaettenatlas.modell.klassen.Sportkomplex&#10;&#10;Optionale Klammer um mehrere Sportstätten an einem Ort, z. B. ein Sportzentrum mit&#10;Halle, Stadion und Freibad (daten/&lt;LAND&gt;/&lt;Kreis&gt;/sportkomplexe/&lt;id&gt;.json). Die&#10;Sportstätten verweisen in `sportkomplex` auf ihn; Eigentümer, Betreiber und Anlagen&#10;stehen weiter bei den Sportstätten. Nur anlegen, wenn mindestens zwei Sportstätten&#10;dazugehören.&#10;">
-<polygon fill="none" stroke="black" points="1115.62,-2399.75 1115.62,-2422.25 1234.12,-2422.25 1234.12,-2399.75 1115.62,-2399.75"/>
-<text xml:space="preserve" text-anchor="start" x="1133.62" y="-2406.95" font-family="Times New Roman,Times,Liberation Serif,serif" font-weight="bold" font-size="14.00">Sportkomplex</text>
-<polygon fill="none" stroke="black" points="1115.62,-2377.25 1115.62,-2399.75 1161.38,-2399.75 1161.38,-2377.25 1115.62,-2377.25"/>
-<text xml:space="preserve" text-anchor="start" x="1133.25" y="-2384" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">id</text>
-<polygon fill="none" stroke="black" points="1161.38,-2377.25 1161.38,-2399.75 1234.12,-2399.75 1234.12,-2377.25 1161.38,-2377.25"/>
-<text xml:space="preserve" text-anchor="start" x="1171.12" y="-2384" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">str | None</text>
-<polygon fill="none" stroke="black" points="1115.62,-2354.75 1115.62,-2377.25 1161.38,-2377.25 1161.38,-2354.75 1115.62,-2354.75"/>
-<text xml:space="preserve" text-anchor="start" x="1123.5" y="-2361.5" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">name</text>
-<polygon fill="none" stroke="black" points="1161.38,-2354.75 1161.38,-2377.25 1234.12,-2377.25 1234.12,-2354.75 1161.38,-2354.75"/>
-<text xml:space="preserve" text-anchor="start" x="1191" y="-2361.5" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">str</text>
-<polygon fill="none" stroke="black" points="1115.62,-2332.25 1115.62,-2354.75 1161.38,-2354.75 1161.38,-2332.25 1115.62,-2332.25"/>
-<text xml:space="preserve" text-anchor="start" x="1118.62" y="-2339" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">adresse</text>
-<polygon fill="none" stroke="black" points="1161.38,-2332.25 1161.38,-2354.75 1234.12,-2354.75 1234.12,-2332.25 1161.38,-2332.25"/>
-<text xml:space="preserve" text-anchor="start" x="1176" y="-2339" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">Adresse</text>
-<polygon fill="none" stroke="black" points="1115.62,-2309.75 1115.62,-2332.25 1161.38,-2332.25 1161.38,-2309.75 1115.62,-2309.75"/>
-<text xml:space="preserve" text-anchor="start" x="1127.25" y="-2316.5" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">lage</text>
-<polygon fill="none" stroke="black" points="1161.38,-2309.75 1161.38,-2332.25 1234.12,-2332.25 1234.12,-2309.75 1161.38,-2309.75"/>
-<text xml:space="preserve" text-anchor="start" x="1164.38" y="-2316.5" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">Lage | None</text>
-</a>
-</g>
-</g>
-<!-- sportstaettenatlas.modell.klassen.Sportkomplex&#45;&gt;sportstaettenatlas.modell.klassen.Adresse -->
+<!-- sportstaettenatlas.modell.definition.Sportstaette&#45;&gt;sportstaettenatlas.modell.definition.Adresse -->
 <g id="edge5" class="edge">
-<title>sportstaettenatlas.modell.klassen.Sportkomplex:e&#45;&gt;sportstaettenatlas.modell.klassen.Adresse:w</title>
-<path fill="none" stroke="black" d="M1244.92,-2343.49C1410.46,-2343.31 1458.76,-2338.53 1622.05,-2338.26"/>
-<polyline fill="none" stroke="black" points="1235.12,-2343.5 1240.12,-2343.5"/>
-<polyline fill="none" stroke="black" points="1240.12,-2343.5 1245.12,-2343.49"/>
-<polyline fill="none" stroke="black" points="1636.62,-2338.25 1631.63,-2338.25"/>
-<polygon fill="black" stroke="black" points="1630.62,-2333.25 1630.63,-2343.25 1628.63,-2343.26 1628.62,-2333.26 1630.62,-2333.25"/>
-<polyline fill="none" stroke="black" points="1631.63,-2338.25 1626.63,-2338.26"/>
-<polygon fill="black" stroke="black" points="1625.62,-2333.26 1625.63,-2343.26 1623.63,-2343.26 1623.62,-2333.26 1625.62,-2333.26"/>
-<polyline fill="none" stroke="black" points="1626.63,-2338.26 1621.63,-2338.26"/>
-</g>
-<!-- sportstaettenatlas.modell.klassen.Sportkomplex&#45;&gt;sportstaettenatlas.modell.klassen.Lage -->
-<g id="edge6" class="edge">
-<title>sportstaettenatlas.modell.klassen.Sportkomplex:e&#45;&gt;sportstaettenatlas.modell.klassen.Lage:w</title>
-<path fill="none" stroke="black" d="M1244.98,-2320.7C1331.79,-2315.23 1329.85,-2236.73 1414.5,-2197 1517.16,-2148.81 1556.01,-2154.85 1663.04,-2155.46"/>
-<polyline fill="none" stroke="black" points="1235.12,-2321 1240.12,-2320.85"/>
-<polyline fill="none" stroke="black" points="1240.12,-2320.85 1245.12,-2320.69"/>
-<polyline fill="none" stroke="black" points="1677.88,-2155.5 1672.88,-2155.49"/>
-<polygon fill="black" stroke="black" points="1671.89,-2150.48 1671.86,-2160.48 1669.86,-2160.48 1669.89,-2150.48 1671.89,-2150.48"/>
-<polyline fill="none" stroke="black" points="1672.88,-2155.49 1667.88,-2155.47"/>
-<polygon fill="black" stroke="black" points="1666.89,-2150.47 1666.86,-2160.47 1664.86,-2160.46 1664.89,-2150.46 1666.89,-2150.47"/>
-<polyline fill="none" stroke="black" points="1667.88,-2155.47 1662.88,-2155.46"/>
-</g>
-<!-- sportstaettenatlas.modell.klassen.Sportstaette&#45;&gt;sportstaettenatlas.modell.klassen.Adresse -->
-<g id="edge7" class="edge">
-<title>sportstaettenatlas.modell.klassen.Sportstaette:e&#45;&gt;sportstaettenatlas.modell.klassen.Adresse:w</title>
+<title>sportstaettenatlas.modell.definition.Sportstaette:e&#45;&gt;sportstaettenatlas.modell.definition.Adresse:w</title>
 <path fill="none" stroke="black" d="M1316.4,-2172.71C1465.99,-2179.02 1475.36,-2328.46 1622,-2337.79"/>
 <polyline fill="none" stroke="black" points="1306.5,-2172.5 1311.5,-2172.6"/>
 <polyline fill="none" stroke="black" points="1311.5,-2172.6 1316.5,-2172.71"/>
@@ -708,27 +666,27 @@
 <polygon fill="black" stroke="black" points="1625.79,-2332.91 1625.47,-2342.9 1623.48,-2342.84 1623.79,-2332.85 1625.79,-2332.91"/>
 <polyline fill="none" stroke="black" points="1626.63,-2337.94 1621.63,-2337.78"/>
 </g>
-<!-- sportstaettenatlas.modell.klassen.Sportstaette&#45;&gt;sportstaettenatlas.modell.klassen.Energietraeger -->
-<g id="edge9" class="edge">
-<title>sportstaettenatlas.modell.klassen.Sportstaette:e&#45;&gt;sportstaettenatlas.modell.klassen.Energietraeger:w</title>
+<!-- sportstaettenatlas.modell.definition.Sportstaette&#45;&gt;sportstaettenatlas.modell.definition.Energietraeger -->
+<g id="edge7" class="edge">
+<title>sportstaettenatlas.modell.definition.Sportstaette:e&#45;&gt;sportstaettenatlas.modell.definition.Energietraeger:w</title>
 <path fill="none" stroke="black" d="M1316.48,-1678.02C1382.85,-1685.27 1359.06,-1767.15 1414.5,-1818 1483.53,-1881.31 1501.29,-1932.26 1586.87,-1937.55"/>
 <polyline fill="none" stroke="black" points="1306.5,-1677.5 1311.49,-1677.76"/>
 <polyline fill="none" stroke="black" points="1311.49,-1677.76 1316.49,-1678.02"/>
 <polygon fill="black" stroke="black" points="1591.8,-1937.69 1601.66,-1942.49 1597.13,-1937.85 1601.46,-1937.98 1601.46,-1937.98 1601.46,-1937.98 1597.13,-1937.85 1601.92,-1933.49 1591.8,-1937.69"/>
 <polyline fill="none" stroke="black" points="1590.58,-1937.66 1585.58,-1937.51"/>
 </g>
-<!-- sportstaettenatlas.modell.klassen.Sportstaette&#45;&gt;sportstaettenatlas.modell.klassen.Foerderung -->
-<g id="edge10" class="edge">
-<title>sportstaettenatlas.modell.klassen.Sportstaette:e&#45;&gt;sportstaettenatlas.modell.klassen.Foerderung:w</title>
+<!-- sportstaettenatlas.modell.definition.Sportstaette&#45;&gt;sportstaettenatlas.modell.definition.Foerderung -->
+<g id="edge8" class="edge">
+<title>sportstaettenatlas.modell.definition.Sportstaette:e&#45;&gt;sportstaettenatlas.modell.definition.Foerderung:w</title>
 <path fill="none" stroke="black" d="M1316.39,-1609.73C1357.63,-1607.35 1369.13,-1590.17 1414.5,-1582 1542.62,-1558.93 1903.39,-1612.21 1997.25,-1522 2117.21,-1406.72 1946.46,-796.86 2091.8,-758.86"/>
 <polyline fill="none" stroke="black" points="1306.5,-1610 1311.5,-1609.86"/>
 <polyline fill="none" stroke="black" points="1311.5,-1609.86 1316.5,-1609.72"/>
 <polygon fill="black" stroke="black" points="2096.62,-758.26 2107.09,-761.51 2101.91,-757.61 2106.21,-757.08 2106.21,-757.08 2106.21,-757.08 2101.91,-757.61 2105.99,-752.57 2096.62,-758.26"/>
 <polyline fill="none" stroke="black" points="2095.41,-758.41 2090.45,-759.02"/>
 </g>
-<!-- sportstaettenatlas.modell.klassen.Sportstaette&#45;&gt;sportstaettenatlas.modell.klassen.Lage -->
-<g id="edge11" class="edge">
-<title>sportstaettenatlas.modell.klassen.Sportstaette:e&#45;&gt;sportstaettenatlas.modell.klassen.Lage:w</title>
+<!-- sportstaettenatlas.modell.definition.Sportstaette&#45;&gt;sportstaettenatlas.modell.definition.Lage -->
+<g id="edge9" class="edge">
+<title>sportstaettenatlas.modell.definition.Sportstaette:e&#45;&gt;sportstaettenatlas.modell.definition.Lage:w</title>
 <path fill="none" stroke="black" d="M1316.03,-2150.01C1468.32,-2150.21 1513.24,-2155.17 1663.04,-2155.48"/>
 <polyline fill="none" stroke="black" points="1306.5,-2150 1311.5,-2150"/>
 <polyline fill="none" stroke="black" points="1311.5,-2150 1316.5,-2150.01"/>
@@ -738,28 +696,28 @@
 <polygon fill="black" stroke="black" points="1666.88,-2150.49 1666.87,-2160.49 1664.87,-2160.49 1664.88,-2150.49 1666.88,-2150.49"/>
 <polyline fill="none" stroke="black" points="1667.88,-2155.49 1662.88,-2155.48"/>
 </g>
-<!-- sportstaettenatlas.modell.klassen.Sportstaette&#45;&gt;sportstaettenatlas.modell.klassen.Sanierung -->
-<g id="edge12" class="edge">
-<title>sportstaettenatlas.modell.klassen.Sportstaette:e&#45;&gt;sportstaettenatlas.modell.klassen.Sanierung:w</title>
+<!-- sportstaettenatlas.modell.definition.Sportstaette&#45;&gt;sportstaettenatlas.modell.definition.Sanierung -->
+<g id="edge10" class="edge">
+<title>sportstaettenatlas.modell.definition.Sportstaette:e&#45;&gt;sportstaettenatlas.modell.definition.Sanierung:w</title>
 <path fill="none" stroke="black" d="M1316.29,-1632.56C1477.23,-1634.42 1877.72,-1678.74 1997.25,-1587 2111.27,-1499.5 1967.46,-1285.67 2089.88,-1269.92"/>
 <polyline fill="none" stroke="black" points="1306.5,-1632.5 1311.5,-1632.53"/>
 <polyline fill="none" stroke="black" points="1311.5,-1632.53 1316.5,-1632.56"/>
 <polygon fill="black" stroke="black" points="2094.93,-1269.62 2105.18,-1273.51 2100.26,-1269.3 2104.58,-1269.04 2104.58,-1269.04 2104.58,-1269.04 2100.26,-1269.3 2104.65,-1264.53 2094.93,-1269.62"/>
 <polyline fill="none" stroke="black" points="2093.72,-1269.69 2088.73,-1269.99"/>
 </g>
-<!-- sportstaettenatlas.modell.klassen.Sportstaette&#45;&gt;sportstaettenatlas.modell.klassen.Sportanlage -->
-<g id="edge8" class="edge">
-<title>sportstaettenatlas.modell.klassen.Sportstaette:e&#45;&gt;sportstaettenatlas.modell.klassen.Sportanlage:w</title>
+<!-- sportstaettenatlas.modell.definition.Sportstaette&#45;&gt;sportstaettenatlas.modell.definition.Sportanlage -->
+<g id="edge6" class="edge">
+<title>sportstaettenatlas.modell.definition.Sportstaette:e&#45;&gt;sportstaettenatlas.modell.definition.Sportanlage:w</title>
 <path fill="none" stroke="black" d="M1316.27,-1586.68C1363.66,-1578.24 1356.14,-1507.54 1399.35,-1494.36"/>
 <polyline fill="none" stroke="black" points="1306.5,-1587.5 1311.48,-1587.08"/>
 <polyline fill="none" stroke="black" points="1311.48,-1587.08 1316.46,-1586.66"/>
 <polygon fill="black" stroke="black" points="1404.26,-1493.68 1414.79,-1496.75 1409.55,-1492.94 1413.84,-1492.34 1413.84,-1492.34 1413.84,-1492.34 1409.55,-1492.94 1413.55,-1487.84 1404.26,-1493.68"/>
 <polyline fill="none" stroke="black" points="1403.06,-1493.84 1398.11,-1494.53"/>
 </g>
-<!-- sportstaettenatlas.modell.klassen.Verbrauch -->
-<g id="node13" class="node">
-<title>sportstaettenatlas.modell.klassen.Verbrauch</title>
-<g id="a_node13"><a xlink:title="sportstaettenatlas.modell.klassen.Verbrauch&#10;&#10;Ein Jahresverbrauch einer Sportstätte (Menge und Einheit).&#10;">
+<!-- sportstaettenatlas.modell.definition.Verbrauch -->
+<g id="node12" class="node">
+<title>sportstaettenatlas.modell.definition.Verbrauch</title>
+<g id="a_node12"><a xlink:title="sportstaettenatlas.modell.definition.Verbrauch&#10;&#10;Ein Jahresverbrauch einer Sportstätte (Menge und Einheit).&#10;">
 <polygon fill="none" stroke="black" points="1642.12,-1777.75 1642.12,-1800.25 1769.62,-1800.25 1769.62,-1777.75 1642.12,-1777.75"/>
 <text xml:space="preserve" text-anchor="start" x="1675.12" y="-1784.95" font-family="Times New Roman,Times,Liberation Serif,serif" font-weight="bold" font-size="14.00">Verbrauch</text>
 <polygon fill="none" stroke="black" points="1642.12,-1755.25 1642.12,-1777.75 1684.88,-1777.75 1684.88,-1755.25 1642.12,-1755.25"/>
@@ -781,19 +739,19 @@
 </a>
 </g>
 </g>
-<!-- sportstaettenatlas.modell.klassen.Sportstaette&#45;&gt;sportstaettenatlas.modell.klassen.Verbrauch -->
-<g id="edge13" class="edge">
-<title>sportstaettenatlas.modell.klassen.Sportstaette:e&#45;&gt;sportstaettenatlas.modell.klassen.Verbrauch:w</title>
+<!-- sportstaettenatlas.modell.definition.Sportstaette&#45;&gt;sportstaettenatlas.modell.definition.Verbrauch -->
+<g id="edge11" class="edge">
+<title>sportstaettenatlas.modell.definition.Sportstaette:e&#45;&gt;sportstaettenatlas.modell.definition.Verbrauch:w</title>
 <path fill="none" stroke="black" d="M1316.17,-1655.17C1462.33,-1660.26 1482.94,-1780.6 1625.95,-1788.58"/>
 <polyline fill="none" stroke="black" points="1306.5,-1655 1311.5,-1655.09"/>
 <polyline fill="none" stroke="black" points="1311.5,-1655.09 1316.5,-1655.17"/>
 <polygon fill="black" stroke="black" points="1630.79,-1788.72 1640.67,-1793.49 1636.13,-1788.86 1640.46,-1788.98 1640.46,-1788.98 1640.46,-1788.98 1636.13,-1788.86 1640.91,-1784.49 1630.79,-1788.72"/>
 <polyline fill="none" stroke="black" points="1629.58,-1788.68 1624.58,-1788.55"/>
 </g>
-<!-- sportstaettenatlas.modell.klassen.Stuetzpunkt -->
-<g id="node12" class="node">
-<title>sportstaettenatlas.modell.klassen.Stuetzpunkt</title>
-<g id="a_node12"><a xlink:title="sportstaettenatlas.modell.klassen.Stuetzpunkt&#10;&#10;Anerkennung als Stützpunkt des Leistungssports (Olympia&#45;, Bundes&#45;, Landesstützpunkt,&#10;Landesleistungszentrum) für Sportarten an einer oder mehreren Sportstätten&#10;(daten/stuetzpunkte/&lt;id&gt;.json). Eine Sportstätte kann zu mehreren Stützpunkten gehören.&#10;Statt einzelner Sportstätten kann ein Sportkomplex stehen, wenn alle seine Sportstätten&#10;dazugehören.&#10;">
+<!-- sportstaettenatlas.modell.definition.Stuetzpunkt -->
+<g id="node11" class="node">
+<title>sportstaettenatlas.modell.definition.Stuetzpunkt</title>
+<g id="a_node11"><a xlink:title="sportstaettenatlas.modell.definition.Stuetzpunkt&#10;&#10;Anerkennung als Stützpunkt des Leistungssports (Olympia&#45;, Bundes&#45;, Landesstützpunkt,&#10;Landesleistungszentrum) für Sportarten an einer oder mehreren Sportstätten&#10;(daten/stuetzpunkte/&lt;id&gt;.json). Eine Sportstätte kann zu mehreren Stützpunkten gehören.&#10;Statt einzelner Sportstätten kann ein Sportkomplex stehen, wenn alle seine Sportstätten&#10;dazugehören.&#10;">
 <polygon fill="none" stroke="black" points="735.75,-1872.5 735.75,-1895 907.5,-1895 907.5,-1872.5 735.75,-1872.5"/>
 <text xml:space="preserve" text-anchor="start" x="786.38" y="-1879.7" font-family="Times New Roman,Times,Liberation Serif,serif" font-weight="bold" font-size="14.00">Stuetzpunkt</text>
 <polygon fill="none" stroke="black" points="735.75,-1850 735.75,-1872.5 822.75,-1872.5 822.75,-1850 735.75,-1850"/>
@@ -843,10 +801,52 @@
 </a>
 </g>
 </g>
-<!-- sportstaettenatlas.modell.klassen.Vorschlag -->
+<!-- sportstaettenatlas.modell.vorschlag.NeueSportstaette -->
+<g id="node13" class="node">
+<title>sportstaettenatlas.modell.vorschlag.NeueSportstaette</title>
+<g id="a_node13"><a xlink:title="sportstaettenatlas.modell.vorschlag.NeueSportstaette&#10;&#10;Eine neue Sportstätte innerhalb eines Vorschlags für einen Sportkomplex oder Stützpunkt;&#10;dessen Liste der Sportstätten nennt sie mit `ref`, die ID vergibt erst die Übernahme.&#10;">
+<polygon fill="none" stroke="black" points="739.88,-1492.5 739.88,-1515 903.38,-1515 903.38,-1492.5 739.88,-1492.5"/>
+<text xml:space="preserve" text-anchor="start" x="772.12" y="-1499.7" font-family="Times New Roman,Times,Liberation Serif,serif" font-weight="bold" font-size="14.00">NeueSportstaette</text>
+<polygon fill="none" stroke="black" points="739.88,-1470 739.88,-1492.5 807.38,-1492.5 807.38,-1470 739.88,-1470"/>
+<text xml:space="preserve" text-anchor="start" x="766.12" y="-1476.75" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">ref</text>
+<polygon fill="none" stroke="black" points="807.38,-1470 807.38,-1492.5 903.38,-1492.5 903.38,-1470 807.38,-1470"/>
+<text xml:space="preserve" text-anchor="start" x="848.62" y="-1476.75" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">str</text>
+<polygon fill="none" stroke="black" points="739.88,-1447.5 739.88,-1470 807.38,-1470 807.38,-1447.5 739.88,-1447.5"/>
+<text xml:space="preserve" text-anchor="start" x="742.88" y="-1454.25" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">sportstaette</text>
+<polygon fill="none" stroke="black" points="807.38,-1447.5 807.38,-1470 903.38,-1470 903.38,-1447.5 807.38,-1447.5"/>
+<text xml:space="preserve" text-anchor="start" x="823.5" y="-1454.25" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">Sportstaette</text>
+<polygon fill="none" stroke="black" points="739.88,-1425 739.88,-1447.5 807.38,-1447.5 807.38,-1425 739.88,-1425"/>
+<text xml:space="preserve" text-anchor="start" x="752.62" y="-1431.75" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">anlagen</text>
+<polygon fill="none" stroke="black" points="807.38,-1425 807.38,-1447.5 903.38,-1447.5 903.38,-1425 807.38,-1425"/>
+<text xml:space="preserve" text-anchor="start" x="810.38" y="-1431.75" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">list[Sportanlage]</text>
+</a>
+</g>
+</g>
+<!-- sportstaettenatlas.modell.vorschlag.NeueSportstaette&#45;&gt;sportstaettenatlas.modell.definition.Sportanlage -->
+<g id="edge12" class="edge">
+<title>sportstaettenatlas.modell.vorschlag.NeueSportstaette:e&#45;&gt;sportstaettenatlas.modell.definition.Sportanlage:w</title>
+<path fill="none" stroke="black" d="M914.29,-1436.29C1129.03,-1437.84 1187.11,-1489.78 1399.29,-1492.17"/>
+<polyline fill="none" stroke="black" points="904.38,-1436.25 909.37,-1436.27"/>
+<polyline fill="none" stroke="black" points="909.37,-1436.27 914.37,-1436.29"/>
+<polygon fill="black" stroke="black" points="1404.17,-1492.19 1414.14,-1496.75 1409.5,-1492.22 1413.83,-1492.25 1413.83,-1492.25 1413.83,-1492.25 1409.5,-1492.22 1414.19,-1487.75 1404.17,-1492.19"/>
+<polyline fill="none" stroke="black" points="1402.95,-1492.19 1397.95,-1492.16"/>
+</g>
+<!-- sportstaettenatlas.modell.vorschlag.NeueSportstaette&#45;&gt;sportstaettenatlas.modell.definition.Sportstaette -->
+<g id="edge13" class="edge">
+<title>sportstaettenatlas.modell.vorschlag.NeueSportstaette:e&#45;&gt;sportstaettenatlas.modell.definition.Sportstaette:w</title>
+<path fill="none" stroke="black" d="M914.05,-1459.57C1072.69,-1487.46 877.46,-2217.78 1028.6,-2260.54"/>
+<polyline fill="none" stroke="black" points="904.38,-1458.75 909.36,-1459.17"/>
+<polyline fill="none" stroke="black" points="909.36,-1459.17 914.34,-1459.59"/>
+<polyline fill="none" stroke="black" points="1043.25,-2262.5 1038.29,-2261.84"/>
+<polygon fill="black" stroke="black" points="1037.96,-2256.75 1036.64,-2266.66 1034.66,-2266.4 1035.98,-2256.49 1037.96,-2256.75"/>
+<polyline fill="none" stroke="black" points="1038.29,-2261.84 1033.34,-2261.18"/>
+<polygon fill="black" stroke="black" points="1033.01,-2256.09 1031.69,-2266 1029.7,-2265.74 1031.03,-2255.82 1033.01,-2256.09"/>
+<polyline fill="none" stroke="black" points="1033.34,-2261.18 1028.38,-2260.52"/>
+</g>
+<!-- sportstaettenatlas.modell.vorschlag.Vorschlag -->
 <g id="node14" class="node">
-<title>sportstaettenatlas.modell.klassen.Vorschlag</title>
-<g id="a_node14"><a xlink:title="sportstaettenatlas.modell.klassen.Vorschlag&#10;&#10;Was das Formular „Vorschlag“ als JSON in die LimeSurvey&#45;Frage „data“ schreibt.&#10;">
+<title>sportstaettenatlas.modell.vorschlag.Vorschlag</title>
+<g id="a_node14"><a xlink:title="sportstaettenatlas.modell.vorschlag.Vorschlag&#10;&#10;Was das Formular „Vorschlag“ als JSON in die LimeSurvey&#45;Frage „data“ schreibt.&#10;">
 <polygon fill="none" stroke="black" points="0,-2289.75 0,-2312.25 600,-2312.25 600,-2289.75 0,-2289.75"/>
 <text xml:space="preserve" text-anchor="start" x="271.5" y="-2296.95" font-family="Times New Roman,Times,Liberation Serif,serif" font-weight="bold" font-size="14.00">Vorschlag</text>
 <polygon fill="none" stroke="black" points="0,-2267.25 0,-2289.75 117.75,-2289.75 117.75,-2267.25 0,-2267.25"/>
@@ -964,9 +964,9 @@
 </a>
 </g>
 </g>
-<!-- sportstaettenatlas.modell.klassen.Vorschlag&#45;&gt;sportstaettenatlas.modell.klassen.Bezugspunkt -->
+<!-- sportstaettenatlas.modell.vorschlag.Vorschlag&#45;&gt;sportstaettenatlas.modell.definition.Bezugspunkt -->
 <g id="edge15" class="edge">
-<title>sportstaettenatlas.modell.klassen.Vorschlag:e&#45;&gt;sportstaettenatlas.modell.klassen.Bezugspunkt:w</title>
+<title>sportstaettenatlas.modell.vorschlag.Vorschlag:e&#45;&gt;sportstaettenatlas.modell.definition.Bezugspunkt:w</title>
 <path fill="none" stroke="black" d="M609.98,-1738.17C748.24,-1728.76 604.89,-1517.96 708,-1407 727.89,-1385.59 740.91,-1379.31 765.29,-1377.87"/>
 <polyline fill="none" stroke="black" points="600,-1738.5 605,-1738.34"/>
 <polyline fill="none" stroke="black" points="605,-1738.34 609.99,-1738.17"/>
@@ -976,27 +976,18 @@
 <polygon fill="black" stroke="black" points="769,-1372.77 769.25,-1382.77 767.25,-1382.82 767.01,-1372.82 769,-1372.77"/>
 <polyline fill="none" stroke="black" points="770.13,-1377.75 765.13,-1377.87"/>
 </g>
-<!-- sportstaettenatlas.modell.klassen.Vorschlag&#45;&gt;sportstaettenatlas.modell.klassen.NeueSportstaette -->
-<g id="edge17" class="edge">
-<title>sportstaettenatlas.modell.klassen.Vorschlag:e&#45;&gt;sportstaettenatlas.modell.klassen.NeueSportstaette:w</title>
-<path fill="none" stroke="black" d="M609.78,-1850.57C753.49,-1837.36 587.81,-1525.52 723.77,-1504.83"/>
-<polyline fill="none" stroke="black" points="600,-1851 605,-1850.78"/>
-<polyline fill="none" stroke="black" points="605,-1850.78 609.99,-1850.56"/>
-<polygon fill="black" stroke="black" points="728.57,-1504.49 738.86,-1508.26 733.89,-1504.11 738.21,-1503.8 738.21,-1503.8 738.21,-1503.8 733.89,-1504.11 738.22,-1499.29 728.57,-1504.49"/>
-<polyline fill="none" stroke="black" points="727.35,-1504.57 722.36,-1504.93"/>
-</g>
-<!-- sportstaettenatlas.modell.klassen.Vorschlag&#45;&gt;sportstaettenatlas.modell.klassen.Organisation -->
+<!-- sportstaettenatlas.modell.vorschlag.Vorschlag&#45;&gt;sportstaettenatlas.modell.definition.Organisation -->
 <g id="edge16" class="edge">
-<title>sportstaettenatlas.modell.klassen.Vorschlag:e&#45;&gt;sportstaettenatlas.modell.klassen.Organisation:w</title>
+<title>sportstaettenatlas.modell.vorschlag.Vorschlag:e&#45;&gt;sportstaettenatlas.modell.definition.Organisation:w</title>
 <path fill="none" stroke="black" d="M609.94,-1874.13C707.93,-1887.19 602.24,-2100.1 692.81,-2120.44"/>
 <polyline fill="none" stroke="black" points="600,-1873.5 604.99,-1873.81"/>
 <polyline fill="none" stroke="black" points="604.99,-1873.81 609.98,-1874.13"/>
 <polygon fill="black" stroke="black" points="697.72,-2120.95 707.21,-2126.44 703.03,-2121.49 707.33,-2121.93 707.33,-2121.93 707.33,-2121.93 703.03,-2121.49 708.13,-2117.49 697.72,-2120.95"/>
 <polyline fill="none" stroke="black" points="696.51,-2120.82 691.53,-2120.31"/>
 </g>
-<!-- sportstaettenatlas.modell.klassen.Vorschlag&#45;&gt;sportstaettenatlas.modell.klassen.Organisation -->
+<!-- sportstaettenatlas.modell.vorschlag.Vorschlag&#45;&gt;sportstaettenatlas.modell.definition.Organisation -->
 <g id="edge19" class="edge">
-<title>sportstaettenatlas.modell.klassen.Vorschlag:e&#45;&gt;sportstaettenatlas.modell.klassen.Organisation:w</title>
+<title>sportstaettenatlas.modell.vorschlag.Vorschlag:e&#45;&gt;sportstaettenatlas.modell.definition.Organisation:w</title>
 <path fill="none" stroke="black" d="M609.81,-2098.83C645.9,-2101.35 659.2,-2117.48 693.24,-2121.22"/>
 <polyline fill="none" stroke="black" points="600,-2098.5 605,-2098.67"/>
 <polyline fill="none" stroke="black" points="605,-2098.67 609.99,-2098.84"/>
@@ -1006,9 +997,9 @@
 <polygon fill="black" stroke="black" points="697.28,-2116.43 696.75,-2126.42 694.76,-2126.31 695.28,-2116.32 697.28,-2116.43"/>
 <polyline fill="none" stroke="black" points="698.01,-2121.47 693.02,-2121.21"/>
 </g>
-<!-- sportstaettenatlas.modell.klassen.Vorschlag&#45;&gt;sportstaettenatlas.modell.klassen.Sportanlage -->
+<!-- sportstaettenatlas.modell.vorschlag.Vorschlag&#45;&gt;sportstaettenatlas.modell.definition.Sportanlage -->
 <g id="edge14" class="edge">
-<title>sportstaettenatlas.modell.klassen.Vorschlag:e&#45;&gt;sportstaettenatlas.modell.klassen.Sportanlage:w</title>
+<title>sportstaettenatlas.modell.vorschlag.Vorschlag:e&#45;&gt;sportstaettenatlas.modell.definition.Sportanlage:w</title>
 <path fill="none" stroke="black" d="M609.99,-2188.6C753.35,-2191.33 828.11,-2251.01 935.25,-2151 1131.08,-1968.2 853.36,-1746.97 1043.25,-1558 1099.39,-1502.13 1306.27,-1493.13 1399.51,-1492.32"/>
 <polyline fill="none" stroke="black" points="600,-2188.5 605,-2188.55"/>
 <polyline fill="none" stroke="black" points="605,-2188.55 610,-2188.6"/>
@@ -1018,9 +1009,9 @@
 <polygon fill="black" stroke="black" points="1403.48,-1487.3 1403.52,-1497.3 1401.52,-1497.31 1401.48,-1487.31 1403.48,-1487.3"/>
 <polyline fill="none" stroke="black" points="1404.5,-1492.29 1399.5,-1492.32"/>
 </g>
-<!-- sportstaettenatlas.modell.klassen.Vorschlag&#45;&gt;sportstaettenatlas.modell.klassen.Sportkomplex -->
+<!-- sportstaettenatlas.modell.vorschlag.Vorschlag&#45;&gt;sportstaettenatlas.modell.definition.Sportkomplex -->
 <g id="edge18" class="edge">
-<title>sportstaettenatlas.modell.klassen.Vorschlag:e&#45;&gt;sportstaettenatlas.modell.klassen.Sportkomplex:w</title>
+<title>sportstaettenatlas.modell.vorschlag.Vorschlag:e&#45;&gt;sportstaettenatlas.modell.definition.Sportkomplex:w</title>
 <path fill="none" stroke="black" d="M609.97,-1828C703.63,-1818.07 618.12,-1663.17 708,-1607 793.65,-1553.47 858.47,-1541.38 935.25,-1607 1209.69,-1841.56 761.31,-2395.31 1099.82,-2410.67"/>
 <polyline fill="none" stroke="black" points="600,-1828.5 604.99,-1828.25"/>
 <polyline fill="none" stroke="black" points="604.99,-1828.25 609.99,-1828"/>
@@ -1030,9 +1021,9 @@
 <polygon fill="black" stroke="black" points="1103.74,-2405.76 1103.52,-2415.76 1101.52,-2415.71 1101.74,-2405.71 1103.74,-2405.76"/>
 <polyline fill="none" stroke="black" points="1104.63,-2410.78 1099.63,-2410.67"/>
 </g>
-<!-- sportstaettenatlas.modell.klassen.Vorschlag&#45;&gt;sportstaettenatlas.modell.klassen.Sportkomplex -->
+<!-- sportstaettenatlas.modell.vorschlag.Vorschlag&#45;&gt;sportstaettenatlas.modell.definition.Sportkomplex -->
 <g id="edge20" class="edge">
-<title>sportstaettenatlas.modell.klassen.Vorschlag:e&#45;&gt;sportstaettenatlas.modell.klassen.Sportkomplex:w</title>
+<title>sportstaettenatlas.modell.vorschlag.Vorschlag:e&#45;&gt;sportstaettenatlas.modell.definition.Sportkomplex:w</title>
 <path fill="none" stroke="black" d="M609.92,-2053.96C700.62,-2062.83 631.4,-2197.59 708,-2265 848.34,-2388.51 918.84,-2409.92 1099.69,-2410.96"/>
 <polyline fill="none" stroke="black" points="600,-2053.5 604.99,-2053.73"/>
 <polyline fill="none" stroke="black" points="604.99,-2053.73 609.99,-2053.96"/>
@@ -1042,9 +1033,9 @@
 <polygon fill="black" stroke="black" points="1103.64,-2405.97 1103.61,-2415.97 1101.61,-2415.96 1101.64,-2405.96 1103.64,-2405.97"/>
 <polyline fill="none" stroke="black" points="1104.63,-2410.97 1099.63,-2410.96"/>
 </g>
-<!-- sportstaettenatlas.modell.klassen.Vorschlag&#45;&gt;sportstaettenatlas.modell.klassen.Sportstaette -->
+<!-- sportstaettenatlas.modell.vorschlag.Vorschlag&#45;&gt;sportstaettenatlas.modell.definition.Sportstaette -->
 <g id="edge21" class="edge">
-<title>sportstaettenatlas.modell.klassen.Vorschlag:e&#45;&gt;sportstaettenatlas.modell.klassen.Sportstaette:w</title>
+<title>sportstaettenatlas.modell.vorschlag.Vorschlag:e&#45;&gt;sportstaettenatlas.modell.definition.Sportstaette:w</title>
 <path fill="none" stroke="black" d="M609.75,-2211.04C794.99,-2212.65 845.62,-2259.95 1028.4,-2262.4"/>
 <polyline fill="none" stroke="black" points="600,-2211 605,-2211.02"/>
 <polyline fill="none" stroke="black" points="605,-2211.02 610,-2211.04"/>
@@ -1054,9 +1045,9 @@
 <polygon fill="black" stroke="black" points="1032.28,-2257.43 1032.22,-2267.43 1030.22,-2267.41 1030.28,-2257.41 1032.28,-2257.43"/>
 <polyline fill="none" stroke="black" points="1033.25,-2262.43 1028.25,-2262.4"/>
 </g>
-<!-- sportstaettenatlas.modell.klassen.Vorschlag&#45;&gt;sportstaettenatlas.modell.klassen.Stuetzpunkt -->
+<!-- sportstaettenatlas.modell.vorschlag.Vorschlag&#45;&gt;sportstaettenatlas.modell.definition.Stuetzpunkt -->
 <g id="edge22" class="edge">
-<title>sportstaettenatlas.modell.klassen.Vorschlag:e&#45;&gt;sportstaettenatlas.modell.klassen.Stuetzpunkt:w</title>
+<title>sportstaettenatlas.modell.vorschlag.Vorschlag:e&#45;&gt;sportstaettenatlas.modell.definition.Stuetzpunkt:w</title>
 <path fill="none" stroke="black" d="M609.6,-1985.4C669.18,-1977.64 664.17,-1897.13 720.07,-1885.22"/>
 <polyline fill="none" stroke="black" points="600,-1986 604.99,-1985.69"/>
 <polyline fill="none" stroke="black" points="604.99,-1985.69 609.98,-1985.38"/>
@@ -1065,6 +1056,15 @@
 <polyline fill="none" stroke="black" points="729.77,-1884.25 724.8,-1884.75"/>
 <polygon fill="black" stroke="black" points="723.31,-1879.87 724.3,-1889.82 722.31,-1890.02 721.32,-1880.07 723.31,-1879.87"/>
 <polyline fill="none" stroke="black" points="724.8,-1884.75 719.82,-1885.24"/>
+</g>
+<!-- sportstaettenatlas.modell.vorschlag.Vorschlag&#45;&gt;sportstaettenatlas.modell.vorschlag.NeueSportstaette -->
+<g id="edge17" class="edge">
+<title>sportstaettenatlas.modell.vorschlag.Vorschlag:e&#45;&gt;sportstaettenatlas.modell.vorschlag.NeueSportstaette:w</title>
+<path fill="none" stroke="black" d="M609.78,-1850.57C753.49,-1837.36 587.81,-1525.52 723.77,-1504.83"/>
+<polyline fill="none" stroke="black" points="600,-1851 605,-1850.78"/>
+<polyline fill="none" stroke="black" points="605,-1850.78 609.99,-1850.56"/>
+<polygon fill="black" stroke="black" points="728.57,-1504.49 738.86,-1508.26 733.89,-1504.11 738.21,-1503.8 738.21,-1503.8 738.21,-1503.8 733.89,-1504.11 738.22,-1499.29 728.57,-1504.49"/>
+<polyline fill="none" stroke="black" points="727.35,-1504.57 722.36,-1504.93"/>
 </g>
 </g>
 </svg>
