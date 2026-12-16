@@ -124,4 +124,20 @@ BEISPIELE: dict[str, list[dict[str, Any]]] = {
             "weitere_namen": ["TuS Musterdorf", "Turn- und Sportverein Musterdorf"],
         }
     ],
+    "Energietraeger": [{"bereich": "Heizung", "art": "Erdgas", "einbaujahr": 2012}],
+    "Verbrauch": [{"art": "Strom", "menge": 48000, "einheit": "kWh", "jahr": 2024}],
+    # Sanierung und Förderung: die erste an der Sportstätte, die zweite an einer Sportanlage
+    "Sanierung": [
+        {
+            "objekt": "Umkleidegebäude",
+            "kosten": 250000,
+            "jahr": 2015,
+            "kommentar": "Dach gedämmt, Duschen erneuert",
+        },
+        {"objekt": "Kunstrasen", "kosten": 380000, "jahr": 2021, "kommentar": "Belag erneuert"},
+    ],
+    "Foerderung": [
+        {"objekt": "Umkleidegebäude", "hoehe": 100000, "jahr": 2015, "programm": "Landesförderung"},
+        {"objekt": "Kunstrasen", "hoehe": 150000, "jahr": 2021, "programm": "Landesförderung"},
+    ],
 }

@@ -132,6 +132,13 @@
   "Energietraeger": {
    "additionalProperties": false,
    "description": "Ein Energieträger einer Sportstätte, z. B. Erdgas für die Heizung.",
+   "examples": [
+    {
+     "art": "Erdgas",
+     "bereich": "Heizung",
+     "einbaujahr": 2012
+    }
+   ],
    "properties": {
     "art": {
      "enum": [
@@ -208,6 +215,20 @@
   "Foerderung": {
    "additionalProperties": false,
    "description": "Eine Förderung (Sportstätte oder Sportanlage).",
+   "examples": [
+    {
+     "hoehe": 100000,
+     "jahr": 2015,
+     "objekt": "Umkleidegebäude",
+     "programm": "Landesförderung"
+    },
+    {
+     "hoehe": 150000,
+     "jahr": 2021,
+     "objekt": "Kunstrasen",
+     "programm": "Landesförderung"
+    }
+   ],
    "properties": {
     "hoehe": {
      "anyOf": [
@@ -481,6 +502,20 @@
   "Sanierung": {
    "additionalProperties": false,
    "description": "Eine Sanierung (Sportstätte oder Sportanlage).",
+   "examples": [
+    {
+     "jahr": 2015,
+     "kommentar": "Dach gedämmt, Duschen erneuert",
+     "kosten": 250000,
+     "objekt": "Umkleidegebäude"
+    },
+    {
+     "jahr": 2021,
+     "kommentar": "Belag erneuert",
+     "kosten": 380000,
+     "objekt": "Kunstrasen"
+    }
+   ],
    "properties": {
     "jahr": {
      "anyOf": [
@@ -3096,6 +3131,14 @@
   "Verbrauch": {
    "additionalProperties": false,
    "description": "Ein Jahresverbrauch einer Sportstätte (Menge und Einheit).",
+   "examples": [
+    {
+     "art": "Strom",
+     "einheit": "kWh",
+     "jahr": 2024,
+     "menge": 48000
+    }
+   ],
    "properties": {
     "art": {
      "enum": [

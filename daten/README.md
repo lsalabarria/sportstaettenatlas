@@ -158,6 +158,15 @@ JSON-Dateien. `--probe` zeigt vorher, welche Spalte in welches Feld geht. Erkann
   `sportstaetten` bzw. `sportkomplexe`: IDs, auch die Kurz-ID; Datum als `31.12.2028` oder
   `2028-12-31`; ohne `id` folgt sie aus dem Namen). Unbekannte IDs werden gezählt und übersprungen.
 - eine Tabelle der **Organisationen** (`name` und `typ` bzw. „Art“, ohne Kategorie und Lage).
+- je eine Tabelle für die **Listen** einer Sportstätte: Energieträger, Jahresverbräuche,
+  Sanierungen und Förderungen (eine Zeile je Eintrag mit `sportstaette_id`, auch der Kurz-ID,
+  und den Spalten eines Eintrags, z. B. `objekt`, `kosten`, `jahr`, `kommentar`). Sanierungen
+  und Förderungen einer Sportanlage haben zusätzlich `sportanlage_id` (auch die Kurz-ID); ohne
+  sie gehört der Eintrag zur Sportstätte. Erkannt wird die Tabelle an Spalten, die nur diese
+  Liste hat (z. B. „Sanierungskosten“ oder `menge`). Neue Einträge kommen in jedem Modus dazu,
+  gleiche nicht doppelt; `--modus aktualisieren` ersetzt die Liste einer Sportstätte bzw.
+  Sportanlage, die in der Tabelle vorkommt, durch die Einträge der Tabelle. In der Tabelle
+  der Sportstätten werden diese Listen nicht gelesen.
 - eine Tabelle zum **Entfernen** (Spalten `art`, `id`, `begruendung`; Art: Sportstätte,
   Sportanlage, Sportkomplex, Stützpunkt oder Organisation; ID auch die Kurz-ID). Sie kommt nach
   allen anderen Dateien desselben Aufrufs dran, die Zeilen von oben nach unten. Übersprungen
@@ -180,7 +189,9 @@ Groß-/Kleinschreibung, Umlaute und Satzzeichen sind egal. Eine Anzahl je Wert s
 Spalte (`felder_je_belag`: `Sand: 3; Rasen: 1`) oder in einer Spalte je Wert
 (`felder_je_belag_sand`: `3`). Das Trennzeichen (`;`, `,` oder Tab) und die Kodierung
 (UTF-8 oder Windows-1252) werden erkannt. `uv run sportstaettenatlas vorlage` schreibt je
-Tabelle eine Vorlage mit allen Spalten und einer Beispielzeile (vor dem Einlesen löschen).
+Tabelle eine Vorlage mit allen Spalten und einer Beispielzeile (vor dem Einlesen löschen), für
+die Listen `vorlage_energietraeger.csv`, `vorlage_verbraeuche.csv`, `vorlage_sanierungen.csv`
+und `vorlage_foerderungen.csv`.
 
 **Werte:**
 

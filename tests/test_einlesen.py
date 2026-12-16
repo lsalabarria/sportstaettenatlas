@@ -134,7 +134,17 @@ def test_modi(tmp_path):
 
 
 def test_vorlage_laesst_sich_einlesen(tmp_path):
-    staetten, anlagen, komplexe, stuetzpunkte, orgs, entf = einlesen.schreibe_vorlage(tmp_path)
+    vorlagen = {p.stem.removeprefix("vorlage_"): p for p in einlesen.schreibe_vorlage(tmp_path)}
+    staetten, anlagen, komplexe = (
+        vorlagen["sportstaetten"],
+        vorlagen["sportanlagen"],
+        vorlagen["sportkomplexe"],
+    )
+    stuetzpunkte, orgs, entf = (
+        vorlagen["stuetzpunkte"],
+        vorlagen["organisationen"],
+        vorlagen["entfernen"],
+    )
     kopf = staetten.read_text("utf-8-sig").splitlines()[0].split(";")
     assert {"name", "kategorie", "lat", "lon", "betreiber_typ", "anlagen"} <= set(kopf)
     d, b = einlesen.lies_csv(staetten)
@@ -162,6 +172,15 @@ def test_vorlage_laesst_sich_einlesen(tmp_path):
         "begruendung"
     ]
     assert abriss["grund"] == "abgerissen"
+    # Listen von Objekten: eigene Vorlagen, nicht in der Vorlage der Sportstätten
+    assert not {"sanierungen", "energietraeger"} & set(kopf)
+    for feld, modellname in einlesen.listen().items():
+        d, b = einlesen.lies_csv(vorlagen[feld])
+        assert b.art == feld and b.ignoriert == [] and not b.nicht_lesbar, feld
+        eintraege = d[0][feld] + [x for xs in d[0]["_liste_anlagen"].values() for x in xs]
+        assert eintraege and all(
+            modell.pruefe(getattr(modell, modellname), x) == [] for x in eintraege
+        ), feld
 
 
 def test_organisationen(tmp_path):
@@ -231,3 +250,73 @@ def test_formfehler_beim_einlesen(tmp_path):
     [d], b = einlesen.lies_csv(tabelle, lage_aus=lambda lat, lon: {"lon": lon, "lat": lat})
     assert d["adresse"]["hausnummer"] == "6" and d["website"] == "https://www.halle.de"
     assert b.bereinigt == {"website": 1, "adresse.hausnummer": 1}
+
+
+def test_listen_einlesen(tmp_path):
+    """Sanierungen, Förderungen … in eigenen Tabellen: eine Zeile je Eintrag, zur Sportstätte
+    oder (mit sportanlage_id, auch der Kurz-ID) zu einer ihrer Sportanlagen."""
+    ziel = tmp_path / "daten"
+    platz = {
+        "id": "s1",
+        "name": "Sportplatz Musterdorf",
+        "kategorie": "Sportplatz",
+        "lage": {"lon": 7.5, "lat": 50.0},
+        "sanierungen": [{"objekt": "Zaun", "jahr": 2010}],
+        "anlagen": [{"typ": "Großspielfeld"}],
+    }
+    schreibe_bestand([platz], ziel, "RP", _kreis)
+    (vorher,) = lies_bestand(ziel)
+    gross = vorher["anlagen"][0]["id"]
+    p = _csv(
+        tmp_path,
+        "sanierungen.csv",
+        "Sportstätte;Sportanlage;Objekt der Sanierung;Sanierungskosten;Sanierungsjahr;Kommentar\n"
+        "s1;;Zaun;;2010;\n"  # gibt es schon
+        "s1;;Umkleiden;250000;2015;Duschen erneuert\n"
+        f"s1;{gross[:8]};Kunstrasen;380000;2021;\n"
+        "s1;ffffffff;Laufbahn;;2019;\n"  # Anlage gibt es nicht
+        "s9;;Dach;;2020;\n",  # Sportstätte gibt es nicht
+    )
+    d, b = einlesen.lies_csv(p)
+    assert b.art == "sanierungen" and b.spalten["Sanierungskosten"] == "kosten"
+    e = schreibe_bestand(d, ziel, "RP", _kreis, modus="neu")
+    assert (e.eintraege_neu, e.ohne_sportanlage, e.ohne_sportstaette) == (2, 1, 1)
+    assert e.nicht_mehr_in_quelle == 0 and e.neu == 0
+    (s,) = lies_bestand(ziel)
+    assert [x["objekt"] for x in s["sanierungen"]] == ["Zaun", "Umkleiden"]
+    assert s["sanierungen"][1] == {
+        "objekt": "Umkleiden", "kosten": 250000, "jahr": 2015, "kommentar": "Duschen erneuert"
+    }  # fmt: skip
+    assert s["anlagen"][0]["sanierungen"] == [
+        {"objekt": "Kunstrasen", "kosten": 380000, "jahr": 2021}
+    ]
+    # noch einmal: nichts doppelt
+    assert schreibe_bestand(d, ziel, "RP", _kreis, modus="ergaenzen").eintraege_neu == 0
+    # aktualisieren: die Liste der Quelle ersetzt die vorhandene
+    p = _csv(tmp_path, "s2.csv", "sportstaette_id;objekt;sanierungsjahr\ns1;Dach;2024\n")
+    d, b = einlesen.lies_csv(p)
+    schreibe_bestand(d, ziel, "RP", _kreis, modus="aktualisieren")
+    (s,) = lies_bestand(ziel)
+    assert s["sanierungen"] == [{"objekt": "Dach", "jahr": 2024}]
+    assert s["anlagen"][0]["sanierungen"]  # nicht in der Quelle: bleibt
+
+
+def test_listen_erkennen(tmp_path):
+    kopf = {
+        "energietraeger": "sportstaette_id;bereich;art;einbaujahr",
+        "verbraeuche": "sportstaette_id;art;menge;einheit;jahr",
+        "foerderungen": "sportstaette_id;sportanlage_id;objekt;Förderhöhe;jahr",
+        "sportanlagen": "sportstaette_id;typ;baujahr",
+    }
+    for art, k in kopf.items():
+        zeile = ";".join(["s1"] + ["1"] * k.count(";"))
+        _, b = einlesen.lies_csv(_csv(tmp_path, f"{art}.csv", f"{k}\n{zeile}\n"))
+        assert b.art == art
+    # Energieträger gibt es nur an der Sportstätte
+    p = _csv(tmp_path, "e.csv", "sportstaette_id;sportanlage_id;art;bereich\ns1;abcdefgh;Erdgas;\n")
+    d, b = einlesen.lies_csv(p)
+    assert d == [] and b.nicht_lesbar
+    # in der Tabelle der Sportstätten wird eine Spalte „Sanierungen“ nicht gelesen
+    p = _csv(tmp_path, "st.csv", "name;kategorie;lat;lon;sanierungen\nA;Sportplatz;50,1;7,1;Dach\n")
+    d, b = einlesen.lies_csv(p, lage_aus=_fake)
+    assert b.ignoriert == ["sanierungen"] and "sanierungen" not in d[0]

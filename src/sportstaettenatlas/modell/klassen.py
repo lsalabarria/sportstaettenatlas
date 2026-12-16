@@ -273,6 +273,7 @@ _MELDUNG = {
     "string_type": "kein Text",
     "list_type": "keine Liste",
     "dict_type": "kein Objekt",
+    "model_type": "kein Objekt",
     "string_too_short": "leer",
     "string_too_long": "zu lang",
     "greater_than_equal": "zu klein",

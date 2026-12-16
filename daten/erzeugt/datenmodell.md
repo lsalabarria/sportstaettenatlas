@@ -95,6 +95,14 @@ Ein Energieträger einer Sportstätte, z. B. Erdgas für die Heizung.
 | `einbaujahr` | Einbaujahr | ganze Zahl |  | ≥ 1800; ≤ 2100 |  |
 | `beschreibung` | Beschreibung | Text |  | höchstens 500 Zeichen |  |
 
+```json
+{
+  "bereich": "Heizung",
+  "art": "Erdgas",
+  "einbaujahr": 2012
+}
+```
+
 ### Jahresverbrauch
 
 Ein Jahresverbrauch einer Sportstätte (Menge und Einheit).
@@ -105,6 +113,15 @@ Ein Jahresverbrauch einer Sportstätte (Menge und Einheit).
 | `menge` | Menge | Zahl | ja | ≥ 0 |  |
 | `einheit` | Einheit | Auswahl [Einheit](#auswahllisten) |  |  |  |
 | `jahr` | Jahr | ganze Zahl |  | ≥ 1990; ≤ 2100 |  |
+
+```json
+{
+  "art": "Strom",
+  "menge": 48000,
+  "einheit": "kWh",
+  "jahr": 2024
+}
+```
 
 ### Sanierung
 
@@ -117,6 +134,15 @@ Eine Sanierung (Sportstätte oder Sportanlage).
 | `jahr` | Sanierungsjahr | ganze Zahl |  | ≥ 1800; ≤ 2100 |  |
 | `kommentar` | Kommentar | Text |  | höchstens 1000 Zeichen | was wurde saniert |
 
+```json
+{
+  "objekt": "Umkleidegebäude",
+  "kosten": 250000,
+  "jahr": 2015,
+  "kommentar": "Dach gedämmt, Duschen erneuert"
+}
+```
+
 ### Förderung
 
 Eine Förderung (Sportstätte oder Sportanlage).
@@ -127,6 +153,15 @@ Eine Förderung (Sportstätte oder Sportanlage).
 | `hoehe` | Förderhöhe | Zahl |  | ≥ 0; in € | in Euro |
 | `jahr` | Förderjahr | ganze Zahl |  | ≥ 1800; ≤ 2100 |  |
 | `programm` | Förderprogramm | Text |  | höchstens 300 Zeichen |  |
+
+```json
+{
+  "objekt": "Umkleidegebäude",
+  "hoehe": 100000,
+  "jahr": 2015,
+  "programm": "Landesförderung"
+}
+```
 
 ### Sportanlage (`<anlage-id>.json`)
 

@@ -11,7 +11,7 @@ from ..bestand.cli import (
     lade_gebiete,
 )
 from ..hilfen import DATEN, ERGEBNISSE, land
-from ..modell import QUELLEN
+from ..modell import QUELLEN, Sportstaette
 
 # Standardwerte für `vorschlaege --karte`; die Karte selbst baut pflege/vorschlag_karte.py
 VORSCHLAG_KARTE = ERGEBNISSE / "vorschlaege_karte.html"
@@ -19,8 +19,8 @@ SEITE_URL = "https://lsalabarria.github.io/sportstaettenatlas/"
 
 
 def cmd_bestand(args):
-    """CSV-Dateien (Atlas-Export, Sportstätten, Sportanlagen, Sportkomplexe, Stützpunkte oder
-    Organisationen) in daten/ übernehmen. Tabellen zum Entfernen (art, id, begruendung) kommen
+    """CSV-Dateien (Atlas-Export, Sportstätten, Sportanlagen, Sportkomplexe, Stützpunkte,
+    Organisationen oder Listen wie Sanierungen) in daten/ übernehmen. Tabellen zum Entfernen (art, id, begruendung) kommen
     danach dran, in der Reihenfolge der Dateien und Zeilen."""
     from ..bestand import (
         schreibe_bestand,
@@ -29,7 +29,7 @@ def cmd_bestand(args):
         schreibe_stuetzpunkte,
     )
     from . import entfernen
-    from .einlesen import lies_csv
+    from .einlesen import lies_csv, listen
 
     gelesen, zu_entfernen = [], []
     for datei in map(Path, args.dateien):
@@ -51,6 +51,10 @@ def cmd_bestand(args):
             "sportkomplexe": "Sportkomplexe",
             "stuetzpunkte": "Stützpunkte",
             "organisationen": "Organisationen",
+            **{
+                k: f"Liste „{Sportstaette.model_fields[k].title}“ (je Sportstätte bzw. Sportanlage)"
+                for k in listen()
+            },
         }[b.art]
         print(f"{datei.name}: {art}, {b.zeilen} Zeilen")
         if b.spalten:
@@ -116,12 +120,19 @@ def cmd_bestand(args):
             ("Sportanlagen neu", e.anlagen_neu, "zu vorhandenen Sportstätten"),
             ("zugeordnet", e.zugeordnet, "Sportstätten einem Sportkomplex"),
             ("Sportanlagen geändert", e.anlagen_geaendert, ""),
+            ("Einträge neu", e.eintraege_neu, art if art in listen() else ""),
+            (
+                "ohne Sportanlage",
+                e.ohne_sportanlage,
+                "Einträge (Anlage nicht gefunden, übersprungen)",
+            ),
             ("ohne Koordinate", e.ohne_lage, "(übersprungen)"),
             ("ID unbekannt", e.unbekannt, "(nicht in daten/, übersprungen)"),
             (
                 "Sportstätte unbekannt" if komplexe or stp else "ohne Sportstätte",
                 e.ohne_sportstaette,
-                ("IDs" if komplexe or stp else "Sportanlagen") + " (nicht in daten/, übersprungen)",
+                ("IDs" if komplexe or stp else "Einträge" if art in listen() else "Sportanlagen")
+                + " (nicht in daten/, übersprungen)",
             ),
             ("doppelte ID", e.doppelt, "(nur der erste Eintrag übernommen)"),
             ("nicht in der Quelle", e.nicht_mehr_in_quelle, "Sportstätten (bleiben)"),

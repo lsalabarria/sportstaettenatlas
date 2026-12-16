@@ -154,6 +154,8 @@ class Ergebnis:
     nicht_mehr_in_quelle: int = 0
     anlagen_neu: int = 0
     anlagen_geaendert: int = 0
+    eintraege_neu: int = 0  # Einträge einer Liste (Sanierungen …), die dazukamen
+    ohne_sportanlage: int = 0  # Einträge zu einer Sportanlage, die es nicht (eindeutig) gibt
     zugeordnet: int = 0  # Sportstätten, die einem Sportkomplex zugeordnet wurden
     entfernt: Counter = field(default_factory=Counter)
     regelverstoesse: Counter = field(default_factory=Counter)  # Feld → Anzahl (modell/)
@@ -161,6 +163,10 @@ class Ergebnis:
 
 MODI = ("neu", "ergaenzen", "aktualisieren")
 NUR_ANLAGEN = "_nur_anlagen"  # Datensatz trägt nur Sportanlagen zu einer vorhandenen Sportstätte
+# Datensatz trägt nur Einträge einer Liste (Wert: ihr Feld, z. B. "sanierungen") zu einer
+# vorhandenen Sportstätte, unter LISTE_ANLAGEN zu ihren Sportanlagen (ID oder Kurz-ID → Einträge)
+NUR_LISTE = "_nur_liste"
+LISTE_ANLAGEN = "_liste_anlagen"
 
 
 def _laender(daten: Path) -> list[Path]:
@@ -242,6 +248,48 @@ def _anlagen_zusammen(sid: str, alt: list[dict], neu: list[dict], modus: str, e:
     return list(out.values())
 
 
+def _ohne_leere(d: dict) -> dict:
+    return {k: v for k, v in d.items() if not _leer(v)}
+
+
+def _liste_zusammen(alt: list[dict], neu: list[dict], modus: str) -> tuple[list[dict], int]:
+    """Einträge einer Liste zusammenführen: "aktualisieren" ersetzt die Liste durch die der
+    Quelle, sonst kommen Einträge dazu, die es (mit denselben Angaben) noch nicht gibt.
+    → (Liste, Zahl der neuen Einträge)"""
+    bekannt = [_ohne_leere(x) for x in alt]
+    if modus == "aktualisieren":
+        out = list(neu)
+    else:
+        out = list(alt)
+        for x in neu:
+            if _ohne_leere(x) not in [_ohne_leere(y) for y in out]:
+                out.append(x)
+    return out, sum(_ohne_leere(x) not in bekannt for x in out)
+
+
+def _listen_uebernehmen(alt: dict, d: dict, modus: str, e: Ergebnis) -> dict:
+    """Einträge einer Liste (Datensatz mit NUR_LISTE) in eine vorhandene Sportstätte und ihre
+    Sportanlagen (über die ID, auch die Kurz-ID) übernehmen."""
+    feld = d[NUR_LISTE]
+    out = dict(alt)
+    if d.get(feld):
+        out[feld], n = _liste_zusammen(alt.get(feld) or [], d[feld], modus)
+        e.eintraege_neu += n
+    anlagen = [dict(a) for a in alt.get("anlagen") or []]
+    for roh, eintraege in (d.get(LISTE_ANLAGEN) or {}).items():
+        treffer = [
+            a for a in anlagen if a["id"] == roh or (len(roh) >= 8 and a["id"].startswith(roh))
+        ]
+        if len(treffer) != 1:
+            e.ohne_sportanlage += len(eintraege)
+            continue
+        a = treffer[0]
+        a[feld], n = _liste_zusammen(a.get(feld) or [], eintraege, modus)
+        e.eintraege_neu += n
+    out["anlagen"] = anlagen
+    return out
+
+
 def schreibe_bestand(
     datensaetze, ziel: Path, land: str, kreis_von: KreisVon, modus: str = "neu"
 ) -> Ergebnis:
@@ -254,7 +302,9 @@ def schreibe_bestand(
     modus="aktualisieren": zusätzlich vorhandene Werte mit denen der Quelle überschreiben;
                            Felder, die die Quelle nicht hat oder leer lässt, bleiben
     Datensätze mit NUR_ANLAGEN (aus einer Tabelle von Sportanlagen) ergänzen die Anlagen
-    einer vorhandenen Sportstätte; im Modus "neu" kommen nur neue Anlagen dazu.
+    einer vorhandenen Sportstätte; im Modus "neu" kommen nur neue Anlagen dazu. Datensätze
+    mit NUR_LISTE (Sanierungen, Förderungen …) ergänzen diese Liste der Sportstätte bzw. ihrer
+    Anlagen; "aktualisieren" ersetzt sie durch die der Quelle (_liste_zusammen).
     Gelöscht wird nie etwas: Sportstätten und Anlagen, die in der Quelle fehlen, bleiben.
     """
     if modus not in MODI:
@@ -267,7 +317,8 @@ def schreibe_bestand(
     ganze = False  # stehen ganze Sportstätten in der Quelle (nicht nur Anlagen)?
     for roh in datensaetze:
         d = bereinigen(roh, e.entfernt)
-        nur_anlagen = bool(roh.get(NUR_ANLAGEN))
+        nur_liste = bool(roh.get(NUR_LISTE))
+        nur_anlagen = bool(roh.get(NUR_ANLAGEN)) or nur_liste  # nur ein Teil einer Sportstätte
         ganze |= not nur_anlagen
         kurz = str(d.get("id") or "")
         if kurz and kurz not in vorhanden and 8 <= len(kurz) < 32:  # Kurz-ID von der Webseite
@@ -277,6 +328,10 @@ def schreibe_bestand(
         st_ordner = vorhanden.get(d.get("id", ""))
         if nur_anlagen and st_ordner is None:
             e.ohne_sportstaette += len(d.get("anlagen") or [])
+            if nur_liste:
+                e.ohne_sportstaette += len(d.get(d[NUR_LISTE]) or []) + sum(
+                    map(len, (d.get(LISTE_ANLAGEN) or {}).values())
+                )
             continue
         if not nur_anlagen and st_ordner is None and not d.get("lage"):
             if d.get("id") and not (roh.get("name") and roh.get("kategorie")):
@@ -302,10 +357,13 @@ def schreibe_bestand(
             continue
         else:
             alt = _lies_ordner(st_ordner)
-            ergebnis = alt if nur_anlagen else _uebernimm(alt, d, modus)
-            ergebnis["anlagen"] = _anlagen_zusammen(
-                d["id"], alt["anlagen"], d.get("anlagen") or [], modus, e
-            )
+            if nur_liste:
+                ergebnis = _listen_uebernehmen(alt, d, modus, e)
+            else:
+                ergebnis = alt if nur_anlagen else _uebernimm(alt, d, modus)
+                ergebnis["anlagen"] = _anlagen_zusammen(
+                    d["id"], alt["anlagen"], d.get("anlagen") or [], modus, e
+                )
         for meldung in pruefe(Sportstaette, {k: v for k, v in ergebnis.items() if k != "anlagen"}):
             e.regelverstoesse[meldung.split(":")[0]] += 1
         geaendert = False
