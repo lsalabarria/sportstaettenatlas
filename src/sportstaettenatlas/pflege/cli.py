@@ -154,6 +154,11 @@ def _zeige_entfernen(datei: Path, e, probe: bool = False) -> None:
         print(f"  {art} {oid[:8]} {name}")
     for w in e.warnungen:
         print(f"  WARNUNG: {w}")
+    if e.stillgelegt:
+        wie = "würden" if probe else "wurden"
+        print(
+            f"  davon {len(e.stillgelegt)} Sportstätten nicht gelöscht: {wie} nach {DATEN}/stillgelegt/ verschoben"
+        )
     if e.entfernt and not probe:
         print(f"  protokolliert in {DATEN}/entfernt.csv")
 
@@ -269,10 +274,27 @@ def cmd_vorschlaege(args):
         print(f"  {wie}: Antwort {ids}")
     for sid in e.neue_ids:
         print(f"  neue Sportstätte: {sid}")
+    from ..bestand import STILLGELEGT
+    from ..modell.klassen import LOESCHGRUENDE
+
     for sid, name, grund in e.geloescht:
-        print(
-            f"  {'würde gelöscht' if probe else 'gelöscht'}: Sportstätte „{name}“ ({sid[:8]}) – {grund}"
-        )
+        if grund == LOESCHGRUENDE[0]:  # abgerissen oder aufgegeben: ins Archiv
+            wie = (
+                f"würde stillgelegt (nach {DATEN}/{STILLGELEGT}/)"
+                if probe
+                else (f"stillgelegt (nach {DATEN}/{STILLGELEGT}/)")
+            )
+        else:
+            wie = "würde gelöscht" if probe else "gelöscht"
+        print(f"  {wie}: Sportstätte „{name}“ ({sid[:8]}) – {grund}")
+    weg_ids = {sid for sid, _, _ in e.geloescht}
+    for sid in e.stillgelegt:
+        if sid not in weg_ids:
+            print(
+                f"  stillgelegt (Betriebsstatus): Sportstätte {sid[:8]} nach {DATEN}/{STILLGELEGT}/"
+            )
+    for sid in e.zurueck:
+        print(f"  wieder in Betrieb: Sportstätte {sid[:8]} zurück in den Bestand")
     for quelle, z in e.befunde:
         ziel = f" → Sportstätte {z['sportstaette_id'][:8]}" if z["sportstaette_id"] else ""
         spalte = QUELLEN[quelle]["eintrag"]

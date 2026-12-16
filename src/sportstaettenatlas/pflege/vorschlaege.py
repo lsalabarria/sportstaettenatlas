@@ -51,6 +51,7 @@ from pathlib import Path
 
 from ..bestand import (
     OHNE_KREIS,
+    STILLGELEGT,
     _laender,
     _lies_ordner,
     _staetten_ordner,
@@ -74,9 +75,12 @@ from ..bestand import (
     schreibe_sportkomplex,
     schreibe_stuetzpunkt,
     sportkomplexe_einordnen,
+    stillgelegte_einordnen,
+    stillgelegte_ordner,
+    stilllegen,
 )
 from ..modell import QUELLEN, Vorschlag, pruefe, werte
-from ..modell.klassen import Sportanlage
+from ..modell.klassen import LOESCHGRUENDE, Sportanlage
 
 UEBERNOMMEN = "vorschlaege_uebernommen.txt"
 ABGELEHNT = "vorschlaege_abgelehnt.txt"
@@ -113,6 +117,10 @@ class Ergebnis:
     befunde: list[tuple[str, dict]] = field(default_factory=list)  # (Quelle, Zeile der CSV)
     # Antwort → Antworten, die dasselbe Feld anders setzen (Widerspruch im selben Export)
     konflikte: dict[str, set[str]] = field(default_factory=dict)
+    # nach daten/stillgelegt/ verschoben (Löschgrund „abgerissen oder aufgegeben“ oder
+    # Betriebsstatus „stillgelegt/geschlossen“) und von dort zurück (wieder in Betrieb)
+    stillgelegt: list[str] = field(default_factory=list)
+    zurueck: list[str] = field(default_factory=list)
 
 
 def lies_export(pfad: Path) -> list[Antwort]:
@@ -184,6 +192,8 @@ class _Uebernahme:
         self.vorhanden = {
             k: v for land in _laender(daten) for k, v in _staetten_ordner(land).items()
         }
+        self.stillgelegte = stillgelegte_ordner(daten)  # ID → Ordner in daten/stillgelegt/
+        self.stilllegen: set[str] = set()  # gelöscht mit Grund „abgerissen oder aufgegeben“
         self.staetten: dict[str, dict] = {}  # id → Sportstätte mit "anlagen"
         self.neu: set[str] = set()
         self.entfernt: dict[str, set[str]] = {}  # Sportstätte → IDs entfernter Anlagen
@@ -237,6 +247,11 @@ class _Uebernahme:
     def geaendert_seit(self, vorher: dict[str, str]) -> set[str]:
         jetzt = self.abdruck()
         return {k for k in jetzt.keys() | vorher.keys() if jetzt.get(k) != vorher.get(k)}
+
+    def fehlt(self, sid: str) -> str:
+        if sid in self.stillgelegte:
+            return f"Sportstätte {sid} ist stillgelegt ({STILLGELEGT}/)"
+        return f"Sportstätte {sid} fehlt"
 
     def staette(self, sid: str) -> dict | None:
         if sid in self.geloescht:
@@ -323,7 +338,7 @@ class _Uebernahme:
             return
         st = self.staette(v["sportstaette_id"])
         if st is None:
-            self.e.warnungen.append(f"Antwort {a.id}: Sportstätte {v['sportstaette_id']} fehlt")
+            self.e.warnungen.append(f"Antwort {a.id}: {self.fehlt(v['sportstaette_id'])}")
             return
         self._felder(a, st, v["sportstaette"], v.get("geaendert") or None)
         if v.get("anlagen") or v.get("entfernte_anlagen"):  # Anlagen im selben Vorschlag
@@ -333,11 +348,13 @@ class _Uebernahme:
 
     def loesche_staette(self, a: Antwort, v: dict) -> None:
         """Sportstätte mit ihren Anlagen löschen; Stützpunkte verlieren sie (bei einer Doppelung
-        nennen sie stattdessen die Sportstätte, die bleibt)."""
+        nennen sie stattdessen die Sportstätte, die bleibt). Mit dem Grund „abgerissen oder
+        aufgegeben“ kommt sie stattdessen nach daten/stillgelegt/; Stützpunkte und ihr
+        Sportkomplex behalten den Verweis, den die Prüfungen dann melden."""
         sid, bleibt = v["sportstaette_id"], v.get("doppelung_von")
         st = self.staette(sid)
         if st is None:
-            self.e.warnungen.append(f"Antwort {a.id}: Sportstätte {sid} fehlt")
+            self.e.warnungen.append(f"Antwort {a.id}: {self.fehlt(sid)}")
             return
         name = st.get("name") or ""
         ids = {sid, *(str(x.get("id")) for x in st.get("anlagen") or [])}
@@ -361,6 +378,9 @@ class _Uebernahme:
         self.neu.discard(sid)
         self.geloescht[sid] = (name, f"Vorschlag {a.id}: {grund}", len(st.get("anlagen") or []))
         self.e.geloescht.append((sid, name, grund))
+        if v["loeschgrund"] == LOESCHGRUENDE[0]:  # abgerissen oder aufgegeben
+            self.stilllegen.add(sid)
+            return
         alle = {x["id"]: x for x in lies_stuetzpunkte(self.daten)} | self.stuetzpunkte
         for spid, sp in alle.items():
             if sp is None or sid not in (sp.get("sportstaetten") or []):
@@ -391,7 +411,7 @@ class _Uebernahme:
         sid = v["sportstaette_id"]
         st = self.staette(sid)
         if st is None:
-            self.e.warnungen.append(f"Antwort {a.id}: Sportstätte {sid} fehlt")
+            self.e.warnungen.append(f"Antwort {a.id}: {self.fehlt(sid)}")
             return
 
         def finde(kurz: str) -> dict | None:
@@ -505,7 +525,7 @@ class _Uebernahme:
         for sid in sorted(soll | bisher):
             st = self.staette(sid)
             if st is None:
-                self.e.warnungen.append(f"Antwort {a.id}: Sportstätte {sid} fehlt ({name})")
+                self.e.warnungen.append(f"Antwort {a.id}: {self.fehlt(sid)} ({name})")
                 continue
             w = kid if sid in soll else None
             self.setze(sid, st, "sportkomplex", w, a.id, f"Sportstätte {st.get('name') or sid}")
@@ -537,9 +557,7 @@ class _Uebernahme:
         """Befund zu einem Eintrag einer Datenquelle vormerken (geschrieben in schreibe)."""
         sid = v.get("sportstaette_id") or ""
         if sid and self.staette(sid) is None:
-            self.e.warnungen.append(
-                f"Antwort {a.id}: Sportstätte {sid} fehlt – Befund nicht übernommen"
-            )
+            self.e.warnungen.append(f"Antwort {a.id}: {self.fehlt(sid)} – Befund nicht übernommen")
             return
         heute = datetime.datetime.now().astimezone().date().isoformat()
         p = v.get("bezugspunkt") or {}
@@ -566,8 +584,13 @@ class _Uebernahme:
         for sid, (name, grund, n) in self.geloescht.items():
             if sid not in self.vorhanden:  # in diesem Export erst angelegt
                 continue
-            shutil.rmtree(self.vorhanden[sid])
             mit = f" (mit {n} Sportanlage{'n' if n != 1 else ''})" if n else ""
+            if sid in self.stilllegen:
+                stilllegen(self.daten, self.vorhanden[sid])
+                self.e.stillgelegt.append(sid)
+                mit += f" – nach {STILLGELEGT}/"
+            else:
+                shutil.rmtree(self.vorhanden[sid])
             protokoll.append([heute, "Sportstätte", sid, name, grund + mit])
         if protokoll:
             protokolliere(self.daten, protokoll)
@@ -603,6 +626,10 @@ class _Uebernahme:
                 schreibe_stuetzpunkt(self.daten, sp)
             else:
                 loesche_stuetzpunkt(self.daten, sid)
+        # Betriebsstatus geändert: stillgelegte nach daten/stillgelegt/, wieder geöffnete zurück
+        hin, zurueck = stillgelegte_einordnen(self.daten)
+        self.e.stillgelegt += hin
+        self.e.zurueck += zurueck
         if not self.komplexe:
             return
         dateien = {p.stem: p for p in komplex_dateien(self.daten)}

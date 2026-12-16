@@ -1544,7 +1544,9 @@ class Vorschlag(Basis):
         default=False,
     )
     loeschgrund: Loeschgrund | None = _field(
-        "Grund des Löschens", "bei einer Sportstätte: warum es sie nicht (mehr) gibt"
+        "Grund des Löschens",
+        "bei einer Sportstätte: warum es sie nicht (mehr) gibt; bei „abgerissen oder "
+        "aufgegeben“ bleibt sie als stillgelegte Sportstätte erhalten, statt gelöscht zu werden",
     )
     doppelung_von: str | None = _field(
         "Doppelung von",

@@ -99,7 +99,7 @@ Alle mit `uv run sportstaettenatlas …`; `--help` zeigt die Optionen.
 | `vorschlaege EXPORT.csv` | Vorschläge aus einem LimeSurvey-Export zeigen und mit `--schreiben` in `daten/` übernehmen; zeigt, welche Regelverstöße das neu erzeugt (`--nur ID…` nur bestimmte übernehmen, `--ablehnen ID…` ablehnen, `--alle`, `--ohne-neue-verstoesse`, `--ohne-pruefung`, `--karte` für eine Karte der Änderungen mit Ja/Nein; siehe [Anleitung](#vorschläge-übernehmen-anleitung)) |
 | `vorlage` | Vorlagen für eigene CSV-Dateien nach `results/vorlagen/` |
 | `organisationen` | Stand des Verzeichnisses; `--gebiete` legt alle Landkreise, Städte, Verbands- und Ortsgemeinden an, `--aus-bestand` fehlende Eigentümer, Betreiber und Nutzer |
-| `einordnen` | Sportstätten und Sportkomplexe in den Ordner ihres Kreises, Organisationen in den ihrer Art verschieben |
+| `einordnen` | Sportstätten und Sportkomplexe in den Ordner ihres Kreises, stillgelegte nach `daten/stillgelegt/` (und wieder geöffnete zurück), Organisationen in den Ordner ihrer Art verschieben |
 | `sportkomplex ID ID …` | Sportkomplex anlegen (`--name`) oder ergänzen (`--zu KOMPLEX`) und die Sportstätten zuordnen; `--entfernen` nimmt sie heraus (siehe [Sportkomplexe](daten/README.md#sportkomplexe)) |
 | `modell` | Feldtabellen (`daten/erzeugt/datenmodell.md`) und Diagramm schreiben |
 | `migrieren` | Felder in allen Dateien von `daten/` umbenennen oder entfernen (`--umbenennen ALT=NEU`, `--entfernen FELD`, `--probe`); `--bereinigen` behebt Formfehler (Hausnummer `6.0` oder als Datum wie `Aug 14` → `8-14`, PLZ ohne führende Null, Ort als Dict-Text, Webseite ohne `https://`, Fläche einer Halle, die nur Länge × Breite ist) |
@@ -176,6 +176,7 @@ stehen in `src/sportstaettenatlas/bestand/pruefung.py`:
 - **Ort:** Die Koordinate liegt in der Gemeinde aus `adresse.ort` oder höchstens 250 m davor (VG250 ist vereinfacht).
 - **Lage im Land:** Die Koordinate liegt in einer Gemeinde des Landes.
 - **Kreis-Ordner:** Sportstätte und Sportkomplex liegen im Ordner ihres Kreises (`einordnen` verschiebt).
+- **Stillgelegt im Bestand:** Eine Sportstätte mit Betriebsstatus „stillgelegt/geschlossen“ liegt unter `daten/stillgelegt/` (`einordnen` verschiebt).
 - **Gleiche Koordinate:** Höchstens zwei Sportstätten auf genau derselben Koordinate (sonst wohl ein Ersatzwert; im selben Sportkomplex wohl dessen Lage).
 - **Doppelung:** Keine zwei Sportstätten mit ähnlichem Namen näher als 60 m (Regel wie im Formular); im selben Sportkomplex nur bei gleichem Namen.
 - **PLZ:** Die Postleitzahl beginnt wie eine im Land (Sportstätten und Sportkomplexe). *(Modell)*
@@ -198,6 +199,7 @@ stehen in `src/sportstaettenatlas/bestand/pruefung.py`:
 - **Ausdehnung des Sportkomplexes:** Seine Sportstätten liegen höchstens 1 km auseinander. *(Modell)*
 - **Stützpunkt abgelaufen:** `gueltig_bis` eines Stützpunkts liegt nicht in der Vergangenheit. *(Modell)*
 - **Stützpunkt-Verweis:** Die Sportstätten und Sportkomplexe eines Stützpunkts gibt es.
+- **Verweis auf stillgelegte Sportstätte:** Kein Stützpunkt nennt eine stillgelegte Sportstätte, und keine gehört noch zu einem Sportkomplex.
 - **Stützpunkt doppelt:** Eine Sportstätte steht nicht zusätzlich einzeln drin, wenn ihr Sportkomplex schon dazugehört. *(Modell)*
 - **Träger des Stützpunkts:** Der Träger steht im Verzeichnis der Organisationen. *(Modell)*
 
@@ -220,7 +222,7 @@ liefert den Ordner aus, ohne Server und Datenbank. Lokal ansehen: `seite --vorsc
 | **Karte** | ein Punkt je Sportstätte, herausgezoomt zusammengefasst je Kreis (bis Zoomstufe 9) und je Gemeinde (bis 12), mit dem Umriss beim Darüberfahren; außerhalb von Rheinland-Pfalz grau; Filter nach Sportanlagen (nach Gruppen), Kategorie, Art des Betreibers, Sportarten, Sportkomplex und Stützpunkt (je Ebene oder einzeln); das Fenster einer Sportstätte listet ihre Anlagen und Stützpunkte; nah herangezoomt (ab Stufe 14) tragen die Punkte ein Symbol ihrer Kategorie (dieselben Symbole in Filter, Liste und Änderungsliste, `src/sportstaettenatlas/webseite/app/karte/symbole.js`) |
 | **Liste** | alle Sportstätten, Sportanlagen, Sportkomplexe, Stützpunkte bzw. Organisationen (als Eigentümer, Betreiber oder Nutzer), filterbar nach Sportart, Kategorie, Typ, Sportkomplex, Stützpunkt und Text, sortierbar (auch nach Befüllung); ein Klick zeigt alle Angaben, „Karte“ springt zum Punkt |
 | **Übersicht** | Zahlen (auch Olympia-, Bundes- und Landesstützpunkte), filterbar nach Sportart; Diagramme zum Bestand, nur gezählt (Baujahr und letzte Sanierung nach Jahrzehnt, Hallen nach Typ, Spielfelder nach Belag und Flutlicht, Bäder mit Becken und Wasserfläche, Art von Betreiber und Eigentümer je Kategorie, häufigste Organisationen und Sportarten, Sportkomplexe, Stützpunkte nach Sportart), je mit Basis „n von N mit Angabe“; Befüllung der Angaben von Sportstätten, Sportanlagen, Sportkomplexen und Organisationen nach Abschnitten (Felder nur unter den Einträgen, für die sie gedacht sind), Kategorien und Typen, je Kreis |
-| **Datenabgleich** | externe Quellen im Vergleich mit dem Bestand: Schulen (Sportstätte im Umkreis?) und ALKIS, je als Karte oder Liste; dazu die Regelverstöße des Bestands (siehe [Prüfungen](#prüfungen)) als Liste mit Link je Zeile ins Formular, ohne Verstöße die Liste der geprüften Regeln (Gruppen: bestätigt, Lage prüfen, nicht in ALKIS, nur in ALKIS, Fehler in ALKIS, unklar); lädt erst beim Öffnen (alte Links `#ansicht=analysen&analyse=alkis` führen hierher) |
+| **Datenabgleich** | externe Quellen im Vergleich mit dem Bestand: Schulen (Sportstätte im Umkreis?) und ALKIS, je als Karte oder Liste; dazu die Regelverstöße des Bestands (siehe [Prüfungen](#prüfungen)) als Liste mit Link je Zeile ins Formular, ohne Verstöße die Liste der geprüften Regeln (Gruppen: bestätigt, bestätigt – aber nicht aktuell, Lage prüfen, nicht in ALKIS, nur in ALKIS, Fehler in ALKIS, unklar); lädt erst beim Öffnen (alte Links `#ansicht=analysen&analyse=alkis` führen hierher) |
 | **Analysen** | Auswertungen des Bestands: Versorgung je Kreis (Sportstätten und Sportanlagen je 10.000 Einwohner) als Karte und Tabelle; erscheint erst, wenn es eine gibt |
 | **Vorschlag** | Formular für neue Sportstätten, Änderungen (auch Löschen einer Sportstätte mit Grund), Organisationen, Sportkomplexe und Stützpunkte; Prüfschritt, dann weiter zu LimeSurvey |
 
@@ -311,10 +313,13 @@ im Land, Eigentum und Kreis-Ordner. Ein vorgeschlagener Sportkomplex
 wird angelegt und bei seinen Sportstätten eingetragen; Sportstätten, die ein Vorschlag aus
 einem Komplex nimmt, verlieren ihn, ein aufgelöster Komplex verschwindet ganz. Ein Stützpunkt
 wird angelegt, geändert (die geänderten Felder) oder gelöscht. Eine Sportstätte, die ein
-Vorschlag löscht (Grund: abgerissen oder aufgegeben, Doppelung oder nie vorhanden), verschwindet
+Vorschlag löscht (Grund: Doppelung oder nie vorhanden), verschwindet
 mit ihren Sportanlagen und steht mit Datum und Grund in `daten/entfernt.csv` (wie bei
 `entfernen`); Stützpunkte nennen sie nicht mehr, bei einer Doppelung stattdessen die Sportstätte,
-die bleibt. Ändert ein anderer Vorschlag desselben Exports sie, bleibt sie (Warnung). Was ein Vorschlag mit anlegt,
+die bleibt. Mit dem Grund „abgerissen oder aufgegeben“ – und ebenso, wenn ihr Betriebsstatus
+„stillgelegt/geschlossen“ wird – kommt sie stattdessen mit ihren Sportanlagen nach
+`daten/stillgelegt/` ([Stillgelegte Sportstätten](daten/README.md#stillgelegte-sportstätten));
+Verweise von Stützpunkten und ihrem Sportkomplex bleiben und erscheinen als Regelverstoß. Ändert ein anderer Vorschlag desselben Exports sie, bleibt sie (Warnung). Was ein Vorschlag mit anlegt,
 kommt zuerst: neue Organisationen (steht der Name schon im Verzeichnis, nur eine Warnung) und
 neue Sportstätten (die Listen des Sportkomplexes bzw. Stützpunkts bekommen ihre IDs).
 
@@ -488,7 +493,9 @@ Lauf für ganz Rheinland-Pfalz einchecken, nicht nach `--gebiet koblenz-innensta
 zeigt der Reiter „Datenabgleich“ ALKIS-Flächen und -Anlagen, die Sportstätten des Bestands ohne
 passende Fläche und je Gebiet, wie viele im Kataster stehen. Von dort führt „Als neue
 Sportstätte vorschlagen“ ins Formular. „Als Liste zeigen“ listet dieselben Einträge des gewählten
-Gebiets nach Gruppen – bestätigt (ALKIS-Sportstätte mit Eintrag im Atlas), Lage prüfen (nächste
+Gebiets nach Gruppen – bestätigt (ALKIS-Sportstätte mit Eintrag im Atlas), bestätigt – aber
+nicht aktuell (der Eintrag im Atlas ist stillgelegt, ALKIS führt die Fläche noch; der Abgleich
+nimmt `daten/stillgelegt/` dafür mit), Lage prüfen (nächste
 ALKIS-Sportstätte 100–200 m entfernt), nicht in ALKIS, nur in ALKIS, Fehler in ALKIS, unklar – mit Suche,
 Sortierung, CSV-Download, „Karte“ und den Vorschlägen.
 
@@ -598,7 +605,7 @@ src/sportstaettenatlas/
   pflege/            Befüllung und Integration – verändert daten/ (Befehle `bestand`,
                      `organisationen`, `vorschlaege`, `vorlage`, `migrieren`)
     einlesen.py        CSV-Dateien lesen (Spalten über das Modell), Vorlagen
-    entfernen.py       Einträge entfernen (Tabelle art, id, begruendung)
+    entfernen.py       Einträge entfernen (Tabelle art, id, begruendung, grund); „abgerissen“: stilllegen
     vorschlaege.py     Vorschläge aus dem Formular übernehmen
     regelfolgen.py     Regelverstöße vor und nach der Übernahme vergleichen
     kommunen.py        Gebietskörperschaften als Organisationen

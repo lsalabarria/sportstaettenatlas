@@ -485,12 +485,22 @@ def test_alkis_als_liste(oeffne):
     gruppen = liste.locator(".teile button").all_inner_texts()
     assert [g.split()[0] for g in gruppen] == [
         "Bestätigt",
+        "Bestätigt",  # – aber nicht aktuell (im Atlas stillgelegt)
         "Lage",
         "Nicht",
         "Nur",
         "Fehler",
         "Unklar",
     ]
+    assert "aber nicht aktuell" in gruppen[1]
+    # eine ALKIS-Sportstätte, deren Atlas-Eintrag stillgelegt ist, kommt in diese Gruppe
+    z = page.evaluate(
+        """alkisZeilen({features: [{type: "Feature", geometry: null, properties: {sportstaette_id: "a9",
+        lat: 50.1, lon: 7.6, typ: "Sporthalle", alt_name: "Alte Halle", alt_atlas_id: "s9",
+        verifikation_stufe: "bestätigt – aber nicht aktuell"}}]}, {features: []})[0]"""
+    )
+    assert (z["gruppe"], z["name"], z["atlas"]) == ("nichtaktuell", "Alte Halle", "s9")
+    assert z["hinweis"] == "im Atlas stillgelegt; ALKIS: Sporthalle"
     zeile = liste.locator("tbody tr").first
     expect(zeile).to_contain_text("Sportplatz")
     expect(zeile).to_contain_text("Bergland")  # Gemeinde

@@ -23,6 +23,8 @@ outside/                                  Sportstätten außerhalb von Rheinland
 abgleich/                                 Befunde zu externen Datenquellen
 ├─ alkis.csv                              z. B. „keine Sportstätte“ an einer Stelle in ALKIS
 └─ schulen.csv                            Ausnahmen für Schulen, z. B. „keine eigene Sportstätte“
+stillgelegt/                              stillgelegte und abgerissene Sportstätten (nicht im Bestand)
+└─ RP/07111-koblenz/9c24bfa6-…/           aufgebaut wie der Bestand, mit ihren Sportanlagen
 entfernt.csv                              was gelöscht wurde, mit Datum und Begründung
 ```
 
@@ -114,6 +116,26 @@ Organisation eine Datei in `organisationen/`.
 nicht passt. Werte gegen die Regeln des [Datenmodells](#datenmodell) (z. B. eine PLZ mit sechs
 Ziffern) brechen nichts ab und stehen in [`erzeugt/regelverstoesse.csv`](erzeugt/regelverstoesse.csv).
 
+### Stillgelegte Sportstätten
+
+Stillgelegte und abgerissene Sportstätten werden gleich behandelt: Sie liegen mit ihren
+Sportanlagen unter `stillgelegt/<Land>/<Kreis>/<id>/` – aufgebaut wie der Bestand, mit
+Betriebsstatus „stillgelegt/geschlossen“, aber nicht im Bestand: nicht auf der Karte, nicht in
+den Prüfungen, Analysen und Downloads. So bleibt ihre Geschichte mit derselben ID im Git, und
+eine Auswertung über die Zeit kann sie von Doppelungen unterscheiden (die werden gelöscht).
+Dorthin kommen sie
+
+- über einen Vorschlag „Löschen“ mit dem Grund „abgerissen oder aufgegeben“,
+- über die Tabelle zum Entfernen mit `grund` „abgerissen“ (siehe unten),
+- wenn ihr Betriebsstatus auf „stillgelegt/geschlossen“ gesetzt wird (`vorschlaege` verschiebt
+  sofort, sonst `einordnen`; die Prüfung „Stillgelegt im Bestand“ erinnert daran).
+
+Bekommt eine Sportstätte dort wieder einen anderen Betriebsstatus, holt `einordnen` sie zurück.
+Nennt ein Stützpunkt sie noch oder gehört sie noch zu einem Sportkomplex, meldet das die Prüfung
+„Verweis auf stillgelegte Sportstätte“ – herausnehmen mit dem Formular bzw.
+`sportkomplex --entfernen ID`. Der ALKIS-Abgleich zeigt eine Fläche, die nur zu stillgelegten
+Sportstätten passt, als „bestätigt – aber nicht aktuell“.
+
 ### CSV einlesen
 
 `uv run sportstaettenatlas bestand DATEI.csv …` schreibt CSV-Dateien direkt in die
@@ -143,7 +165,11 @@ JSON-Dateien. `--probe` zeigt vorher, welche Spalte in welches Feld geht. Erkann
   mit Datum und Begründung in `daten/entfernt.csv` – die Datei ist öffentlich, also nur
   Sachliches und keine Personen. Eine Doppelung zusammenführen: im selben Aufruf die
   Tabelle der Sportanlagen für die richtige Sportstätte und die Tabelle zum Entfernen der
-  überzähligen angeben.
+  überzähligen angeben. Die freiwillige Spalte `grund` nimmt einen Löschgrund auf
+  („abgerissen oder aufgegeben“ – „abgerissen“ oder „stillgelegt“ genügt –, „Doppelung“, „nie
+  vorhanden oder falsch eingetragen“). Eine Sportstätte mit „abgerissen“ wird nicht gelöscht,
+  sondern mit ihren Sportanlagen nach `stillgelegt/` verschoben (siehe
+  [Stillgelegte Sportstätten](#stillgelegte-sportstätten)); dafür muss nichts vorher weg.
 
 **Spalten** heißen wie das Feld (`plz` oder `adresse.plz`) oder wie seine Beschriftung („PLZ“);
 Groß-/Kleinschreibung, Umlaute und Satzzeichen sind egal. Eine Anzahl je Wert steht in einer

@@ -5,6 +5,12 @@ Sportanlage oder ein Stützpunkt auf eine Sportstätte, eine Sportstätte auf ih
 oder ihren Betreiber …), wird er mit einer Warnung übersprungen; was vorher Verweise löst, steht also weiter oben
 oder in einer Tabelle, die `bestand` vorher einliest. Jede Entfernung kommt mit Datum und
 Begründung nach daten/entfernt.csv, damit sie nachvollziehbar bleibt.
+
+Die Spalte grund ist freiwillig (einer der Löschgründe des Modells: „abgerissen oder
+aufgegeben“, „Doppelung“, „nie vorhanden oder falsch eingetragen“; „abgerissen“ oder
+„stillgelegt“ genügt). Eine Sportstätte mit „abgerissen oder aufgegeben“ wird nicht gelöscht,
+sondern mit ihren Anlagen nach daten/stillgelegt/ verschoben (bestand.stilllegen) – auch wenn
+noch etwas auf sie zeigt; diese Verweise melden die Prüfungen.
 """
 
 from __future__ import annotations
@@ -17,19 +23,29 @@ from pathlib import Path
 
 from ..bestand import (
     EMAIL,
+    STILLGELEGT,
     _laender,
     _lies_json,
     _staetten_dirs,
     komplex_dateien,
     org_dateien,
     org_schluessel,
+    stilllegen,
     stuetzpunkt_dateien,
 )
 from ..hilfen import normiert as _norm
 from ..modell import werte
+from ..modell.klassen import LOESCHGRUENDE
 
 PROTOKOLL = "entfernt.csv"  # in daten/
 SPALTEN = ("art", "id", "begruendung")
+FREIWILLIG = ("grund",)
+# Werte der Spalte grund (normiert) → Löschgrund des Modells
+GRUENDE = {_norm(g): g for g in LOESCHGRUENDE} | {
+    "abgerissen": LOESCHGRUENDE[0],
+    "aufgegeben": LOESCHGRUENDE[0],
+    "stillgelegt": LOESCHGRUENDE[0],
+}
 # Werte der Spalte art (ohne Groß-/Kleinschreibung, Umlaute, Leerzeichen; auch Mehrzahl)
 ARTEN = {
     "sportstaette": "Sportstätte",
@@ -49,6 +65,7 @@ ARTEN = {
 @dataclass
 class Ergebnis:
     entfernt: list[tuple[str, str, str]] = field(default_factory=list)  # (Art, ID, Name)
+    stillgelegt: list[str] = field(default_factory=list)  # IDs: nach daten/stillgelegt/
     warnungen: list[str] = field(default_factory=list)
 
 
@@ -57,13 +74,13 @@ def ist_tabelle(normierte_spalten: set[str]) -> bool:
 
 
 def lies(pfad: Path) -> list[dict]:
-    """Tabelle → [{"zeile", "art", "id", "begruendung"}] in der Reihenfolge der Datei."""
+    """Tabelle → [{"zeile", "art", "id", "begruendung", "grund"}] in der Reihenfolge der Datei."""
     zeilen = werte.zeilen(werte.text(Path(pfad).read_bytes()))
     out = []
     for i, z in enumerate(zeilen, start=2):  # Zeile 1: Kopf
         z = {_norm(k): (v or "").strip() for k, v in z.items() if k}
         if any(z.get(k) for k in SPALTEN):
-            out.append({"zeile": i, **{k: z.get(k, "") for k in SPALTEN}})
+            out.append({"zeile": i, **{k: z.get(k, "") for k in SPALTEN + FREIWILLIG}})
     return out
 
 
@@ -178,6 +195,10 @@ def entferne(eintraege: list[dict], daten: Path, probe: bool = False) -> Ergebni
         if EMAIL.search(z["begruendung"]):
             e.warnungen.append(f"{wo}: Begründung mit E-Mail-Adresse (übersprungen)")
             continue
+        grund = GRUENDE.get(_norm(z.get("grund") or ""), "") if z.get("grund") else ""
+        if z.get("grund") and not grund:
+            e.warnungen.append(f"{wo}: unbekannter Grund „{z['grund']}“ (übersprungen)")
+            continue
         kurz = z["id"]
         treffer = [
             i for i in b.sammlung(art) if i == kurz or (len(kurz) >= 8 and i.startswith(kurz))
@@ -189,6 +210,17 @@ def entferne(eintraege: list[dict], daten: Path, probe: bool = False) -> Ergebni
         oid = treffer[0]
         d = b.sammlung(art)[oid][1]
         name = d.get("name") or d.get("typ") or ""
+        begruendung = f"{grund}: {z['begruendung']}" if grund else z["begruendung"]
+        if art == "Sportstätte" and grund == LOESCHGRUENDE[0]:  # ins Archiv, Verweise bleiben
+            ordner = b.staetten.pop(oid)[0]
+            for aid in [i for i, (p, _) in b.anlagen.items() if p.parent == ordner]:
+                b.anlagen.pop(aid)
+            if not probe:
+                stilllegen(daten, ordner)
+            e.stillgelegt.append(oid)
+            e.entfernt.append((art, oid, name))
+            protokoll.append([heute, art, oid, name, f"{begruendung} – nach {STILLGELEGT}/"])
+            continue
         if verweise := b.verweise(art, oid, d):
             mehr = f" und {len(verweise) - 3} weitere" if len(verweise) > 3 else ""
             e.warnungen.append(
@@ -201,7 +233,7 @@ def entferne(eintraege: list[dict], daten: Path, probe: bool = False) -> Ergebni
         else:
             b.sammlung(art).pop(oid)  # damit spätere Zeilen den Stand danach sehen
         e.entfernt.append((art, oid, name))
-        protokoll.append([heute, art, oid, name, z["begruendung"]])
+        protokoll.append([heute, art, oid, name, begruendung])
     if protokoll and not probe:
         protokolliere(daten, protokoll)
     return e
@@ -211,6 +243,9 @@ def schreibe_vorlage(pfad: Path) -> Path:
     """vorlage_entfernen.csv mit einer Beispielzeile (; getrennt, mit BOM für Excel)."""
     with Path(pfad).open("w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f, delimiter=";")
-        w.writerow(SPALTEN)
-        w.writerow(["Sportstätte", "5e6f7a8b", "Doppelung: gehört als Anlage zu Sportplatz Berg"])
+        w.writerow(SPALTEN + FREIWILLIG)
+        w.writerow(["Sportstätte", "5e6f7a8b", "gehört als Anlage zu Sportplatz Berg", "Doppelung"])
+        w.writerow(
+            ["Sportstätte", "9a0b1c2d", "2025 abgerissen, Neubau am Schulzentrum", "abgerissen"]
+        )
     return Path(pfad)

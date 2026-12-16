@@ -246,3 +246,34 @@ def test_befunde_zweimal_anwenden_und_sonderfaelle():
     assert flaeche["properties"]["alt_atlas_id"] == SID
     ohne = {"sportstaetten.geojson": {"features": [{"geometry": None, "properties": {}}]}}
     assert len(bf.wende_an(ohne, [_befund("keine Sportstätte", 50.0, 7.0)])) == 1
+
+
+def test_stillgelegte_nicht_aktuell():
+    """Eine bestätigte ALKIS-Sportstätte, deren Atlas-Eintrag stillgelegt ist: „bestätigt – aber
+    nicht aktuell“; ein stillgelegter Atlas-Punkt verschwindet; die Zusammenfassung zählt beide
+    nicht mehr."""
+    d = _dateien()
+    still = "22222222-2222-4222-8222-222222222222"
+    st = d["sportstaetten.geojson"]["features"]
+    st[0]["properties"] |= {"verifikation_stufe": "bestätigt", "alt_atlas_id": still}
+    st[1]["properties"] |= {"verifikation_stufe": "bestätigt", "alt_atlas_id": f"{still} | {SID}"}
+    d["sportanlagen.geojson"]["features"][0]["properties"]["sportstaette_id"] = "alkis-1"
+    lagen = {still: (7.0, 50.0), SID: (7.002, 50.01)}
+    n = bf.stillgelegte(d, lagen, im_bestand=set(), ars_von=lambda lon, lat: "071110000000")
+    # alkis-2 passt auch zu SID – stillgelegt; also beide nicht aktuell
+    assert n == 2
+    assert [f["properties"]["verifikation_stufe"] for f in st] == [bf.STUFE_NICHT_AKTUELL] * 2
+    assert d["sportanlagen.geojson"]["features"][0]["properties"]["verifikation_stufe"] == (
+        bf.STUFE_NICHT_AKTUELL
+    )
+    assert d["atlas_abgleich.geojson"]["features"] == []  # der Punkt von SID ist weg
+    # [3, 1, 0]: zwei „in ALKIS“ (still, SID) und einer „in der Nähe“ (SID) weniger
+    assert d["zusammenfassung.json"]["je_gemeinde"]["071110000000"] == [1, 0, 0]
+    # ist eine der IDs noch im Bestand, bleibt die Fläche bestätigt
+    d = _dateien()
+    d["sportstaetten.geojson"]["features"][1]["properties"] |= {
+        "verifikation_stufe": "bestätigt",
+        "alt_atlas_id": f"{still} | {SID}",
+    }
+    assert bf.stillgelegte(d, {still: (7.0, 50.0)}, im_bestand={SID}) == 0
+    assert bf.stillgelegte(d, {}, im_bestand=set()) == 0

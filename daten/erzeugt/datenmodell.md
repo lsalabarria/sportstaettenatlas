@@ -346,7 +346,7 @@ Was das Formular „Vorschlag“ als JSON in die LimeSurvey-Frage „data“ sch
 | `stuetzpunkt_id` | Stützpunkt | Text |  |  | ID des geänderten oder gelöschten Stützpunkts (fehlt bei einem neuen) |
 | `stuetzpunkt` | Angaben des Stützpunkts | Stuetzpunkt |  |  | vollständig, nach der Änderung, mit Sportstätten und Sportkomplexen |
 | `loeschen` | Löschen | boolean |  |  | die Sportstätte mit ihren Sportanlagen löschen (bei aenderung, mit loeschgrund), die Organisation aus dem Verzeichnis entfernen, den Sportkomplex auflösen bzw. den Stützpunkt löschen |
-| `loeschgrund` | Grund des Löschens | Auswahl [Loeschgrund](#auswahllisten) |  |  | bei einer Sportstätte: warum es sie nicht (mehr) gibt |
+| `loeschgrund` | Grund des Löschens | Auswahl [Loeschgrund](#auswahllisten) |  |  | bei einer Sportstätte: warum es sie nicht (mehr) gibt; bei „abgerissen oder aufgegeben“ bleibt sie als stillgelegte Sportstätte erhalten, statt gelöscht zu werden |
 | `doppelung_von` | Doppelung von | Text |  | Muster `^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$` | beim Grund „Doppelung“: ID der Sportstätte, die bleibt |
 | `neue_organisationen` | Neue Organisationen | Liste von Organisation |  |  | trägt der Vorschlag mit ein, z. B. den Betreiber einer neuen Sportstätte (jede Art); steht der Name schon im Verzeichnis, gibt es nur eine Warnung |
 | `neue_sportstaetten` | Neue Sportstätten | Liste von NeueSportstaette |  |  | bei sportkomplex und stuetzpunkt: neue Sportstätten mit ihren Anlagen; `sportstaetten` bzw. `stuetzpunkt.sportstaetten` nennen sie mit ihrem `ref` |

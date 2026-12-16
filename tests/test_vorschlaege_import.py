@@ -422,9 +422,13 @@ def test_befehl_loeschen(befehl, capsys):
     laufe([(weg, "")])
     aus = capsys.readouterr().out
     assert aus.startswith("Übernehmen: schreibt nach daten/.")
-    assert "  gelöscht: Sportstätte „Sportplatz Musterdorf“ (11111111) – abgerissen" in aus
+    assert (
+        "  stillgelegt (nach daten/stillgelegt/): Sportstätte „Sportplatz Musterdorf“ (11111111) – abgerissen"
+        in aus
+    )
     assert "Geschrieben nach daten/. Prüfen mit `git status` und `git diff`" in aus
     assert list(lies_bestand(daten)) == []
+    assert (daten / "stillgelegt" / "RP").is_dir()
 
 
 def test_befehl_karte_nur_neue(befehl, tmp_path, monkeypatch):

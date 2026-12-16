@@ -1,6 +1,7 @@
 // Eine vorhandene Sportstätte löschen (Vorschlag „aenderung“ mit loeschen): Grund aus dem Modell
 // (Vorschlag.loeschgrund), bei einer Doppelung die Sportstätte, die bleibt. Beim Übernehmen
-// verschwindet sie mit ihren Sportanlagen (protokolliert in daten/entfernt.csv).
+// verschwindet sie mit ihren Sportanlagen (protokolliert in daten/entfernt.csv); mit „abgerissen
+// oder aufgegeben“ kommt sie stattdessen nach daten/stillgelegt/ (pflege/vorschlaege.py).
 import { z } from "./zustand.js";
 import { zeigeTeile } from "./anlagen.js";
 import { F } from "./formular.js";

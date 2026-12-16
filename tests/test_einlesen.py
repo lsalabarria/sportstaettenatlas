@@ -157,8 +157,11 @@ def test_vorlage_laesst_sich_einlesen(tmp_path):
     assert modell.pruefe(modell.Stuetzpunkt, d[0]) == []
     from sportstaettenatlas.pflege import entfernen
 
-    [z] = entfernen.lies(entf)
-    assert (z["art"], z["id"]) == ("Sportstätte", "5e6f7a8b") and z["begruendung"]
+    z, abriss = entfernen.lies(entf)
+    assert (z["art"], z["id"], z["grund"]) == ("Sportstätte", "5e6f7a8b", "Doppelung") and z[
+        "begruendung"
+    ]
+    assert abriss["grund"] == "abgerissen"
 
 
 def test_organisationen(tmp_path):

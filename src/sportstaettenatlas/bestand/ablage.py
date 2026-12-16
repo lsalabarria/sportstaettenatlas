@@ -45,6 +45,11 @@ OHNE_KREIS = "ohne-kreis"
 # Sportstätten außerhalb des Landes (hilfen.land): daten/outside/<Land>/<id>/,
 # nicht auf der Webseite, nicht eingeordnet
 OUTSIDE = "outside"
+# Stillgelegte und abgerissene Sportstätten: daten/stillgelegt/<LAND>/<Kreis>/<id>/ – gleicher
+# Aufbau wie der Bestand, aber nicht im Bestand (nicht auf der Webseite, nicht in den Prüfungen
+# und Analysen); die Geschichte bleibt mit derselben ID im Git
+STILLGELEGT = "stillgelegt"
+STILLGELEGT_STATUS = "stillgelegt/geschlossen"  # Betriebsstatus, der dorthin gehört
 KreisVon = Callable[[float | None, float | None], str]  # (lon, lat) → Name des Kreis-Ordners
 
 # feste Basis, damit dieselbe Anlage bei jedem Einlesen dieselbe ID bekommt
@@ -159,11 +164,11 @@ NUR_ANLAGEN = "_nur_anlagen"  # Datensatz trägt nur Sportanlagen zu einer vorha
 
 def _laender(daten: Path) -> list[Path]:
     """Ordner der Länder in daten/ (RP …), ohne die Verzeichnisse der Organisationen, der
-    Stützpunkte und der Befunde zu Datenquellen (abgleich/)."""
+    Stützpunkte, der Befunde zu Datenquellen (abgleich/) und der stillgelegten Sportstätten."""
     return [
         p
         for p in sorted(Path(daten).glob("*"))
-        if p.is_dir() and p.name not in (ORGANISATIONEN, STUETZPUNKTE, ABGLEICH)
+        if p.is_dir() and p.name not in (ORGANISATIONEN, STUETZPUNKTE, ABGLEICH, STILLGELEGT)
     ]
 
 
@@ -400,6 +405,70 @@ def lies_bestand(ordner: Path, verstoesse: list | None = None) -> Iterator[dict]
             "_ordner": st_ordner.parent.name,
             "_land": st_ordner.parent.parent.name,
         }
+
+
+def lies_stillgelegte(daten: Path) -> list[dict]:
+    """Die stillgelegten Sportstätten (daten/stillgelegt/), mit Anlagen, "_ordner" und "_land"
+    wie lies_bestand; ohne Prüfung der Regeln (ein historischer Stand)."""
+    ordner = Path(daten) / STILLGELEGT
+    return list(lies_bestand(ordner)) if ordner.is_dir() else []
+
+
+def stillgelegte_ordner(daten: Path) -> dict[str, Path]:
+    """ID → Ordner der stillgelegten Sportstätten."""
+    ordner = Path(daten) / STILLGELEGT
+    return (
+        {p.name: p for o in _laender(ordner) for p in _staetten_dirs(o)} if ordner.is_dir() else {}
+    )
+
+
+def stilllegen(daten: Path, st_ordner: Path) -> Path:
+    """Sportstätte mit ihren Anlagen nach daten/stillgelegt/<LAND>/<Kreis>/<id>/ verschieben
+    und ihren Betriebsstatus auf „stillgelegt/geschlossen“ setzen. Verweise anderer (Stützpunkte)
+    und ihr Feld sportkomplex bleiben – die Prüfungen melden sie. Liefert den neuen Ordner."""
+    daten, st_ordner = Path(daten), Path(st_ordner)
+    meta = st_ordner / f"{st_ordner.name}_meta.json"
+    d = _lies_json(meta)
+    if d.get("betriebsstatus") != STILLGELEGT_STATUS:
+        d["betriebsstatus"] = STILLGELEGT_STATUS
+        meta.write_text(als_json(ordne(d, Sportstaette)), encoding="utf-8")
+    ziel = daten / STILLGELEGT / st_ordner.relative_to(daten)
+    ziel.parent.mkdir(parents=True, exist_ok=True)
+    shutil.move(str(st_ordner), str(ziel))
+    _weg_wenn_leer(st_ordner.parent)
+    return ziel
+
+
+def _weg_wenn_leer(ordner: Path, bis: Path | None = None) -> None:
+    """Leeren Ordner entfernen, mit `bis` auch leere Ordner darüber bis einschließlich `bis`."""
+    while ordner.is_dir() and not any(ordner.iterdir()):
+        ordner.rmdir()
+        if bis is None or ordner == bis:
+            break
+        ordner = ordner.parent
+
+
+def stillgelegte_einordnen(daten: Path) -> tuple[list[str], list[str]]:
+    """Sportstätten mit Betriebsstatus „stillgelegt/geschlossen“ nach daten/stillgelegt/,
+    solche mit einem anderen Status von dort zurück in den Bestand. Liefert (stillgelegt,
+    zurück) als Listen der IDs."""
+    daten = Path(daten)
+    hin, zurueck = [], []
+    for o in _laender(daten):
+        for st_ordner in _staetten_dirs(o):
+            meta = st_ordner / f"{st_ordner.name}_meta.json"
+            if meta.exists() and _lies_json(meta).get("betriebsstatus") == STILLGELEGT_STATUS:
+                stilllegen(daten, st_ordner)
+                hin.append(st_ordner.name)
+    for sid, st_ordner in stillgelegte_ordner(daten).items():
+        meta = st_ordner / f"{sid}_meta.json"
+        if meta.exists() and _lies_json(meta).get("betriebsstatus") != STILLGELEGT_STATUS:
+            ziel = daten / st_ordner.relative_to(daten / STILLGELEGT)
+            ziel.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(st_ordner), str(ziel))
+            _weg_wenn_leer(st_ordner.parent, daten / STILLGELEGT)
+            zurueck.append(sid)
+    return hin, zurueck
 
 
 @dataclass

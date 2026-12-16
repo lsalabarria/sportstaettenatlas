@@ -33,6 +33,8 @@ from ..modell.hinweise import abstand_m, finde_hinweise, norm_name
 from .ablage import (
     OHNE_KREIS,
     OUTSIDE,
+    STILLGELEGT,
+    STILLGELEGT_STATUS,
     _laender,
     _staetten_ordner,
     falsch_einsortiert,
@@ -40,6 +42,7 @@ from .ablage import (
     komplex_kreis,
     kreis_ordner,
     lies_sportkomplexe,
+    lies_stillgelegte,
     lies_stuetzpunkte,
     org_dateien,
     org_schluessel,
@@ -373,9 +376,11 @@ def stuetzpunkte(
     komplexe: list[dict],
     verzeichnis: dict,
     heute: date | None = None,
+    stillgelegt: dict[str, str] | None = None,
 ) -> Iterable[tuple[str, str, str]]:
     """(id des Stützpunkts, Prüfung, Meldung): Verweis auf eine Sportstätte oder einen
-    Sportkomplex, den es nicht gibt; die Hinweis-Regeln des Stützpunkts (Anerkennung
+    Sportkomplex, den es nicht gibt, oder auf eine stillgelegte Sportstätte (`stillgelegt`:
+    ID → Name); die Hinweis-Regeln des Stützpunkts (Anerkennung
     abgelaufen, Sportstätte doppelt über ihren Sportkomplex, Träger nicht im Verzeichnis)."""
     heute = heute or dt.datetime.now(dt.UTC).date()
     ids = {st["id"] for st in bestand}
@@ -390,7 +395,14 @@ def stuetzpunkte(
     }
     for sp in stuetzpunkte:
         for sid in sp.get("sportstaetten") or []:
-            if sid not in ids:
+            if stillgelegt and sid in stillgelegt and sid not in ids:
+                yield (
+                    sp["id"],
+                    "Verweis auf stillgelegte Sportstätte",
+                    f"sportstaetten: „{stillgelegt[sid]}“ ({sid}) ist stillgelegt – "
+                    + "aus dem Stützpunkt nehmen",
+                )
+            elif sid not in ids:
                 yield (
                     sp["id"],
                     "Stützpunkt-Verweis",
@@ -448,6 +460,10 @@ PRUEFUNGEN: dict[str, tuple[str, bool]] = {
     ),
     "Kreis-Ordner": (
         "Sportstätte und Sportkomplex liegen im Ordner ihres Kreises (`einordnen` verschiebt).",
+        False,
+    ),
+    "Stillgelegt im Bestand": (
+        "Eine Sportstätte mit Betriebsstatus „stillgelegt/geschlossen“ liegt unter `daten/stillgelegt/` (`einordnen` verschiebt).",
         False,
     ),
     "Gleiche Koordinate": (
@@ -538,6 +554,10 @@ PRUEFUNGEN: dict[str, tuple[str, bool]] = {
         "Die Sportstätten und Sportkomplexe eines Stützpunkts gibt es.",
         False,
     ),
+    "Verweis auf stillgelegte Sportstätte": (
+        "Kein Stützpunkt nennt eine stillgelegte Sportstätte, und keine gehört noch zu einem Sportkomplex.",
+        False,
+    ),
     "Stützpunkt doppelt": (
         "Eine Sportstätte steht nicht zusätzlich einzeln drin, wenn ihr Sportkomplex schon dazugehört.",
         True,
@@ -566,6 +586,7 @@ def pruefe(
     komplexe = lies_sportkomplexe(daten)
     komplex_datei = {p.stem: str(p) for p in komplex_dateien(daten)}
     komplex_name = {k["id"]: k.get("name") for k in komplexe}
+    stillgelegte = lies_stillgelegte(daten)
 
     def datei(st: dict, anlage: dict | None = None) -> str:
         o = ordner.get(str(st.get("id")), Path(daten) / "?" / str(st.get("id")))
@@ -613,6 +634,9 @@ def pruefe(
             *(("Schreibweise der Sportarten", m) for m in sportarten(st)),
             *(("Name nur Sportart", m) for m in name_nur_sportart(st, kerne)),
         ]
+        if st.get("betriebsstatus") == STILLGELEGT_STATUS:
+            m = f"betriebsstatus: {STILLGELEGT_STATUS} – gehört nach daten/{STILLGELEGT}/ (einordnen)"
+            meldungen.append(("Stillgelegt im Bestand", m))
         if st["id"] in gleich:
             n = gleich[st["id"]]
             dort = komplexe_je_lage[_lage(st)]
@@ -645,8 +669,18 @@ def pruefe(
             text = f"„{y.get('name')}“ ({kat}, {y.get('id')}), {d:.0f} m entfernt"
             out.append((datei(x), "Doppelung", f"name: ähnlich wie {text} – Doppelung?"))
     sp_datei = {p.stem: str(p) for p in stuetzpunkt_dateien(daten)}
-    for i, pruefung, m in stuetzpunkte(lies_stuetzpunkte(daten), bestand, komplexe, verzeichnis):
+    namen_still = {st["id"]: st.get("name") or "" for st in stillgelegte}
+    for i, pruefung, m in stuetzpunkte(
+        lies_stuetzpunkte(daten), bestand, komplexe, verzeichnis, stillgelegt=namen_still
+    ):
         out.append((sp_datei[i], pruefung, m))
+    for st in stillgelegte:  # gehört noch zu einem Sportkomplex
+        if (kid := st.get("sportkomplex")) and kid in komplex_datei:
+            m = (
+                f"Sportstätte „{st.get('name') or ''}“ ({st['id']}) ist stillgelegt, gehört aber "
+                f"noch dazu – herausnehmen: sportkomplex --entfernen {st['id'][:8]}"
+            )
+            out.append((komplex_datei[kid], "Verweis auf stillgelegte Sportstätte", m))
     for i, pruefung, m in sportkomplexe(bestand, komplexe, kontext):
         ziel = komplex_datei.get(i) or datei({"id": i})
         out.append((ziel, pruefung, m))

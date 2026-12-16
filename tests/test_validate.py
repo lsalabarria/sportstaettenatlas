@@ -212,7 +212,10 @@ def test_weitere_pruefungen(tmp_path):
         "adresse.hausnummer: angegeben, aber keine Straße",
         "lage: Koordinate teilen sich 3 Sportstätten – Ersatzwert?",
     }
-    assert nach[f"{S3}_meta.json"] == {"lage: Koordinate teilen sich 3 Sportstätten – Ersatzwert?"}
+    assert nach[f"{S3}_meta.json"] == {
+        "lage: Koordinate teilen sich 3 Sportstätten – Ersatzwert?",
+        "betriebsstatus: stillgelegt/geschlossen – gehört nach daten/stillgelegt/ (einordnen)",
+    }
     assert nach["a2.json"] == {
         "oeffnungsstunden: angegeben, aber Betriebsstatus „stillgelegt/geschlossen“"
     }

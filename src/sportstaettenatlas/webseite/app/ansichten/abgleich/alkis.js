@@ -42,6 +42,7 @@ const SCHRAFFUR = {
   "nur ALKIS – unbestimmt": { grau: "#F1EFE8", abstand: 6, breite: 1.2, winkel: 0 },
   "nur ALKIS":          { grau: "#F1EFE8", abstand: 10, breite: 1.5, winkel: 45 },
   "bestätigt":          { grau: "#5F5E5A", abstand: 7,  breite: 1.6, winkel: 45 },
+  "bestätigt – aber nicht aktuell": { grau: "#5F5E5A", abstand: 4, breite: 1.2, winkel: 0 },
   "nicht in ALKIS":     { grau: "#F1EFE8", abstand: 3,  breite: 1.1, winkel: -45 },
   "nah":                { grau: "#5F5E5A", abstand: 3,  breite: 1.1, winkel: -45 },
 };
@@ -77,8 +78,10 @@ function schraffurCss(stufe) {
     + `transparent ${m.breite}px ${m.abstand * 0.7}px)`;
 }
 // Reihenfolge = CSS-Klasse stufe-<i>; LEGENDE = Reihenfolge in der Legende
-const STUFEN = ["nur ALKIS", "bestätigt", "nur ALKIS – unbestimmt"];
-const LEGENDE_STUFEN = ["nur ALKIS – unbestimmt", "nur ALKIS", "bestätigt"];
+// „bestätigt – aber nicht aktuell“: die Sportstätte des Atlas ist stillgelegt, ALKIS führt sie noch
+const NICHT_AKTUELL = "bestätigt – aber nicht aktuell";
+const STUFEN = ["nur ALKIS", "bestätigt", "nur ALKIS – unbestimmt", NICHT_AKTUELL];
+const LEGENDE_STUFEN = ["nur ALKIS – unbestimmt", "nur ALKIS", "bestätigt", NICHT_AKTUELL];
 
 export function abgleichAlkis(start = new URLSearchParams()) {
   const ebene = L.layerGroup();
@@ -161,7 +164,7 @@ export function abgleichAlkis(start = new URLSearchParams()) {
       return `<tr><td>Befund</td><td>${text}${s.befund_datum ? ` <span class="q">(${esc(s.befund_datum)})</span>` : ""}</td></tr>`;
     }
     function tipStaette(s) {
-      const offen = ANSICHTEN.vorschlag && s.verifikation_stufe !== "bestätigt"
+      const offen = ANSICHTEN.vorschlag && !["bestätigt", NICHT_AKTUELL].includes(s.verifikation_stufe)
         && (leer(s.befund) || s.befund === SCHEMA_ATLAS().quellen.alkis.offen);  // „unklar“ bleibt meldbar
       return `<table class="meta">${verifikation(s)}${befund(s)}${zeilen(s)}${koord(s.lat, s.lon)}`
         + (offen ? `<tr><td>Vorschlag</td><td><a href="#" data-vorschlag-alkis=`
@@ -192,7 +195,7 @@ export function abgleichAlkis(start = new URLSearchParams()) {
 
     // Sportanlagen: je Typgruppe zwei Ebenen – Punkt (weit) und Umriss (nah)
     const gruppen = {};
-    const stufeAn = { "nur ALKIS – unbestimmt": true, "nur ALKIS": true, "bestätigt": true, "": true };
+    const stufeAn = { "nur ALKIS – unbestimmt": true, "nur ALKIS": true, "bestätigt": true, [NICHT_AKTUELL]: true, "": true };
     const gruppe = name => gruppen[name] ??= { punkte: [], flaechen: [], n: 0, an: true };
     const anlagenZahl = [];  // { g, stufe, ars } je Anlage, für die Zahlen der Legende
     function stufeVon(p) {

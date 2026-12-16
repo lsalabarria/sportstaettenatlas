@@ -412,11 +412,29 @@ def test_sportstaette_loeschen(tmp_path):
         f"Sportstätte;{zweite};Sportplatz Musterdorf (doppelt);Vorschlag 1: Doppelung: „Sportplatz Musterdorf“ ({SID}) bleibt"
         in protokoll
     )
-    # abgerissen: mit ihren Anlagen weg
+    # abgerissen: mit ihren Anlagen nach daten/stillgelegt/, der Stützpunkt behält den Verweis
+    from sportstaettenatlas.bestand import lies_stillgelegte
+
     abriss = {**AENDERUNG, "loeschen": True, "loeschgrund": "abgerissen oder aufgegeben"}
     e = uebernimm(lies_export(_export(tmp_path, [(weg, ""), (abriss, "")])), daten, _kreis)
-    assert list(lies_bestand(daten)) == []
-    assert "(mit 2 Sportanlagen)" in (daten / "entfernt.csv").read_text("utf-8")
+    assert list(lies_bestand(daten)) == [] and e.stillgelegt == [SID]
+    (still,) = lies_stillgelegte(daten)
+    assert still["id"] == SID and len(still["anlagen"]) == 2
+    assert still["betriebsstatus"] == "stillgelegt/geschlossen"
+    assert lies_stuetzpunkte(daten)[0]["sportstaetten"] == [SID]
+    assert "(mit 2 Sportanlagen) – nach stillgelegt/" in (daten / "entfernt.csv").read_text("utf-8")
+    # ein späterer Vorschlag zu ihr: stillgelegt, nicht übernommen
+    spaet = {
+        **AENDERUNG,
+        "sportstaette": {
+            "name": "X",
+            "kategorie": "Sportplatz",
+            "lage": {"lon": 7.5938, "lat": 50.3512},
+        },
+        "geaendert": ["name"],
+    }
+    e = uebernimm(lies_export(_export(tmp_path, [(spaet, "")])), daten, _kreis, alle=True)
+    assert f"Antwort 1: Sportstätte {SID} ist stillgelegt (stillgelegt/)" in e.warnungen
     # zugleich ändern und löschen: bleibt, mit Warnung
     daten2 = _bestand(tmp_path / "zwei")
     aendern = {

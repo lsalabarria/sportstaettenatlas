@@ -11,6 +11,10 @@ wirkt der Befund nicht (Warnung im Log), und die Fläche erscheint wieder wie vo
   der Sportstätte des Atlas; deren Punkt verschwindet aus atlas_abgleich.geojson, und die
   Zusammenfassung zählt sie als „in ALKIS“.
 
+`stillgelegte` behandelt die stillgelegten Sportstätten des Atlas (daten/stillgelegt/): eine
+ALKIS-Sportstätte, die nur zu solchen passt, ist „bestätigt – aber nicht aktuell“ (ALKIS führt
+sie noch); ihre Atlas-Punkte verschwinden, und die Zusammenfassung zählt sie nicht mehr.
+
 `neu_seit` vergleicht mit dem vorigen Ergebnis (webseite/abgleich/alkis/): welche Flächen
 neu sind und wie viele verschwunden – nur über die Lage, denn die IDs der ALKIS-Sportstätten
 sind fortlaufend nummeriert (pipeline.py) und verschieben sich, wenn eine Fläche dazukommt.
@@ -20,7 +24,7 @@ from __future__ import annotations
 
 from ... import modell
 from ..raum import Raster
-from .stufen import STUFE_BESTAETIGT
+from .stufen import STUFE_BESTAETIGT, STUFE_NICHT_AKTUELL
 from .webdaten import STATUS
 
 ZUORDNUNG = modell.QUELLEN["alkis"]["zuordnung"]
@@ -116,6 +120,68 @@ def _atlas_zuordnen(dateien: dict, ids: set[str]) -> None:
                 zaehler[status.index(p["status"])] -= 1
                 zaehler[0] += 1
     atlas["features"] = bleiben
+
+
+def _ids(w) -> list[str]:
+    """IDs des Atlas an einer ALKIS-Sportstätte (mehrere mit „ | “ verkettet)."""
+    if isinstance(w, list):
+        return [str(x) for x in w if x]
+    return [x.strip() for x in str(w or "").split("|") if x.strip()]
+
+
+def stillgelegte(
+    dateien: dict,
+    stillgelegt: dict[str, tuple[float, float] | None],
+    im_bestand: set[str],
+    ars_von=None,
+) -> int:
+    """Stillgelegte Sportstätten (ID → (lon, lat)) in den Dateien von webdaten.webdaten
+    berücksichtigen (ändert `dateien`): Eine bestätigte ALKIS-Sportstätte, deren Atlas-Einträge
+    alle stillgelegt sind (und keiner mehr im Bestand), wird „bestätigt – aber nicht aktuell“,
+    ihre Sportanlagen auch; Atlas-Punkte stillgelegter fallen weg; die Zusammenfassung zählt sie
+    nicht mehr (Gemeinde über `ars_von`, wie beim Abgleich die Lage des Atlas-Eintrags).
+    Liefert die Zahl der ALKIS-Sportstätten, die „nicht aktuell“ wurden."""
+    if not stillgelegt:
+        return 0
+    z = dateien.get("zusammenfassung.json")
+    status = list(STATUS)
+
+    def weniger(ars, i):
+        if not z:
+            return
+        zaehler = z["je_gemeinde"].get(ars) if ars else z["ohne_gemeinde"]
+        if zaehler and zaehler[i] > 0:
+            zaehler[i] -= 1
+
+    nicht_aktuell, gezaehlt = set(), set()
+    for f in dateien.get("sportstaetten.geojson", {}).get("features", []):
+        p = f["properties"]
+        ids = _ids(p.get("alt_atlas_id")) or _ids(p.get("alt_id"))
+        if p.get("verifikation_stufe") != STUFE_BESTAETIGT or not ids:
+            continue
+        if all(i in stillgelegt and i not in im_bestand for i in ids):
+            p["verifikation_stufe"] = STUFE_NICHT_AKTUELL
+            nicht_aktuell.add(str(p.get("sportstaette_id")))
+            for i in ids:
+                if i not in gezaehlt:  # zählte als „in ALKIS“
+                    gezaehlt.add(i)
+                    lage = stillgelegt[i]
+                    weniger(ars_von(*lage) if ars_von and lage else None, 0)
+    for f in dateien.get("sportanlagen.geojson", {}).get("features", []):
+        if str(f["properties"].get("sportstaette_id")) in nicht_aktuell:
+            f["properties"]["verifikation_stufe"] = STUFE_NICHT_AKTUELL
+    if atlas := dateien.get("atlas_abgleich.geojson"):
+        bleiben = []
+        for f in atlas["features"]:
+            p = f["properties"]
+            sid = str(p.get("alt_atlas_id") or p.get("alt_id") or "")
+            if sid in stillgelegt and sid not in im_bestand:
+                if p.get("status") in status:
+                    weniger(p.get("ars"), status.index(p["status"]))
+            else:
+                bleiben.append(f)
+        atlas["features"] = bleiben
+    return len(nicht_aktuell)
 
 
 def neu_seit(vorher: dict | None, jetzt: dict) -> tuple[list[dict], int]:

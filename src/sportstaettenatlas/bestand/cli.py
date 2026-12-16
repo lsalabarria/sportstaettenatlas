@@ -99,12 +99,25 @@ def cmd_pruefen(args):
 
 
 def cmd_einordnen(args):
-    """Organisationen in den Ordner ihrer Art, Sportstätten und Sportkomplexe, deren Lage in
-    einem anderen Kreis liegt, dorthin verschieben."""
-    from . import einordnen, kreis_ordner, organisationen_einordnen, sportkomplexe_einordnen
+    """Organisationen in den Ordner ihrer Art; stillgelegte Sportstätten nach
+    daten/stillgelegt/ (und wieder in Betrieb genommene zurück); Sportstätten und Sportkomplexe,
+    deren Lage in einem anderen Kreis liegt, dorthin verschieben."""
+    from . import (
+        STILLGELEGT,
+        einordnen,
+        kreis_ordner,
+        organisationen_einordnen,
+        sportkomplexe_einordnen,
+        stillgelegte_einordnen,
+    )
 
     if n := organisationen_einordnen(DATEN):
         print(f"{n} Organisationen in den Ordner ihrer Art verschoben.")
+    hin, zurueck = stillgelegte_einordnen(DATEN)
+    if hin:
+        print(f"{len(hin)} stillgelegte Sportstätten nach {DATEN / STILLGELEGT}/ verschoben.")
+    if zurueck:
+        print(f"{len(zurueck)} Sportstätten wieder in Betrieb: zurück in den Bestand verschoben.")
     kreis_von = kreis_ordner(lade_gebiete())
     try:
         n = einordnen(DATEN, kreis_von)
@@ -119,19 +132,25 @@ def cmd_sportkomplex(args):
     """Sportkomplex anlegen und Sportstätten zuordnen, ergänzen oder herausnehmen."""
     from . import (
         OHNE_KREIS,
+        _laender,
+        _staetten_dirs,
         finde_staette,
         lies_sportkomplexe,
         ordne_sportkomplex_zu,
         schreibe_sportkomplex,
+        stillgelegte_ordner,
     )
 
     try:
-        ids = [finde_staette(DATEN, i).name for i in args.ids]
-        komplexe = {k["id"]: k for k in lies_sportkomplexe(DATEN)}
-        if args.entfernen:
-            n = len(ordne_sportkomplex_zu(DATEN, None, ids))
+        if args.entfernen:  # auch stillgelegte Sportstätten aus ihrem Sportkomplex nehmen
+            alle = {p.name: p for o in _laender(DATEN) for p in _staetten_dirs(o)}
+            alle |= stillgelegte_ordner(DATEN)
+            ids = [finde_staette(DATEN, i, alle).name for i in args.ids]
+            n = len(ordne_sportkomplex_zu(DATEN, None, ids, alle))
             print(f"{n} Sportstätten aus ihrem Sportkomplex genommen.")
             return
+        ids = [finde_staette(DATEN, i).name for i in args.ids]
+        komplexe = {k["id"]: k for k in lies_sportkomplexe(DATEN)}
         if args.zu:
             treffer = [i for i in komplexe if i.startswith(args.zu)]
             if len(treffer) != 1:
@@ -160,8 +179,8 @@ def befehle(sub) -> None:
     """Befehle dieses Teils an den Parser von `sportstaettenatlas` hängen."""
     sp = sub.add_parser(
         "einordnen",
-        help="Sportstätten und Sportkomplexe in den Ordner ihres Kreises, Organisationen in den "
-        "ihrer Art verschieben",
+        help="Sportstätten und Sportkomplexe in den Ordner ihres Kreises, stillgelegte nach "
+        "daten/stillgelegt/, Organisationen in den Ordner ihrer Art verschieben",
     )
     sp.set_defaults(func=cmd_einordnen)
 

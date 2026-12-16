@@ -24,7 +24,7 @@ def cmd_alkis(args):
     """ALKIS laden (Cache in results/raw) → Sportstätten bauen → mit daten/ abgleichen."""
     if not land().alkis:
         raise SystemExit(f"Den ALKIS-Abgleich gibt es für {land().name} noch nicht.")
-    from ...bestand import OUTSIDE, lies_bestand
+    from ...bestand import OUTSIDE, lies_bestand, lies_stillgelegte
     from . import vor_ort, wfs
     from .klassifikation import Regelwerk
     from .pipeline import baue, schreibe
@@ -33,7 +33,13 @@ def cmd_alkis(args):
     # zuerst den Bestand lesen: ein Fehler darin soll nicht erst nach dem Download auffallen
     try:
         # ALKIS deckt nur das eigene Land ab: ohne daten/outside/
-        bestand = [d for d in lies_bestand(Path(args.bestand)) if d["_land"] != OUTSIDE]
+        # mit den stillgelegten (daten/stillgelegt/): ALKIS führt sie oft noch; auf_seite zeigt
+        # solche Flächen als „bestätigt – aber nicht aktuell“
+        bestand = [
+            d
+            for d in [*lies_bestand(Path(args.bestand)), *lies_stillgelegte(Path(args.bestand))]
+            if d["_land"] != OUTSIDE
+        ]
     except ValueError as exc:
         raise SystemExit(f"Datenbestand: {exc}") from None
     if not bestand:
@@ -129,12 +135,23 @@ def speichere() -> Path:
 def auf_seite(k: Kontext, inhalte: dict) -> tuple[dict, dict]:
     """Das gespeicherte Ergebnis mit den Befunden aus daten/abgleich/alkis.csv (befunde.py);
     ändert `inhalte`."""
+    from ...bestand import lies_stillgelegte
+    from ...hilfen import DATEN
     from . import befunde as bf
     from . import webdaten
 
     namen = {str(d.get("id")): d.get("name") for d in k.bestand if d.get("name")}
+    still = lies_stillgelegte(DATEN)
+    namen |= {str(d["id"]): d["name"] for d in still if d.get("name")}
     for w in bf.wende_an(inhalte, _befunde(), namen):
         print(f"WARNUNG: ALKIS: {w}")
+    lagen = {
+        str(d["id"]): (float(la["lon"]), float(la["lat"]))
+        if (la := d.get("lage") or {}).get("lon") is not None and la.get("lat") is not None
+        else None
+        for d in still
+    }
+    bf.stillgelegte(inhalte, lagen, {str(d.get("id")) for d in k.bestand}, k.ars_von)
     return inhalte, webdaten.DATEIEN
 
 
