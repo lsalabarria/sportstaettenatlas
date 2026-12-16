@@ -398,6 +398,25 @@ dessen Liste der Sportstätten nennt sie mit `ref`, die ID vergibt erst die Übe
 | `sportstaette` | Angaben der Sportstätte | Sportstaette | ja |  |  |
 | `anlagen` | Sportanlagen | Liste von Sportanlage |  |  |  |
 
+### Typen der Sportanlagen
+
+Nach Gruppen, in der Reihenfolge von Filter und Übersicht. Ein Typ, der hier fehlt, ist erlaubt und landet unter „Weitere“ oder über Stichwörter in einer Gruppe.
+
+- **Spielfelder:** Großspielfeld, Kleinspielfeld, Nicht normiertes Spielfeld, Volleyballfeld, Beachvolleyballfeld, Rollsportplatz
+- **Tennis:** Tennisplatz, Tennishalle, Ballwand, Paddleplatz
+- **Hallen und Räume:** Sporthalle (Größe unbekannt), Sport-/Turnhalle, Sport-/Turnhalle untermaßig, Einfachsporthalle, Zweifachsporthalle, Dreifachsporthalle, Großsporthalle, Sporthalle Sondermaße, Freilufthalle, Übungsraum, Kurs-/Übungsraum, Kraftraum, Squashhalle
+- **Leichtathletik:** Rundlaufbahn, Kurzstreckenbahn, Weit- und Dreisprunganlage, Hochsprunganlage, Stabhochsprunganlage, Kugelstoßanlage, Speerwurfanlage, Diskus- und Hammerwurfanlage, Hindernislauf mit Wassergraben
+- **Bäder:** Freibad, Hallenbad, Naturbad, Kombibad, Cabriobad
+- **Reiten:** Reitplatz, Reithalle, Springparcours, Geländeparcours, Führ- und Longierplatz, Führ- und Longierhalle, Polofeld
+- **Schießen:** Schießstand, Bogenschießanlage, Wurfscheibenanlage
+- **Freizeit und Bewegung:** Bouleanlage, Skateplatz, Skatehalle, Bahnengolf, Calisthenicsanlage, Bewegungsparcours, Klettersportanlage Outdoor, Klettersporthalle, Freestyleanlage, Rollsporthalle, Tischtennistisch, Spielplatz
+- **Rad- und Motorsport:** Mountainbikestrecke, BMX-Strecke, Radrennbahn, Rennbahn, Motocross-Strecke, Kartbahn, Motorsport-Rennstrecke, Enduro-Strecke, SuperMoto-Strecke, Radsporthalle, Fahrparcours
+- **Wassersport:** Regattastrecke, Rudersportanlage, Sporthafen, Wildwasseranlage, Rundrennstrecke (Motorboot)
+- **Eis- und Wintersport:** Eissporthalle, Eissportanlage ungedeckt, Skilanglauf- und Biathlonanlage, Alpine Skianlage, Skisprungschanze, Eisschnelllaufbahn, Bob-/Rodelbahn
+- **Luftsport:** Sportflugplatz, Segelfluggelände, Sonderlandeplatz
+- **Nebenräume und Zubehör:** Geräteraum, Gerätebereich, Stall, Bootshaus/-halle, Bühne
+- **Weitere:** Golfplatz, Kegelbahn, Bowlingbahn, Sportkindergarten, sonstige Sportanlage
+
 ### Felder je Anlagentyp
 
 Felder, die nicht hier stehen, gelten für alle Typen.

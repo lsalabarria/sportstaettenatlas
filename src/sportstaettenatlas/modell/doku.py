@@ -160,8 +160,8 @@ def felder_tabelle(modell: type[BaseModel]) -> str:
 
 
 def readme_block() -> str:
-    """Inhalt von daten/erzeugt/datenmodell.md: alle Felder, Felder je Anlagentyp,
-    Auswahllisten, das Diagramm."""
+    """Inhalt von daten/erzeugt/datenmodell.md: alle Felder, Typen der Sportanlagen, Felder je
+    Anlagentyp, Auswahllisten, das Diagramm."""
     teile = [KOPF, "", "# Datenmodell", "", f"![Datenmodell]({DIAGRAMM})", ""]
     for modell, ueberschrift in (
         (Sportstaette, "Sportstätte (`<id>_meta.json`)"),
@@ -184,6 +184,17 @@ def readme_block() -> str:
         teile += [felder_tabelle(modell), ""]
         if b := beispiel(modell):
             teile += ["```json", json.dumps(b, ensure_ascii=False, indent=2), "```", ""]
+    teile += [
+        "### Typen der Sportanlagen",
+        "",
+        (
+            "Nach Gruppen, in der Reihenfolge von Filter und Übersicht. Ein Typ, der hier fehlt, "
+            "ist erlaubt und landet unter „Weitere“ oder über Stichwörter in einer Gruppe."
+        ),
+        "",
+    ]
+    teile += [f"- **{text}:** {', '.join(typen)}" for text, typen in ANLAGENGRUPPEN.values()]
+    teile.append("")
     titel = {k: f.title or k for k, f in Sportanlage.model_fields.items()}
     teile += [
         "### Felder je Anlagentyp",
