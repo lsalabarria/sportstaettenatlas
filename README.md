@@ -149,9 +149,11 @@ folgt:
   Auswahllisten) und das Diagramm daneben; ein Test meldet, wenn die Datei nicht mehr passt. Die Tabellen hängen von der Pydantic-Version ab – also mit der aus `uv.lock`
   erzeugen.
 
-Ein neues Feld ist eine Zeile in `modell/definition.py` (und, wenn es im Formular einen eigenen
-Abschnitt oder eine besondere Eingabe braucht, eine in `modell/darstellung.py`), danach `modell`
-und `seite`. Wie Definition, Profil, Darstellung und Vorschlag zusammenhängen: ADR-0009. Wird ein Feld
+Ein neues Feld ist eine Zeile in `modell/definition.py`; ein Feld der Sportstätte oder
+Sportanlage kommt außerdem in einen Abschnitt in `modell/darstellung.py` (`ABSCHNITTE`, ein Test
+meldet es sonst). Eingaben wie Ja/Nein, Jahr oder „Anzahl je Wert“ folgen aus dem Typ; nur
+Besonderes (Karte, Organisation, URL …) steht in `BESONDERS`. Danach `modell` und `seite`. Wie
+Definition, Profil, Darstellung und Vorschlag zusammenhängen: ADR-0009. Wird ein Feld
 umbenannt oder gestrichen, passt `migrieren` die Dateien an, z. B.
 `migrieren --umbenennen baukosten_eur=baukosten` oder `migrieren --entfernen quellen`.
 

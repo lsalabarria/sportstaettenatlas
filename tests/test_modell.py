@@ -464,3 +464,25 @@ def test_definition_ohne_atlas():
     assert treffer == []
     for name in ("PRUEFUNG", "GRUPPEN", "Vorschlag", "LOESCHGRUENDE", "QUELLEN", "EMAIL_MUSTER"):
         assert not hasattr(definition, name), name
+
+
+def test_jedes_feld_im_formular_hat_einen_abschnitt():
+    """Ein neues Feld der Sportstätte oder Sportanlage braucht einen Abschnitt in
+    modell/darstellung.py (ABSCHNITTE), sonst fehlt es im Formular."""
+    for m in (modell.Sportstaette, modell.Sportanlage):
+        ohne = [
+            f
+            for f in m.model_fields
+            if modell.angabe(m, f, "formular", True) and not modell.angabe(m, f, "gruppe")
+        ]
+        assert ohne == [], f"{m.__name__}: {ohne} in keinem Abschnitt (darstellung.ABSCHNITTE)"
+
+
+def test_darstellung_aus_dem_typ():
+    """Eingaben, die aus dem Typ folgen, stehen nicht in darstellung.py."""
+    assert modell.angabe(modell.Sportanlage, "flutlicht", "widget") == "ja_nein"
+    assert modell.angabe(modell.Sportanlage, "baujahr", "widget") == "jahr"
+    assert modell.angabe(modell.Sportanlage, "felder_je_belag", "widget") == "zaehler"
+    assert modell.angabe(modell.Sportstaette, "sanierungen", "widget") == "objektliste"
+    assert modell.angabe(modell.Sportstaette, "anlagen", "widget") is None  # nicht im Formular
+    assert modell.angabe(modell.Organisation, "id", "formular") is False

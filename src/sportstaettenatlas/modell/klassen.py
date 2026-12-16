@@ -26,12 +26,13 @@ from . import darstellung, profil
 from .darstellung import ANLAGE_GRUPPEN, GRUPPEN  # noqa: F401
 from .definition import *
 from .definition import AUSWAHL as _AUSWAHL_DEFINITION
-from .definition import ORGANISATIONSTYPEN as _ORGANISATIONSTYPEN_DEFINITION
 from .definition import (
+    JAHR,
     Adresse,
     Bezugspunkt,
     Energietraeger,
     Foerderung,
+    JaNein,
     Lage,
     Organisation,
     Sanierung,
@@ -44,6 +45,7 @@ from .definition import (
     feld_angaben,
     fuer_von,
 )
+from .definition import ORGANISATIONSTYPEN as _ORGANISATIONSTYPEN_DEFINITION
 from .definition import Organisationstyp as _OrganisationstypDefinition
 from .profil import EMAIL_MUSTER, KONTAKT_NAME, PRUEFUNG  # noqa: F401
 
@@ -119,6 +121,61 @@ def ueberlagere(
         }
 
 
+def _typen(typ: Any) -> list[Any]:
+    """Typ und alle Typen darin (X | None, list[X], Annotated[int, …] …), auch Angaben von
+    Annotated."""
+    out = [typ]
+    for a in get_args(typ):  # bei Annotated auch die Angaben
+        out += _typen(a)
+    return out
+
+
+def abgeleitet(name: str, feld: FieldInfo, formular: bool = True) -> dict[str, Any]:
+    """Angaben der Darstellung, die aus dem Typ eines Feldes folgen (darstellung.py, Kopf)."""
+    if name == "id":
+        return {"formular": False, "uebersicht": False}
+    if not formular:
+        return {}
+    typ = feld.annotation
+    if get_origin(typ) is dict:
+        return {"widget": "zaehler"}
+    if get_origin(typ) is list:
+        (inner,) = get_args(typ)
+        return (
+            {"widget": "objektliste"}
+            if isinstance(inner, type) and issubclass(inner, BaseModel)
+            else {}
+        )
+    typen = _typen(typ)
+    if JaNein in typen:
+        return {"widget": "ja_nein"}
+    if JAHR in typen:
+        return {"widget": "jahr"}
+    return {}
+
+
+def darstellung_von(modell: type[BaseModel]) -> dict[str, dict[str, Any]]:
+    """Angaben der Darstellung je Feld: abgeleitet aus dem Typ, Abschnitt aus
+    darstellung.ABSCHNITTE, Besonderes aus darstellung.BESONDERS."""
+    name = modell.__name__
+    besonders = darstellung.BESONDERS.get(name, {})
+    out: dict[str, dict[str, Any]] = {}
+    for gruppe, felder in darstellung.ABSCHNITTE.get(name, {}).items():
+        for feld in felder:
+            if feld in out:
+                raise ValueError(f"darstellung: {name}.{feld} steht in zwei Abschnitten")
+            out[feld] = {"gruppe": gruppe}
+    for feld in besonders:
+        if feld not in modell.model_fields:
+            raise ValueError(f"darstellung: {name}.{feld} gibt es nicht")
+    for feld, info in modell.model_fields.items():
+        extra = besonders.get(feld, {})
+        angaben = {**abgeleitet(feld, info, extra.get("formular", True)), **extra}
+        if angaben:
+            out[feld] = {**out.get(feld, {}), **angaben}
+    return out
+
+
 def _zusammensetzen() -> None:
     for modell in DEFINITION:
         name = modell.__name__
@@ -127,10 +184,11 @@ def _zusammensetzen() -> None:
                 feld.annotation, _OrganisationstypDefinition, Organisationstyp
             )
         ueberlagere(modell, profil.FELDER.get(name, {}), None)
-        klasse = dict(darstellung.KLASSEN.get(name, {}))
+        abschnitte = darstellung.ABSCHNITTE.get(name)
+        klasse: dict[str, Any] = {"gruppen": list(abschnitte)} if abschnitte else {}
         if name in profil.BEISPIELE:
             klasse["examples"] = profil.BEISPIELE[name]
-        ueberlagere(modell, darstellung.FELDER.get(name, {}), klasse)
+        ueberlagere(modell, darstellung_von(modell), klasse)
         modell.model_rebuild(force=True)
 
 

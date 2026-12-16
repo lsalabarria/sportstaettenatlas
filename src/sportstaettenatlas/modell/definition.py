@@ -237,6 +237,18 @@ AUSWAHL: tuple[type[Enum], ...] = (
 )
 Anzahl = Annotated[int, Field(ge=0, le=10_000)]
 
+
+class _Jahr:
+    """Kennzeichen des Typs Jahr (eine ganze Zahl, die ein Kalenderjahr ist)."""
+
+    def __repr__(self) -> str:
+        return "Jahr"
+
+
+# Ein Kalenderjahr (Baujahr, Sanierungsjahr …); die Grenzen stehen am Feld
+JAHR = _Jahr()
+Jahr = Annotated[int, JAHR]
+
 UUID_MUSTER = r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
 
 # Arten von Kommunen, die zu „Stadt/Gemeinde“ (Ebene unbekannt) passen
@@ -592,7 +604,7 @@ class Energietraeger(Basis):
 
     bereich: Energiebereich | None = _field("Bereich", "Heizung, Warmwasser oder Strom")
     art: Energietraegerart = _field("Art", pflicht=True)
-    einbaujahr: int | None = _field("Einbaujahr", ge=1800, le=2100)
+    einbaujahr: Jahr | None = _field("Einbaujahr", ge=1800, le=2100)
     beschreibung: str | None = _field("Beschreibung", max_length=500)
 
 
@@ -602,7 +614,7 @@ class Verbrauch(Basis):
     art: Verbrauchsart = _field("Art", pflicht=True)
     menge: float = _field("Menge", pflicht=True, ge=0)
     einheit: Einheit | None = _field("Einheit")
-    jahr: int | None = _field("Jahr", ge=1990, le=2100)
+    jahr: Jahr | None = _field("Jahr", ge=1990, le=2100)
 
 
 class Sanierung(Basis):
@@ -612,7 +624,7 @@ class Sanierung(Basis):
         "Objekt der Sanierung", "was saniert wurde, z. B. „Dach der Halle“", max_length=200
     )
     kosten: float | None = _field("Sanierungskosten", "in Euro", ge=0, einheit="€")
-    jahr: int | None = _field("Sanierungsjahr", ge=1800, le=2100)
+    jahr: Jahr | None = _field("Sanierungsjahr", ge=1800, le=2100)
     kommentar: str | None = _field("Kommentar", "was wurde saniert", max_length=1000)
 
 
@@ -623,7 +635,7 @@ class Foerderung(Basis):
         "Objekt der Förderung", "was gefördert wurde, z. B. „Kunstrasenplatz“", max_length=200
     )
     hoehe: float | None = _field("Förderhöhe", "in Euro", ge=0, einheit="€")
-    jahr: int | None = _field("Förderjahr", ge=1800, le=2100)
+    jahr: Jahr | None = _field("Förderjahr", ge=1800, le=2100)
     programm: str | None = _field("Förderprogramm", max_length=300)
 
 
@@ -662,7 +674,7 @@ class Sportanlage(Basis):
         max_length=100,
     )
     betriebsstatus: Betriebsstatus | None = _field("Betriebsstatus")
-    baujahr: int | None = _field(
+    baujahr: Jahr | None = _field(
         "Baujahr",
         ge=1800,
         le=2100,
@@ -674,7 +686,7 @@ class Sportanlage(Basis):
             )
         ],
     )
-    letzte_sanierung: int | None = _field(
+    letzte_sanierung: Jahr | None = _field(
         "Letzte Sanierung",
         "Jahr",
         ge=1800,
@@ -923,7 +935,7 @@ class Sportstaette(Basis):
     wlan: JaNein | None = _field("WLAN")
     zuschauerplaetze: int | None = _field("Zuschauerplätze", ge=0, le=100_000)
     betriebsstatus: Betriebsstatus | None = _field("Betriebsstatus")
-    stillgelegt_seit: int | None = _field(
+    stillgelegt_seit: Jahr | None = _field(
         "Stillgelegt seit",
         "Jahr des Abrisses bzw. der Schließung",
         ge=1800,
@@ -1007,13 +1019,13 @@ class Sportstaette(Basis):
     )
     sportarten: list[str] = _field("Sportarten", default_factory=list)
     wettkampfanlage: Wettkampfanlage | None = _field("Wettkampfanlage")
-    baujahr: int | None = _field(
+    baujahr: Jahr | None = _field(
         "Baujahr",
         "des Gebäudes bzw. Geländes",
         ge=1800,
         le=2100,
     )
-    letzte_sanierung: int | None = _field(
+    letzte_sanierung: Jahr | None = _field(
         "Letzte Sanierung",
         "Jahr",
         ge=1800,
