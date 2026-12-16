@@ -9,7 +9,8 @@ import {
   STP_EBENEN, STP_JE_STAETTE, STUETZPUNKTE, stpPasst, stpZeile, stuetzpunkteNachName,
 } from "../daten/stuetzpunkte.js";
 import {
-  GEBIET, NACH_S, gebietTitel, gemeindeName, grenzenVon, imGebiet, setzeGebiet, umrissZeigen,
+  GEBIET, NACH_S, gebietTitel, gemeindeName, grenzenVon, grenzlinienZeigen, imGebiet, setzeGebiet,
+  umrissZeigen,
 } from "../karte/gebiete.js";
 import { haufen } from "../karte/haufen.js";
 import {
@@ -96,6 +97,7 @@ export function ansichtBestand(fc) {
     name: (_, k) => (NACH_S[k] ? gebietTitel(NACH_S[k]) : ""),
     grenzen: (_, k) => (NACH_S[k] ? grenzenVon(NACH_S[k]) : null),
     umriss: umrissZeigen,
+    grenzlinien: grenzlinienZeigen,
   });
   const eintraege = [];
   let offenId = "";  // ID der Sportstätte, deren Fenster offen ist

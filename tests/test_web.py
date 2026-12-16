@@ -1694,13 +1694,18 @@ def test_organisationen_auch_ohne_sportstaette(oeffne):
 def test_haufen_je_kreis_und_gemeinde(oeffne):
     page = oeffne("")
     _karte_ruhig(page)  # erst die Startansicht (passt die Karte an den Bestand an)
-    expect(page.locator(".leaflet-maske-pane path")).to_have_count(2)  # außen grau, Grenze
+    # außen grau, Grenze des Landes (und, je nach Zoom, dünn die Kreisgrenzen)
+    page.wait_for_function(
+        "document.querySelectorAll('.leaflet-maske-pane path').length"
+        " === 2 + linienEbene.getLayers().length"
+    )
 
     def zoom(z):
         page.evaluate(f"void karte.setView([50.3, 7.7], {z}, {{ animate: false }})")
         _karte_ruhig(page)
 
     zoom(8)  # Kreise
+    page.wait_for_function("linienEbene.getLayers().length === 0")  # noch keine Kreisgrenzen
     kreise = page.locator(".haufen.kreis")
     assert kreise.count() == 1 and kreise.inner_text() == "3"
     assert kreise.get_attribute("title") == "Kreis Berg (Landkreis): 3 Sportstätten – hineinzoomen"
@@ -1720,15 +1725,17 @@ def test_haufen_je_kreis_und_gemeinde(oeffne):
     assert "Bergland (Ortsgemeinde)" in gemeinden.get_attribute("title")
     gemeinden.hover()
     page.wait_for_function("hoverEbene.getLayers().length === 1")
-    # nur noch zwei Sportstätten (Filter Sportkomplex): zu wenige für einen Haufen, also Punkte
+    page.wait_for_function("linienEbene.getLayers().length === 1")  # dünn die Kreisgrenzen
+    # nur noch zwei Sportstätten (Filter Sportkomplex): trotzdem ein Haufen (Grenze beim Darüberfahren)
     page.locator("details:has(#b-ko-n) summary").click()
     page.locator('input[data-ko="*"]').check()
-    expect(page.locator(".haufen")).to_have_count(0)
+    expect(page.locator(".haufen.gemeinde")).to_have_text("2")
     page.locator('input[data-ko=""]').check()
     page.locator(".haufen.gemeinde").click()  # bis zu den Sportstätten
     page.wait_for_function("karte.getZoom() >= 13")
     _karte_ruhig(page)
     expect(page.locator(".haufen")).to_have_count(0)
+    page.wait_for_function("linienEbene.getLayers().length === 0")  # Punkte: ohne Kreisgrenzen
 
 
 def test_punkt_beim_darueberfahren(oeffne):

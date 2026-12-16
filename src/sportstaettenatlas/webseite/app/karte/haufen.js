@@ -3,21 +3,31 @@
 // seines Gebiets (auch außerhalb des Bildes) und steht an dem Punkt, der dem Mittel am nächsten
 // liegt (also im Gebiet); liegen zwei zu dicht, schieben sie sich auseinander. Darüberfahren
 // zeigt den Umriss des Gebiets, ein Klick zoomt hinein (mindestens bis zur nächsten Stufe).
-// Punkte ohne Gebiet und Gebiete mit weniger als HAUFEN_AB Punkten bleiben einzeln.
+// Jedes Gebiet mit Punkten wird ein Haufen, auch mit nur einem (so zeigt das Darüberfahren
+// überall die Grenze); nur Punkte ohne Gebiet bleiben einzeln. Auf der Ebene der Gemeinden
+// stehen dünn die Grenzen der Kreise darüber (optionen.grenzlinien).
 // Dieselben Methoden wie eine L.layerGroup (addLayer, removeLayer), dazu einzeln(layer): diesen Punkt immer zeigen (z. B. für sein Popup), bis das
 // Popup zu ist.
 // optionen: ars(layer) → Regionalschlüssel der Gemeinde oder null; name(ebene, schlüssel);
 // grenzen(ebene, schlüssel) → Bounds oder null; umriss(ebene, schlüssel) zeigt den Umriss,
-// umriss(null) nimmt ihn weg
+// umriss(null) nimmt ihn weg; grenzlinien(ebene) zeigt dünn alle Grenzen dieser Ebene,
+// grenzlinien(null) nimmt sie weg
 import { zahl } from "../lib/text.js";
 
-const KREISE_BIS = 10, GEMEINDEN_BIS = 13, HAUFEN_AB = 3;
-const HAUFEN_STUFEN = [{ ebene: "kreis", bis: KREISE_BIS, stellen: 5 },
-  { ebene: "gemeinde", bis: GEMEINDEN_BIS, stellen: 12 }];
+const KREISE_BIS = 10, GEMEINDEN_BIS = 13;
+// linien: Grenzen der Ebene darüber, dünn (auf der Ebene der Gemeinden die der Kreise)
+const HAUFEN_STUFEN = [{ ebene: "kreis", bis: KREISE_BIS, stellen: 5, linien: null },
+  { ebene: "gemeinde", bis: GEMEINDEN_BIS, stellen: 12, linien: "kreis" }];
 export function haufen(optionen = {}) {
   const punkte = new Set(), sicht = L.layerGroup();
   let karteH = null, geheftet = null, geplant = false, merke = null;
   const umriss = (e, k) => optionen.umriss && optionen.umriss(e, k);
+  let linienJetzt = null;
+  const linien = e => {
+    if (e === linienJetzt) return;
+    linienJetzt = e;
+    if (optionen.grenzlinien) optionen.grenzlinien(e);
+  };
   const plane = () => {
     if (!karteH || geplant) return;
     geplant = true;
@@ -32,6 +42,7 @@ export function haufen(optionen = {}) {
     umriss(null);
     const z = karteH.getZoom(), rand = karteH.getBounds().pad(0.5);
     const stufe = optionen.ars ? HAUFEN_STUFEN.find(s => z < s.bis) : null;
+    linien(stufe ? stufe.linien : null);
     const gruppen = new Map();
     for (const p of punkte) {
       const ars = stufe && p !== geheftet ? optionen.ars(p) : null;
@@ -44,7 +55,7 @@ export function haufen(optionen = {}) {
     for (const l of vorher) if (!jetzt.has(l)) sicht.removeLayer(l);
     for (const l of jetzt) if (!vorher.has(l)) sicht.addLayer(l);
   }
-  // Größe wächst stufenlos mit der Zahl (logarithmisch): 3 → 26 px, 100 → 38 px, 1.000 → 46 px
+  // Größe wächst stufenlos mit der Zahl (logarithmisch): 1 → 22 px, 100 → 38 px, 1.000 → 46 px
   const groesse = n => Math.round(22 + 8 * Math.log10(Math.max(n, 1)));
   function zeigeGruppen(stufe, gruppen, z, rand) {
     const blasen = [];
@@ -58,7 +69,6 @@ export function haufen(optionen = {}) {
         if (d < best) { best = d; ort = ll; }
       }
       if (!rand.contains(ort)) continue;
-      if (g.length < HAUFEN_AB) { g.forEach(merke); continue; }  // kleine Haufen: Punkte
       blasen.push({ k, g, pt: karteH.project(ort, z), r: groesse(g.length) / 2 });
     }
     auseinander(blasen);
@@ -125,7 +135,7 @@ export function haufen(optionen = {}) {
     },
     remove() {
       if (karteH) { karteH.off("zoomend moveend", plane); karteH.removeLayer(sicht); }
-      umriss(null);
+      umriss(null); linien(null);
       karteH = null; return ebene;
     },
   };

@@ -76,6 +76,19 @@ export async function umrissZeigen(ebene, s) {
   L.geoJSON(f, { interactive: false, style: { color: "#871D33", weight: 2, opacity: 0.9,
     fillColor: "#871D33", fillOpacity: 0.07 } }).addTo(hoverEbene);
 }
+// Alle Grenzen einer Ebene dünn (z. B. die Kreise, solange die Karte Haufen je Gemeinde zeigt);
+// grenzlinienZeigen(null) nimmt sie weg
+export const linienEbene = L.layerGroup().addTo(karte);
+let linienSoll = null;
+export async function grenzlinienZeigen(ebene) {
+  linienSoll = ebene;
+  linienEbene.clearLayers();
+  if (!ebene) return;
+  const fc = await ladeUmrisse(ebene);
+  if (!fc || linienSoll !== ebene) return;
+  L.geoJSON(fc, { pane: "maske", renderer: maskeRenderer, interactive: false,
+    style: { color: "#871D33", weight: 1, opacity: 0.45, fill: false } }).addTo(linienEbene);
+}
 // Außerhalb des Landes grau (gebiete_land.geojson): ein Rechteck um die Welt mit dem Land als
 // Loch, in einer eigenen Ebene über der Hintergrundkarte und unter Umrissen und Punkten
 karte.createPane("maske").style.zIndex = 350;
