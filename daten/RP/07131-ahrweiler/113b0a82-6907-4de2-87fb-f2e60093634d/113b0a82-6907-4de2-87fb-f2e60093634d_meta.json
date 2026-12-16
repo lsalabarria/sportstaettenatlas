@@ -5,7 +5,8 @@
   "adresse": {
     "strasse": "Burgstraße",
     "hausnummer": "31",
-    "plz": "56746"
+    "plz": "56746",
+    "ort": "Kempenich"
   },
   "lage": {
     "lon": 7.125769,
@@ -15,7 +16,9 @@
   "schulsport": "ja",
   "wlan": "nein",
   "betriebsstatus": "in Betrieb",
+  "eigentuemer": "Ortsgemeinde Kempenich",
   "eigentuemer_typ": "Stadt/Gemeinde",
+  "betreiber": "SC Kempenich e.V.",
   "betreiber_typ": "Sportverein im LSB RLP",
   "website": "https://www.sc-kempenich.info/",
   "letzte_sanierung": 2015,

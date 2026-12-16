@@ -16,9 +16,9 @@
   "schulsport": "nein",
   "wlan": "nein",
   "betriebsstatus": "in Betrieb",
-  "betreiber": "TuS 1892 e.V. Stromberg",
-  "betreiber_typ": "Sonstiger Sportverein",
-  "website": "https://www.tus-stromberg,de",
+  "betreiber": "TuS Stromberg e.V.",
+  "betreiber_typ": "Sportverein im LSB RLP",
+  "website": "https://www.tus-stromberg.de",
   "energietraeger": [
     {
       "bereich": "Heizung",

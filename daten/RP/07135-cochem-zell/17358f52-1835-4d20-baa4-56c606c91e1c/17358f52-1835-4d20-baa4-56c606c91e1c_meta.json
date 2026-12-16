@@ -5,7 +5,8 @@
   "adresse": {
     "strasse": "Sehler Anlagen",
     "hausnummer": "16",
-    "plz": "56812"
+    "plz": "56812",
+    "ort": "Cochem"
   },
   "lage": {
     "lon": 7.177257,
@@ -15,6 +16,7 @@
   "betriebsstatus": "in Betrieb",
   "eigentuemer": "Cochemer Rudergesellschaft e.V.",
   "eigentuemer_typ": "Sportverein im LSB RLP",
+  "betreiber": "Cochemer Rudergesellschaft e.V.",
   "betreiber_typ": "Sportverein im LSB RLP",
   "website": "https://www.cochemer-rudergesellschaft.de",
   "baujahr": 2009

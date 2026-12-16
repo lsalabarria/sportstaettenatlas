@@ -1,4 +1,6 @@
 {
   "id": "8d6c66bc-c508-5b61-896a-771215901acb",
-  "typ": "Freibad"
+  "typ": "Freibad",
+  "becken_bis_25m": 1,
+  "kinderbecken": 1
 }
