@@ -136,7 +136,7 @@ Zu welcher Sportstätte sie gehört, sagt der Ordner, in dem ihre Datei liegt.
 | Feld | Bezeichnung | Typ | Pflicht | Regeln | Beschreibung |
 |---|---|---|---|---|---|
 | `id` | ID | Text |  |  | UUID, zugleich der Dateiname (in der Datei Pflicht) |
-| `typ` | Typ | Text | ja | höchstens 100 Zeichen; nicht leer | einheitlicher Typ aus src/sportstaettenatlas/modell/anlagen.py, z. B. „Großspielfeld“ |
+| `typ` | Typ | Text | ja | höchstens 100 Zeichen; nicht leer | einheitlicher Typ einer Sportanlage (ANLAGENGRUPPEN), z. B. „Großspielfeld“ |
 | `bezeichnung` | Name | Text |  | höchstens 100 Zeichen | eigener Name der Anlage, z. B. „Halle 1“, „Kunstrasen B“ |
 | `betriebsstatus` | Betriebsstatus | Auswahl [Betriebsstatus](#auswahllisten) |  |  |  |
 | `baujahr` | Baujahr | ganze Zahl |  | ≥ 1800; ≤ 2100; Hinweis „Baujahr“ |  |

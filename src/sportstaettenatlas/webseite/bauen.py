@@ -107,7 +107,7 @@ def bestand_geojson(datensaetze, praezision: int = 5, organisationen=None) -> di
     verzeichnis = org_verzeichnis(organisationen or [])
     features = []
     typen: set[str] = set()
-    reihe = {t: i for i, t in enumerate(anlagen_typen.GRUPPE_VON)}
+    reihe = {t: i for i, t in enumerate(modell.ANLAGENGRUPPE_VON)}
     for d in datensaetze:
         lage = d.get("lage") or {}
         if lage.get("lon") is None or lage.get("lat") is None:
@@ -145,10 +145,10 @@ def bestand_geojson(datensaetze, praezision: int = 5, organisationen=None) -> di
     return {
         "type": "FeatureCollection",
         "features": features,
-        "anlagengruppen": [[g, text] for g, (text, _) in anlagen_typen.GRUPPEN.items()],
+        "anlagengruppen": [[g, text] for g, (text, _) in modell.ANLAGENGRUPPEN.items()],
         # alle bekannten Typen (für Formular und Prüfungen) und die im Bestand
         "anlagentypen": {
-            t: anlagen_typen.gruppe(t) for t in sorted(typen | set(anlagen_typen.GRUPPE_VON))
+            t: anlagen_typen.gruppe(t) for t in sorted(typen | set(modell.ANLAGENGRUPPE_VON))
         },
     }
 

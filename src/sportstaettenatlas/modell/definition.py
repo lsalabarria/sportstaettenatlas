@@ -415,6 +415,134 @@ class Bezugspunkt(Basis):
     lat: float = _field("Breitengrad", "WGS84", pflicht=True, ge=-90, le=90)
 
 
+# Typen der Sportanlagen in Gruppen: Gruppe → (Titel, Typen). Die Reihenfolge zählt (Filter der
+# Karte, Übersicht). Ein Typ, der hier fehlt, ist erlaubt (Sportanlage.typ ist Text).
+ANLAGENGRUPPEN: dict[str, tuple[str, tuple[str, ...]]] = {
+    "spielfeld": (
+        "Spielfelder",
+        (
+            "Großspielfeld",
+            "Kleinspielfeld",
+            "Nicht normiertes Spielfeld",
+            "Volleyballfeld",
+            "Beachvolleyballfeld",
+            "Rollsportplatz",
+        ),
+    ),
+    "tennis": ("Tennis", ("Tennisplatz", "Tennishalle", "Ballwand", "Paddleplatz")),
+    "halle": (
+        "Hallen und Räume",
+        (
+            "Sporthalle (Größe unbekannt)",
+            "Sport-/Turnhalle",
+            "Sport-/Turnhalle untermaßig",
+            "Einfachsporthalle",
+            "Zweifachsporthalle",
+            "Dreifachsporthalle",
+            "Großsporthalle",
+            "Sporthalle Sondermaße",
+            "Freilufthalle",
+            "Übungsraum",
+            "Kurs-/Übungsraum",
+            "Kraftraum",
+            "Squashhalle",
+        ),
+    ),
+    "leichtathletik": (
+        "Leichtathletik",
+        (
+            "Rundlaufbahn",
+            "Kurzstreckenbahn",
+            "Weit- und Dreisprunganlage",
+            "Hochsprunganlage",
+            "Stabhochsprunganlage",
+            "Kugelstoßanlage",
+            "Speerwurfanlage",
+            "Diskus- und Hammerwurfanlage",
+            "Hindernislauf mit Wassergraben",
+        ),
+    ),
+    "bad": ("Bäder", ("Freibad", "Hallenbad", "Naturbad", "Kombibad", "Cabriobad")),
+    "reiten": (
+        "Reiten",
+        (
+            "Reitplatz",
+            "Reithalle",
+            "Springparcours",
+            "Geländeparcours",
+            "Führ- und Longierplatz",
+            "Führ- und Longierhalle",
+            "Polofeld",
+        ),
+    ),
+    "schiessen": ("Schießen", ("Schießstand", "Bogenschießanlage", "Wurfscheibenanlage")),
+    "freizeit": (
+        "Freizeit und Bewegung",
+        (
+            "Bouleanlage",
+            "Skateplatz",
+            "Skatehalle",
+            "Bahnengolf",
+            "Calisthenicsanlage",
+            "Bewegungsparcours",
+            "Klettersportanlage Outdoor",
+            "Klettersporthalle",
+            "Freestyleanlage",
+            "Rollsporthalle",
+            "Tischtennistisch",
+            "Spielplatz",
+        ),
+    ),
+    "rad_motor": (
+        "Rad- und Motorsport",
+        (
+            "Mountainbikestrecke",
+            "BMX-Strecke",
+            "Radrennbahn",
+            "Rennbahn",
+            "Motocross-Strecke",
+            "Kartbahn",
+            "Motorsport-Rennstrecke",
+            "Enduro-Strecke",
+            "SuperMoto-Strecke",
+            "Radsporthalle",
+            "Fahrparcours",
+        ),
+    ),
+    "wasser": (
+        "Wassersport",
+        (
+            "Regattastrecke",
+            "Rudersportanlage",
+            "Sporthafen",
+            "Wildwasseranlage",
+            "Rundrennstrecke (Motorboot)",
+        ),
+    ),
+    "winter": (
+        "Eis- und Wintersport",
+        (
+            "Eissporthalle",
+            "Eissportanlage ungedeckt",
+            "Skilanglauf- und Biathlonanlage",
+            "Alpine Skianlage",
+            "Skisprungschanze",
+            "Eisschnelllaufbahn",
+            "Bob-/Rodelbahn",
+        ),
+    ),
+    "luft": ("Luftsport", ("Sportflugplatz", "Segelfluggelände", "Sonderlandeplatz")),
+    "neben": (
+        "Nebenräume und Zubehör",
+        ("Geräteraum", "Gerätebereich", "Stall", "Bootshaus/-halle", "Bühne"),
+    ),
+    "weitere": (
+        "Weitere",
+        ("Golfplatz", "Kegelbahn", "Bowlingbahn", "Sportkindergarten", "sonstige Sportanlage"),
+    ),
+}
+ANLAGENGRUPPE_VON = {t: g for g, (_, typen) in ANLAGENGRUPPEN.items() for t in typen}
+
 # Welche Felder es je Anlagentyp gibt (MERKMALE); MERKMALE_ALLE und jedes Feld, das dort
 # nicht steht, gelten für alle Typen. Daraus folgt die Angabe „fuer“ im Schema (fuer_von): das
 # Formular zeigt ein Feld nur bei diesen Typen, die Übersicht zählt es nur unter ihnen.
@@ -663,7 +791,7 @@ class Sportanlage(Basis):
     # Sportanlage
     typ: str = _field(
         "Typ",
-        "einheitlicher Typ aus src/sportstaettenatlas/modell/anlagen.py, z. B. „Großspielfeld“",
+        "einheitlicher Typ einer Sportanlage (ANLAGENGRUPPEN), z. B. „Großspielfeld“",
         pflicht=True,
         min_length=1,
         max_length=100,

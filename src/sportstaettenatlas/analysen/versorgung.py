@@ -90,7 +90,7 @@ def kennzahlen(bestand: list[dict], ars_von: Callable, einwohner: dict) -> dict:
         for a in st.get("anlagen") or []:
             anlagen[k] += 1
             gruppen[k][modell.anlagen.gruppe(a.get("typ") or "")] += 1
-    reihe = list(modell.anlagen.GRUPPEN)
+    reihe = list(modell.ANLAGENGRUPPEN)
 
     def je(n: int, ewz: int) -> float | None:
         return round(n / ewz * JE, 2) if ewz else None
@@ -120,7 +120,7 @@ def kennzahlen(bestand: list[dict], ars_von: Callable, einwohner: dict) -> dict:
     return {
         "je_einwohner": JE,
         "einwohner_abruf": einwohner.get("abruf"),
-        "gruppen": [[x, modell.anlagen.GRUPPEN[x][0]] for x in reihe],
+        "gruppen": [[x, modell.ANLAGENGRUPPEN[x][0]] for x in reihe],
         "kreise": zeilen,
         "land": {
             "einwohner": summe_ew,

@@ -199,19 +199,17 @@ def test_anzahl_je_wert():
 
 
 def test_merkmale_je_anlagentyp():
-    from sportstaettenatlas.modell import anlagen
-
     felder = set(modell.Sportanlage.model_fields)
     assert set(modell.MERKMALE_ALLE) <= felder
     for typen, fs in modell.MERKMALE:
         assert set(fs) <= felder, set(fs) - felder
         for t in typen:
-            assert t in anlagen.GRUPPE_VON, t
+            assert t in modell.ANLAGENGRUPPE_VON, t
     assert "Tennisplatz" in modell.fuer_von("felder_je_belag")
     assert "Großspielfeld" not in modell.fuer_von("felder_je_belag")
     assert modell.fuer_von("flutlicht") is None  # für alle Typen
     assert modell.fuer_von("barrierefrei_erreichbar") is None
-    assert set(modell.fuer_von("sprungturm")) == set(anlagen.GRUPPEN["bad"][1])
+    assert set(modell.fuer_von("sprungturm")) == set(modell.ANLAGENGRUPPEN["bad"][1])
     # im Schema für die Webseite
     p = modell.schema()["$defs"]["Sportanlage"]["properties"]
     assert p["hoehe"]["fuer"] == modell.fuer_von("hoehe") and "fuer" not in p["baujahr"]

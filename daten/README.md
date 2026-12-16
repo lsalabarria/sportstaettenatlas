@@ -275,12 +275,13 @@ Diagramm stehen in **[erzeugt/datenmodell.md](erzeugt/datenmodell.md)**. Die Dat
 
 ## Typen und Gruppen der Sportanlagen
 
-`typ` kommt aus einer festen Liste in `src/sportstaettenatlas/modell/anlagen.py` (Typen in Gruppen,
+`typ` kommt aus einer festen Liste in `src/sportstaettenatlas/modell/definition.py`
+(`ANLAGENGRUPPEN`, Typen in Gruppen,
 nach denen Karte, Formular und Übersicht ordnen). Exporte schreiben dieselbe Anlage oft
 verschieden („Nichtnormiertes Spielfeld“, „Großspielfeld (ab 5.000 m²)“); beim Einlesen wird
 daraus ein Typ. Ein unbekannter Typ ist
 erlaubt und landet über Stichwörter in einer Gruppe oder unter „Weitere“. Neue Typen kommen in
-`anlagen.py`.
+`ANLAGENGRUPPEN`; abweichende Schreibweisen aus Exporten in `modell/anlagen.py`.
 
 Die **Kategorie** einer Sportstätte und der **Typ** einer Sportanlage sind getrennte Listen,
 ohne Regel, welcher Typ zu welcher Kategorie gehört: Ein „Sportplatz“ kann ein Großspielfeld,

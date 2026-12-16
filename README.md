@@ -608,7 +608,7 @@ src/sportstaettenatlas/
                        Grenzwerte der Prüfungen, Datenschutz-Muster, Beispiele
     darstellung.py     Abschnitte und Eingaben im Formular, Übersicht, Ablage
     vorschlag.py       Vorschlag aus dem Formular, Löschgründe, Datenquellen und Befunde
-    anlagen.py         Typen und Gruppen der Sportanlagen
+    anlagen.py         Schreibweisen der Anlagentypen bereinigen (Typen selbst: definition.py)
     werte.py           Werte aus Text lesen und bereinigen
     export.py          schema.json für die Webseite
     doku.py            daten/erzeugt/datenmodell.md und Diagramm (Befehl `modell`)

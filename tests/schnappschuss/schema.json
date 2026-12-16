@@ -2070,7 +2070,7 @@
      "widget": "ja_nein"
     },
     "typ": {
-     "description": "einheitlicher Typ aus src/sportstaettenatlas/modell/anlagen.py, z. B. „Großspielfeld“",
+     "description": "einheitlicher Typ einer Sportanlage (ANLAGENGRUPPEN), z. B. „Großspielfeld“",
      "gruppe": "Allgemein",
      "maxLength": 100,
      "minLength": 1,

@@ -9,8 +9,8 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
-from . import anlagen
 from .klassen import (
+    ANLAGENGRUPPEN,
     AUSWAHL,
     MERKMALE,
     Adresse,
@@ -126,9 +126,9 @@ def _regeln_text(p: dict) -> str:
 
 
 def fuer_text(typen: list[str]) -> str:
-    """Typen kurz: ganze Gruppen aus anlagen.GRUPPEN mit ihrem Namen, der Rest einzeln."""
+    """Typen kurz: ganze Gruppen aus ANLAGENGRUPPEN mit ihrem Namen, der Rest einzeln."""
     rest, teile = list(typen), []
-    for text, gruppe in anlagen.GRUPPEN.values():
+    for text, gruppe in ANLAGENGRUPPEN.values():
         if len(gruppe) > 1 and all(t in rest for t in gruppe):
             teile.append(text)
             rest = [t for t in rest if t not in gruppe]

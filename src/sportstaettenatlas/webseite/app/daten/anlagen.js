@@ -1,4 +1,4 @@
-// Gruppen der Sportanlagen (aus modell/anlagen.py; stehen in bestand.geojson).
+// Gruppen der Sportanlagen (aus modell/definition.py, ANLAGENGRUPPEN; stehen in bestand.geojson).
 export let ANLAGEN_GRUPPEN = [], ANLAGEN_TYPEN = {};
 export function setzeAnlagengruppen(fc) {
   ANLAGEN_GRUPPEN = fc.anlagengruppen || [["weitere", "Weitere"]];

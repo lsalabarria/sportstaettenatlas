@@ -6,7 +6,7 @@
       darstellung.py  Abschnitte und Eingaben im Formular, Übersicht, Ablage
       vorschlag.py    Vorschlag aus dem Formular, Löschgründe, Datenquellen
     hinweise.py  Hinweis-Regeln (melden nur, z. B. Sanierung vor Baujahr) und ihre Auswertung
-    anlagen.py   Typen und Gruppen der Sportanlagen
+    anlagen.py   Schreibweisen der Anlagentypen bereinigen (die Typen: definition.py)
     werte.py     Werte aus Text lesen und bereinigen (CSV, Altdaten)
     export.py    Schema für die Webseite (schema.json)
     doku.py      Feldtabellen und Diagramm (Befehl `modell`)
