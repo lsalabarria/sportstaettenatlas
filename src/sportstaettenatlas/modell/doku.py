@@ -11,6 +11,7 @@ from pydantic import BaseModel
 
 from . import darstellung
 from .klassen import (
+    ANLAGENGRUPPE_VON,
     ANLAGENGRUPPEN,
     AUSWAHL,
     MERKMALE,
@@ -208,6 +209,14 @@ def readme_block() -> str:
     teile += ["| Anlagentypen | Felder |", "|---|---|"]
     for typen, felder in MERKMALE:
         teile.append(f"| {fuer_text(list(typen))} | {', '.join(titel[f] for f in felder)} |")
+    mit_liste = {t for typen, _ in MERKMALE for t in typen}
+    if ohne := [t for t in ANLAGENGRUPPE_VON if t not in mit_liste]:
+        teile += [
+            "",
+            "Ohne eigene Liste – bei diesen Typen sind alle Felder möglich: "
+            + ", ".join(ohne)
+            + ".",
+        ]
     teile += ["", "### Auswahllisten", "", "| Liste | Werte |", "|---|---|"]
     for a in AUSWAHL:
         teile.append(f"| {a.__name__} | " + ", ".join(f"„{w.value}“" for w in a) + " |")

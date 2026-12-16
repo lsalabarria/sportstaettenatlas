@@ -457,6 +457,8 @@ Felder, die nicht hier stehen, gelten für alle Typen.
 | Volleyballfeld | Bodenbelag, Bewässerung, Höhenverstellbares Netz |
 | Weit- und Dreisprunganlage, Kugelstoßanlage, Hindernislauf mit Wassergraben, Hochsprunganlage, Stabhochsprunganlage, Diskus- und Hammerwurfanlage, Speerwurfanlage, Ballwand, Polofeld, Springparcours, Geländeparcours, Freestyleanlage, Skilanglauf- und Biathlonanlage, Bewegungsparcours, Calisthenicsanlage |  |
 
+Ohne eigene Liste – bei diesen Typen sind alle Felder möglich: Beachvolleyballfeld, Sport-/Turnhalle, Übungsraum, Kraftraum, Tischtennistisch, Spielplatz, Rudersportanlage, Geräteraum, sonstige Sportanlage.
+
 ### Auswahllisten
 
 | Liste | Werte |
