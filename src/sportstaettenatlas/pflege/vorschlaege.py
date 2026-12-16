@@ -193,7 +193,8 @@ class _Uebernahme:
             k: v for land in _laender(daten) for k, v in _staetten_ordner(land).items()
         }
         self.stillgelegte = stillgelegte_ordner(daten)  # ID → Ordner in daten/stillgelegt/
-        self.stilllegen: set[str] = set()  # gelöscht mit Grund „abgerissen oder aufgegeben“
+        # gelöscht mit Grund „abgerissen oder aufgegeben“ → Jahr (stillgelegt_seit) oder None
+        self.stilllegen: dict[str, int | None] = {}
         self.staetten: dict[str, dict] = {}  # id → Sportstätte mit "anlagen"
         self.neu: set[str] = set()
         self.entfernt: dict[str, set[str]] = {}  # Sportstätte → IDs entfernter Anlagen
@@ -374,12 +375,14 @@ class _Uebernahme:
                 )
                 return
             grund += f": „{andere.get('name') or ''}“ ({bleibt}) bleibt"
+        if v.get("stillgelegt_seit"):
+            grund += f", seit {v['stillgelegt_seit']}"
         self.staetten.pop(sid, None)
         self.neu.discard(sid)
         self.geloescht[sid] = (name, f"Vorschlag {a.id}: {grund}", len(st.get("anlagen") or []))
         self.e.geloescht.append((sid, name, grund))
         if v["loeschgrund"] == LOESCHGRUENDE[0]:  # abgerissen oder aufgegeben
-            self.stilllegen.add(sid)
+            self.stilllegen[sid] = v.get("stillgelegt_seit")
             return
         alle = {x["id"]: x for x in lies_stuetzpunkte(self.daten)} | self.stuetzpunkte
         for spid, sp in alle.items():
@@ -586,7 +589,7 @@ class _Uebernahme:
                 continue
             mit = f" (mit {n} Sportanlage{'n' if n != 1 else ''})" if n else ""
             if sid in self.stilllegen:
-                stilllegen(self.daten, self.vorhanden[sid])
+                stilllegen(self.daten, self.vorhanden[sid], self.stilllegen[sid])
                 self.e.stillgelegt.append(sid)
                 mit += f" – nach {STILLGELEGT}/"
             else:

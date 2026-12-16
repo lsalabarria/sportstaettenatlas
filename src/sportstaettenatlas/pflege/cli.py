@@ -278,7 +278,7 @@ def cmd_vorschlaege(args):
     from ..modell.klassen import LOESCHGRUENDE
 
     for sid, name, grund in e.geloescht:
-        if grund == LOESCHGRUENDE[0]:  # abgerissen oder aufgegeben: ins Archiv
+        if grund.startswith(LOESCHGRUENDE[0]):  # abgerissen oder aufgegeben: ins Archiv
             wie = (
                 f"würde stillgelegt (nach {DATEN}/{STILLGELEGT}/)"
                 if probe

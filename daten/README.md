@@ -120,13 +120,15 @@ Ziffern) brechen nichts ab und stehen in [`erzeugt/regelverstoesse.csv`](erzeugt
 
 Stillgelegte und abgerissene Sportstätten werden gleich behandelt: Sie liegen mit ihren
 Sportanlagen unter `stillgelegt/<Land>/<Kreis>/<id>/` – aufgebaut wie der Bestand, mit
-Betriebsstatus „stillgelegt/geschlossen“, aber nicht im Bestand: nicht auf der Karte, nicht in
+Betriebsstatus „stillgelegt/geschlossen“ und, wenn bekannt, dem Jahr des Abrisses bzw. der
+Schließung in `stillgelegt_seit`, aber nicht im Bestand: nicht auf der Karte, nicht in
 den Prüfungen, Analysen und Downloads. So bleibt ihre Geschichte mit derselben ID im Git, und
 eine Auswertung über die Zeit kann sie von Doppelungen unterscheiden (die werden gelöscht).
 Dorthin kommen sie
 
-- über einen Vorschlag „Löschen“ mit dem Grund „abgerissen oder aufgegeben“,
-- über die Tabelle zum Entfernen mit `grund` „abgerissen“ (siehe unten),
+- über einen Vorschlag „Löschen“ mit dem Grund „abgerissen oder aufgegeben“ (dazu das Jahr,
+  wenn bekannt),
+- über die Tabelle zum Entfernen mit `grund` „abgerissen“ und gegebenenfalls `jahr` (siehe unten),
 - wenn ihr Betriebsstatus auf „stillgelegt/geschlossen“ gesetzt wird (`vorschlaege` verschiebt
   sofort, sonst `einordnen`; die Prüfung „Stillgelegt im Bestand“ erinnert daran).
 
@@ -167,7 +169,8 @@ JSON-Dateien. `--probe` zeigt vorher, welche Spalte in welches Feld geht. Erkann
   Tabelle der Sportanlagen für die richtige Sportstätte und die Tabelle zum Entfernen der
   überzähligen angeben. Die freiwillige Spalte `grund` nimmt einen Löschgrund auf
   („abgerissen oder aufgegeben“ – „abgerissen“ oder „stillgelegt“ genügt –, „Doppelung“, „nie
-  vorhanden oder falsch eingetragen“). Eine Sportstätte mit „abgerissen“ wird nicht gelöscht,
+  vorhanden oder falsch eingetragen“), dazu bei „abgerissen“ die freiwillige Spalte `jahr` (Jahr
+  des Abrisses bzw. der Schließung). Eine Sportstätte mit „abgerissen“ wird nicht gelöscht,
   sondern mit ihren Sportanlagen nach `stillgelegt/` verschoben (siehe
   [Stillgelegte Sportstätten](#stillgelegte-sportstätten)); dafür muss nichts vorher weg.
 

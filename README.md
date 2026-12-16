@@ -182,6 +182,7 @@ stehen in `src/sportstaettenatlas/bestand/pruefung.py`:
 - **PLZ:** Die Postleitzahl beginnt wie eine im Land (Sportstätten und Sportkomplexe). *(Modell)*
 - **Straße und Hausnummer:** Keine Hausnummer in der Straße, keine Hausnummer ohne Straße. *(Modell)*
 - **Sanierung:** Die letzte Sanierung liegt nicht vor dem Baujahr. *(Modell)*
+- **Stilllegung:** Das Jahr der Stilllegung liegt nicht vor dem Baujahr. *(Modell)*
 - **Baujahr:** Keine Sportanlage ist älter als ihre Sportstätte (gleiches Jahr ist in Ordnung, fehlende Jahre zählen nicht). *(Modell)*
 - **Anlagentyp:** Kein Feld ist befüllt, das nicht zum Typ der Sportanlage passt (`MERKMALE`). *(Modell)*
 - **Kategorie:** Kein Feld ist befüllt, das nicht zur Sportstättenkategorie passt (`KATEGORIE_MERKMALE`). *(Modell)*
@@ -191,7 +192,7 @@ stehen in `src/sportstaettenatlas/bestand/pruefung.py`:
 - **Name nur Sportart:** Eine Sportstätte heißt nicht nur wie eine Sportart (z. B. „Segeln“).
 - **Licht:** Kein Lux-Wert oder Leuchtmittel, wenn Flutlicht „nein“ ist. *(Modell)*
 - **Fläche:** Weicht höchstens 25 % von Länge × Breite ab. *(Modell)*
-- **Betriebsstatus:** Keine Öffnungsstunden, wenn die Anlage stillgelegt ist. *(Modell)*
+- **Betriebsstatus:** Keine Öffnungsstunden, wenn die Anlage stillgelegt ist; ein Jahr der Stilllegung nur, wenn die Sportstätte stillgelegt ist. *(Modell)*
 - **Organisation ohne Art:** Jede Organisation im Verzeichnis hat eine Art. *(Modell)*
 - **Fast gleiche Organisationen:** Keine zwei Einträge mit fast gleichem Namen (ohne Rechtsform wie „e.V.“); zwei Vereine mit LSB-Nummer gelten als verschieden.
 - **Sportkomplex:** Der Sportkomplex in `sportkomplex` gibt es.
@@ -316,7 +317,8 @@ wird angelegt, geändert (die geänderten Felder) oder gelöscht. Eine Sportstä
 Vorschlag löscht (Grund: Doppelung oder nie vorhanden), verschwindet
 mit ihren Sportanlagen und steht mit Datum und Grund in `daten/entfernt.csv` (wie bei
 `entfernen`); Stützpunkte nennen sie nicht mehr, bei einer Doppelung stattdessen die Sportstätte,
-die bleibt. Mit dem Grund „abgerissen oder aufgegeben“ – und ebenso, wenn ihr Betriebsstatus
+die bleibt. Mit dem Grund „abgerissen oder aufgegeben“ (und dem Jahr, wenn angegeben) – und
+ebenso, wenn ihr Betriebsstatus
 „stillgelegt/geschlossen“ wird – kommt sie stattdessen mit ihren Sportanlagen nach
 `daten/stillgelegt/` ([Stillgelegte Sportstätten](daten/README.md#stillgelegte-sportstätten));
 Verweise von Stützpunkten und ihrem Sportkomplex bleiben und erscheinen als Regelverstoß. Ändert ein anderer Vorschlag desselben Exports sie, bleibt sie (Warnung). Was ein Vorschlag mit anlegt,
@@ -605,7 +607,7 @@ src/sportstaettenatlas/
   pflege/            Befüllung und Integration – verändert daten/ (Befehle `bestand`,
                      `organisationen`, `vorschlaege`, `vorlage`, `migrieren`)
     einlesen.py        CSV-Dateien lesen (Spalten über das Modell), Vorlagen
-    entfernen.py       Einträge entfernen (Tabelle art, id, begruendung, grund); „abgerissen“: stilllegen
+    entfernen.py       Einträge entfernen (Tabelle art, id, begruendung, grund, jahr); „abgerissen“: stilllegen
     vorschlaege.py     Vorschläge aus dem Formular übernehmen
     regelfolgen.py     Regelverstöße vor und nach der Übernahme vergleichen
     kommunen.py        Gebietskörperschaften als Organisationen

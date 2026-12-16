@@ -12,7 +12,8 @@ import { esc, verbinde } from "../../lib/text.js";
 
 const feld = k => (modellFelder("Vorschlag").find(([x]) => x === k) || []);
 export const GRUENDE = () => (feld("loeschgrund")[3] || {}).enum || [];
-export const DOPPELUNG = () => GRUENDE()[1];  // wie modell.LOESCHGRUENDE
+export const ABRISS = () => GRUENDE()[0];  // wie modell.LOESCHGRUENDE
+export const DOPPELUNG = () => GRUENDE()[1];
 
 export function teilHtml() {
   return `<fieldset id="v-teil-weg" hidden><legend>Sportstätte löschen</legend>
@@ -22,12 +23,15 @@ export function teilHtml() {
       <label class="feld"><span>${esc(feld("loeschgrund")[1]?.title || "Grund")} *</span>
         <select name="st-loeschgrund"><option value="">bitte wählen</option>`
     + GRUENDE().map(g => `<option>${esc(g)}</option>`).join("") + `</select></label>
+      <div id="v-weg-seit" hidden><label class="feld"><span>${esc(feld("stillgelegt_seit")[1]?.title || "Stillgelegt seit")}</span>
+        <input type="number" name="st-stillgelegt-seit" min="1800" max="2100" step="1" placeholder="Jahr, wenn bekannt"></label></div>
       <div id="v-weg-doppelung" hidden><span class="chips-titel">Die Sportstätte, die bleibt *</span>
         <div id="v-weg-ziel"></div>
         <input type="search" id="v-weg-suche" placeholder="Name, Ort oder ID der Sportstätte, die bleibt"
           aria-label="Sportstätte suchen, die bleibt"><ul id="v-weg-treffer" class="treffer"></ul></div>
       <p class="hinweis">Beim Übernehmen wird die Sportstätte mit ihren Sportanlagen entfernt; Stützpunkte nennen
-        sie dann nicht mehr (bei einer Doppelung stattdessen die, die bleibt).</p>
+        sie dann nicht mehr (bei einer Doppelung stattdessen die, die bleibt). Eine abgerissene oder aufgegebene
+        bleibt als stillgelegt erhalten.</p>
     </div></fieldset>`;
 }
 export function starte() {
@@ -41,22 +45,28 @@ export function starte() {
     if (ev.target.closest("[data-weg-ziel-weg]")) { z.wegZiel = null; zeigeWeg(); planePruefung(); }
   });
 }
-// Werte: { grund, doppelung_von } oder null (nicht löschen)
+// Werte: { grund, doppelung_von, stillgelegt_seit } oder null (nicht löschen)
 export function wegWerte() {
   const cb = F("st-loeschen");
   if (!cb || !cb.checked || !z.original || z.unter || F("art").value !== "aenderung") return null;
   const grund = F("st-loeschgrund").value;
-  return { grund, doppelung_von: grund === DOPPELUNG() ? z.wegZiel : null };
+  const seit = F("st-stillgelegt-seit").value.trim();
+  return { grund, doppelung_von: grund === DOPPELUNG() ? z.wegZiel : null,
+    stillgelegt_seit: grund === ABRISS() && seit ? Number(seit) : null };
 }
 export function wegFehler(w) {
   const out = [];
   if (!w.grund) out.push("Grund des Löschens: bitte wählen");
   else if (w.grund === DOPPELUNG() && !w.doppelung_von) out.push("Doppelung: bitte die Sportstätte wählen, die bleibt");
+  if (w.stillgelegt_seit != null && !(Number.isInteger(w.stillgelegt_seit) && w.stillgelegt_seit >= 1800 && w.stillgelegt_seit <= 2100)) {
+    out.push("Stillgelegt seit: bitte eine Jahreszahl (z. B. 2025)");
+  }
   return out;
 }
 export function wegDaten(w) {
   const d = { version: 1, art: "aenderung", sportstaette_id: z.original.p.id, loeschen: true, loeschgrund: w.grund };
   if (w.doppelung_von) d.doppelung_von = w.doppelung_von;
+  if (w.stillgelegt_seit != null) d.stillgelegt_seit = w.stillgelegt_seit;
   return d;
 }
 export const wegZielName = id => { const e = z.NACH_ID.get(id); return e ? e.p.name || e.kat : id; };
@@ -68,6 +78,7 @@ export function zeigeWeg() {
   const w = wegWerte();
   z.el.querySelector("#v-weg-angaben").hidden = !w;
   z.el.querySelector("#v-weg-doppelung").hidden = !w || w.grund !== DOPPELUNG();
+  z.el.querySelector("#v-weg-seit").hidden = !w || w.grund !== ABRISS();
   const e = z.wegZiel && z.NACH_ID.get(z.wegZiel);
   z.el.querySelector("#v-weg-ziel").innerHTML = e ? `<span class="chip-s">${esc(wegZielName(z.wegZiel))}`
     + ` <small>${esc(verbinde([e.p.kategorie, e.p.adresse]))}</small>`

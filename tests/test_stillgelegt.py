@@ -118,3 +118,46 @@ def test_vorschlag_betriebsstatus_stillgelegt(tmp_path):
     e = uebernimm(lies_export(_export(tmp_path, [(v, "")])), daten, _kreis)
     assert e.stillgelegt == [SID] and list(lies_bestand(daten)) == []
     assert lies_stillgelegte(daten)[0]["id"] == SID
+
+
+def test_jahr_der_stilllegung(tmp_path):
+    from sportstaettenatlas import modell
+    from sportstaettenatlas.modell.hinweise import finde_hinweise
+
+    # Vorschlag: Jahr nur beim Grund „abgerissen oder aufgegeben“
+    weg = {**AENDERUNG, "loeschen": True, "loeschgrund": "abgerissen oder aufgegeben"}
+    assert modell.pruefe(modell.Vorschlag, {**weg, "stillgelegt_seit": 2019}) == []
+    falsch = {
+        **weg,
+        "loeschgrund": "nie vorhanden oder falsch eingetragen",
+        "stillgelegt_seit": 2019,
+    }
+    assert modell.pruefe(modell.Vorschlag, falsch)
+    daten = _bestand(tmp_path)
+    uebernimm(
+        lies_export(_export(tmp_path, [({**weg, "stillgelegt_seit": 2019}, "")])), daten, _kreis
+    )
+    (st,) = lies_stillgelegte(daten)
+    assert (st["betriebsstatus"], st["stillgelegt_seit"]) == ("stillgelegt/geschlossen", 2019)
+    assert "abgerissen oder aufgegeben, seit 2019" in (daten / "entfernt.csv").read_text("utf-8")
+    # Tabelle zum Entfernen: Spalte jahr
+    daten = _daten(tmp_path / "b")
+    tabelle = tmp_path / "weg.csv"
+    tabelle.write_text(
+        "Art;ID;Begründung;Grund;Jahr\n"
+        f"Sportstätte;{S1[:8]};Doppelung;Doppelung;2020\n"
+        f"Sportstätte;{S2[:8]};Neubau nebenan;abgerissen;2024\n",
+        encoding="utf-8",
+    )
+    e = entfernen.entferne(entfernen.lies(tabelle), daten)
+    assert e.stillgelegt == [S2] and "nur als Jahreszahl beim Grund „abgerissen“" in e.warnungen[0]
+    assert lies_stillgelegte(daten)[0]["stillgelegt_seit"] == 2024
+    # Regeln: nur bei Betriebsstatus „stillgelegt/geschlossen“, nicht vor dem Baujahr
+    p = {"name": "x", "kategorie": "Sportplatz", "stillgelegt_seit": 2020}
+    regeln = lambda d: sorted(r for r, _ in finde_hinweise(modell.Sportstaette, d, {}))
+    assert regeln(p) == ["Betriebsstatus"]
+    assert regeln({**p, "betriebsstatus": "in Betrieb"}) == ["Betriebsstatus"]
+    assert regeln({**p, "betriebsstatus": "stillgelegt/geschlossen", "baujahr": 2021}) == [
+        "Stilllegung"
+    ]
+    assert regeln({**p, "betriebsstatus": "stillgelegt/geschlossen", "baujahr": 1970}) == []

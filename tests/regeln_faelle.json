@@ -659,6 +659,79 @@
      "wettkampfanlage: „Wettkampfanlage Typ C“ braucht eine Anlage vom Typ „Rundlaufbahn“"
     ]
    ]
+  },
+  {
+   "modell": "Sportstaette",
+   "objekt": {
+    "name": "Alte Halle",
+    "betriebsstatus": "in Betrieb",
+    "stillgelegt_seit": 2020
+   },
+   "kontext": {
+    "profil": {
+     "plz": [
+      "56",
+      "55"
+     ],
+     "land": "Testland",
+     "flaeche_abweichung": 0.25,
+     "komplex_ab": 2,
+     "komplex_ausdehnung_m": 1000
+    },
+    "verzeichnis": [
+     {
+      "name": "TuS Berg",
+      "typ": "Sonstiger Sportverein"
+     },
+     {
+      "name": "Gemeinde Tal",
+      "typ": "Stadt/Gemeinde"
+     }
+    ]
+   },
+   "funde": [
+    [
+     "Betriebsstatus",
+     "stillgelegt_seit: angegeben, aber Betriebsstatus „in Betrieb“"
+    ]
+   ]
+  },
+  {
+   "modell": "Sportstaette",
+   "objekt": {
+    "name": "Alte Halle",
+    "betriebsstatus": "stillgelegt/geschlossen",
+    "stillgelegt_seit": 1960,
+    "baujahr": 1975
+   },
+   "kontext": {
+    "profil": {
+     "plz": [
+      "56",
+      "55"
+     ],
+     "land": "Testland",
+     "flaeche_abweichung": 0.25,
+     "komplex_ab": 2,
+     "komplex_ausdehnung_m": 1000
+    },
+    "verzeichnis": [
+     {
+      "name": "TuS Berg",
+      "typ": "Sonstiger Sportverein"
+     },
+     {
+      "name": "Gemeinde Tal",
+      "typ": "Stadt/Gemeinde"
+     }
+    ]
+   },
+   "funde": [
+    [
+     "Stilllegung",
+     "stillgelegt_seit: 1960 liegt vor dem Baujahr 1975"
+    ]
+   ]
   }
  ],
  "ort": {

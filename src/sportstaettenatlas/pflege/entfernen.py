@@ -8,7 +8,8 @@ Begründung nach daten/entfernt.csv, damit sie nachvollziehbar bleibt.
 
 Die Spalte grund ist freiwillig (einer der Löschgründe des Modells: „abgerissen oder
 aufgegeben“, „Doppelung“, „nie vorhanden oder falsch eingetragen“; „abgerissen“ oder
-„stillgelegt“ genügt). Eine Sportstätte mit „abgerissen oder aufgegeben“ wird nicht gelöscht,
+„stillgelegt“ genügt), dazu die freiwillige Spalte jahr (Jahr des Abrisses bzw. der Schließung).
+Eine Sportstätte mit „abgerissen oder aufgegeben“ wird nicht gelöscht,
 sondern mit ihren Anlagen nach daten/stillgelegt/ verschoben (bestand.stilllegen) – auch wenn
 noch etwas auf sie zeigt; diese Verweise melden die Prüfungen.
 """
@@ -39,7 +40,7 @@ from ..modell.klassen import LOESCHGRUENDE
 
 PROTOKOLL = "entfernt.csv"  # in daten/
 SPALTEN = ("art", "id", "begruendung")
-FREIWILLIG = ("grund",)
+FREIWILLIG = ("grund", "jahr")  # jahr: bei „abgerissen“ das Jahr (stillgelegt_seit)
 # Werte der Spalte grund (normiert) → Löschgrund des Modells
 GRUENDE = {_norm(g): g for g in LOESCHGRUENDE} | {
     "abgerissen": LOESCHGRUENDE[0],
@@ -74,7 +75,8 @@ def ist_tabelle(normierte_spalten: set[str]) -> bool:
 
 
 def lies(pfad: Path) -> list[dict]:
-    """Tabelle → [{"zeile", "art", "id", "begruendung", "grund"}] in der Reihenfolge der Datei."""
+    """Tabelle → [{"zeile", "art", "id", "begruendung", "grund", "jahr"}] in der Reihenfolge der
+    Datei."""
     zeilen = werte.zeilen(werte.text(Path(pfad).read_bytes()))
     out = []
     for i, z in enumerate(zeilen, start=2):  # Zeile 1: Kopf
@@ -199,6 +201,18 @@ def entferne(eintraege: list[dict], daten: Path, probe: bool = False) -> Ergebni
         if z.get("grund") and not grund:
             e.warnungen.append(f"{wo}: unbekannter Grund „{z['grund']}“ (übersprungen)")
             continue
+        jahr = None
+        if z.get("jahr"):
+            try:
+                jahr = int(float(z["jahr"].replace(",", ".")))
+            except ValueError:
+                jahr = 0
+            if not 1800 <= jahr <= 2100 or grund != LOESCHGRUENDE[0]:
+                e.warnungen.append(
+                    f"{wo}: Jahr „{z['jahr']}“ nur als Jahreszahl beim Grund „abgerissen“ "
+                    "(übersprungen)"
+                )
+                continue
         kurz = z["id"]
         treffer = [
             i for i in b.sammlung(art) if i == kurz or (len(kurz) >= 8 and i.startswith(kurz))
@@ -216,10 +230,11 @@ def entferne(eintraege: list[dict], daten: Path, probe: bool = False) -> Ergebni
             for aid in [i for i, (p, _) in b.anlagen.items() if p.parent == ordner]:
                 b.anlagen.pop(aid)
             if not probe:
-                stilllegen(daten, ordner)
+                stilllegen(daten, ordner, jahr)
             e.stillgelegt.append(oid)
             e.entfernt.append((art, oid, name))
-            protokoll.append([heute, art, oid, name, f"{begruendung} – nach {STILLGELEGT}/"])
+            seit = f" (seit {jahr})" if jahr else ""
+            protokoll.append([heute, art, oid, name, f"{begruendung}{seit} – nach {STILLGELEGT}/"])
             continue
         if verweise := b.verweise(art, oid, d):
             mehr = f" und {len(verweise) - 3} weitere" if len(verweise) > 3 else ""
@@ -244,8 +259,8 @@ def schreibe_vorlage(pfad: Path) -> Path:
     with Path(pfad).open("w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f, delimiter=";")
         w.writerow(SPALTEN + FREIWILLIG)
-        w.writerow(["Sportstätte", "5e6f7a8b", "gehört als Anlage zu Sportplatz Berg", "Doppelung"])
         w.writerow(
-            ["Sportstätte", "9a0b1c2d", "2025 abgerissen, Neubau am Schulzentrum", "abgerissen"]
+            ["Sportstätte", "5e6f7a8b", "gehört als Anlage zu Sportplatz Berg", "Doppelung", ""]
         )
+        w.writerow(["Sportstätte", "9a0b1c2d", "Neubau am Schulzentrum", "abgerissen", "2025"])
     return Path(pfad)

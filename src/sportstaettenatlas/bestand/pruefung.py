@@ -486,6 +486,10 @@ PRUEFUNGEN: dict[str, tuple[str, bool]] = {
         "Die letzte Sanierung liegt nicht vor dem Baujahr.",
         True,
     ),
+    "Stilllegung": (
+        "Das Jahr der Stilllegung liegt nicht vor dem Baujahr.",
+        True,
+    ),
     "Baujahr": (
         "Keine Sportanlage ist älter als ihre Sportstätte (gleiches Jahr ist in Ordnung, fehlende Jahre zählen nicht).",
         True,
@@ -523,7 +527,10 @@ PRUEFUNGEN: dict[str, tuple[str, bool]] = {
         True,
     ),
     "Betriebsstatus": (
-        "Keine Öffnungsstunden, wenn die Anlage stillgelegt ist.",
+        (
+            "Keine Öffnungsstunden, wenn die Anlage stillgelegt ist; ein Jahr der Stilllegung "
+            "nur, wenn die Sportstätte stillgelegt ist."
+        ),
         True,
     ),
     "Organisation ohne Art": (

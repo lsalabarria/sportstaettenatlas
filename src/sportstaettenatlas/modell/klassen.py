@@ -1115,6 +1115,26 @@ class Sportstaette(Basis):
     wlan: JaNein | None = _field("WLAN", gruppe="Nutzung", widget="ja_nein")
     zuschauerplaetze: int | None = _field("Zuschauerplätze", ge=0, le=100_000, gruppe="Nutzung")
     betriebsstatus: Betriebsstatus | None = _field("Betriebsstatus", gruppe="Sportstätte")
+    stillgelegt_seit: int | None = _field(
+        "Stillgelegt seit",
+        "Jahr des Abrisses bzw. der Schließung",
+        ge=1800,
+        le=2100,
+        gruppe="Sportstätte",
+        widget="jahr",
+        hinweise=[
+            h.nur_mit(
+                "betriebsstatus", "Betriebsstatus", "{feld}: angegeben, aber kein Betriebsstatus"
+            ),
+            h.leer_wenn(
+                "betriebsstatus",
+                [b for b in BETRIEBSSTATUS if b not in GESCHLOSSEN],
+                "Betriebsstatus",
+                "{feld}: angegeben, aber Betriebsstatus „{bezug}“",
+            ),
+            h.nicht_vor("baujahr", "Stilllegung", "{feld}: {wert} liegt vor dem Baujahr {bezug}"),
+        ],
+    )
     sportkomplex: str | None = _field(
         "Sportkomplex",
         "ID eines Sportkomplexes (daten/<LAND>/<Kreis>/sportkomplexe/), nur wenn mehrere "
@@ -1553,6 +1573,13 @@ class Vorschlag(Basis):
         "beim Grund „Doppelung“: ID der Sportstätte, die bleibt",
         pattern=UUID_MUSTER,
     )
+    stillgelegt_seit: int | None = _field(
+        "Stillgelegt seit",
+        "beim Grund „abgerissen oder aufgegeben“: Jahr des Abrisses bzw. der Schließung, wenn "
+        "bekannt",
+        ge=1800,
+        le=2100,
+    )
     neue_organisationen: list[Organisation] = _field(
         "Neue Organisationen",
         "trägt der Vorschlag mit ein, z. B. den Betreiber einer neuen Sportstätte (jede Art); "
@@ -1671,9 +1698,11 @@ class Vorschlag(Basis):
                 raise ValueError("aenderung: bei Doppelung doppelung_von nötig")
             if self.doppelung_von and self.doppelung_von == self.sportstaette_id:
                 raise ValueError("aenderung: doppelung_von ist die Sportstätte selbst")
+            if self.stillgelegt_seit and self.loeschgrund != LOESCHGRUENDE[0]:
+                raise ValueError(f"aenderung: stillgelegt_seit nur beim Grund „{LOESCHGRUENDE[0]}“")
             return self
-        if self.loeschgrund or self.doppelung_von:
-            raise ValueError("loeschgrund und doppelung_von nur beim Löschen")
+        if self.loeschgrund or self.doppelung_von or self.stillgelegt_seit:
+            raise ValueError("loeschgrund, doppelung_von und stillgelegt_seit nur beim Löschen")
         if self.art == "aenderung" and self.sportstaette is None:
             raise ValueError("aenderung: sportstaette nötig")
         if self.art == "anlagen" and self.anlagen is None:

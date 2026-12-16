@@ -21,6 +21,7 @@ Der Standort, z. B. ein Sportpark, ein Schulsportzentrum oder ein Freibad.
 | `wlan` | WLAN | Auswahl [JaNein](#auswahllisten) |  |  |  |
 | `zuschauerplaetze` | Zuschauerplätze | ganze Zahl |  | ≥ 0; ≤ 100000 |  |
 | `betriebsstatus` | Betriebsstatus | Auswahl [Betriebsstatus](#auswahllisten) |  |  |  |
+| `stillgelegt_seit` | Stillgelegt seit | ganze Zahl |  | ≥ 1800; ≤ 2100; Hinweis „Betriebsstatus“; Hinweis „Betriebsstatus“; Hinweis „Stilllegung“ | Jahr des Abrisses bzw. der Schließung |
 | `sportkomplex` | Sportkomplex | Text |  | Muster `^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$` | ID eines Sportkomplexes (daten/<LAND>/<Kreis>/sportkomplexe/), nur wenn mehrere Sportstätten an einem Ort zusammengehören |
 | `eigentuemer` | Eigentümer | Text |  | höchstens 200 Zeichen; Hinweis „Organisation“; Hinweis „Art der Organisation“ | Name einer Organisation (Verzeichnis daten/organisationen/), keine Personen |
 | `eigentuemer_typ` | Art des Eigentümers | Auswahl [Organisationstyp](#auswahllisten) |  | braucht `eigentuemer` |  |
@@ -348,6 +349,7 @@ Was das Formular „Vorschlag“ als JSON in die LimeSurvey-Frage „data“ sch
 | `loeschen` | Löschen | boolean |  |  | die Sportstätte mit ihren Sportanlagen löschen (bei aenderung, mit loeschgrund), die Organisation aus dem Verzeichnis entfernen, den Sportkomplex auflösen bzw. den Stützpunkt löschen |
 | `loeschgrund` | Grund des Löschens | Auswahl [Loeschgrund](#auswahllisten) |  |  | bei einer Sportstätte: warum es sie nicht (mehr) gibt; bei „abgerissen oder aufgegeben“ bleibt sie als stillgelegte Sportstätte erhalten, statt gelöscht zu werden |
 | `doppelung_von` | Doppelung von | Text |  | Muster `^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$` | beim Grund „Doppelung“: ID der Sportstätte, die bleibt |
+| `stillgelegt_seit` | Stillgelegt seit | ganze Zahl |  | ≥ 1800; ≤ 2100 | beim Grund „abgerissen oder aufgegeben“: Jahr des Abrisses bzw. der Schließung, wenn bekannt |
 | `neue_organisationen` | Neue Organisationen | Liste von Organisation |  |  | trägt der Vorschlag mit ein, z. B. den Betreiber einer neuen Sportstätte (jede Art); steht der Name schon im Verzeichnis, gibt es nur eine Warnung |
 | `neue_sportstaetten` | Neue Sportstätten | Liste von NeueSportstaette |  |  | bei sportkomplex und stuetzpunkt: neue Sportstätten mit ihren Anlagen; `sportstaetten` bzw. `stuetzpunkt.sportstaetten` nennen sie mit ihrem `ref` |
 | `neuer_sportkomplex` | Neuer Sportkomplex | Sportkomplex |  |  | bei neu und aenderung: neuer Sportkomplex der Sportstätte; weitere vorhandene Sportstätten des Komplexes in `sportstaetten` |

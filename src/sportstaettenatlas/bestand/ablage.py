@@ -422,15 +422,20 @@ def stillgelegte_ordner(daten: Path) -> dict[str, Path]:
     )
 
 
-def stilllegen(daten: Path, st_ordner: Path) -> Path:
+def stilllegen(daten: Path, st_ordner: Path, seit: int | None = None) -> Path:
     """Sportstätte mit ihren Anlagen nach daten/stillgelegt/<LAND>/<Kreis>/<id>/ verschieben
-    und ihren Betriebsstatus auf „stillgelegt/geschlossen“ setzen. Verweise anderer (Stützpunkte)
-    und ihr Feld sportkomplex bleiben – die Prüfungen melden sie. Liefert den neuen Ordner."""
+    und ihren Betriebsstatus auf „stillgelegt/geschlossen“ setzen, mit `seit` auch das Jahr
+    (stillgelegt_seit). Verweise anderer (Stützpunkte) und ihr Feld sportkomplex bleiben – die
+    Prüfungen melden sie. Liefert den neuen Ordner."""
     daten, st_ordner = Path(daten), Path(st_ordner)
     meta = st_ordner / f"{st_ordner.name}_meta.json"
     d = _lies_json(meta)
-    if d.get("betriebsstatus") != STILLGELEGT_STATUS:
+    if d.get("betriebsstatus") != STILLGELEGT_STATUS or (
+        seit and d.get("stillgelegt_seit") != seit
+    ):
         d["betriebsstatus"] = STILLGELEGT_STATUS
+        if seit:
+            d["stillgelegt_seit"] = seit
         meta.write_text(als_json(ordne(d, Sportstaette)), encoding="utf-8")
     ziel = daten / STILLGELEGT / st_ordner.relative_to(daten)
     ziel.parent.mkdir(parents=True, exist_ok=True)

@@ -1381,6 +1381,7 @@ def test_sportstaette_loeschen(oeffne):
     page.click(".knopf-gross")
     assert "Grund des Löschens: bitte wählen" in page.inner_text("#v-fehler")
     page.select_option("select[name=st-loeschgrund]", "Doppelung")
+    expect(page.locator("#v-weg-seit")).to_be_hidden()  # Jahr nur bei „abgerissen“
     page.click(".knopf-gross")
     assert "die Sportstätte wählen, die bleibt" in page.inner_text("#v-fehler")
     page.fill("#v-weg-suche", "Sportplatz Berg")
@@ -1408,12 +1409,18 @@ def test_sportstaette_loeschen(oeffne):
     page.check("input[name=st-loeschen]")
     page.select_option("select[name=st-loeschgrund]", "abgerissen oder aufgegeben")
     expect(page.locator("#v-weg-doppelung")).to_be_hidden()
+    expect(page.locator("#v-weg-seit")).to_be_visible()
+    page.fill("input[name=st-stillgelegt-seit]", "20255")
+    page.click(".knopf-gross")
+    assert "Stillgelegt seit: bitte eine Jahreszahl" in page.inner_text("#v-fehler")
+    page.fill("input[name=st-stillgelegt-seit]", "2025")
     page.click(".knopf-gross")
     expect(page.locator("#v-regelfolgen")).to_contain_text("Kleiner Sportkomplex")
     page.fill("#v-begruendung", "Abgerissen 2025")
     page.click("#v-uebergeben")
     d = _gesendet(page)
     assert (d["loeschgrund"], "doppelung_von" in d) == ("abgerissen oder aufgegeben", False)
+    assert d["stillgelegt_seit"] == 2025 and modell.pruefe(modell.Vorschlag, d) == []
     # Häkchen weg: wieder ein normales Ändern
     page.uncheck("input[name=st-loeschen]")
     expect(page.locator("#v-teil-staette")).to_be_visible()
