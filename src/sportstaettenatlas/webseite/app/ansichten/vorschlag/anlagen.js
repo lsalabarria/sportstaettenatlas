@@ -8,6 +8,7 @@ import { planePruefung } from "./pruefung.js";
 import { passtFuer } from "../../daten/schema.js";
 import { esc, leer, zahl } from "../../lib/text.js";
 import { listeAus } from "../../lib/vergleich.js";
+import { anlageListeEingabe, anlageListeText, verdrahteAnlageListe } from "./unterobjekte.js";
 
 // Eine Zeile je Sportanlage, darunter aufklappbar ihre weiteren Angaben (aus dem Modell, nach
 // Abschnitten). Gezeigt werden die Felder, die zum Typ passen (Angabe fuer), und alle mit Wert.
@@ -16,7 +17,10 @@ import { listeAus } from "../../lib/vergleich.js";
 export const alsText = w => leer(w) ? "" : Array.isArray(w) ? w.join(", ") : String(w);
 export const angaben = a => {
   const o = { typ: a.typ || "", bezeichnung: a.bezeichnung || "" };
-  for (const e of z.ANLAGE_EINGABEN) o[e.k] = alsText(e.wert ? (a[e.d.pfad] || {})[e.wert] : a[e.k]);
+  for (const e of z.ANLAGE_EINGABEN) {
+    o[e.k] = e.d.p.widget === "objektliste" ? anlageListeText(e.d, a[e.k])
+      : alsText(e.wert ? (a[e.d.pfad] || {})[e.wert] : a[e.k]);
+  }
   return o;
 };
 export const zahlAttr = t => ` type="number" step="${t.type === "integer" ? 1 : "any"}"`
@@ -33,6 +37,7 @@ export function detailEingabe(d, alt) {
       `<label>${esc(w)}<input data-f="${n}|${esc(w)}" value="${esc(alt[`${pfad}|${w}`])}"${zahlAttr(t.additionalProperties || {})}></label>`).join("")
       + `</div></div>`;
   }
+  if (p.widget === "objektliste") return anlageListeEingabe(d, alt[pfad]);
   if (p.widget === "ja_nein") return huelle(auswahl(["ja", "nein"], alt[pfad]));
   if (t.enum) return huelle(auswahl(t.enum, alt[pfad]));
   const attr = istZahl(t) ? zahlAttr(t)
@@ -73,6 +78,7 @@ export function anlageZeile(a, anzahl = 1) {
     return ds.length ? `<div class="anlage-abschnitt"><h5>${esc(g)}</h5>`
       + `<div class="anlage-felder">${ds.map(d => detailEingabe(d, alt)).join("")}</div></div>` : "";
   }).join("") + `<label class="alle hinweis"><input type="checkbox"> <span></span></label></td>`;
+  mehr.querySelectorAll(".ol-anlage").forEach(box => verdrahteAnlageListe(box, z.ANLAGE_DETAILS[+box.dataset.d]));
   const knopf = tr.querySelector(".mehr");
   const klappe = auf => { mehr.hidden = !auf; knopf.textContent = auf ? "Angaben ▾" : "Angaben ▸";
     knopf.setAttribute("aria-expanded", auf); };
@@ -124,6 +130,7 @@ export function detailWert(d, a) {
   }
   const x = a[d.pfad];
   if (leer(x)) return null;
+  if (d.p.widget === "objektliste") { try { return JSON.parse(x); } catch { return null; } }
   if (istZahl(d.t) || (d.t.enum && typeof d.t.enum[0] === "number")) return zahlAus(x);
   return d.t.type === "array" ? listeAus(x) : x;
 }

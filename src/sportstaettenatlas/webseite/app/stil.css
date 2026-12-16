@@ -235,7 +235,7 @@ details.befuellung summary .w { float: right; color: #555; font-variant-numeric:
 .anlage-felder { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 6px 10px; background: #f7f7f7; border-radius: 6px; padding: 8px; }
 .anlage-felder label { display: flex; flex-direction: column; font-size: 12px; color: #555; gap: 2px; }
-.anlage-felder label.breit { grid-column: 1 / -1; }
+.anlage-felder label.breit, .anlage-felder .ol-anlage { grid-column: 1 / -1; }
 .anlage-felder select, .anlage-felder input { width: 100%; box-sizing: border-box; }
 .anlage-abschnitt { margin: 6px 0 10px; }
 .anlage-abschnitt h5 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em;

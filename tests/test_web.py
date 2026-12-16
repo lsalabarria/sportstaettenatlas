@@ -1097,6 +1097,58 @@ def test_gebaeude_und_energie_felder(oeffne):
     assert s["verbraeuche"] == [{"art": "Erdgas", "menge": 1000, "einheit": "kWh"}]
 
 
+def test_sanierungen_und_foerderungen(oeffne):
+    """Sanierungen und Förderungen als Objektliste – an der Sportstätte und an einer Sportanlage."""
+    page = oeffne("#ansicht=vorschlag")
+    page.evaluate("ANSICHTEN.vorschlag.neu({ lage: { lat: 50.0012, lon: 7.0034 } })")
+    page.fill("input[name=name]", "Neue Halle")
+    page.select_option("select[name=kategorie]", "Sporthalle")
+    page.click(".objektliste[data-feld=sanierungen] .ol-dazu")
+    san = page.locator(".objektliste[data-feld=sanierungen] .ol-zeile").last
+    expect(san).to_contain_text("Sanierungskosten (€)")
+    san.locator("input[data-k=objekt]").fill("Dach der Halle")
+    san.locator("input[data-k=kosten]").fill("120000")
+    san.locator("input[data-k=jahr]").fill("2021")
+    san.locator("input[data-k=kommentar]").fill("Dämmung und Abdichtung")
+    page.click(".objektliste[data-feld=foerderungen] .ol-dazu")
+    fo = page.locator(".objektliste[data-feld=foerderungen] .ol-zeile").last
+    fo.locator("input[data-k=objekt]").fill("Dach der Halle")
+    fo.locator("input[data-k=hoehe]").fill("60000")
+    fo.locator("input[data-k=jahr]").fill("2021")
+    fo.locator("input[data-k=programm]").fill("Sportstättenförderung")
+    # an einer neuen Sportanlage
+    page.click("#v-anlage-dazu")
+    zeile = page.locator("#v-anlagen tr.anlage").last
+    zeile.locator("input[data-f=typ]").fill("Einfachsporthalle")
+    zeile.locator("button.mehr").click()
+    box = page.locator("#v-anlagen tr.anlage-mehr").last.locator(".ol-anlage").first
+    expect(box).to_contain_text("Sanierungen")
+    box.locator(".ol-dazu").click()
+    box.locator(".ol-zeile input[data-k=objekt]").fill("Sportboden")
+    box.locator(".ol-zeile input[data-k=jahr]").fill("2022")
+    _senden(page)
+    d = _gesendet(page)
+    assert modell.pruefe(modell.Vorschlag, d) == []
+    s = d["sportstaette"]
+    assert s["sanierungen"] == [
+        {
+            "objekt": "Dach der Halle",
+            "kosten": 120000,
+            "jahr": 2021,
+            "kommentar": "Dämmung und Abdichtung",
+        }
+    ]
+    assert s["foerderungen"] == [
+        {
+            "objekt": "Dach der Halle",
+            "hoehe": 60000,
+            "jahr": 2021,
+            "programm": "Sportstättenförderung",
+        }
+    ]
+    assert d["anlagen"][0]["sanierungen"] == [{"objekt": "Sportboden", "jahr": 2022}]
+
+
 def test_sportanlagen_aendern(oeffne):
     page = oeffne("#ansicht=vorschlag")
     page.evaluate(f"ANSICHTEN.vorschlag.bearbeite('{SID}', 'anlagen')")
@@ -1503,11 +1555,13 @@ def test_organisation_aendern(oeffne):
     page = oeffne("#ansicht=vorschlag")
     page.evaluate("ANSICHTEN.vorschlag.organisation('TuS Berg')")
     page.fill("input[name='org.website']", "https://tus-berg.example")
+    page.fill("input[name='org.lsb_nummer']", "1234567")  # Vereinsnummer im LSB: auch im Formular
     _senden(page)
     d = _gesendet(page)
     assert modell.pruefe(modell.Vorschlag, d) == []
     assert (d["art"], d["organisation_id"]) == ("organisation", "o-tus")
-    assert d["geaendert"] == ["website"]
+    assert d["geaendert"] == ["website", "lsb_nummer"]
+    assert d["organisation"]["lsb_nummer"] == "1234567"
 
 
 def test_sportkomplex_vorschlagen(oeffne):
@@ -1725,7 +1779,7 @@ def test_regeln_wie_in_python(oeffne):
           abstand_m: f.abstand_m.map(([a, b, c, d]) => abstand(a, b, c, d)),
           zwischen_feldern: f.zwischen_feldern.map(x =>
             regelFunde(x.modell, x.objekt).map(r => [r.regel, r.feld])),
-          texte: regelnZwischen("Sanierung", { jahr: 2010, kosten: 1000 }),
+          texte: regelnZwischen("Sportanlage", { typ: "Großspielfeld", baukosten: 1000 }),
           hinweise: f.hinweise.map(({ modell, objekt, kontext: k }) => {
             const schl = n => n.split(" ").filter(Boolean).join(" ").toLowerCase();
             const kontext = { ...k };
@@ -1749,7 +1803,7 @@ def test_regeln_wie_in_python(oeffne):
     for wert, (*_, e) in zip(ergebnis["abstand_m"], faelle["abstand_m"], strict=True):
         assert wert == pytest.approx(e, abs=1e-3)
     assert ergebnis["zwischen_feldern"] == [x["funde"] for x in faelle["zwischen_feldern"]]
-    assert ergebnis["texte"] == ["Währung: nötig, wenn Kosten angegeben ist"]  # mit Titeln
+    assert ergebnis["texte"] == ["Währung: nötig, wenn Baukosten angegeben ist"]  # mit Titeln
     # Hinweis-Regeln: dieselben Funde wie finde_hinweise (sortiert wie in test_regeln_faelle.py)
     for fall, funde in zip(faelle["hinweise"], ergebnis["hinweise"], strict=True):
         assert sorted(funde) == fall["funde"], fall["modell"]

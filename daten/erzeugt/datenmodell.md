@@ -112,10 +112,10 @@ Eine Sanierung (Sportstätte oder Sportanlage).
 
 | Feld | Bezeichnung | Typ | Pflicht | Regeln | Beschreibung |
 |---|---|---|---|---|---|
-| `jahr` | Jahr | ganze Zahl |  | ≥ 1800; ≤ 2100 |  |
-| `kosten` | Kosten | Zahl |  | ≥ 0; braucht `waehrung` |  |
-| `waehrung` | Währung | Auswahl [Waehrung](#auswahllisten) |  |  |  |
-| `beschreibung` | Beschreibung | Text |  | höchstens 1000 Zeichen |  |
+| `objekt` | Objekt der Sanierung | Text |  | höchstens 200 Zeichen | was saniert wurde, z. B. „Dach der Halle“ |
+| `kosten` | Sanierungskosten | Zahl |  | ≥ 0; in € | in Euro |
+| `jahr` | Sanierungsjahr | ganze Zahl |  | ≥ 1800; ≤ 2100 |  |
+| `kommentar` | Kommentar | Text |  | höchstens 1000 Zeichen | was wurde saniert |
 
 ### Förderung
 
@@ -123,10 +123,10 @@ Eine Förderung (Sportstätte oder Sportanlage).
 
 | Feld | Bezeichnung | Typ | Pflicht | Regeln | Beschreibung |
 |---|---|---|---|---|---|
-| `programm` | Programm | Text |  | höchstens 300 Zeichen |  |
-| `jahr` | Jahr | ganze Zahl |  | ≥ 1800; ≤ 2100 |  |
-| `hoehe` | Höhe | Zahl |  | ≥ 0; braucht `waehrung` |  |
-| `waehrung` | Währung | Auswahl [Waehrung](#auswahllisten) |  |  |  |
+| `objekt` | Objekt der Förderung | Text |  | höchstens 200 Zeichen | was gefördert wurde, z. B. „Kunstrasenplatz“ |
+| `hoehe` | Förderhöhe | Zahl |  | ≥ 0; in € | in Euro |
+| `jahr` | Förderjahr | ganze Zahl |  | ≥ 1800; ≤ 2100 |  |
+| `programm` | Förderprogramm | Text |  | höchstens 300 Zeichen |  |
 
 ### Sportanlage (`<anlage-id>.json`)
 
@@ -309,7 +309,7 @@ gelten. Keine Personen, keine Kontaktdaten.
 | `typ` | Art | Auswahl [Organisationstyp](#auswahllisten) |  | Hinweis „Organisation ohne Art“ | bestimmt auch den Ordner in daten/organisationen/ |
 | `ars` | Regionalschlüssel | Text |  | Muster `^\d{5}(\d{4}(\d{3})?)?$` | amtlicher Schlüssel einer Gebietskörperschaft: Kreis 5, Verbandsgemeinde 9, Gemeinde 12 Stellen |
 | `website` | Webseite | Text |  | Muster `^https?://\S+\.\S+$` | vollständige Adresse mit https:// |
-| `lsb_nummer` | Vereinsnummer im LSB | Text |  | Muster `^\d{7}$` | siebenstellig |
+| `lsb_nummer` | Vereinsnummer im LSB | Text |  | Muster `^\d{7}$` | siebenstellig, nur bei Vereinen im LSB RLP |
 | `uebergeordnet` | Übergeordnet | Text |  | höchstens 200 Zeichen | Name der übergeordneten Organisation, z. B. des Verbands |
 | `weitere_namen` | Weitere Schreibweisen | Liste von Text |  |  | andere Namen, unter denen Sportstätten sie nennen |
 

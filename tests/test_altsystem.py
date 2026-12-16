@@ -237,9 +237,7 @@ def test_altsystem(tmp_path):
         }
     ]
     assert s1["verbraeuche"] == [{"art": "Erdgas", "menge": 1000.0, "einheit": "kWh"}]
-    assert s1["foerderungen"] == [
-        {"programm": "Goldener Plan", "jahr": 2019, "hoehe": 500.0, "waehrung": "€"}
-    ]
+    assert s1["foerderungen"] == [{"programm": "Goldener Plan", "jahr": 2019, "hoehe": 500.0}]
     assert s1["nutzer"] == ["SG Berg"] and s1["sportarten"] == ["Fußball"]
     assert s1["adresse"]["strasse"] == "Am Platz"
     anlagen = {a["typ"]: a for a in s1["anlagen"]}
@@ -250,7 +248,7 @@ def test_altsystem(tmp_path):
     assert gsf["id"] == anlage_id(S1, "Großspielfeld", 1)
     assert gsf["sportarten"] == ["Fußball"] and gsf["wettkampf"] == ["Fußball"]
     assert "flutlicht" not in gsf and gsf["felder_je_sportart"] == {"Fußball": 1}
-    assert gsf["sanierungen"] == [{"jahr": 2019, "kosten": 1000.0, "waehrung": "€"}]
+    assert gsf["sanierungen"] == [{"jahr": 2019, "kosten": 1000.0}]
     s2 = bestand[S2]
     assert s2["kategorie"] == "Sportgelegenheiten in sonstigen Gebäuden" and "baujahr" not in s2
     s3 = bestand[S3]

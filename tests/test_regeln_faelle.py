@@ -68,8 +68,8 @@ def test_hinweise(fall):
 
 def test_meldungen_im_modell():
     # dieselben Vorlagen in der Fehlermeldung von Pydantic und im Schema für das Formular
-    with pytest.raises(ValueError, match="waehrung: nötig, wenn Kosten angegeben ist"):
-        modell.Sanierung(jahr=2010, kosten=1000)
+    with pytest.raises(ValueError, match="waehrung: nötig, wenn Baukosten angegeben ist"):
+        modell.Sportanlage(typ="Großspielfeld", baukosten=1000)
     atlas = modell.schema()["atlas"]
     assert atlas["meldungen"] == modell.MELDUNGEN and atlas["pruefung"] == modell.PRUEFUNG
 

@@ -517,7 +517,10 @@ def migriere_bestand(
         *(
             (p, Sportstaette if p.name.endswith("_meta.json") else Sportanlage)
             for p in sorted(
-                x for o in _laender(daten) for d in _staetten_dirs(o) for x in d.glob("*.json")
+                x
+                for o in [*_laender(daten), *_laender(daten / STILLGELEGT)]  # auch stillgelegte
+                for d in _staetten_dirs(o)
+                for x in d.glob("*.json")
             )
         ),
     ]

@@ -105,10 +105,10 @@
  ],
  "zwischen_feldern": [
   {
-   "modell": "Sanierung",
+   "modell": "Sportanlage",
    "objekt": {
-    "jahr": 2010,
-    "kosten": 1000
+    "typ": "Großspielfeld",
+    "baukosten": 1000
    },
    "funde": [
     [
@@ -118,11 +118,11 @@
    ]
   },
   {
-   "modell": "Sanierung",
+   "modell": "Sportanlage",
    "objekt": {
-    "jahr": 2010,
-    "kosten": 1000,
-    "waehrung": "EUR"
+    "typ": "Großspielfeld",
+    "baukosten": 1000,
+    "waehrung": "DM"
    },
    "funde": []
   },

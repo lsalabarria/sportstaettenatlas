@@ -86,12 +86,13 @@ UEBERNOMMEN = "vorschlaege_uebernommen.txt"
 ABGELEHNT = "vorschlaege_abgelehnt.txt"
 _NAMENSRAUM = uuid.UUID("5d0c7a52-6b8e-4c1f-9a3e-2f4b8c6d1e07")
 _FEST = ("id",)  # bleibt beim Ersetzen einer Anlage
-# Felder einer Anlage, die das Formular nicht kennt: bleiben beim Ersetzen, wenn sie fehlen
+# Felder einer Anlage, die das Formular nicht kennt – oder nicht kannte, als es noch ohne
+# anlagen_geaendert schickte (Sanierungen, Förderungen): bleiben beim Ersetzen, wenn sie fehlen
 _NICHT_IM_FORMULAR = frozenset(
     k
     for k, f in Sportanlage.model_fields.items()
     if isinstance(f.json_schema_extra, dict) and f.json_schema_extra.get("formular") is False
-)
+) | {"sanierungen", "foerderungen"}
 
 
 @dataclass

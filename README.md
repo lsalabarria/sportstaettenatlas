@@ -102,7 +102,7 @@ Alle mit `uv run sportstaettenatlas …`; `--help` zeigt die Optionen.
 | `einordnen` | Sportstätten und Sportkomplexe in den Ordner ihres Kreises, stillgelegte nach `daten/stillgelegt/` (und wieder geöffnete zurück), Organisationen in den Ordner ihrer Art verschieben |
 | `sportkomplex ID ID …` | Sportkomplex anlegen (`--name`) oder ergänzen (`--zu KOMPLEX`) und die Sportstätten zuordnen; `--entfernen` nimmt sie heraus (siehe [Sportkomplexe](daten/README.md#sportkomplexe)) |
 | `modell` | Feldtabellen (`daten/erzeugt/datenmodell.md`) und Diagramm schreiben |
-| `migrieren` | Felder in allen Dateien von `daten/` umbenennen oder entfernen (`--umbenennen ALT=NEU`, `--entfernen FELD`, `--probe`); `--bereinigen` behebt Formfehler (Hausnummer `6.0` oder als Datum wie `Aug 14` → `8-14`, PLZ ohne führende Null, Ort als Dict-Text, Webseite ohne `https://`, Fläche einer Halle, die nur Länge × Breite ist) |
+| `migrieren` | Felder in allen Dateien von `daten/` umbenennen oder entfernen (`--umbenennen ALT=NEU`, `--entfernen FELD`, `--probe`); `--bereinigen` behebt Formfehler (Hausnummer `6.0` oder als Datum wie `Aug 14` → `8-14`, PLZ ohne führende Null, Ort als Dict-Text, Webseite ohne `https://`, Fläche einer Halle, die nur Länge × Breite ist) und bringt Sanierungen und Förderungen auf Euro ohne Feld Währung (D-Mark zum amtlichen Kurs umgerechnet, mit Hinweis), `beschreibung` einer Sanierung heißt `kommentar` |
 | `pruefen` | Bestand prüfen, Liste nach `daten/erzeugt/regelverstoesse.csv` (auch als Pre-Commit-Hook) |
 | `seite` | Webseite nach `docs/` (`--vorschau`: lokal ansehen); liest nur, schreibt nur dorthin |
 | `-v alkis` | ALKIS-Abgleich, speichert das Ergebnis für die Webseite (siehe unten) |

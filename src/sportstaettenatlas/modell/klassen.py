@@ -713,19 +713,23 @@ class Verbrauch(Basis):
 class Sanierung(Basis):
     """Eine Sanierung (Sportstätte oder Sportanlage)."""
 
-    jahr: int | None = _field("Jahr", ge=1800, le=2100, widget="jahr")
-    kosten: float | None = _field("Kosten", ge=0, braucht="waehrung")
-    waehrung: Waehrung | None = _field("Währung")
-    beschreibung: str | None = _field("Beschreibung", max_length=1000)
+    objekt: str | None = _field(
+        "Objekt der Sanierung", "was saniert wurde, z. B. „Dach der Halle“", max_length=200
+    )
+    kosten: float | None = _field("Sanierungskosten", "in Euro", ge=0, einheit="€")
+    jahr: int | None = _field("Sanierungsjahr", ge=1800, le=2100, widget="jahr")
+    kommentar: str | None = _field("Kommentar", "was wurde saniert", max_length=1000)
 
 
 class Foerderung(Basis):
     """Eine Förderung (Sportstätte oder Sportanlage)."""
 
-    programm: str | None = _field("Programm", max_length=300)
-    jahr: int | None = _field("Jahr", ge=1800, le=2100, widget="jahr")
-    hoehe: float | None = _field("Höhe", ge=0, braucht="waehrung")
-    waehrung: Waehrung | None = _field("Währung")
+    objekt: str | None = _field(
+        "Objekt der Förderung", "was gefördert wurde, z. B. „Kunstrasenplatz“", max_length=200
+    )
+    hoehe: float | None = _field("Förderhöhe", "in Euro", ge=0, einheit="€")
+    jahr: int | None = _field("Förderjahr", ge=1800, le=2100, widget="jahr")
+    programm: str | None = _field("Förderprogramm", max_length=300)
 
 
 class Sportanlage(Basis):
@@ -1028,10 +1032,10 @@ class Sportanlage(Basis):
         "Währung", "der Baukosten", gruppe="Kosten", uebersicht=False
     )
     sanierungen: list[Sanierung] = _general(
-        "Sanierungen", gruppe="Kosten", default_factory=list, formular=False
+        "Sanierungen", gruppe="Kosten", default_factory=list, widget="objektliste"
     )
     foerderungen: list[Foerderung] = _general(
-        "Förderungen", gruppe="Kosten", default_factory=list, formular=False
+        "Förderungen", gruppe="Kosten", default_factory=list, widget="objektliste"
     )
 
 
@@ -1249,10 +1253,10 @@ class Sportstaette(Basis):
         "Jahresverbräuche", default_factory=list, gruppe="Gebäude und Energie", widget="objektliste"
     )
     sanierungen: list[Sanierung] = _field(
-        "Sanierungen", default_factory=list, gruppe="Kosten", formular=False
+        "Sanierungen", default_factory=list, gruppe="Kosten", widget="objektliste"
     )
     foerderungen: list[Foerderung] = _field(
-        "Förderungen", default_factory=list, gruppe="Kosten", formular=False
+        "Förderungen", default_factory=list, gruppe="Kosten", widget="objektliste"
     )
     anlagen: list[Sportanlage] = _field(
         "Sportanlagen",
@@ -1450,7 +1454,7 @@ class Organisation(Basis):
         widget="url",
     )
     lsb_nummer: str | None = _field(
-        "Vereinsnummer im LSB", "siebenstellig", pattern=r"^\d{7}$", formular=False
+        "Vereinsnummer im LSB", "siebenstellig, nur bei Vereinen im LSB RLP", pattern=r"^\d{7}$"
     )
     uebergeordnet: str | None = _field(
         "Übergeordnet",

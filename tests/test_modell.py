@@ -395,3 +395,29 @@ def test_migrieren_bereinigen(tmp_path):
     assert neu["website"] == "https://www.verein.de" and neu["adresse"]["hausnummer"] == "6"
     assert json.loads(org.read_text("utf-8"))["website"] == "https://tus.de"
     assert migriere_bestand(tmp_path, bereinigen=True).dateien == 0
+
+
+def test_kosten_in_euro():
+    """Sanierungen und Förderungen: ohne Währung, D-Mark umgerechnet, beschreibung → kommentar."""
+    from sportstaettenatlas.modell import werte
+
+    d = {
+        "sanierungen": [
+            {"jahr": 1995, "kosten": 100000.0, "waehrung": "DM", "beschreibung": "Dach"},
+            {"kosten": 5000.0, "waehrung": "€"},
+            {"kosten": 10.0, "waehrung": "RM"},
+        ],
+        "foerderungen": [{"hoehe": 1000.0, "waehrung": "DM", "programm": "Goldener Plan"}],
+    }
+    assert werte.kosten_in_euro(d) == ["foerderungen", "sanierungen"]
+    assert d["sanierungen"] == [
+        {"jahr": 1995, "kosten": 51129, "kommentar": "Dach (umgerechnet aus 100.000 DM)"},
+        {"kosten": 5000.0},
+        {"kosten": 10.0, "kommentar": "Betrag in RM"},
+    ]
+    assert d["foerderungen"] == [
+        {"hoehe": 511, "programm": "Goldener Plan (umgerechnet aus 1.000 DM)"}
+    ]
+    assert werte.kosten_in_euro(d) == []  # ein zweites Mal ändert nichts
+    for s in d["sanierungen"]:
+        assert modell.pruefe(modell.Sanierung, s) == []

@@ -206,15 +206,59 @@ def flaeche_berechnet(d: dict) -> bool:
     return lg * br > 0 and abs(f - lg * br) <= 0.01 * lg * br
 
 
+DM_JE_EURO = 1.95583  # amtlicher Umrechnungskurs
+
+
+def zahl_text_de(x: float) -> str:
+    """1234567.5 → „1.234.567,5“."""
+    text = f"{x:,.2f}".rstrip("0").rstrip(".")
+    return text.replace(",", "_").replace(".", ",").replace("_", ".")
+
+
+def kosten_in_euro(d: dict) -> list[str]:
+    """Sanierungen und Förderungen auf den Stand des Modells: ohne `waehrung` (alles in Euro;
+    D-Mark umgerechnet, eine andere Währung bleibt und steht als Hinweis im Kommentar bzw. im
+    Programm),
+    `beschreibung` einer Sanierung heißt `kommentar`. Liefert die geänderten Felder."""
+    geaendert = []
+    for feld, text in (("sanierungen", "kommentar"), ("foerderungen", "programm")):
+        liste = d.get(feld)
+        if not isinstance(liste, list):
+            continue
+        for x in liste:
+            if not isinstance(x, dict):
+                continue
+            alt = dict(x)
+            if "beschreibung" in x and feld == "sanierungen":
+                if not x.get("kommentar"):
+                    x["kommentar"] = x["beschreibung"]
+                del x["beschreibung"]
+            w = x.pop("waehrung", None)
+            betrag = "kosten" if feld == "sanierungen" else "hoehe"
+            if w and w not in ("€", "EUR", "Euro"):
+                b = x.get(betrag)
+                if w in ("DM", "D-Mark") and isinstance(b, (int, float)):  # fester Kurs von 1999
+                    x[betrag] = round(b / DM_JE_EURO)
+                    hinweis = f"umgerechnet aus {zahl_text_de(b)} DM"
+                else:
+                    hinweis = f"Betrag in {w}"
+                x[text] = f"{x[text]} ({hinweis})" if x.get(text) else hinweis
+            if x != alt:
+                geaendert.append(feld)
+    return sorted(set(geaendert))
+
+
 def bereinige(d: dict) -> list[str]:
     """In einem Datensatz (Sportstätte, Sportkomplex, Organisation …) `website`,
     `adresse.hausnummer`, `adresse.plz` und einen Ort als Dict-Text (ort_aus_dict) bereinigen,
-    bei einer Sportanlage eine nur berechnete `flaeche` (flaeche_berechnet) weglassen; liefert
-    die Pfade, die sich geändert haben."""
+    bei einer Sportanlage eine nur berechnete `flaeche` (flaeche_berechnet) weglassen,
+    Sanierungen und Förderungen in Euro (kosten_in_euro); liefert die Pfade, die sich geändert
+    haben."""
     geaendert = []
     if flaeche_berechnet(d):
         del d["flaeche"]
         geaendert.append("flaeche")
+    geaendert += kosten_in_euro(d)
     if isinstance(d.get("adresse"), dict) and ort_aus_dict(d["adresse"]):
         geaendert.append("adresse.ort")
     for pfad, regel in (

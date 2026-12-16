@@ -453,36 +453,46 @@ class Altsystem:
         return out
 
     def sanierungen(self, zeilen: list[dict]) -> list[dict]:
-        return [
-            s
-            for z in zeilen
-            if (
-                s := _ohne_leere(
-                    {
-                        "jahr": _jahr(z.get("sanierungsjahr")),
-                        "kosten": _zahl(z.get("sanierungskosten")),
-                        "waehrung": self.waehrung(z.get("waehrung")),
-                        "beschreibung": _text(z.get("sanierungsbeschreibung")),
-                    }
+        """Sanierungen in Euro (werte.kosten_in_euro: D-Mark umgerechnet, Hinweis im Kommentar)."""
+        out = {
+            "sanierungen": [
+                s
+                for z in zeilen
+                if (
+                    s := _ohne_leere(
+                        {
+                            "kosten": _zahl(z.get("sanierungskosten")),
+                            "jahr": _jahr(z.get("sanierungsjahr")),
+                            "kommentar": _text(z.get("sanierungsbeschreibung")),
+                            "waehrung": self.waehrung(z.get("waehrung")),
+                        }
+                    )
                 )
-            )
-        ]
+            ]
+        }
+        modell.werte.kosten_in_euro(out)
+        return out["sanierungen"]
 
     def foerderungen(self, zeilen: list[dict]) -> list[dict]:
-        return [
-            f
-            for z in zeilen
-            if (
-                f := _ohne_leere(
-                    {
-                        "programm": _text(z.get("foerderprogramm")),
-                        "jahr": _jahr(z.get("foerderjahr")),
-                        "hoehe": _zahl(z.get("foerderhoehe")),
-                        "waehrung": self.waehrung(z.get("waehrung")),
-                    }
+        """Förderungen in Euro (werte.kosten_in_euro)."""
+        out = {
+            "foerderungen": [
+                f
+                for z in zeilen
+                if (
+                    f := _ohne_leere(
+                        {
+                            "hoehe": _zahl(z.get("foerderhoehe")),
+                            "jahr": _jahr(z.get("foerderjahr")),
+                            "programm": _text(z.get("foerderprogramm")),
+                            "waehrung": self.waehrung(z.get("waehrung")),
+                        }
+                    )
                 )
-            )
-        ]
+            ]
+        }
+        modell.werte.kosten_in_euro(out)
+        return out["foerderungen"]
 
     def nutzer(self, zeilen: list[dict]) -> list[str]:
         namen = [
@@ -692,7 +702,7 @@ def vorschlaege(alt: Altsystem, ordner: Path, komplexe: set[str]) -> tuple[list[
             ("energietraeger", alt.energietraeger, lambda x: (x.get("bereich"), x.get("art"))),
             ("verbraeuche", alt.verbraeuche, lambda x: x.get("art")),
             ("nutzer", alt.nutzer, lambda x: x),
-            ("sanierungen", alt.sanierungen, lambda x: (x.get("jahr"), x.get("beschreibung"))),
+            ("sanierungen", alt.sanierungen, lambda x: (x.get("jahr"), x.get("kommentar"))),
             ("foerderungen", alt.foerderungen, lambda x: (x.get("jahr"), x.get("programm"))),
         ):
             if listen[feld]:
