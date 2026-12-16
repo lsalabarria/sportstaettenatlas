@@ -1,0 +1,3608 @@
+{
+ "$defs": {
+  "Adresse": {
+   "additionalProperties": false,
+   "properties": {
+    "adresszusatz": {
+     "anyOf": [
+      {
+       "maxLength": 150,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "z. B. Eingang Schulhof",
+     "title": "Adresszusatz",
+     "uebersicht": false
+    },
+    "hausnummer": {
+     "anyOf": [
+      {
+       "maxLength": 12,
+       "pattern": "^\\d+\\s?[a-zA-Z]?(\\s?[-/]\\s?\\d+\\s?[a-zA-Z]?)?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "z. B. 12, 12a oder 2-4",
+     "hinweise": [
+      {
+       "bezug": "strasse",
+       "meldung": "{feld}: angegeben, aber keine Straße",
+       "pruefung": "Straße und Hausnummer",
+       "regel": "nur_mit"
+      }
+     ],
+     "title": "Hausnummer"
+    },
+    "ort": {
+     "anyOf": [
+      {
+       "maxLength": 100,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ort",
+     "widget": "ort"
+    },
+    "plz": {
+     "anyOf": [
+      {
+       "pattern": "^\\d{5}$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "fünf Ziffern",
+     "hinweise": [
+      {
+       "aus": "plz",
+       "meldung": "{feld}: {wert} ist keine Postleitzahl in {land}",
+       "pruefung": "PLZ",
+       "regel": "beginnt_mit"
+      }
+     ],
+     "title": "PLZ"
+    },
+    "strasse": {
+     "anyOf": [
+      {
+       "maxLength": 150,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "hinweise": [
+      {
+       "ausnahme": "(bundes|landes|kreis|staats)stra(ss|ß)e\\s*\\d+$|\\b[blk]\\s*\\d+$|geb(ä|ae)ude\\s*\\d+$",
+       "meldung": "{feld}: „{wert}“ – steht die Hausnummer in der Straße?",
+       "muster": "\\s\\d+\\s*[a-z]?$",
+       "pruefung": "Straße und Hausnummer",
+       "regel": "verdacht"
+      }
+     ],
+     "title": "Straße"
+    }
+   },
+   "title": "Adresse",
+   "type": "object"
+  },
+  "Bezugspunkt": {
+   "additionalProperties": false,
+   "description": "Punkt eines Eintrags einer Datenquelle (WGS84) – ohne Mindestzahl an Nachkommastellen,\ner kommt aus der Quelle.",
+   "properties": {
+    "lat": {
+     "description": "WGS84",
+     "maximum": 51.1,
+     "minimum": 48.8,
+     "title": "Breitengrad",
+     "type": "number"
+    },
+    "lon": {
+     "description": "WGS84",
+     "maximum": 9.0,
+     "minimum": 5.8,
+     "title": "Längengrad",
+     "type": "number"
+    }
+   },
+   "required": [
+    "lon",
+    "lat"
+   ],
+   "title": "Bezugspunkt",
+   "type": "object"
+  },
+  "Energietraeger": {
+   "additionalProperties": false,
+   "description": "Ein Energieträger einer Sportstätte, z. B. Erdgas für die Heizung.",
+   "properties": {
+    "art": {
+     "enum": [
+      "Erdgas",
+      "Flüssiggas",
+      "Heizöl",
+      "Holz/Pellets/Hackschnitzel",
+      "Fernwärme",
+      "Umweltwärme (Wärmepumpe)",
+      "Solarthermie",
+      "Strom (z.B. Nachtspeicherofen, Konvektoren etc.)",
+      "Strom (z.B. Durchlauferhitzer, Boiler)",
+      "Betrieb über Heizanlage",
+      "Photovoltaik-Anlage",
+      "Windkraftanlage",
+      "Sonstige"
+     ],
+     "title": "Art",
+     "type": "string"
+    },
+    "bereich": {
+     "anyOf": [
+      {
+       "enum": [
+        "Heizung",
+        "Warmwasser",
+        "Strom"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Heizung, Warmwasser oder Strom",
+     "title": "Bereich"
+    },
+    "beschreibung": {
+     "anyOf": [
+      {
+       "maxLength": 500,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Beschreibung"
+    },
+    "einbaujahr": {
+     "anyOf": [
+      {
+       "maximum": 2100,
+       "minimum": 1800,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Einbaujahr",
+     "widget": "jahr"
+    }
+   },
+   "required": [
+    "art"
+   ],
+   "title": "Energietraeger",
+   "type": "object"
+  },
+  "Foerderung": {
+   "additionalProperties": false,
+   "description": "Eine Förderung (Sportstätte oder Sportanlage).",
+   "properties": {
+    "hoehe": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "in Euro",
+     "einheit": "€",
+     "title": "Förderhöhe"
+    },
+    "jahr": {
+     "anyOf": [
+      {
+       "maximum": 2100,
+       "minimum": 1800,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Förderjahr",
+     "widget": "jahr"
+    },
+    "objekt": {
+     "anyOf": [
+      {
+       "maxLength": 200,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "was gefördert wurde, z. B. „Kunstrasenplatz“",
+     "title": "Objekt der Förderung"
+    },
+    "programm": {
+     "anyOf": [
+      {
+       "maxLength": 300,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Förderprogramm"
+    }
+   },
+   "title": "Foerderung",
+   "type": "object"
+  },
+  "Lage": {
+   "additionalProperties": false,
+   "description": "Immer WGS84 (EPSG:4326), Grad mit Dezimalstellen.",
+   "properties": {
+    "lat": {
+     "description": "WGS84",
+     "maximum": 51.1,
+     "minimum": 48.8,
+     "nachkommastellen": 4,
+     "title": "Breitengrad",
+     "type": "number"
+    },
+    "lon": {
+     "description": "WGS84",
+     "maximum": 9.0,
+     "minimum": 5.8,
+     "nachkommastellen": 4,
+     "title": "Längengrad",
+     "type": "number"
+    }
+   },
+   "required": [
+    "lon",
+    "lat"
+   ],
+   "title": "Lage",
+   "type": "object"
+  },
+  "NeueSportstaette": {
+   "additionalProperties": false,
+   "description": "Eine neue Sportstätte innerhalb eines Vorschlags für einen Sportkomplex oder Stützpunkt;\ndessen Liste der Sportstätten nennt sie mit `ref`, die ID vergibt erst die Übernahme.",
+   "properties": {
+    "anlagen": {
+     "items": {
+      "$ref": "#/$defs/Sportanlage"
+     },
+     "title": "Sportanlagen",
+     "type": "array"
+    },
+    "ref": {
+     "description": "im Vorschlag, z. B. neu-1",
+     "pattern": "^neu-\\d+$",
+     "title": "Verweis",
+     "type": "string"
+    },
+    "sportstaette": {
+     "$ref": "#/$defs/Sportstaette",
+     "title": "Angaben der Sportstätte"
+    }
+   },
+   "required": [
+    "ref",
+    "sportstaette"
+   ],
+   "title": "NeueSportstaette",
+   "type": "object"
+  },
+  "Organisation": {
+   "additionalProperties": false,
+   "description": "Verein, Kommune, Verband, Unternehmen … als Eigentümer, Betreiber oder Nutzer von\nSportstätten (daten/organisationen/<LAND>/<Ordner der Art>/<id>.json). Sportstätten nennen sie in\n`eigentuemer`, `betreiber` und `nutzer` beim Namen; auch die weiteren Schreibweisen\ngelten. Keine Personen, keine Kontaktdaten.",
+   "examples": [
+    {
+     "id": "3f0c2a8e-5b1d-4e57-9a0c-6d2e1b7f4a90",
+     "name": "TuS Musterdorf e.V.",
+     "typ": "Sportverein im LSB RLP",
+     "website": "https://tus-musterdorf.example",
+     "weitere_namen": [
+      "TuS Musterdorf",
+      "Turn- und Sportverein Musterdorf"
+     ]
+    }
+   ],
+   "properties": {
+    "ars": {
+     "anyOf": [
+      {
+       "pattern": "^\\d{5}(\\d{4}(\\d{3})?)?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "amtlicher Schlüssel einer Gebietskörperschaft: Kreis 5, Verbandsgemeinde 9, Gemeinde 12 Stellen",
+     "formular": false,
+     "title": "Regionalschlüssel"
+    },
+    "id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "UUID, zugleich der Dateiname (in der Datei Pflicht)",
+     "formular": false,
+     "title": "ID",
+     "uebersicht": false
+    },
+    "lsb_nummer": {
+     "anyOf": [
+      {
+       "pattern": "^\\d{7}$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "siebenstellig, nur bei Vereinen im LSB RLP",
+     "title": "Vereinsnummer im LSB"
+    },
+    "name": {
+     "description": "wie er bei den Sportstätten steht",
+     "maxLength": 200,
+     "minLength": 1,
+     "title": "Name",
+     "type": "string"
+    },
+    "typ": {
+     "anyOf": [
+      {
+       "enum": [
+        "Bund",
+        "Land Rheinland-Pfalz",
+        "Landkreis",
+        "Kreisfreie Stadt",
+        "Verbandsgemeinde",
+        "Verbandsfreie Gemeinde",
+        "Verbandsangehörige Stadt",
+        "Ortsgemeinde",
+        "Stadt/Gemeinde",
+        "Kommunales Unternehmen",
+        "Zweckverband",
+        "Sportverein im LSB RLP",
+        "Sonstiger Sportverein",
+        "Sportverband im LSB RLP",
+        "Sonstiger Sportverband",
+        "Privatwirtschaftlich/kommerziell",
+        "Sonstige"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "bestimmt auch den Ordner in daten/organisationen/",
+     "hinweise": [
+      {
+       "meldung": "{feld}: Art der Organisation fehlt",
+       "pruefung": "Organisation ohne Art",
+       "regel": "angeben"
+      }
+     ],
+     "title": "Art"
+    },
+    "uebergeordnet": {
+     "anyOf": [
+      {
+       "maxLength": 200,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Name der übergeordneten Organisation, z. B. des Verbands",
+     "title": "Übergeordnet",
+     "widget": "organisation"
+    },
+    "website": {
+     "anyOf": [
+      {
+       "pattern": "^https?://\\S+\\.\\S+$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "vollständige Adresse mit https://",
+     "title": "Webseite",
+     "widget": "url"
+    },
+    "weitere_namen": {
+     "description": "andere Namen, unter denen Sportstätten sie nennen",
+     "items": {
+      "type": "string"
+     },
+     "title": "Weitere Schreibweisen",
+     "type": "array"
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "title": "Organisation",
+   "type": "object"
+  },
+  "Sanierung": {
+   "additionalProperties": false,
+   "description": "Eine Sanierung (Sportstätte oder Sportanlage).",
+   "properties": {
+    "jahr": {
+     "anyOf": [
+      {
+       "maximum": 2100,
+       "minimum": 1800,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sanierungsjahr",
+     "widget": "jahr"
+    },
+    "kommentar": {
+     "anyOf": [
+      {
+       "maxLength": 1000,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "was wurde saniert",
+     "title": "Kommentar"
+    },
+    "kosten": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "in Euro",
+     "einheit": "€",
+     "title": "Sanierungskosten"
+    },
+    "objekt": {
+     "anyOf": [
+      {
+       "maxLength": 200,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "was saniert wurde, z. B. „Dach der Halle“",
+     "title": "Objekt der Sanierung"
+    }
+   },
+   "title": "Sanierung",
+   "type": "object"
+  },
+  "Sportanlage": {
+   "additionalProperties": false,
+   "description": "Eine Einheit einer Sportstätte, z. B. ein Großspielfeld, eine Halle oder ein Becken.\nZu welcher Sportstätte sie gehört, sagt der Ordner, in dem ihre Datei liegt.",
+   "examples": [
+    {
+     "baujahr": 1998,
+     "baukosten": 1200000,
+     "betriebsstatus": "in Betrieb",
+     "bezeichnung": "Kunstrasen B",
+     "bodenbelag": "Kunstrasen",
+     "breite": 68,
+     "flutlicht": "ja",
+     "id": "17abb3c4-7493-5549-a6ca-f432ef00fba3",
+     "laenge": 105,
+     "sportarten": [
+      "Fußball"
+     ],
+     "typ": "Großspielfeld",
+     "waehrung": "DM",
+     "wettkampf": [
+      "Fußball"
+     ]
+    }
+   ],
+   "gruppen": [
+    "Allgemein",
+    "Sportarten",
+    "Maße",
+    "Belag und Felder",
+    "Becken",
+    "Ausstattung",
+    "Licht",
+    "Nutzung",
+    "Barrierefreiheit",
+    "Kosten"
+   ],
+   "hinweise": [
+    {
+     "meldung": "{feld}: ist befüllt, gehört aber nicht zum Typ „{typ}“",
+     "pruefung": "Anlagentyp",
+     "regel": "passt_zum_typ",
+     "typen": [
+      "Alpine Skianlage",
+      "BMX-Strecke",
+      "Bahnengolf",
+      "Ballwand",
+      "Bewegungsparcours",
+      "Bob-/Rodelbahn",
+      "Bogenschießanlage",
+      "Bootshaus/-halle",
+      "Bouleanlage",
+      "Bowlingbahn",
+      "Bühne",
+      "Cabriobad",
+      "Calisthenicsanlage",
+      "Diskus- und Hammerwurfanlage",
+      "Dreifachsporthalle",
+      "Einfachsporthalle",
+      "Eisschnelllaufbahn",
+      "Eissportanlage ungedeckt",
+      "Eissporthalle",
+      "Enduro-Strecke",
+      "Fahrparcours",
+      "Freestyleanlage",
+      "Freibad",
+      "Freilufthalle",
+      "Führ- und Longierhalle",
+      "Führ- und Longierplatz",
+      "Geländeparcours",
+      "Gerätebereich",
+      "Golfplatz",
+      "Großspielfeld",
+      "Großsporthalle",
+      "Hallenbad",
+      "Hindernislauf mit Wassergraben",
+      "Hochsprunganlage",
+      "Kartbahn",
+      "Kegelbahn",
+      "Kleinspielfeld",
+      "Klettersportanlage Outdoor",
+      "Klettersporthalle",
+      "Kombibad",
+      "Kugelstoßanlage",
+      "Kurs-/Übungsraum",
+      "Kurzstreckenbahn",
+      "Motocross-Strecke",
+      "Motorsport-Rennstrecke",
+      "Mountainbikestrecke",
+      "Naturbad",
+      "Nicht normiertes Spielfeld",
+      "Paddleplatz",
+      "Polofeld",
+      "Radrennbahn",
+      "Radsporthalle",
+      "Regattastrecke",
+      "Reithalle",
+      "Reitplatz",
+      "Rennbahn",
+      "Rollsporthalle",
+      "Rollsportplatz",
+      "Rundlaufbahn",
+      "Rundrennstrecke (Motorboot)",
+      "Schießstand",
+      "Segelfluggelände",
+      "Skatehalle",
+      "Skateplatz",
+      "Skilanglauf- und Biathlonanlage",
+      "Skisprungschanze",
+      "Sonderlandeplatz",
+      "Speerwurfanlage",
+      "Sport-/Turnhalle untermaßig",
+      "Sportflugplatz",
+      "Sporthafen",
+      "Sporthalle (Größe unbekannt)",
+      "Sporthalle Sondermaße",
+      "Sportkindergarten",
+      "Springparcours",
+      "Squashhalle",
+      "Stabhochsprunganlage",
+      "Stall",
+      "SuperMoto-Strecke",
+      "Tennishalle",
+      "Tennisplatz",
+      "Volleyballfeld",
+      "Weit- und Dreisprunganlage",
+      "Wildwasseranlage",
+      "Wurfscheibenanlage",
+      "Zweifachsporthalle"
+     ],
+     "typfeld": "typ"
+    }
+   ],
+   "properties": {
+    "altersempfehlung": {
+     "anyOf": [
+      {
+       "maxLength": 50,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "z. B. 6–12 Jahre",
+     "gruppe": "Nutzung",
+     "title": "Altersempfehlung"
+    },
+    "ausstattung": {
+     "description": "z. B. Umkleiden, Anzeigetafel",
+     "gruppe": "Ausstattung",
+     "items": {
+      "type": "string"
+     },
+     "title": "Weitere Ausstattung",
+     "type": "array"
+    },
+    "baederleben_id": {
+     "anyOf": [
+      {
+       "maxLength": 50,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "fuer": [
+      "Hallenbad",
+      "Freibad",
+      "Cabriobad",
+      "Kombibad",
+      "Naturbad"
+     ],
+     "gruppe": "Becken",
+     "title": "ID bei baederleben.de",
+     "uebersicht": false
+    },
+    "bahnen": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Zahl der Lauf-, Schwimm-, Kegel- oder Schießbahnen",
+     "fuer": [
+      "Rundlaufbahn",
+      "Kurzstreckenbahn",
+      "Radrennbahn",
+      "Rennbahn",
+      "Eisschnelllaufbahn",
+      "Bahnengolf",
+      "Bowlingbahn",
+      "Kegelbahn",
+      "Regattastrecke",
+      "Bouleanlage"
+     ],
+     "gruppe": "Maße",
+     "title": "Bahnen"
+    },
+    "bahnlaenge": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "einheit": "m",
+     "fuer": [
+      "Hallenbad",
+      "Freibad",
+      "Cabriobad",
+      "Kombibad",
+      "Naturbad"
+     ],
+     "gruppe": "Maße",
+     "title": "Bahnlänge"
+    },
+    "barrierefrei_erreichbar": {
+     "anyOf": [
+      {
+       "enum": [
+        "ja",
+        "nein"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "gruppe": "Barrierefreiheit",
+     "title": "Barrierefrei erreichbar",
+     "widget": "ja_nein"
+    },
+    "baujahr": {
+     "anyOf": [
+      {
+       "maximum": 2100,
+       "minimum": 1800,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "gruppe": "Allgemein",
+     "hinweise": [
+      {
+       "bezug": "../baujahr",
+       "meldung": "{feld}: {wert} liegt vor dem Baujahr der Sportstätte ({bezug})",
+       "pruefung": "Baujahr",
+       "regel": "nicht_vor"
+      }
+     ],
+     "title": "Baujahr",
+     "widget": "jahr"
+    },
+    "baukosten": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "braucht": "waehrung",
+     "default": null,
+     "description": "damalige Kosten",
+     "einheit_aus": "waehrung",
+     "gruppe": "Kosten",
+     "title": "Baukosten"
+    },
+    "becken_25_bis_50m": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "fuer": [
+      "Hallenbad",
+      "Freibad",
+      "Cabriobad",
+      "Kombibad"
+     ],
+     "gruppe": "Becken",
+     "title": "Becken 25 bis 50 m"
+    },
+    "becken_bis_25m": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "fuer": [
+      "Hallenbad",
+      "Freibad",
+      "Cabriobad",
+      "Kombibad"
+     ],
+     "gruppe": "Becken",
+     "title": "Becken bis 25 m"
+    },
+    "becken_tiefer_3m": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "fuer": [
+      "Hallenbad",
+      "Freibad",
+      "Cabriobad",
+      "Kombibad",
+      "Naturbad"
+     ],
+     "gruppe": "Becken",
+     "title": "Becken tiefer als 3 m"
+    },
+    "becken_ueber_50m": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "fuer": [
+      "Hallenbad",
+      "Freibad",
+      "Cabriobad",
+      "Kombibad"
+     ],
+     "gruppe": "Becken",
+     "title": "Becken über 50 m"
+    },
+    "betriebsstatus": {
+     "anyOf": [
+      {
+       "enum": [
+        "in Betrieb",
+        "vorübergehend geschlossen",
+        "stillgelegt/geschlossen",
+        "im Bau",
+        "in Planung"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "gruppe": "Allgemein",
+     "title": "Betriebsstatus"
+    },
+    "bewaesserung": {
+     "anyOf": [
+      {
+       "enum": [
+        "ja",
+        "nein"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "fuer": [
+      "Großspielfeld",
+      "Kleinspielfeld",
+      "Nicht normiertes Spielfeld",
+      "Tennisplatz",
+      "Reitplatz",
+      "Volleyballfeld"
+     ],
+     "gruppe": "Ausstattung",
+     "title": "Bewässerung",
+     "widget": "ja_nein"
+    },
+    "bezeichnung": {
+     "anyOf": [
+      {
+       "maxLength": 100,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "eigener Name der Anlage, z. B. „Halle 1“, „Kunstrasen B“",
+     "gruppe": "Allgemein",
+     "title": "Name"
+    },
+    "bodenbelag": {
+     "anyOf": [
+      {
+       "enum": [
+        "Sportparkett",
+        "Rasen",
+        "Kunstrasen",
+        "Hartplatz/Tenne",
+        "Beton",
+        "Sand",
+        "Kunststoff",
+        "Teppich",
+        "Granulat",
+        "Linoleum",
+        "Sonstiges"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "fuer": [
+      "Sport-/Turnhalle untermaßig",
+      "Einfachsporthalle",
+      "Zweifachsporthalle",
+      "Dreifachsporthalle",
+      "Großsporthalle",
+      "Freilufthalle",
+      "Sporthalle Sondermaße",
+      "Sporthalle (Größe unbekannt)",
+      "Squashhalle",
+      "Paddleplatz",
+      "Kurs-/Übungsraum",
+      "Gerätebereich",
+      "Skateplatz",
+      "Rollsportplatz",
+      "Großspielfeld",
+      "Kleinspielfeld",
+      "Nicht normiertes Spielfeld",
+      "Rundlaufbahn",
+      "Kurzstreckenbahn",
+      "Radrennbahn",
+      "Tennisplatz",
+      "Reitplatz",
+      "Reithalle",
+      "Radsporthalle",
+      "Rollsporthalle",
+      "Skatehalle",
+      "Bouleanlage",
+      "Volleyballfeld"
+     ],
+     "gruppe": "Belag und Felder",
+     "title": "Bodenbelag"
+    },
+    "boulderwand": {
+     "anyOf": [
+      {
+       "enum": [
+        "ja",
+        "nein"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "fuer": [
+      "Klettersporthalle",
+      "Klettersportanlage Outdoor"
+     ],
+     "gruppe": "Ausstattung",
+     "title": "Boulderwand",
+     "widget": "ja_nein"
+    },
+    "breite": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "der Sportfläche",
+     "einheit": "m",
+     "fuer": [
+      "Sport-/Turnhalle untermaßig",
+      "Einfachsporthalle",
+      "Zweifachsporthalle",
+      "Dreifachsporthalle",
+      "Großsporthalle",
+      "Freilufthalle",
+      "Sporthalle Sondermaße",
+      "Sporthalle (Größe unbekannt)",
+      "Bühne",
+      "Squashhalle",
+      "Paddleplatz",
+      "Großspielfeld",
+      "Kleinspielfeld",
+      "Nicht normiertes Spielfeld",
+      "Tennishalle",
+      "Führ- und Longierhalle",
+      "Stall",
+      "Eissporthalle",
+      "Bootshaus/-halle",
+      "Reithalle",
+      "Radsporthalle",
+      "Rollsporthalle",
+      "Skatehalle",
+      "Eissportanlage ungedeckt",
+      "Segelfluggelände",
+      "Sonderlandeplatz",
+      "Sportflugplatz",
+      "Klettersporthalle",
+      "Wildwasseranlage"
+     ],
+     "gruppe": "Maße",
+     "title": "Breite"
+    },
+    "dressurplatz": {
+     "anyOf": [
+      {
+       "enum": [
+        "ja",
+        "nein"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "fuer": [
+      "Reitplatz"
+     ],
+     "gruppe": "Ausstattung",
+     "title": "Dressurplatz",
+     "widget": "ja_nein"
+    },
+    "erholungsbecken": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "fuer": [
+      "Hallenbad",
+      "Freibad",
+      "Cabriobad",
+      "Kombibad"
+     ],
+     "gruppe": "Becken",
+     "title": "Erholungsbecken"
+    },
+    "felder_je_belag": {
+     "additionalProperties": {
+      "maximum": 10000,
+      "minimum": 0,
+      "type": "integer"
+     },
+     "description": "z. B. Tennisplätze: 3 Sand, 1 Kunstrasen",
+     "fuer": [
+      "Tennishalle",
+      "Tennisplatz"
+     ],
+     "gruppe": "Belag und Felder",
+     "propertyNames": {
+      "enum": [
+       "Sportparkett",
+       "Rasen",
+       "Kunstrasen",
+       "Hartplatz/Tenne",
+       "Beton",
+       "Sand",
+       "Kunststoff",
+       "Teppich",
+       "Granulat",
+       "Linoleum",
+       "Sonstiges"
+      ],
+      "type": "string"
+     },
+     "title": "Felder je Belag",
+     "type": "object",
+     "widget": "zaehler"
+    },
+    "felder_je_sportart": {
+     "additionalProperties": {
+      "maximum": 10000,
+      "minimum": 0,
+      "type": "integer"
+     },
+     "description": "markierte Felder, z. B. 3 Badminton, 1 Handball",
+     "fuer": [
+      "Sport-/Turnhalle untermaßig",
+      "Einfachsporthalle",
+      "Zweifachsporthalle",
+      "Dreifachsporthalle",
+      "Großsporthalle",
+      "Freilufthalle",
+      "Sporthalle Sondermaße",
+      "Sporthalle (Größe unbekannt)",
+      "Großspielfeld",
+      "Kleinspielfeld",
+      "Nicht normiertes Spielfeld"
+     ],
+     "gruppe": "Belag und Felder",
+     "propertyNames": {
+      "enum": [
+       "Fußball",
+       "Handball",
+       "Basketball",
+       "Volleyball",
+       "Beachvolleyball",
+       "Badminton",
+       "Futsal",
+       "Funino",
+       "Hallenhockey",
+       "Feldhockey",
+       "Faustball",
+       "American Football",
+       "Rugby",
+       "Baseball",
+       "Softball",
+       "Cricket",
+       "Streetball",
+       "Sonstige"
+      ],
+      "type": "string"
+     },
+     "title": "Spielfelder je Sportart",
+     "type": "object",
+     "widget": "zaehler"
+    },
+    "flaeche": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "nutzbare Sportfläche, wenn nicht Länge × Breite (z. B. Reitplatz)",
+     "einheit": "m²",
+     "fuer": [
+      "Kurs-/Übungsraum",
+      "Gerätebereich",
+      "Skateplatz",
+      "Rollsportplatz",
+      "Führ- und Longierplatz",
+      "Sportkindergarten",
+      "Reitplatz",
+      "Sporthafen",
+      "Regattastrecke"
+     ],
+     "gruppe": "Maße",
+     "hinweise": [
+      {
+       "faktoren": [
+        "laenge",
+        "breite"
+       ],
+       "meldung": "{feld}: {wert} m², Länge × Breite ergibt aber {soll} m²",
+       "pruefung": "Fläche",
+       "regel": "etwa_produkt",
+       "toleranz_aus": "flaeche_abweichung"
+      }
+     ],
+     "title": "Fläche"
+    },
+    "flutlicht": {
+     "anyOf": [
+      {
+       "enum": [
+        "ja",
+        "nein"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "gruppe": "Licht",
+     "title": "Flutlicht",
+     "widget": "ja_nein"
+    },
+    "foerderungen": {
+     "gruppe": "Kosten",
+     "items": {
+      "$ref": "#/$defs/Foerderung"
+     },
+     "title": "Förderungen",
+     "type": "array",
+     "widget": "objektliste"
+    },
+    "geeignet_kleinwuchs": {
+     "anyOf": [
+      {
+       "enum": [
+        "ja",
+        "nein"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "gruppe": "Barrierefreiheit",
+     "title": "Geeignet für Kleinwüchsige",
+     "widget": "ja_nein"
+    },
+    "geeignet_mental": {
+     "anyOf": [
+      {
+       "enum": [
+        "ja",
+        "nein"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "gruppe": "Barrierefreiheit",
+     "title": "Geeignet bei geistiger Beeinträchtigung",
+     "widget": "ja_nein"
+    },
+    "geeignet_mobilitaet": {
+     "anyOf": [
+      {
+       "enum": [
+        "ja",
+        "nein"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "gruppe": "Barrierefreiheit",
+     "title": "Geeignet bei eingeschränkter Mobilität",
+     "widget": "ja_nein"
+    },
+    "geeignet_sehen": {
+     "anyOf": [
+      {
+       "enum": [
+        "ja",
+        "nein"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "gruppe": "Barrierefreiheit",
+     "title": "Geeignet bei Sehbeeinträchtigung",
+     "widget": "ja_nein"
+    },
+    "hoehe": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "lichte Höhe der Halle",
+     "einheit": "m",
+     "fuer": [
+      "Sport-/Turnhalle untermaßig",
+      "Einfachsporthalle",
+      "Zweifachsporthalle",
+      "Dreifachsporthalle",
+      "Großsporthalle",
+      "Freilufthalle",
+      "Sporthalle Sondermaße",
+      "Sporthalle (Größe unbekannt)",
+      "Bühne",
+      "Squashhalle",
+      "Paddleplatz",
+      "Tennishalle",
+      "Führ- und Longierhalle",
+      "Stall",
+      "Eissporthalle",
+      "Bootshaus/-halle",
+      "Reithalle",
+      "Radsporthalle",
+      "Rollsporthalle",
+      "Skatehalle",
+      "Skisprungschanze",
+      "Klettersporthalle"
+     ],
+     "gruppe": "Maße",
+     "title": "Höhe"
+    },
+    "hoehenverstellbares_netz": {
+     "anyOf": [
+      {
+       "enum": [
+        "ja",
+        "nein"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "fuer": [
+      "Volleyballfeld"
+     ],
+     "gruppe": "Ausstattung",
+     "title": "Höhenverstellbares Netz",
+     "widget": "ja_nein"
+    },
+    "id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "UUID, zugleich der Dateiname (in der Datei Pflicht)",
+     "formular": false,
+     "title": "ID",
+     "uebersicht": false
+    },
+    "kinderbecken": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "fuer": [
+      "Hallenbad",
+      "Freibad",
+      "Cabriobad",
+      "Kombibad",
+      "Naturbad"
+     ],
+     "gruppe": "Becken",
+     "title": "Kinderbecken"
+    },
+    "kleinfelder_je_sportart": {
+     "additionalProperties": {
+      "maximum": 10000,
+      "minimum": 0,
+      "type": "integer"
+     },
+     "fuer": [
+      "Großspielfeld"
+     ],
+     "gruppe": "Belag und Felder",
+     "propertyNames": {
+      "enum": [
+       "Fußball",
+       "Hockey",
+       "Basketball",
+       "Streetball",
+       "Sonstige"
+      ],
+      "type": "string"
+     },
+     "title": "Kleinfelder je Sportart",
+     "type": "object",
+     "widget": "zaehler"
+    },
+    "kletterwand": {
+     "anyOf": [
+      {
+       "enum": [
+        "ja",
+        "nein"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "fuer": [
+      "Klettersporthalle",
+      "Klettersportanlage Outdoor"
+     ],
+     "gruppe": "Ausstattung",
+     "title": "Kletterwand",
+     "widget": "ja_nein"
+    },
+    "laenge": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "der Sportfläche",
+     "einheit": "m",
+     "fuer": [
+      "Sport-/Turnhalle untermaßig",
+      "Einfachsporthalle",
+      "Zweifachsporthalle",
+      "Dreifachsporthalle",
+      "Großsporthalle",
+      "Freilufthalle",
+      "Sporthalle Sondermaße",
+      "Sporthalle (Größe unbekannt)",
+      "Bühne",
+      "Squashhalle",
+      "Paddleplatz",
+      "Großspielfeld",
+      "Kleinspielfeld",
+      "Nicht normiertes Spielfeld",
+      "Rundlaufbahn",
+      "Kurzstreckenbahn",
+      "Radrennbahn",
+      "Tennishalle",
+      "Führ- und Longierhalle",
+      "Stall",
+      "Eissporthalle",
+      "Bootshaus/-halle",
+      "Rennbahn",
+      "Eisschnelllaufbahn",
+      "Fahrparcours",
+      "Bob-/Rodelbahn",
+      "Mountainbikestrecke",
+      "BMX-Strecke",
+      "Enduro-Strecke",
+      "Kartbahn",
+      "Motocross-Strecke",
+      "Motorsport-Rennstrecke",
+      "SuperMoto-Strecke",
+      "Reithalle",
+      "Radsporthalle",
+      "Rollsporthalle",
+      "Skatehalle",
+      "Eissportanlage ungedeckt",
+      "Segelfluggelände",
+      "Sonderlandeplatz",
+      "Sportflugplatz",
+      "Alpine Skianlage",
+      "Skisprungschanze",
+      "Klettersporthalle",
+      "Wildwasseranlage",
+      "Rundrennstrecke (Motorboot)"
+     ],
+     "gruppe": "Maße",
+     "title": "Länge"
+    },
+    "lehrbecken": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "fuer": [
+      "Hallenbad",
+      "Freibad",
+      "Cabriobad",
+      "Kombibad"
+     ],
+     "gruppe": "Becken",
+     "title": "Lehrbecken"
+    },
+    "letzte_sanierung": {
+     "anyOf": [
+      {
+       "maximum": 2100,
+       "minimum": 1800,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Jahr",
+     "gruppe": "Allgemein",
+     "hinweise": [
+      {
+       "bezug": "baujahr",
+       "meldung": "{feld}: {wert} liegt vor dem Baujahr {bezug}",
+       "pruefung": "Sanierung",
+       "regel": "nicht_vor"
+      }
+     ],
+     "title": "Letzte Sanierung",
+     "widget": "jahr"
+    },
+    "leuchtmittel": {
+     "anyOf": [
+      {
+       "enum": [
+        "LED",
+        "Leuchtröhren",
+        "Sonstige"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "gruppe": "Licht",
+     "hinweise": [
+      {
+       "bezug": [
+        "flutlicht"
+       ],
+       "meldung": "{feld}: angegeben, aber Flutlicht „{bezug}“",
+       "pruefung": "Licht",
+       "regel": "leer_wenn",
+       "werte": [
+        "nein"
+       ]
+      }
+     ],
+     "title": "Leuchtmittel"
+    },
+    "lifte": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "fuer": [
+      "Alpine Skianlage"
+     ],
+     "gruppe": "Ausstattung",
+     "title": "Lifte"
+    },
+    "loecher": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Golf, Bahnengolf",
+     "fuer": [
+      "Golfplatz"
+     ],
+     "gruppe": "Belag und Felder",
+     "title": "Löcher"
+    },
+    "lux": {
+     "anyOf": [
+      {
+       "enum": [
+        100,
+        150,
+        200,
+        300,
+        500,
+        750,
+        1000
+       ],
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "einheit": "lx",
+     "gruppe": "Licht",
+     "hinweise": [
+      {
+       "bezug": [
+        "flutlicht"
+       ],
+       "meldung": "{feld}: angegeben, aber Flutlicht „{bezug}“",
+       "pruefung": "Licht",
+       "regel": "leer_wenn",
+       "werte": [
+        "nein"
+       ]
+      }
+     ],
+     "title": "Beleuchtungsstärke"
+    },
+    "nichtschwimmerbecken": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "fuer": [
+      "Hallenbad",
+      "Freibad",
+      "Cabriobad",
+      "Kombibad",
+      "Naturbad"
+     ],
+     "gruppe": "Becken",
+     "title": "Nichtschwimmerbecken"
+    },
+    "oeffnungsstunden": {
+     "anyOf": [
+      {
+       "maximum": 8784,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "im Jahr, insgesamt",
+     "einheit": "h",
+     "gruppe": "Nutzung",
+     "hinweise": [
+      {
+       "bezug": [
+        "betriebsstatus",
+        "../betriebsstatus"
+       ],
+       "meldung": "{feld}: angegeben, aber Betriebsstatus „{bezug}“",
+       "pruefung": "Betriebsstatus",
+       "regel": "leer_wenn",
+       "werte": [
+        "stillgelegt/geschlossen"
+       ]
+      }
+     ],
+     "title": "Öffnungsstunden"
+    },
+    "oeffnungsstunden_schule": {
+     "anyOf": [
+      {
+       "maximum": 8784,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Stunden im Jahr",
+     "einheit": "h",
+     "gruppe": "Nutzung",
+     "hinweise": [
+      {
+       "bezug": [
+        "betriebsstatus",
+        "../betriebsstatus"
+       ],
+       "meldung": "{feld}: angegeben, aber Betriebsstatus „{bezug}“",
+       "pruefung": "Betriebsstatus",
+       "regel": "leer_wenn",
+       "werte": [
+        "stillgelegt/geschlossen"
+       ]
+      }
+     ],
+     "title": "davon Schulsport"
+    },
+    "oeffnungsstunden_verein": {
+     "anyOf": [
+      {
+       "maximum": 8784,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Stunden im Jahr",
+     "einheit": "h",
+     "gruppe": "Nutzung",
+     "hinweise": [
+      {
+       "bezug": [
+        "betriebsstatus",
+        "../betriebsstatus"
+       ],
+       "meldung": "{feld}: angegeben, aber Betriebsstatus „{bezug}“",
+       "pruefung": "Betriebsstatus",
+       "regel": "leer_wenn",
+       "werte": [
+        "stillgelegt/geschlossen"
+       ]
+      }
+     ],
+     "title": "davon Vereine"
+    },
+    "sanierungen": {
+     "gruppe": "Kosten",
+     "items": {
+      "$ref": "#/$defs/Sanierung"
+     },
+     "title": "Sanierungen",
+     "type": "array",
+     "widget": "objektliste"
+    },
+    "schiessstaende_gedeckt": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "fuer": [
+      "Bogenschießanlage",
+      "Schießstand",
+      "Wurfscheibenanlage"
+     ],
+     "gruppe": "Ausstattung",
+     "title": "Schießstände gedeckt"
+    },
+    "schiessstaende_offen": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "fuer": [
+      "Bogenschießanlage",
+      "Schießstand",
+      "Wurfscheibenanlage"
+     ],
+     "gruppe": "Ausstattung",
+     "title": "Schießstände offen"
+    },
+    "schiessstaende_teilgedeckt": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "fuer": [
+      "Bogenschießanlage",
+      "Schießstand",
+      "Wurfscheibenanlage"
+     ],
+     "gruppe": "Ausstattung",
+     "title": "Schießstände teilgedeckt"
+    },
+    "spielfelder": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Zahl, wenn nicht nach Sportart bekannt",
+     "fuer": [
+      "Squashhalle",
+      "Paddleplatz"
+     ],
+     "gruppe": "Belag und Felder",
+     "title": "Spielfelder"
+    },
+    "spielgeraete": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "gruppe": "Ausstattung",
+     "title": "Spielgeräte"
+    },
+    "sportarten": {
+     "gruppe": "Sportarten",
+     "hinweise": [
+      {
+       "bezug": "../sportarten",
+       "meldung": "{feld}: {fehlt} fehlt bei der Sportstätte",
+       "pruefung": "Sportarten",
+       "regel": "enthalten_in"
+      }
+     ],
+     "items": {
+      "type": "string"
+     },
+     "title": "Sportarten",
+     "type": "array"
+    },
+    "springplatz": {
+     "anyOf": [
+      {
+       "enum": [
+        "ja",
+        "nein"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "gruppe": "Ausstattung",
+     "title": "Springplatz",
+     "widget": "ja_nein"
+    },
+    "sprungtuerme_10m": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "fuer": [
+      "Hallenbad",
+      "Freibad",
+      "Cabriobad",
+      "Kombibad",
+      "Naturbad"
+     ],
+     "gruppe": "Becken",
+     "title": "Sprungtürme 10 m"
+    },
+    "sprungtuerme_3m": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "fuer": [
+      "Hallenbad",
+      "Freibad",
+      "Cabriobad",
+      "Kombibad",
+      "Naturbad"
+     ],
+     "gruppe": "Becken",
+     "title": "Sprungtürme 3 m"
+    },
+    "sprungtuerme_5m": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "fuer": [
+      "Hallenbad",
+      "Freibad",
+      "Cabriobad",
+      "Kombibad",
+      "Naturbad"
+     ],
+     "gruppe": "Becken",
+     "title": "Sprungtürme 5 m"
+    },
+    "sprungturm": {
+     "anyOf": [
+      {
+       "enum": [
+        "ja",
+        "nein"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "mindestens einer",
+     "fuer": [
+      "Hallenbad",
+      "Freibad",
+      "Cabriobad",
+      "Kombibad",
+      "Naturbad"
+     ],
+     "gruppe": "Becken",
+     "title": "Sprungturm",
+     "widget": "ja_nein"
+    },
+    "trennvorhang": {
+     "anyOf": [
+      {
+       "enum": [
+        "ja",
+        "nein"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "zur Hallenteilung oder für eine Bühne",
+     "fuer": [
+      "Bühne"
+     ],
+     "gruppe": "Ausstattung",
+     "title": "Trennvorhang",
+     "widget": "ja_nein"
+    },
+    "typ": {
+     "description": "einheitlicher Typ aus src/sportstaettenatlas/modell/anlagen.py, z. B. „Großspielfeld“",
+     "gruppe": "Allgemein",
+     "maxLength": 100,
+     "minLength": 1,
+     "title": "Typ",
+     "type": "string",
+     "uebersicht": false,
+     "widget": "anlagentyp"
+    },
+    "waehrung": {
+     "anyOf": [
+      {
+       "enum": [
+        "€",
+        "DM",
+        "DDR-Mark",
+        "RM"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "der Baukosten",
+     "gruppe": "Kosten",
+     "title": "Währung",
+     "uebersicht": false
+    },
+    "wasserflaeche": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "gesamt",
+     "einheit": "m²",
+     "fuer": [
+      "Hallenbad",
+      "Freibad",
+      "Cabriobad",
+      "Kombibad",
+      "Naturbad",
+      "Sporthafen",
+      "Regattastrecke",
+      "Wildwasseranlage",
+      "Rundrennstrecke (Motorboot)"
+     ],
+     "gruppe": "Becken",
+     "title": "Wasserfläche"
+    },
+    "wasserflaeche_lehrbecken": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "einheit": "m²",
+     "fuer": [
+      "Hallenbad",
+      "Freibad",
+      "Cabriobad",
+      "Kombibad"
+     ],
+     "gruppe": "Becken",
+     "title": "Wasserfläche Lern- und Kursbecken"
+    },
+    "wasserflaeche_relevant": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "ohne Kaltwassertret-, Warmsprudelbecken usw.",
+     "einheit": "m²",
+     "fuer": [
+      "Hallenbad",
+      "Freibad",
+      "Cabriobad",
+      "Kombibad",
+      "Naturbad"
+     ],
+     "gruppe": "Becken",
+     "title": "Relevante Wasserfläche"
+    },
+    "wettkampf": {
+     "description": "Sportarten, für die die Anlage wettkampfgeeignet ist (müssen unter Sportarten stehen)",
+     "gruppe": "Sportarten",
+     "items": {
+      "type": "string"
+     },
+     "teil_von": "sportarten",
+     "title": "Wettkampfeignung",
+     "type": "array"
+    }
+   },
+   "required": [
+    "typ"
+   ],
+   "title": "Sportanlage",
+   "type": "object"
+  },
+  "Sportkomplex": {
+   "additionalProperties": false,
+   "description": "Optionale Klammer um mehrere Sportstätten an einem Ort, z. B. ein Sportzentrum mit\nHalle, Stadion und Freibad (daten/<LAND>/<Kreis>/sportkomplexe/<id>.json). Die\nSportstätten verweisen in `sportkomplex` auf ihn; Eigentümer, Betreiber und Anlagen\nstehen weiter bei den Sportstätten. Nur anlegen, wenn mindestens zwei Sportstätten\ndazugehören.",
+   "examples": [
+    {
+     "adresse": {
+      "ort": "Koblenz",
+      "plz": "56068",
+      "strasse": "Am Weg"
+     },
+     "id": "b1f3e6a2-4c8d-4e1f-9a7b-2d5c0e8f1a36",
+     "lage": {
+      "lat": 50.3515,
+      "lon": 7.5941
+     },
+     "name": "Sportzentrum Musterdorf"
+    }
+   ],
+   "hinweise": [
+    {
+     "aus": "komplex_ab",
+     "einzahl": "Sportstätte",
+     "mehrzahl": "Sportstätten",
+     "meldung": "name: „{name}“ hat {n} – ein Sportkomplex braucht mindestens {mindestens}",
+     "pruefung": "Kleiner Sportkomplex",
+     "regel": "mindestens_mitglieder"
+    },
+    {
+     "aus": "komplex_ausdehnung_m",
+     "meldung": "lage: Sportstätten von „{name}“ liegen bis zu {weit} m auseinander",
+     "pruefung": "Ausdehnung des Sportkomplexes",
+     "regel": "hoechstens_ausdehnung"
+    }
+   ],
+   "properties": {
+    "adresse": {
+     "$ref": "#/$defs/Adresse",
+     "title": "Adresse"
+    },
+    "id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "UUID, zugleich der Dateiname (in der Datei Pflicht)",
+     "formular": false,
+     "title": "ID",
+     "uebersicht": false
+    },
+    "lage": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Lage"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Mittelpunkt; ohne Lage bestimmen die Sportstätten den Kreis-Ordner",
+     "title": "Lage",
+     "uebersicht": false
+    },
+    "name": {
+     "maxLength": 200,
+     "minLength": 1,
+     "title": "Name",
+     "type": "string"
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "title": "Sportkomplex",
+   "type": "object"
+  },
+  "Sportstaette": {
+   "additionalProperties": false,
+   "description": "Der Standort, z. B. ein Sportpark, ein Schulsportzentrum oder ein Freibad.",
+   "examples": [
+    {
+     "adresse": {
+      "hausnummer": "1",
+      "ort": "Koblenz",
+      "plz": "56068",
+      "strasse": "Am Weg"
+     },
+     "betreiber": "TuS Musterdorf e.V.",
+     "betreiber_typ": "Sportverein im LSB RLP",
+     "id": "9c24bfa6-71c1-4164-b226-061f0a139997",
+     "kategorie": "Sportplatz",
+     "lage": {
+      "lat": 50.3512,
+      "lon": 7.5938
+     },
+     "name": "Sportplatz Musterdorf",
+     "sportarten": [
+      "Fußball",
+      "Leichtathletik"
+     ]
+    }
+   ],
+   "gruppen": [
+    "Sportstätte",
+    "Adresse und Lage",
+    "Nutzung",
+    "Sportarten",
+    "Organisationen",
+    "Gebäude und Energie",
+    "Kosten"
+   ],
+   "hinweise": [
+    {
+     "kategoriefeld": "kategorie",
+     "meldung": "{feld}: ist befüllt, gehört aber nicht zur Kategorie „{kategorie}“",
+     "pruefung": "Kategorie",
+     "regel": "passt_zur_kategorie"
+    },
+    {
+     "anlagentyp": "Rundlaufbahn",
+     "meldung": "{feld}: „{wert}“ braucht eine Anlage vom Typ „{anlage}“",
+     "pruefung": "Wettkampfanlage",
+     "regel": "braucht_anlage",
+     "wennfeld": "wettkampfanlage",
+     "werte": [
+      "Wettkampfanlage Typ A",
+      "Wettkampfanlage Typ B",
+      "Wettkampfanlage Typ C"
+     ]
+    }
+   ],
+   "properties": {
+    "adresse": {
+     "$ref": "#/$defs/Adresse",
+     "gruppe": "Adresse und Lage",
+     "title": "Adresse"
+    },
+    "anlagen": {
+     "datei": false,
+     "description": "stehen als eigene Dateien im Ordner der Sportstätte, nicht in `<id>_meta.json`",
+     "formular": false,
+     "gruppe": "Sportstätte",
+     "items": {
+      "$ref": "#/$defs/Sportanlage"
+     },
+     "title": "Sportanlagen",
+     "type": "array"
+    },
+    "baujahr": {
+     "anyOf": [
+      {
+       "maximum": 2100,
+       "minimum": 1800,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "des Gebäudes bzw. Geländes",
+     "gruppe": "Gebäude und Energie",
+     "title": "Baujahr",
+     "widget": "jahr"
+    },
+    "betreiber": {
+     "anyOf": [
+      {
+       "maxLength": 200,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Name einer Organisation (Verzeichnis daten/organisationen/), keine Personen",
+     "gruppe": "Organisationen",
+     "hinweise": [
+      {
+       "meldung": "{feld}: „{wert}“ steht nicht im Verzeichnis der Organisationen",
+       "pruefung": "Organisation",
+       "regel": "im_verzeichnis"
+      },
+      {
+       "artfeld": "betreiber_typ",
+       "darunter": [
+        "Kreisfreie Stadt",
+        "Ortsgemeinde",
+        "Stadt/Gemeinde",
+        "Verbandsangehörige Stadt",
+        "Verbandsfreie Gemeinde",
+        "Verbandsgemeinde"
+       ],
+       "meldung": "{artfeld}: „{art}“, im Verzeichnis ist „{name}“ aber „{art_verzeichnis}“",
+       "oberbegriff": "Stadt/Gemeinde",
+       "pruefung": "Art der Organisation",
+       "regel": "art_wie_verzeichnis"
+      }
+     ],
+     "title": "Betreiber",
+     "widget": "organisation"
+    },
+    "betreiber_typ": {
+     "anyOf": [
+      {
+       "enum": [
+        "Bund",
+        "Land Rheinland-Pfalz",
+        "Landkreis",
+        "Kreisfreie Stadt",
+        "Verbandsgemeinde",
+        "Verbandsfreie Gemeinde",
+        "Verbandsangehörige Stadt",
+        "Ortsgemeinde",
+        "Stadt/Gemeinde",
+        "Kommunales Unternehmen",
+        "Zweckverband",
+        "Sportverein im LSB RLP",
+        "Sonstiger Sportverein",
+        "Sportverband im LSB RLP",
+        "Sonstiger Sportverband",
+        "Privatwirtschaftlich/kommerziell",
+        "Sonstige"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "braucht": "betreiber",
+     "default": null,
+     "gruppe": "Organisationen",
+     "title": "Art des Betreibers"
+    },
+    "betriebsstatus": {
+     "anyOf": [
+      {
+       "enum": [
+        "in Betrieb",
+        "vorübergehend geschlossen",
+        "stillgelegt/geschlossen",
+        "im Bau",
+        "in Planung"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "gruppe": "Sportstätte",
+     "title": "Betriebsstatus"
+    },
+    "eigentuemer": {
+     "anyOf": [
+      {
+       "maxLength": 200,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Name einer Organisation (Verzeichnis daten/organisationen/), keine Personen",
+     "gruppe": "Organisationen",
+     "hinweise": [
+      {
+       "meldung": "{feld}: „{wert}“ steht nicht im Verzeichnis der Organisationen",
+       "pruefung": "Organisation",
+       "regel": "im_verzeichnis"
+      },
+      {
+       "artfeld": "eigentuemer_typ",
+       "darunter": [
+        "Kreisfreie Stadt",
+        "Ortsgemeinde",
+        "Stadt/Gemeinde",
+        "Verbandsangehörige Stadt",
+        "Verbandsfreie Gemeinde",
+        "Verbandsgemeinde"
+       ],
+       "meldung": "{artfeld}: „{art}“, im Verzeichnis ist „{name}“ aber „{art_verzeichnis}“",
+       "oberbegriff": "Stadt/Gemeinde",
+       "pruefung": "Art der Organisation",
+       "regel": "art_wie_verzeichnis"
+      }
+     ],
+     "title": "Eigentümer",
+     "widget": "organisation"
+    },
+    "eigentuemer_typ": {
+     "anyOf": [
+      {
+       "enum": [
+        "Bund",
+        "Land Rheinland-Pfalz",
+        "Landkreis",
+        "Kreisfreie Stadt",
+        "Verbandsgemeinde",
+        "Verbandsfreie Gemeinde",
+        "Verbandsangehörige Stadt",
+        "Ortsgemeinde",
+        "Stadt/Gemeinde",
+        "Kommunales Unternehmen",
+        "Zweckverband",
+        "Sportverein im LSB RLP",
+        "Sonstiger Sportverein",
+        "Sportverband im LSB RLP",
+        "Sonstiger Sportverband",
+        "Privatwirtschaftlich/kommerziell",
+        "Sonstige"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "braucht": "eigentuemer",
+     "default": null,
+     "gruppe": "Organisationen",
+     "title": "Art des Eigentümers"
+    },
+    "energietraeger": {
+     "gruppe": "Gebäude und Energie",
+     "items": {
+      "$ref": "#/$defs/Energietraeger"
+     },
+     "title": "Energieträger",
+     "type": "array",
+     "widget": "objektliste"
+    },
+    "entfernung_oepnv": {
+     "anyOf": [
+      {
+       "maximum": 100000,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "zur nächsten Haltestelle",
+     "einheit": "m",
+     "gruppe": "Adresse und Lage",
+     "title": "Entfernung zum ÖPNV"
+    },
+    "fassadenmaterial": {
+     "anyOf": [
+      {
+       "enum": [
+        "Klinker",
+        "Vorhangfassade",
+        "Putz",
+        "Sichtbeton",
+        "Glas",
+        "Wärmedämmverbundsystem",
+        "Holz",
+        "Mauerwerk mit Anstrich",
+        "Sonstiges",
+        "nicht zutreffend"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "gruppe": "Gebäude und Energie",
+     "title": "Fassadenmaterial"
+    },
+    "foerderungen": {
+     "gruppe": "Kosten",
+     "items": {
+      "$ref": "#/$defs/Foerderung"
+     },
+     "title": "Förderungen",
+     "type": "array",
+     "widget": "objektliste"
+    },
+    "funktionsraeume": {
+     "additionalProperties": {
+      "maximum": 10000,
+      "minimum": 0,
+      "type": "integer"
+     },
+     "description": "Anzahl je Art, z. B. 4 Umkleiden",
+     "gruppe": "Gebäude und Energie",
+     "propertyNames": {
+      "enum": [
+       "Umkleide- und Sanitärräume - Sporttreibende",
+       "Umkleide- und Sanitärräume - Personal",
+       "Sanitärräume - Publikum",
+       "Erste-Hilfe-Räume",
+       "Büro- und Verwaltungsräume",
+       "Material- und Lagerräume",
+       "Geräteräume",
+       "Technikräume",
+       "Schulungs- / Seminarraum",
+       "Gastronomie",
+       "Sauna"
+      ],
+      "type": "string"
+     },
+     "title": "Funktionsräume",
+     "type": "object",
+     "widget": "zaehler"
+    },
+    "id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "UUID, zugleich Name des Ordners (in der Datei Pflicht)",
+     "formular": false,
+     "title": "ID",
+     "uebersicht": false
+    },
+    "kategorie": {
+     "enum": [
+      "Sportplatz",
+      "Sporthalle",
+      "Tennissportstätte",
+      "Öffentlicher Sport- und Bewegungsraum",
+      "Reitsportstätte",
+      "Schwimmsportstätte",
+      "Schießsportstätte",
+      "Fitnessstudio",
+      "Golfsportstätte",
+      "Roll- und Skatesportstätte",
+      "Sportgelegenheiten in sonstigen Gebäuden",
+      "Radsportstätte",
+      "Flugsportstätte",
+      "Wintersportstätte",
+      "Wassersportstätte",
+      "Klettersportstätte",
+      "Motorsportstätte",
+      "Eissportstätte",
+      "Leistungsstützpunkt",
+      "Segelsportstätte"
+     ],
+     "gruppe": "Sportstätte",
+     "title": "Sportstättenkategorie",
+     "type": "string"
+    },
+    "lage": {
+     "$ref": "#/$defs/Lage",
+     "description": "bestimmt Kreis und Gemeinde",
+     "gruppe": "Adresse und Lage",
+     "title": "Lage",
+     "uebersicht": false,
+     "widget": "karte"
+    },
+    "letzte_sanierung": {
+     "anyOf": [
+      {
+       "maximum": 2100,
+       "minimum": 1800,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Jahr",
+     "gruppe": "Gebäude und Energie",
+     "hinweise": [
+      {
+       "bezug": "baujahr",
+       "meldung": "{feld}: {wert} liegt vor dem Baujahr {bezug}",
+       "pruefung": "Sanierung",
+       "regel": "nicht_vor"
+      }
+     ],
+     "title": "Letzte Sanierung",
+     "widget": "jahr"
+    },
+    "name": {
+     "gruppe": "Sportstätte",
+     "maxLength": 200,
+     "minLength": 1,
+     "title": "Name",
+     "type": "string"
+    },
+    "nutzer": {
+     "description": "Vereine und andere Organisationen, die die Sportstätte nutzen (Verzeichnis daten/organisationen/)",
+     "gruppe": "Organisationen",
+     "hinweise": [
+      {
+       "meldung": "{feld}: „{wert}“ steht nicht im Verzeichnis der Organisationen",
+       "pruefung": "Organisation",
+       "regel": "im_verzeichnis"
+      }
+     ],
+     "items": {
+      "type": "string"
+     },
+     "title": "Nutzer",
+     "type": "array",
+     "widget": "organisationen"
+    },
+    "oeffentlicher_zugang": {
+     "anyOf": [
+      {
+       "enum": [
+        "ja",
+        "nein"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "gruppe": "Nutzung",
+     "title": "Öffentlicher Zugang",
+     "widget": "ja_nein"
+    },
+    "sanierungen": {
+     "gruppe": "Kosten",
+     "items": {
+      "$ref": "#/$defs/Sanierung"
+     },
+     "title": "Sanierungen",
+     "type": "array",
+     "widget": "objektliste"
+    },
+    "schulsport": {
+     "anyOf": [
+      {
+       "enum": [
+        "ja",
+        "nein"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "gruppe": "Nutzung",
+     "title": "Schulsport",
+     "widget": "ja_nein"
+    },
+    "sportarten": {
+     "gruppe": "Sportarten",
+     "items": {
+      "type": "string"
+     },
+     "title": "Sportarten",
+     "type": "array",
+     "widget": "chips"
+    },
+    "sportkomplex": {
+     "anyOf": [
+      {
+       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "ID eines Sportkomplexes (daten/<LAND>/<Kreis>/sportkomplexe/), nur wenn mehrere Sportstätten an einem Ort zusammengehören",
+     "gruppe": "Sportstätte",
+     "title": "Sportkomplex",
+     "widget": "sportkomplex"
+    },
+    "stillgelegt_seit": {
+     "anyOf": [
+      {
+       "maximum": 2100,
+       "minimum": 1800,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Jahr des Abrisses bzw. der Schließung",
+     "gruppe": "Sportstätte",
+     "hinweise": [
+      {
+       "bezug": "betriebsstatus",
+       "meldung": "{feld}: angegeben, aber kein Betriebsstatus",
+       "pruefung": "Betriebsstatus",
+       "regel": "nur_mit"
+      },
+      {
+       "bezug": [
+        "betriebsstatus"
+       ],
+       "meldung": "{feld}: angegeben, aber Betriebsstatus „{bezug}“",
+       "pruefung": "Betriebsstatus",
+       "regel": "leer_wenn",
+       "werte": [
+        "in Betrieb",
+        "vorübergehend geschlossen",
+        "im Bau",
+        "in Planung"
+       ]
+      },
+      {
+       "bezug": "baujahr",
+       "meldung": "{feld}: {wert} liegt vor dem Baujahr {bezug}",
+       "pruefung": "Stilllegung",
+       "regel": "nicht_vor"
+      }
+     ],
+     "title": "Stillgelegt seit",
+     "widget": "jahr"
+    },
+    "verbraeuche": {
+     "gruppe": "Gebäude und Energie",
+     "items": {
+      "$ref": "#/$defs/Verbrauch"
+     },
+     "title": "Jahresverbräuche",
+     "type": "array",
+     "widget": "objektliste"
+    },
+    "website": {
+     "anyOf": [
+      {
+       "pattern": "^https?://\\S+\\.\\S+$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "vollständige Adresse mit https://",
+     "gruppe": "Organisationen",
+     "title": "Webseite",
+     "widget": "url"
+    },
+    "wettkampfanlage": {
+     "anyOf": [
+      {
+       "enum": [
+        "keine Wettkampfanlage",
+        "Wettkampfanlage Typ A",
+        "Wettkampfanlage Typ B",
+        "Wettkampfanlage Typ C"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "fuer_kat": [
+      "Sportplatz"
+     ],
+     "gruppe": "Sportarten",
+     "title": "Wettkampfanlage"
+    },
+    "wlan": {
+     "anyOf": [
+      {
+       "enum": [
+        "ja",
+        "nein"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "gruppe": "Nutzung",
+     "title": "WLAN",
+     "widget": "ja_nein"
+    },
+    "zuschauerplaetze": {
+     "anyOf": [
+      {
+       "maximum": 100000,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "gruppe": "Nutzung",
+     "title": "Zuschauerplätze"
+    }
+   },
+   "required": [
+    "name",
+    "kategorie",
+    "lage"
+   ],
+   "title": "Sportstaette",
+   "type": "object"
+  },
+  "Stuetzpunkt": {
+   "additionalProperties": false,
+   "description": "Anerkennung als Stützpunkt des Leistungssports (Olympia-, Bundes-, Landesstützpunkt,\nLandesleistungszentrum) für Sportarten an einer oder mehreren Sportstätten\n(daten/stuetzpunkte/<id>.json). Eine Sportstätte kann zu mehreren Stützpunkten gehören.\nStatt einzelner Sportstätten kann ein Sportkomplex stehen, wenn alle seine Sportstätten\ndazugehören.",
+   "examples": [
+    {
+     "anerkannt_von": "BMI und DOSB",
+     "art": "Bundesstützpunkt",
+     "gueltig_ab": "2025-01-01",
+     "gueltig_bis": "2028-12-31",
+     "id": "c4d2a7e1-5b3f-4a9c-8e6d-1f0b2c3d4e5f",
+     "name": "Bundesstützpunkt Leichtathletik Musterdorf",
+     "quelle": "https://www.example.org/bundesstuetzpunkte",
+     "sportarten": [
+      "Leichtathletik"
+     ],
+     "sportstaetten": [
+      "9c24bfa6-3d2e-4b8f-a1c7-5e6f7a8b9c0d"
+     ],
+     "traeger": "TuS Musterdorf e.V."
+    }
+   ],
+   "properties": {
+    "anerkannt_von": {
+     "anyOf": [
+      {
+       "maxLength": 200,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "z. B. BMI und DOSB, MdI und LSB",
+     "title": "Anerkannt von"
+    },
+    "art": {
+     "enum": [
+      "Olympiastützpunkt",
+      "Bundesstützpunkt",
+      "Bundesstützpunkt Nachwuchs",
+      "Bundesstützpunkt Para Sport",
+      "Landesleistungszentrum",
+      "Landesstützpunkt"
+     ],
+     "title": "Art",
+     "type": "string"
+    },
+    "gueltig_ab": {
+     "anyOf": [
+      {
+       "format": "date",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Gültig ab"
+    },
+    "gueltig_bis": {
+     "anyOf": [
+      {
+       "format": "date",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Ende der Anerkennung",
+     "hinweise": [
+      {
+       "meldung": "{feld}: Anerkennung endete am {wert}",
+       "pruefung": "Stützpunkt abgelaufen",
+       "regel": "nicht_vor_heute"
+      }
+     ],
+     "title": "Gültig bis"
+    },
+    "id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "UUID, zugleich der Dateiname (in der Datei Pflicht)",
+     "formular": false,
+     "title": "ID",
+     "uebersicht": false
+    },
+    "name": {
+     "maxLength": 200,
+     "minLength": 1,
+     "title": "Name",
+     "type": "string"
+    },
+    "quelle": {
+     "anyOf": [
+      {
+       "pattern": "^https?://\\S+\\.\\S+$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Veröffentlichung der Anerkennung, vollständige Adresse mit https://",
+     "title": "Quelle",
+     "widget": "url"
+    },
+    "sportarten": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Sportarten",
+     "type": "array",
+     "widget": "chips"
+    },
+    "sportkomplexe": {
+     "description": "IDs von Sportkomplexen, deren Sportstätten alle dazugehören",
+     "formular": false,
+     "items": {
+      "type": "string"
+     },
+     "title": "Sportkomplexe",
+     "type": "array"
+    },
+    "sportstaetten": {
+     "description": "IDs der Sportstätten",
+     "formular": false,
+     "hinweise": [
+      {
+       "bezug": "sportkomplexe",
+       "meldung": "{feld}: {wert} gehört schon über den Sportkomplex „{komplex}“ dazu",
+       "pruefung": "Stützpunkt doppelt",
+       "regel": "nicht_doppelt_ueber"
+      }
+     ],
+     "items": {
+      "type": "string"
+     },
+     "title": "Sportstätten",
+     "type": "array"
+    },
+    "traeger": {
+     "anyOf": [
+      {
+       "maxLength": 200,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Name einer Organisation (Verzeichnis daten/organisationen/)",
+     "hinweise": [
+      {
+       "meldung": "{feld}: „{wert}“ steht nicht im Verzeichnis der Organisationen",
+       "pruefung": "Träger des Stützpunkts",
+       "regel": "im_verzeichnis"
+      }
+     ],
+     "title": "Träger",
+     "widget": "organisation"
+    }
+   },
+   "required": [
+    "name",
+    "art"
+   ],
+   "title": "Stuetzpunkt",
+   "type": "object"
+  },
+  "Verbrauch": {
+   "additionalProperties": false,
+   "description": "Ein Jahresverbrauch einer Sportstätte (Menge und Einheit).",
+   "properties": {
+    "art": {
+     "enum": [
+      "Erdgas",
+      "Fernwärme",
+      "Flüssiggas",
+      "Heizöl",
+      "Holz/Pellets/Hackschnitzel",
+      "Strom"
+     ],
+     "title": "Art",
+     "type": "string"
+    },
+    "einheit": {
+     "anyOf": [
+      {
+       "enum": [
+        "kWh",
+        "Liter",
+        "m³",
+        "Festmeter",
+        "Tonnen",
+        "Schüttraummeter"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Einheit"
+    },
+    "jahr": {
+     "anyOf": [
+      {
+       "maximum": 2100,
+       "minimum": 1990,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Jahr",
+     "widget": "jahr"
+    },
+    "menge": {
+     "minimum": 0,
+     "title": "Menge",
+     "type": "number"
+    }
+   },
+   "required": [
+    "art",
+    "menge"
+   ],
+   "title": "Verbrauch",
+   "type": "object"
+  },
+  "Vorschlag": {
+   "additionalProperties": false,
+   "description": "Was das Formular „Vorschlag“ als JSON in die LimeSurvey-Frage „data“ schreibt.",
+   "examples": [
+    {
+     "anlagen": [
+      {
+       "baujahr": 1998,
+       "id": "17abb3c4",
+       "typ": "Großspielfeld"
+      },
+      {
+       "typ": "Kleinspielfeld"
+      }
+     ],
+     "anlagen_geaendert": {
+      "17abb3c4": [
+       "baujahr"
+      ]
+     },
+     "art": "anlagen",
+     "entfernte_anlagen": [
+      "1fb06acd"
+     ],
+     "sportstaette_id": "9c24bfa6-71c1-4164-b226-061f0a139997",
+     "version": 1
+    }
+   ],
+   "properties": {
+    "anlagen": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/Sportanlage"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "bei neu alle Anlagen; bei aenderung und anlagen die geänderten (vorhandene mit ihrer Kurz-ID, dem Anfang der UUID) und neuen (ohne ID)",
+     "title": "Sportanlagen"
+    },
+    "anlagen_geaendert": {
+     "additionalProperties": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "description": "Kurz-ID einer vorhandenen Anlage → ihre geänderten Felder; nur diese werden gesetzt (ein genanntes Feld, das in der Anlage fehlt, wird geleert). Fehlt eine Anlage hier, wird sie ganz ersetzt",
+     "title": "Geänderte Felder je Sportanlage",
+     "type": "object"
+    },
+    "art": {
+     "description": "neu: neue Sportstätte mit Anlagen; aenderung: Angaben einer Sportstätte und, wenn angegeben, ihre Sportanlagen, oder die Sportstätte löschen; anlagen: nur Sportanlagen einer Sportstätte; organisation: Organisation anlegen, ändern oder löschen; sportkomplex: Sportkomplex anlegen, ändern oder auflösen; stuetzpunkt: Stützpunkt anlegen, ändern oder löschen; quelle: Befund zu einem Eintrag einer Datenquelle (z. B. ALKIS: keine Sportstätte)",
+     "enum": [
+      "neu",
+      "aenderung",
+      "anlagen",
+      "organisation",
+      "sportkomplex",
+      "stuetzpunkt",
+      "quelle"
+     ],
+     "title": "Art",
+     "type": "string"
+    },
+    "befund": {
+     "anyOf": [
+      {
+       "enum": [
+        "keine Sportstätte",
+        "gibt es nicht mehr",
+        "gehört zu Sportstätte",
+        "unklar",
+        "keine eigene Sportstätte",
+        "nutzt Sportstätte",
+        "Lage korrigiert"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "bei quelle: was am Eintrag der Datenquelle nicht stimmt bzw. wozu er gehört (je Quelle eigene, QUELLEN)",
+     "title": "Befund"
+    },
+    "bezugspunkt": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Bezugspunkt"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "bei quelle alkis: Punkt des Eintrags in der Datenquelle; der Befund gilt für ihren Eintrag in höchstens PRUEFUNG.quelle_m Abstand; bei schulen: die richtige Lage (Befund „Lage korrigiert“)",
+     "title": "Bezugspunkt"
+    },
+    "doppelung_von": {
+     "anyOf": [
+      {
+       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "beim Grund „Doppelung“: ID der Sportstätte, die bleibt",
+     "title": "Doppelung von"
+    },
+    "dubletten_geprueft": {
+     "description": "IDs ähnlicher Sportstätten, die als verschieden bestätigt wurden",
+     "items": {
+      "type": "string"
+     },
+     "title": "Geprüfte Doppelungen",
+     "type": "array"
+    },
+    "eintrag": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "bei quelle schulen: die Schulnummer (bei alkis keiner)",
+     "title": "Eintrag in der Quelle"
+    },
+    "entfernte_anlagen": {
+     "description": "Kurz-IDs",
+     "items": {
+      "type": "string"
+     },
+     "title": "Entfernte Sportanlagen",
+     "type": "array"
+    },
+    "geaendert": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Geänderte Felder",
+     "type": "array"
+    },
+    "gemeinde": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Regionalschlüssel der Gemeinde an der Lage",
+     "title": "Gemeinde"
+    },
+    "loeschen": {
+     "default": false,
+     "description": "die Sportstätte mit ihren Sportanlagen löschen (bei aenderung, mit loeschgrund), die Organisation aus dem Verzeichnis entfernen, den Sportkomplex auflösen bzw. den Stützpunkt löschen",
+     "title": "Löschen",
+     "type": "boolean"
+    },
+    "loeschgrund": {
+     "anyOf": [
+      {
+       "enum": [
+        "abgerissen oder aufgegeben",
+        "Doppelung",
+        "nie vorhanden oder falsch eingetragen"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "bei einer Sportstätte: warum es sie nicht (mehr) gibt; bei „abgerissen oder aufgegeben“ bleibt sie als stillgelegte Sportstätte erhalten, statt gelöscht zu werden",
+     "title": "Grund des Löschens"
+    },
+    "neue_organisationen": {
+     "description": "trägt der Vorschlag mit ein, z. B. den Betreiber einer neuen Sportstätte (jede Art); steht der Name schon im Verzeichnis, gibt es nur eine Warnung",
+     "items": {
+      "$ref": "#/$defs/Organisation"
+     },
+     "title": "Neue Organisationen",
+     "type": "array"
+    },
+    "neue_sportstaetten": {
+     "description": "bei sportkomplex und stuetzpunkt: neue Sportstätten mit ihren Anlagen; `sportstaetten` bzw. `stuetzpunkt.sportstaetten` nennen sie mit ihrem `ref`",
+     "items": {
+      "$ref": "#/$defs/NeueSportstaette"
+     },
+     "title": "Neue Sportstätten",
+     "type": "array"
+    },
+    "neuer_sportkomplex": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Sportkomplex"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "bei neu und aenderung: neuer Sportkomplex der Sportstätte; weitere vorhandene Sportstätten des Komplexes in `sportstaetten`",
+     "title": "Neuer Sportkomplex"
+    },
+    "organisation": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Organisation"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "vollständig, nach der Änderung (nicht beim Löschen)",
+     "title": "Angaben der Organisation"
+    },
+    "organisation_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "ID der geänderten oder gelöschten Organisation (fehlt bei einer neuen)",
+     "title": "Organisation"
+    },
+    "quelle": {
+     "anyOf": [
+      {
+       "enum": [
+        "alkis",
+        "schulen"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "bei quelle: z. B. alkis, schulen",
+     "title": "Datenquelle"
+    },
+    "sportkomplex": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Sportkomplex"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "vollständig, nach der Änderung (nicht beim Auflösen)",
+     "title": "Angaben des Sportkomplexes"
+    },
+    "sportkomplex_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "ID des geänderten oder aufgelösten Sportkomplexes (fehlt bei einem neuen)",
+     "title": "Sportkomplex"
+    },
+    "sportstaette": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Sportstaette"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "vollständig, nach der Änderung (bei neu und aenderung)",
+     "title": "Angaben der Sportstätte"
+    },
+    "sportstaette_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "ID der geänderten Sportstätte (bei quelle und „gehört zu Sportstätte“: der zugehörigen)",
+     "title": "Sportstätte"
+    },
+    "sportstaetten": {
+     "description": "IDs aller Sportstätten nach der Änderung (mindestens zwei)",
+     "items": {
+      "type": "string"
+     },
+     "title": "Sportstätten des Sportkomplexes",
+     "type": "array"
+    },
+    "stillgelegt_seit": {
+     "anyOf": [
+      {
+       "maximum": 2100,
+       "minimum": 1800,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "beim Grund „abgerissen oder aufgegeben“: Jahr des Abrisses bzw. der Schließung, wenn bekannt",
+     "title": "Stillgelegt seit"
+    },
+    "stuetzpunkt": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Stuetzpunkt"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "vollständig, nach der Änderung, mit Sportstätten und Sportkomplexen",
+     "title": "Angaben des Stützpunkts"
+    },
+    "stuetzpunkt_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "ID des geänderten oder gelöschten Stützpunkts (fehlt bei einem neuen)",
+     "title": "Stützpunkt"
+    },
+    "version": {
+     "const": 1,
+     "default": 1,
+     "title": "Version des Formats",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "art"
+   ],
+   "title": "Vorschlag",
+   "type": "object"
+  }
+ },
+ "atlas": {
+  "email": "[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+",
+  "meldungen": {
+   "braucht": "{feld}: nötig, wenn {wenn} angegeben ist",
+   "nachkommastellen": "{feld}: mindestens {n} Nachkommastellen ({wert} ist zu ungenau)",
+   "teil_von": "{feld}: {fehlt} fehlt unter {unter}"
+  },
+  "organisationstypen": {
+   "Bund": "sonstige",
+   "Kommunales Unternehmen": "Kommune",
+   "Kreisfreie Stadt": "Kommune",
+   "Land Rheinland-Pfalz": "sonstige",
+   "Landkreis": "Kommune",
+   "Ortsgemeinde": "Kommune",
+   "Privatwirtschaftlich/kommerziell": "sonstige",
+   "Sonstige": "sonstige",
+   "Sonstiger Sportverband": "sonstige",
+   "Sonstiger Sportverein": "Verein",
+   "Sportverband im LSB RLP": "sonstige",
+   "Sportverein im LSB RLP": "Verein",
+   "Stadt/Gemeinde": "Kommune",
+   "Verbandsangehörige Stadt": "Kommune",
+   "Verbandsfreie Gemeinde": "Kommune",
+   "Verbandsgemeinde": "Kommune",
+   "Zweckverband": "Kommune"
+  },
+  "pruefung": {
+   "aehnlich": 0.8,
+   "flaeche_abweichung": 0.25,
+   "gleicher_name": 0.99,
+   "kategorie_nah_m": 250,
+   "komplex_ab": 2,
+   "komplex_ausdehnung_m": 1000,
+   "komplex_nah_m": 3000,
+   "nah_m": 60,
+   "name_nah_m": 3000,
+   "ort_toleranz_m": 250,
+   "quelle_m": 100,
+   "rechtsform": "\\b(e ?v|g?gmbh|mbh|ag|kg|ug|gbr)\\b",
+   "schule_m": 500
+  },
+  "quellen": {
+   "alkis": {
+    "befunde": [
+     "keine Sportstätte",
+     "gibt es nicht mehr",
+     "gehört zu Sportstätte",
+     "unklar"
+    ],
+    "eintrag": null,
+    "lage": null,
+    "offen": "unklar",
+    "zuordnung": "gehört zu Sportstätte"
+   },
+   "schulen": {
+    "befunde": [
+     "keine eigene Sportstätte",
+     "nutzt Sportstätte",
+     "Lage korrigiert"
+    ],
+    "eintrag": "schulnummer",
+    "lage": "Lage korrigiert",
+    "offen": null,
+    "zuordnung": "nutzt Sportstätte"
+   }
+  }
+ },
+ "description": "Datenmodell des Sportstättenatlas (aus src/sportstaettenatlas/modell/)",
+ "title": "Sportstättenatlas"
+}

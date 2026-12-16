@@ -57,6 +57,7 @@ auseinanderlaufen.
 | [0006](0006-datenqualitaet.md) | Datenqualität: Regeln im Modell, Prüfung im Bestand | Vorgeschlagen | 0001, 0003 |
 | [0007](0007-datenschutz-kontaktdaten.md) | Datenschutz: keine personenbezogenen Kontaktdaten im öffentlichen Bestand | Vorgeschlagen | 0001, 0003 |
 | [0008](0008-lizenzen.md) | Lizenzen für Code und Daten | Vorgeschlagen | 0001 |
+| [0009](0009-definition-getrennt-von-umsetzung.md) | Definition des Datenmodells getrennt von der Umsetzung | Vorgeschlagen | 0001 |
 
 ## Mögliche weitere ADRs
 
