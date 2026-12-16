@@ -5,8 +5,7 @@
     {
       "jahr": 2012,
       "kosten": 500000.0,
-      "waehrung": "€",
-      "beschreibung": "Es wurde ein Kunstrasenplatz eingebaut"
+      "kommentar": "Es wurde ein Kunstrasenplatz eingebaut"
     }
   ]
 }

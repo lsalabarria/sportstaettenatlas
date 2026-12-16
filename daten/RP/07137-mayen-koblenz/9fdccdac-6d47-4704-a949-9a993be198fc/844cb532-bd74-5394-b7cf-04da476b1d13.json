@@ -5,8 +5,7 @@
     {
       "jahr": 2025,
       "kosten": 230000.0,
-      "waehrung": "€",
-      "beschreibung": "Belag Kunstrasen"
+      "kommentar": "Belag Kunstrasen"
     }
   ]
 }

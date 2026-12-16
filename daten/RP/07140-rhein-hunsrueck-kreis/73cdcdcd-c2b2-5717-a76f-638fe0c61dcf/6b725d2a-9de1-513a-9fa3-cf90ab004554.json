@@ -18,8 +18,7 @@
     {
       "jahr": 2025,
       "kosten": 25000.0,
-      "waehrung": "€",
-      "beschreibung": "Der komplette Kurzwaffenstand"
+      "kommentar": "Der komplette Kurzwaffenstand"
     }
   ]
 }

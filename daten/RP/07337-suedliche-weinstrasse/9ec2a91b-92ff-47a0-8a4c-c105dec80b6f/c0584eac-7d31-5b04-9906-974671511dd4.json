@@ -13,8 +13,7 @@
     {
       "jahr": 2023,
       "kosten": 15000.0,
-      "waehrung": "€",
-      "beschreibung": "Flutlicht"
+      "kommentar": "Flutlicht"
     }
   ]
 }

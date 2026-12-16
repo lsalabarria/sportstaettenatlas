@@ -46,16 +46,14 @@
     {
       "jahr": 2024,
       "kosten": 1232.0,
-      "waehrung": "€",
-      "beschreibung": "sdasdasd"
+      "kommentar": "sdasdasd"
     }
   ],
   "foerderungen": [
     {
-      "programm": "ASAsAS",
+      "programm": "ASAsAS (umgerechnet aus 121 DM)",
       "jahr": 2024,
-      "hoehe": 121.0,
-      "waehrung": "DM"
+      "hoehe": 62
     }
   ]
 }

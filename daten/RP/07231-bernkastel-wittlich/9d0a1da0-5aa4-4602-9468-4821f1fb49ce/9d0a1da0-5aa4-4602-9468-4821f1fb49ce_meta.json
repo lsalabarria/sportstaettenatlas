@@ -46,46 +46,39 @@
     {
       "jahr": 2019,
       "kosten": 104964.0,
-      "waehrung": "€",
-      "beschreibung": "Erneuerung der Heizungsanlage, Umbau und Sanierung der Umkleideräume und Duschen"
+      "kommentar": "Erneuerung der Heizungsanlage, Umbau und Sanierung der Umkleideräume und Duschen"
     },
     {
       "jahr": 2024,
       "kosten": 13122.0,
-      "waehrung": "€",
-      "beschreibung": "Erneuerung Geländer und Pflaster zwischen Sportplatzgebäude und Sportplatz; Erneuerung Regenwasserabfluss"
+      "kommentar": "Erneuerung Geländer und Pflaster zwischen Sportplatzgebäude und Sportplatz; Erneuerung Regenwasserabfluss"
     }
   ],
   "foerderungen": [
     {
       "programm": "Sportstättenförderung Landessportbund",
       "jahr": 2019,
-      "hoehe": 25400.0,
-      "waehrung": "€"
+      "hoehe": 25400.0
     },
     {
       "programm": "Zuschuss Kreis",
       "jahr": 2019,
-      "hoehe": 14532.0,
-      "waehrung": "€"
+      "hoehe": 14532.0
     },
     {
       "programm": "Zuschuss Gemeine Meerfeld",
       "jahr": 2019,
-      "hoehe": 11727.0,
-      "waehrung": "€"
+      "hoehe": 11727.0
     },
     {
       "programm": "Zuschuss Sportbund",
       "jahr": 2024,
-      "hoehe": 3450.0,
-      "waehrung": "€"
+      "hoehe": 3450.0
     },
     {
       "programm": "Westenergie Aktiv vor Ort",
       "jahr": 2024,
-      "hoehe": 2000.0,
-      "waehrung": "€"
+      "hoehe": 2000.0
     }
   ]
 }

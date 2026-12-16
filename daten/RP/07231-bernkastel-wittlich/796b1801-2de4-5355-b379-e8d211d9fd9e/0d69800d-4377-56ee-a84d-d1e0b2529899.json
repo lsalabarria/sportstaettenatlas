@@ -26,14 +26,12 @@
     {
       "jahr": 2005,
       "kosten": 50000.0,
-      "waehrung": "€",
-      "beschreibung": "Umbau Tennenplatz zu Rasenplatz"
+      "kommentar": "Umbau Tennenplatz zu Rasenplatz"
     },
     {
       "jahr": 2022,
       "kosten": 30000.0,
-      "waehrung": "€",
-      "beschreibung": "Umbau Flutlicht auf LED"
+      "kommentar": "Umbau Flutlicht auf LED"
     }
   ]
 }

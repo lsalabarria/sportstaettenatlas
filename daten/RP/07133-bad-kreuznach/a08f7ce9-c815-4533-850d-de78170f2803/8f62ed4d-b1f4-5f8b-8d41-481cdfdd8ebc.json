@@ -5,8 +5,7 @@
     {
       "jahr": 2024,
       "kosten": 250000.0,
-      "waehrung": "€",
-      "beschreibung": "Spielfeld"
+      "kommentar": "Spielfeld"
     }
   ]
 }

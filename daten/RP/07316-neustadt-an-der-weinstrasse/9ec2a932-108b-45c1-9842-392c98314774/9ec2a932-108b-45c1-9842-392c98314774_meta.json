@@ -24,8 +24,7 @@
     {
       "jahr": 2024,
       "kosten": 360000.0,
-      "waehrung": "€",
-      "beschreibung": "Der ehemalige Fussballplatz des TuS Haardt e.V. wurde zusammen mit den Pfalzbiker e.V. mit Mitteln aus der Stadt Neustadt und dem Land Rheinland Pfalz umgestaltet"
+      "kommentar": "Der ehemalige Fussballplatz des TuS Haardt e.V. wurde zusammen mit den Pfalzbiker e.V. mit Mitteln aus der Stadt Neustadt und dem Land Rheinland Pfalz umgestaltet"
     }
   ]
 }

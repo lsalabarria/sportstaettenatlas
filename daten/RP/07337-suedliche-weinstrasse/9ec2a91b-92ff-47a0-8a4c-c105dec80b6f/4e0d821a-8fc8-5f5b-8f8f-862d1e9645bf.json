@@ -12,15 +12,13 @@
   "sanierungen": [
     {
       "jahr": 2001,
-      "kosten": 60000.0,
-      "waehrung": "DM",
-      "beschreibung": "Rasenspielfeld"
+      "kosten": 30678,
+      "kommentar": "Rasenspielfeld (umgerechnet aus 60.000 DM)"
     },
     {
       "jahr": 2020,
       "kosten": 25000.0,
-      "waehrung": "€",
-      "beschreibung": "Flutlicht"
+      "kommentar": "Flutlicht"
     }
   ]
 }

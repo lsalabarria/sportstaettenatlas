@@ -11,14 +11,12 @@
     {
       "jahr": 2020,
       "kosten": 25000.0,
-      "waehrung": "€",
-      "beschreibung": "Neue elektronische Trefferaufnahme-Anlage Kleinkaliber-Schiessbahn"
+      "kommentar": "Neue elektronische Trefferaufnahme-Anlage Kleinkaliber-Schiessbahn"
     },
     {
       "jahr": 2025,
       "kosten": 40000.0,
-      "waehrung": "€",
-      "beschreibung": "Neue elektronische Trefferaufnahme-Anlage Luftgewehr + Zimmerstutzen-Schiessbahn"
+      "kommentar": "Neue elektronische Trefferaufnahme-Anlage Luftgewehr + Zimmerstutzen-Schiessbahn"
     }
   ]
 }

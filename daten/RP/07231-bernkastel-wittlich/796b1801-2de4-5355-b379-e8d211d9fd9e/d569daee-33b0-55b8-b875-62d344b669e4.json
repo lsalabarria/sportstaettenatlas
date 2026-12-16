@@ -22,8 +22,7 @@
     {
       "jahr": 2022,
       "kosten": 30000.0,
-      "waehrung": "€",
-      "beschreibung": "Umbau Flutlicht zu LED"
+      "kommentar": "Umbau Flutlicht zu LED"
     }
   ]
 }

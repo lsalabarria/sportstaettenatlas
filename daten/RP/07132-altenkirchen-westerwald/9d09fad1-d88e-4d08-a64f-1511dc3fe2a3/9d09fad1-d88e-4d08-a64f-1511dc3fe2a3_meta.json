@@ -56,8 +56,7 @@
     {
       "jahr": 2026,
       "kosten": 18000.0,
-      "waehrung": "€",
-      "beschreibung": "Elektroinstallation"
+      "kommentar": "Elektroinstallation"
     }
   ]
 }
