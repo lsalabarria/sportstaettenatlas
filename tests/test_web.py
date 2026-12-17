@@ -1032,6 +1032,9 @@ def test_link_oeffnet_sportstaette_auf_der_karte(oeffne):
     sid = BESTAND[0]["id"]
     page = oeffne(f"#id={sid[:8]}")  # auch die Kurz-ID
     expect(page.locator(".leaflet-popup")).to_contain_text(BESTAND[0]["name"])
+    # ein Link ins Formular (Angaben und Sportanlagen im selben Vorschlag)
+    expect(page.locator(".leaflet-popup")).to_contain_text(
+        "Angaben ändern · Sportkomplex · Stützpunkt"
     )
     assert f"id={sid}" in page.evaluate("location.hash")
     page.locator(".leaflet-popup-close-button").dispatch_event("click")  # Fenster bewegt sich noch

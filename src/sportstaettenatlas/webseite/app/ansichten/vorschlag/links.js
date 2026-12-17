@@ -79,12 +79,11 @@ document.addEventListener("click", ev => {
   v.quelle({ quelle: "schulen", eintrag: s.schulnummer, name: s.name, typ: s.schulart_text, adresse: s.adresse,
     lat: s.lat, lon: s.lon });
 });
-// Zeile „Angaben ändern · Sportanlagen ändern“ für Popups (Karte und ALKIS-Abgleich), nur
-// für Sportstätten, die im Datenbestand stehen
+// Zeile „Angaben ändern · Sportkomplex · Stützpunkt“ für Popups (Karte und ALKIS-Abgleich), nur
+// für Sportstätten, die im Datenbestand stehen; die Sportanlagen ändert man im selben Formular
 export function aendernLink(id) {
   if (!ANSICHTEN.vorschlag || leer(id) || !ANSICHTEN.vorschlag.hat(id)) return "";
   return `<tr><td>Vorschlag</td><td><a href="#" data-bearbeiten="${esc(id)}">Angaben ändern</a> · `
-    + `<a href="#" data-bearbeiten="${esc(id)}" data-teil="anlagen">Sportanlagen ändern</a> · `
     + `<a href="#" data-komplex-von="${esc(id)}">Sportkomplex</a> · `
     + `<a href="#" data-stp-von="${esc(id)}">Stützpunkt</a></td></tr>`;
 }
