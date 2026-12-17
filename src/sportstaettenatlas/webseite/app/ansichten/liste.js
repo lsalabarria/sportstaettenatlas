@@ -404,9 +404,14 @@ function teilBetreiber(bestand, el) {
       if (a === art) g.set(s, { s, namen: { [o.name]: 1 }, liste: [], orte: {}, kats: {} });
     }
     const top = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0]);
-    return [...g.values()].map(x => ({ ...x, name: top(x.namen, 1)[0], n: x.liste.length,
+    return [...g.values()].map(x => artDazu({ ...x, name: top(x.namen, 1)[0], n: x.liste.length,
       ort: top(x.orte, 3).join(", ") + (Object.keys(x.orte).length > 3 ? " …" : ""),
       kat: top(x.kats, 3).join(", ") + (Object.keys(x.kats).length > 3 ? " …" : "") }));
+  }
+  // Art laut Verzeichnis (zum Anzeigen und Sortieren); typ "" = nicht im Verzeichnis
+  function artDazu(x) {
+    const o = x.s.startsWith("org:") ? orgVon(x.name) : null;
+    return { ...x, imVz: !!o, typ: o ? o.typ || "unbekannt" : "" };
   }
   function zaehle() {
     const z = {};
@@ -423,10 +428,7 @@ function teilBetreiber(bestand, el) {
     for (const e of bestand.eintraege) if (imGebiet(e.p.ars)) for (const [s] of namenVon(e, rolle)) out.add(s);
     return out;
   }
-  const artZelle = x => {
-    const o = x.s.startsWith("org:") ? orgVon(x.name) : null;
-    return o ? esc(o.typ || "unbekannt") : `<span class="geerbt">unbekannt, nicht im Verzeichnis</span>`;
-  };
+  const artZelle = x => x.imVz ? esc(x.typ) : `<span class="geerbt">unbekannt, nicht im Verzeichnis</span>`;
   let erstmals = true;
   function zeichne() {
     const z = zaehle();
@@ -437,8 +439,10 @@ function teilBetreiber(bestand, el) {
     let liste = gruppen();
     if (filterText) liste = liste.filter(x => x.name.toLowerCase().includes(filterText) || x.ort.toLowerCase().includes(filterText));
     const { feld, ab } = sortierung;
-    liste.sort((a, b) => (feld === "n" ? a.n - b.n : String(a[feld]).localeCompare(String(b[feld]), "de"))
-      * (ab ? -1 : 1) || a.name.localeCompare(b.name, "de"));
+    // nach Art: ohne Eintrag im Verzeichnis immer ans Ende
+    liste.sort((a, b) => (feld === "typ" && !a.typ !== !b.typ ? (a.typ ? -1 : 1)
+      : (feld === "n" ? a.n - b.n : String(a[feld]).localeCompare(String(b[feld]), "de")) * (ab ? -1 : 1))
+      || a.name.localeCompare(b.name, "de"));
     const reiter = ["Verein", "Kommune", "sonstige", "unbekannt"].map(a => `<button type="button" data-art="${a}" `
       + `aria-pressed="${a === art}">${artText(a)}`
       + ` (${zahl(z[a] ? z[a].size : 0)})</button>`).join("");
@@ -473,7 +477,7 @@ function teilBetreiber(bestand, el) {
       + `<input type="search" placeholder="Name oder Ort filtern" value="${esc(filterText)}" aria-label="Filter">`
       + `<label class="klein" title="${GEBIET ? "Im gewählten Gebiet nur Organisationen mit Regionalschlüssel (Kommunen)" : ""}">`
       + `<input type="checkbox" data-ohne${ohneStaette ? " checked" : ""}> auch ohne Sportstätte</label></div>`
-      + `<table class="tabelle"><thead><tr><th data-sort="name">Name${pfeil("name")}</th><th>Art</th>`
+      + `<table class="tabelle"><thead><tr><th data-sort="name">Name${pfeil("name")}</th><th data-sort="typ">Art${pfeil("typ")}</th>`
       + `<th class="zahl" data-sort="n">Sportstätten${pfeil("n")}</th><th data-sort="ort">Orte${pfeil("ort")}</th>`
       + `<th data-sort="kat">Kategorien${pfeil("kat")}</th></tr></thead><tbody>${zeilen
         || `<tr><td colspan="5" class="klein">Keine Einträge.</td></tr>`}</tbody></table>`;

@@ -1032,6 +1032,7 @@ def test_link_oeffnet_sportstaette_auf_der_karte(oeffne):
     sid = BESTAND[0]["id"]
     page = oeffne(f"#id={sid[:8]}")  # auch die Kurz-ID
     expect(page.locator(".leaflet-popup")).to_contain_text(BESTAND[0]["name"])
+    )
     assert f"id={sid}" in page.evaluate("location.hash")
     page.locator(".leaflet-popup-close-button").dispatch_event("click")  # Fenster bewegt sich noch
     expect(page.locator(".leaflet-popup")).to_have_count(0)
@@ -1747,6 +1748,13 @@ def test_organisationen_auch_ohne_sportstaette(oeffne):
     zeilen = teil.locator("tr.zeile")
     assert zeilen.count() == 3  # die Kommunen des Verzeichnisses, ohne Sportstätte als Betreiber
     assert "Verbandsgemeinde Tal" in teil.inner_text()
+    # nach Art sortierbar (zweiter Klick: absteigend)
+    teil.locator('th[data-sort="typ"]').click()
+    arten = teil.locator("tr.zeile td:nth-child(2)")
+    expect(arten).to_have_text(["Ortsgemeinde", "Ortsgemeinde", "Verbandsgemeinde"])
+    teil.locator('th[data-sort="typ"]').click()
+    expect(arten).to_have_text(["Verbandsgemeinde", "Ortsgemeinde", "Ortsgemeinde"])
+    expect(teil.locator('th[data-sort="typ"]')).to_contain_text("▼")
     zeilen.first.click()
     assert "Keine Sportstätte als Betreiber" in teil.inner_text()
     teil.locator("[data-ohne]").uncheck()
