@@ -285,6 +285,7 @@ def schreibe_webseite(
     sportkomplexe: list[dict] | None = None,
     stuetzpunkte: list[dict] | None = None,
     versionen: tuple[dict[str, tuple[str, str]], str] | None = None,
+    datenstand: str | None = None,
 ) -> dict:
     """Webseite nach `ausgabe` (z. B. docs/) schreiben. Liefert eine kleine Statistik.
 
@@ -298,6 +299,8 @@ def schreibe_webseite(
     sportkomplexe: Sportkomplexe (bestand.lies_sportkomplexe)
     stuetzpunkte: Stützpunkte (bestand.lies_stuetzpunkte)
     versionen: letzte Änderung und Ordner je Sportstätte aus Git (versionen.je_sportstaette)
+    datenstand: Tag des letzten Datenupdates (JJJJ-MM-TT, bestand.lies_datenstand), oben rechts
+              auf der Seite; ohne steht dort nichts
     konfig:   die von Hand gepflegte konfig.js (webseite/konfig.js), nach `ausgabe` kopiert.
               Fehlt sie (oder ohne `konfig`), bleibt eine vorhandene in `ausgabe`, sonst kommt
               die Vorlage dorthin (info["konfig_vorlage"]). Geschrieben wird nur in `ausgabe`.
@@ -371,6 +374,8 @@ def schreibe_webseite(
         "name": land().name,
         "plz": list(land().plz),
     }
+    if datenstand:
+        schema["atlas"]["datenstand"] = datenstand
     schreiben.append(("schema.json", "Datenmodell (JSON Schema)", schema))
     if gebiete:
         schreiben.append(

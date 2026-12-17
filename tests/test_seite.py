@@ -118,6 +118,10 @@ def test_schreibe_webseite(tmp_path):
     # das Land für Gebietsauswahl und Meldungen der Seite
     land = _lies(docs / "daten" / "schema.json")["atlas"]["land"]
     assert (land["kuerzel"], land["name"]) == ("rp", "Rheinland-Pfalz") and "56" in land["plz"]
+    # ohne datenstand.txt kein „Letztes Datenupdate“, mit: im Schema
+    assert "datenstand" not in _lies(docs / "daten" / "schema.json")["atlas"]
+    schreibe_webseite(docs, leaflet_laden=False, datenstand="2026-12-16")
+    assert _lies(docs / "daten" / "schema.json")["atlas"]["datenstand"] == "2026-12-16"
 
     # von Hand gepflegte Dateien werden nicht überschrieben, veraltete App-Dateien entfernt
     (docs / "konfig.js").write_text("window.KONFIG = {vorschlag_url: 'x'};", encoding="utf-8")

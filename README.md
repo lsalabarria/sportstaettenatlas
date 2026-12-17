@@ -387,7 +387,9 @@ Verwaltungsgebiete lädt der erste Lauf einmal herunter (braucht Netz).
    die Kommentare können persönliche Angaben enthalten. Es darf immer der ganze Export sein:
    Schon übernommene Antworten stehen in `daten/vorschlaege_uebernommen.txt`, abgelehnte in
    der Datei `vorschlaege_abgelehnt.txt` daneben; beide werden übersprungen (beide ins Git, damit
-   nichts wieder auftaucht).
+   nichts wieder auftaucht). Wer mit `--schreiben` etwas übernimmt oder ablehnt, setzt
+   `daten/datenstand.txt` auf heute – das steht oben rechts auf der Webseite als „Letztes
+   Datenupdate“ (von Hand änderbar: ein Datum `JJJJ-MM-TT`).
 3. **Probelauf:**
    ```bash
    uv run sportstaettenatlas vorschlaege results/vorschlaege/2026-12.csv

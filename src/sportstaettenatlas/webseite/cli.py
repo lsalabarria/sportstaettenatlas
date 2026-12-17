@@ -58,7 +58,7 @@ def baue_ergebnisse(
 def cmd_seite(args):
     """Statische Webseite für GitHub Pages (Ordner docs/) erzeugen."""
     from ..bestand import gebiete as gb
-    from ..bestand import lies_sportkomplexe, lies_stuetzpunkte
+    from ..bestand import lies_datenstand, lies_sportkomplexe, lies_stuetzpunkte
     from .bauen import schreibe_webseite
     from .versionen import je_sportstaette
 
@@ -83,6 +83,7 @@ def cmd_seite(args):
         sportkomplexe=lies_sportkomplexe(DATEN),
         stuetzpunkte=lies_stuetzpunkte(DATEN),
         versionen=(versionen := je_sportstaette(bestand, DATEN)),
+        datenstand=lies_datenstand(DATEN),
     )
     if not versionen[0]:
         print(

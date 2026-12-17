@@ -356,6 +356,8 @@ def cmd_vorschlaege(args):
             + (" --ohne-neue-verstoesse" if args.ohne_neue_verstoesse else "")
         )
     else:
+        if e.datenstand:
+            print(f"Letztes Datenupdate auf der Webseite: {e.datenstand} ({DATEN}/datenstand.txt)")
         print(f"Geschrieben nach {DATEN}/. Prüfen mit `git status` und `git diff`, dann committen.")
 
 

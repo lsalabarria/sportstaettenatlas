@@ -52,6 +52,42 @@ OUTSIDE = "outside"
 STILLGELEGT = "stillgelegt"
 STILLGELEGT_STATUS = GESCHLOSSEN[0]  # Betriebsstatus, der dorthin gehört
 KreisVon = Callable[[float | None, float | None], str]  # (lon, lat) → Name des Kreis-Ordners
+# daten/datenstand.txt: Tag des letzten Datenupdates (JJJJ-MM-TT), oben rechts auf der Webseite;
+# setzt `vorschlaege --schreiben`, wenn es Vorschläge übernimmt oder ablehnt
+DATENSTAND = "datenstand.txt"
+
+
+def lies_datenstand(daten: Path) -> str | None:
+    """Tag des letzten Datenupdates aus daten/datenstand.txt (JJJJ-MM-TT); None, wenn die Datei
+    fehlt oder kein Datum enthält."""
+    import datetime as dt
+
+    pfad = Path(daten) / DATENSTAND
+    if not pfad.exists():
+        return None
+    text = pfad.read_text("utf-8").strip()
+    try:
+        return dt.date.fromisoformat(text).isoformat()
+    except ValueError:
+        return None
+
+
+def heute_datum() -> str:
+    """Heutiges Datum (JJJJ-MM-TT) in deutscher Zeit."""
+    import datetime as dt
+    from zoneinfo import ZoneInfo
+
+    return dt.datetime.now(ZoneInfo("Europe/Berlin")).date().isoformat()
+
+
+def setze_datenstand(daten: Path, tag: str | None = None) -> str:
+    """daten/datenstand.txt auf `tag` (JJJJ-MM-TT) setzen, ohne `tag` auf heute."""
+    import datetime as dt
+
+    tag = dt.date.fromisoformat(tag).isoformat() if tag else heute_datum()
+    (Path(daten) / DATENSTAND).write_text(tag + "\n", encoding="utf-8")
+    return tag
+
 
 # feste Basis, damit dieselbe Anlage bei jedem Einlesen dieselbe ID bekommt
 _ANLAGEN_NAMENSRAUM = uuid.UUID("5c1e0b8e-6d0a-4c57-9a43-2f1d6b0c7a11")

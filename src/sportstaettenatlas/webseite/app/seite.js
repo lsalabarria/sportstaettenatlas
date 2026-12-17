@@ -1,4 +1,5 @@
 // Seite: Einstellungen aus konfig.js, Kopfzeile, Laden und Fehler, Dateien aus daten/.
+import { ATLAS } from "./daten/schema.js";
 import { esc } from "./lib/text.js";
 
 export const KONFIG = window.KONFIG || {};
@@ -11,6 +12,12 @@ export function kopfzeile() {
   const link = (u, text, extra = "") => u ? `<a href="${esc(u)}"${extra}`
     + `${/^https?:/.test(u) ? ' target="_blank" rel="noopener"' : ""}>${text}</a>` : "";
   if (k.titel) { document.querySelector("#kopf h1").textContent = k.titel; document.title = k.titel; }
+  // oben rechts: Tag des letzten Datenupdates (daten/datenstand.txt, beim Bauen ins Schema)
+  const stand = ATLAS().datenstand, standEl = document.getElementById("datenstand");
+  if (stand && standEl) {
+    standEl.textContent = `Letztes Datenupdate: ${stand.split("-").reverse().join(".")}`;
+    standEl.hidden = false;
+  }
   fuss.innerHTML = link("handbuch.html", "Handbuch") + link("daten/", "Daten herunterladen")
     + link(k.fehler_url, "Bug melden", " data-fehler")
     + link(k.impressum_url, "Impressum") + link(k.datenschutz_url, "Datenschutz");

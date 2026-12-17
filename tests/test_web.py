@@ -309,6 +309,7 @@ def url(tmp_path_factory):
             {BESTAND[0]["id"]: ("2026-03-01", f"daten/RP/k1/{BESTAND[0]['id']}")},
             "https://github.com/beispiel/atlas/tree/main/",
         ),
+        datenstand="2026-12-16",
     )
     konfig = docs / "konfig.js"
     konfig.write_text(
@@ -461,6 +462,14 @@ def _karte_ruhig(page) -> None:
 def test_ansicht_laedt_ohne_fehler(oeffne, hash_):
     page = oeffne(hash_)
     assert page.title()
+
+
+def test_datenstand(oeffne):
+    """Oben rechts: das letzte Datenupdate aus daten/datenstand.txt."""
+    page = oeffne()
+    expect(page.locator("#datenstand")).to_have_text("Letztes Datenupdate: 16.12.2026")
+    box_kopf, box = page.locator("#kopf").bounding_box(), page.locator("#datenstand").bounding_box()
+    assert box["x"] + box["width"] > box_kopf["x"] + box_kopf["width"] - 40  # rechts
 
 
 def test_reiter_datenabgleich(oeffne):

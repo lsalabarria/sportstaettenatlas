@@ -8,7 +8,10 @@ import pytest
 
 from sportstaettenatlas import modell
 from sportstaettenatlas.bestand import (
+    DATENSTAND,
+    heute_datum,
     lies_bestand,
+    lies_datenstand,
     lies_organisationen,
     schreibe_bestand,
     schreibe_organisation,
@@ -140,8 +143,11 @@ def test_vorschlaege_uebernehmen(tmp_path):
     e = uebernimm(antworten, daten, _kreis, probe=True)
     assert sorted(x.read_text("utf-8") for x in daten.rglob("*.json")) == vorher
     assert not (daten / UEBERNOMMEN).exists()
+    assert not (daten / DATENSTAND).exists()  # Probelauf: Datenstand bleibt
 
     e = uebernimm(antworten, daten, _kreis)
+    heute = heute_datum()
+    assert e.datenstand == heute and lies_datenstand(daten) == heute
     assert dict(e.uebernommen) == {"neu": 1, "aenderung": 2, "anlagen": 1, "organisation": 1}
     assert e.kommentare == [("1", "Bitte prüfen")]
     assert len(e.warnungen) == 2
@@ -567,3 +573,18 @@ def test_vorschlag_faelle(tmp_path, fall):
 
     anlagen = [{k: v for k, v in a.items() if k != "id"} for a in st["anlagen"]]
     assert reihe(anlagen) == reihe(erwartet["anlagen"])
+
+
+def test_datenstand(tmp_path):
+    """daten/datenstand.txt: lesen, setzen (Standard heute), Unsinn gilt als fehlend."""
+    from sportstaettenatlas.bestand import setze_datenstand
+
+    assert lies_datenstand(tmp_path) is None
+    assert setze_datenstand(tmp_path, "2026-12-16") == "2026-12-16"
+    assert (tmp_path / DATENSTAND).read_text("utf-8") == "2026-12-16\n"
+    assert lies_datenstand(tmp_path) == "2026-12-16"
+    assert setze_datenstand(tmp_path) == heute_datum()
+    (tmp_path / DATENSTAND).write_text("gestern", "utf-8")
+    assert lies_datenstand(tmp_path) is None
+    with pytest.raises(ValueError):
+        setze_datenstand(tmp_path, "16.12.2026")

@@ -467,6 +467,26 @@ def test_befehl_ablehnen(befehl):
     assert e.uebersprungen == 2
 
 
+def test_befehl_datenstand(befehl, capsys):
+    """Übernehmen oder Ablehnen setzt das letzte Datenupdate auf heute; ein Lauf, der nichts
+    entscheidet (alles schon erledigt, oder Probelauf), lässt es stehen."""
+    from sportstaettenatlas.bestand import heute_datum, lies_datenstand, setze_datenstand
+
+    daten, laufe = befehl
+    setze_datenstand(daten, "2026-12-16")
+    laufe([(NEU, "")], ohne_pruefung=True, schreiben=False)  # Probelauf
+    assert lies_datenstand(daten) == "2026-12-16"
+    laufe([(NEU, "")], ohne_pruefung=True, ablehnen=["1"])  # nur abgelehnt
+    heute = heute_datum()
+    assert lies_datenstand(daten) == heute
+    assert f"Letztes Datenupdate auf der Webseite: {heute}" in capsys.readouterr().out
+    setze_datenstand(daten, "2026-12-16")
+    laufe([(NEU, "")], ohne_pruefung=True)  # schon abgelehnt: nichts zu tun
+    assert lies_datenstand(daten) == "2026-12-16"
+    laufe([(NEU, ""), (NAME, "")], ohne_pruefung=True)  # Antwort 2 übernommen
+    assert lies_datenstand(daten) == heute
+
+
 def test_befehl_nur(befehl):
     """--nur übernimmt nur die genannten Antworten."""
     daten, laufe = befehl

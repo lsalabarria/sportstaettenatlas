@@ -121,6 +121,7 @@ class Ergebnis:
     # Betriebsstatus „stillgelegt/geschlossen“) und von dort zurück (wieder in Betrieb)
     stillgelegt: list[str] = field(default_factory=list)
     zurueck: list[str] = field(default_factory=list)
+    datenstand: str = ""  # neuer Tag in daten/datenstand.txt (nur beim Schreiben)
 
 
 def lies_export(pfad: Path) -> list[Antwort]:
@@ -713,4 +714,8 @@ def uebernimm(
         if e.abgelehnt:
             ids = sorted(abgelehnt_frueher | set(e.abgelehnt), key=lambda x: (len(x), x))
             liste_ab.write_text("\n".join(ids) + "\n", encoding="utf-8")
+        if neu_uebernommen or e.abgelehnt:  # „Letztes Datenupdate“ auf der Webseite
+            from ..bestand import setze_datenstand
+
+            e.datenstand = setze_datenstand(daten)
     return e
