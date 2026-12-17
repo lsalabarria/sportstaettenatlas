@@ -764,7 +764,8 @@ def name_zu(datei: str | Path, cache: dict | None = None) -> str:
 def ziel_zu(datei: str | Path) -> dict | None:
     """Wozu eine Datei aus der Liste der Regelverstöße gehört – für den Link ins Formular:
     {"art": sportstaette | sportanlage | sportkomplex | stuetzpunkt | organisation, "id"}; bei
-    einer Sportanlage ist id die ihrer Sportstätte. None, wenn der Pfad nicht passt."""
+    einer Sportanlage ist id die ihrer Sportstätte, "anlage" die der Anlage. None, wenn der Pfad
+    nicht passt."""
     from .ablage import ORGANISATIONEN, SPORTKOMPLEXE, STUETZPUNKTE
 
     pfad = Path(datei)
@@ -780,7 +781,7 @@ def ziel_zu(datei: str | Path) -> dict | None:
     if pfad.name == f"{pfad.parent.name}_meta.json":
         return {"art": "sportstaette", "id": pfad.parent.name}
     if len(teile) >= 2:
-        return {"art": "sportanlage", "id": pfad.parent.name}
+        return {"art": "sportanlage", "id": pfad.parent.name, "anlage": pfad.stem}
     return None
 
 

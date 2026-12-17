@@ -320,7 +320,11 @@ def test_regelverstoesse_fuer_die_webseite():
         "art": "sportstaette",
         "id": sid,
     }
-    assert ziel_zu(f"daten/RP/07111-koblenz/{sid}/abcd.json") == {"art": "sportanlage", "id": sid}
+    assert ziel_zu(f"daten/RP/07111-koblenz/{sid}/abcd.json") == {
+        "art": "sportanlage",
+        "id": sid,
+        "anlage": "abcd",
+    }
     assert ziel_zu("daten/RP/07111-koblenz/sportkomplexe/k1.json") == {
         "art": "sportkomplex",
         "id": "k1",

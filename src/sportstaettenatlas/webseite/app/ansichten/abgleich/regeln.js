@@ -1,14 +1,15 @@
 // Datenabgleich → Regelverstöße: die Liste aus daten/erzeugt/regelverstoesse.csv (bei jedem
 // `seite` neu; Code: bestand/pruefung.py, fuer_webseite) mit einem Link je Zeile ins Formular,
-// damit man das Objekt gleich per Vorschlag ändern kann. Gibt es keine Verstöße, stehen hier
-// alle geprüften Regeln; sonst darunter zum Aufklappen. Nur eine Seite, keine Karte.
+// damit man das Objekt gleich per Vorschlag ändern kann, und einem Link in die Liste und auf die
+// Karte. Gibt es keine Verstöße, stehen hier alle geprüften Regeln; sonst darunter zum
+// Aufklappen. Nur eine Seite, keine eigene Karte.
 // Liefert ein Objekt wie eine Ansicht (siehe bereich.js).
 import { GEBIET, gebietName } from "../../karte/gebiete.js";
 import { ladeCsv } from "../../lib/csv.js";
 import { esc, suchtext, zahl } from "../../lib/text.js";
 import { fertig, holeJson, zeigeLaden } from "../../seite.js";
 import { unterseite } from "../karte_liste.js";
-import { ANSICHTEN, merkeZustand } from "../umschalten.js";
+import { ANSICHTEN, merkeZustand, zeige } from "../umschalten.js";
 
 const SCHRITT = 200;
 const ARTEN = { sportstaette: "Sportstätte", sportanlage: "Sportanlage", sportkomplex: "Sportkomplex",
@@ -45,6 +46,8 @@ export function abgleichRegeln(start = new URLSearchParams()) {
     el.addEventListener("click", ev => {
       if (ev.target.closest("[data-mehr]")) { zeigen += SCHRITT; zeichne(); }
       if (ev.target.closest("[data-csv]")) csv();
+      const a = ev.target.closest("[data-zur-liste],[data-zur-karte]");
+      if (a) { ev.preventDefault(); ansehen(a.dataset.zurListe ? "liste" : "karte", a.dataset.zurListe || a.dataset.zurKarte); }
     });
   }
   // im gewählten Gebiet: nach dem Kreis-Ordner; Organisationen und Stützpunkte gehören zu keinem
@@ -65,6 +68,27 @@ export function abgleichRegeln(start = new URLSearchParams()) {
       case "organisation": return v.name ? `<a href="#" data-org-aendern="${esc(v.name)}">Organisation ändern</a>` : "";
       default: return "";
     }
+  }
+  // Links „Liste“ und „Karte“: die Sportstätte (bei einer Anlage mit ihr geöffnet), beim
+  // Sportkomplex und Stützpunkt nur ihre Sportstätten; nicht für Organisationen
+  function ansehenLinks(v) {
+    const ziel = v.ziel, ve = ANSICHTEN.vorschlag;
+    if (!ziel || !["sportstaette", "sportanlage", "sportkomplex", "stuetzpunkt"].includes(ziel.art)) return "";
+    if ((ziel.art === "sportstaette" || ziel.art === "sportanlage") && ve && !ve.hat(ziel.id)) return "";
+    const wert = esc(JSON.stringify(ziel));
+    return (ANSICHTEN.liste ? `<a href="#" data-zur-liste="${wert}">Liste</a>` : "")
+      + (ANSICHTEN.liste && ANSICHTEN.bestand ? " · " : "")
+      + (ANSICHTEN.bestand ? `<a href="#" data-zur-karte="${wert}">Karte</a>` : "");
+  }
+  function ansehen(wo, wert) {
+    const ziel = JSON.parse(wert), liste = ANSICHTEN.liste, karte = ANSICHTEN.bestand;
+    if (wo === "liste") {
+      if (ziel.art === "sportkomplex") liste.nur("komplex", ziel.id);
+      else if (ziel.art === "stuetzpunkt") liste.nur("stp", ziel.id);
+      else liste.details(ziel.id, (ziel.anlage || "").slice(0, 8));
+    } else if (ziel.art === "sportkomplex") karte.zeigeKomplex(ziel.id);
+    else if (ziel.art === "stuetzpunkt") karte.zeigeStuetzpunkt(ziel.id);
+    else zeige("bestand").then(() => karte.oeffneId(ziel.id));
   }
   function regelnHtml() {
     return `<table class="tabelle liste regeln"><thead><tr><th>Prüfung</th><th>Regel</th><th>auch im Formular</th></tr></thead><tbody>`
@@ -93,11 +117,12 @@ export function abgleichRegeln(start = new URLSearchParams()) {
       + `<input type="search" data-f="q" value="${esc(z.q)}" placeholder="Name, Meldung, Datei suchen" aria-label="Suchen">`
       + `<button type="button" data-csv>CSV herunterladen</button></div>`
       + (regel ? `<p class="unter"><b>${esc(regel.name)}:</b> ${mitCode(regel.beschreibung)}</p>` : "")
-      + `<table class="tabelle liste regelverstoesse"><thead><tr><th>Prüfung</th><th>Objekt</th><th>Meldung</th><th></th></tr></thead><tbody>`
+      + `<table class="tabelle liste regelverstoesse"><thead><tr><th>Prüfung</th><th>Objekt</th><th>Meldung</th><th>Ansehen</th><th></th></tr></thead><tbody>`
       + (l.slice(0, zeigen).map(v => `<tr><td class="klein">${esc(v.pruefung)}</td>`
         + `<td title="${esc(v.datei)}">${esc(v.name || "–")}<br><span class="q">${esc(ARTEN[(v.ziel || {}).art] || "Datei")}</span></td>`
-        + `<td class="klein">${esc(v.meldung)}</td><td class="klein">${link(v)}</td></tr>`).join("")
-        || `<tr><td colspan="4" class="klein">Keine Einträge.</td></tr>`)
+        + `<td class="klein">${esc(v.meldung)}</td><td class="klein ansehen">${ansehenLinks(v)}</td>`
+        + `<td class="klein">${link(v)}</td></tr>`).join("")
+        || `<tr><td colspan="5" class="klein">Keine Einträge.</td></tr>`)
       + `</tbody></table>`
       + (l.length > zeigen ? `<button type="button" class="knopf2" data-mehr>weitere ${zahl(Math.min(SCHRITT, l.length - zeigen))} `
         + `von ${zahl(l.length - zeigen)} zeigen</button>` : "")

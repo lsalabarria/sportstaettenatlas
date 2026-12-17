@@ -236,7 +236,7 @@ def _regeln():
             "adresse.ort: liegt nicht in Berg",
         ),
         (
-            f"{kreis}/{SID}/aaaa1111.json",
+            f"{kreis}/{SID}/aaaaaaaa-1111-4111-8111-111111111111.json",
             "Großspielfeld – Sportplatz Berg",
             "Anlagentyp",
             "lux: passt nicht zum Typ",
@@ -770,6 +770,41 @@ def test_regelverstoesse(oeffne):
         "TuS Berg": "Organisation ändern",
         "Sportzentrum Berg": "Sportkomplex ändern",
     }
+    # je Zeile Links in Liste und Karte; für Organisationen keine
+    ansehen = {
+        z.locator("td").nth(1).inner_text().split("\n")[0]: z.locator("td.ansehen").inner_text()
+        for z in seite.locator("table.regelverstoesse tbody tr").all()
+    }
+    assert ansehen == {
+        "Sportplatz Berg": "Liste · Karte",
+        "Großspielfeld – Sportplatz Berg": "Liste · Karte",
+        "TuS Berg": "",
+        "Sportzentrum Berg": "Liste · Karte",
+    }
+    zeile = seite.locator("table.regelverstoesse tbody tr", has_text="Großspielfeld")
+    zeile.locator("[data-zur-liste]").click()
+    expect(page.locator("#ansichten [aria-selected=true]")).to_have_text("Liste")
+    expect(page.locator("#seite-liste aside.details")).to_contain_text("Sportplatz Berg")
+    expect(page.locator("#seite-liste details.anlage-details[open]")).to_have_count(1)
+    page = oeffne("#ansicht=abgleich&quelle=regeln")
+    seite = page.locator("#seite-abgleich [data-unterseite=regeln]")
+    seite.locator("table.regelverstoesse tbody tr", has_text="Sportplatz Berg").first.locator(
+        "[data-zur-karte]"
+    ).click()
+    expect(page.locator(".leaflet-popup")).to_contain_text("Sportplatz Berg")
+    page = oeffne("#ansicht=abgleich&quelle=regeln")
+    seite = page.locator("#seite-abgleich [data-unterseite=regeln]")
+    zeile = seite.locator("table.regelverstoesse tbody tr", has_text="Sportzentrum Berg")
+    zeile.locator("[data-zur-karte]").click()
+    expect(page.locator("#b-zahl")).to_have_text("2 von 3 Sportstätten")
+    page = oeffne("#ansicht=abgleich&quelle=regeln")
+    seite = page.locator("#seite-abgleich [data-unterseite=regeln]")
+    zeile = seite.locator("table.regelverstoesse tbody tr", has_text="Sportzentrum Berg")
+    zeile.locator("[data-zur-liste]").click()
+    expect(page.locator("#ansichten [aria-selected=true]")).to_have_text("Liste")
+    expect(page.locator("#seite-liste table.liste tbody tr.zeile")).to_have_count(2)
+    page = oeffne("#ansicht=abgleich&quelle=regeln")
+    seite = page.locator("#seite-abgleich [data-unterseite=regeln]")
     seite.locator("[data-komplex-aendern]").click()
     expect(page.locator("#ansichten [aria-selected=true]")).to_have_text("Vorschlag")
     expect(page.locator("input[name=art][value=sportkomplex]")).to_be_checked()

@@ -339,6 +339,14 @@ export function ansichtListe(bestand, start = new URLSearchParams()) {
         ["id", z.teil !== "betreiber" ? z.id : ""], ["anlage", z.teil !== "betreiber" ? z.anlage : ""]];
       return teile.filter(([, v]) => v).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&");
     },
+    // Sportstätten eines Sportkomplexes (feld "komplex") oder Stützpunkts ("stp") in der Liste,
+    // ohne die übrigen Filter (Liste der Regelverstöße)
+    nur(feld, wert) {
+      Object.assign(z, { teil: "staetten", q: "", sportart: "", kategorie: "", typ: "", komplex: "", stp: "",
+        id: "", anlage: "", [feld]: wert });
+      zeigen = LISTE_SCHRITT;
+      if (AKTIV === "liste") zeichne(); else zeige("liste");
+    },
     // Alle Angaben einer Sportstätte (aus Popup oder Betreiber-Liste); anlage: Kurz-ID
     details(id, anlage = "") {
       z.id = id; z.anlage = anlage;
