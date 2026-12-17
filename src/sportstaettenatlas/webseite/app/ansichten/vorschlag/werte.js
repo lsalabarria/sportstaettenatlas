@@ -73,7 +73,8 @@ export function zeigeGewaehlt() {
   const g = z.el.querySelector("#v-gewaehlt");
   const was = F("art").value === "anlagen" ? "die Sportanlagen von" : "die Angaben und Sportanlagen von";
   g.innerHTML = z.original && !["organisation", "sportkomplex", "stuetzpunkt"].includes(F("art").value) ? `<div class="chip">Sie ändern ${was}: <b>${esc(z.original.p.name || z.original.kat)}</b> `
-    + `<span class="q">${esc(verbinde([z.original.p.kategorie, z.original.p.adresse]))}</span>`
+    + `<span class="q">${esc(verbinde([z.original.p.kategorie, z.original.p.adresse]))}`
+    + ` · ID <span class="v-id" title="ID der Sportstätte">${esc(z.original.p.id)}</span></span>`
     + ` <button type="button">andere wählen</button></div>` : "";
   const b = g.querySelector("button");
   if (b) b.addEventListener("click", () => { z.original = null; zeigeGewaehlt();

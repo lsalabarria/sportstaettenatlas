@@ -1618,6 +1618,7 @@ def test_rueckfrage_vor_dem_wechsel(oeffne):
     # ohne Eingaben: kein Nachfragen
     page.evaluate(f"ANSICHTEN.vorschlag.bearbeite('{SID}')")
     expect(page.locator("#v-gewaehlt")).to_contain_text("Sportplatz Berg")
+    expect(page.locator("#v-gewaehlt .v-id")).to_have_text(SID)  # mit ihrer ID
     expect(dialog).to_be_hidden()
     page.fill("input[name=zuschauerplaetze]", "120")
     # Link von außen (Karte, Liste): fragen; „Hier bleiben“ behält alles
