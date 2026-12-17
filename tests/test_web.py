@@ -1108,6 +1108,9 @@ def test_stuetzpunkt_vorschlagen(oeffne):
     page.evaluate(f"ANSICHTEN.vorschlag.stuetzpunktVon('{T3}')")
     expect(page.locator("#v-teil-stp")).to_be_visible()
     assert page.input_value("input[name='sp.name']") == "Landesstützpunkt Fußball Tal"
+    expect(page.locator("#v-stp-gewaehlt .v-id")).to_have_text(
+        "eeeeeeee-6666-4666-8666-666666666666"
+    )
     page.fill("input[name='sp.gueltig_bis']", "2030-12-31")
     _senden(page)
     d = _gesendet(page)
@@ -1688,6 +1691,7 @@ def test_sportkomplex_vorschlagen(oeffne):
     page.evaluate("window.__url = null")
     page.evaluate(f"ANSICHTEN.vorschlag.komplex('{KOMPLEX['id']}')")
     assert page.input_value("input[name='ko.name']") == "Sportzentrum Berg"
+    expect(page.locator("#v-ko-gewaehlt .v-id")).to_have_text(KOMPLEX["id"])
     page.fill("input[name='ko.adresse.ort']", "Berg")
     _senden(page)
     d = _gesendet(page)

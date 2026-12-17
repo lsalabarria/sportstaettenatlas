@@ -25,6 +25,7 @@ export function waehleStuetzpunkt(id, vorbelegt = []) {
   if (F("stp-loeschen")) F("stp-loeschen").checked = false;
   const g = z.el.querySelector("#v-stp-gewaehlt");
   g.innerHTML = z.spOriginal ? `<div class="chip">Sie ändern: <b>${esc(z.spOriginal.name)}</b> `
+    + `<span class="q">ID <span class="v-id">${esc(z.spOriginal.id)}</span></span> `
     + `<button type="button">stattdessen einen neuen</button></div>` : "";
   const b = g.querySelector("button");
   if (b) b.addEventListener("click", () => bestaetige(() => { waehleStuetzpunkt(null); zeigeTeile(); }, { wohin: "zu einem neuen Stützpunkt" }));

@@ -23,6 +23,7 @@ export function waehleKomplex(id, vorbelegt = []) {
   if (F("ko-loeschen")) F("ko-loeschen").checked = false;
   const g = z.el.querySelector("#v-ko-gewaehlt");
   g.innerHTML = z.koOriginal ? `<div class="chip">Sie ändern: <b>${esc(z.koOriginal.name)}</b> `
+    + `<span class="q">ID <span class="v-id">${esc(z.koOriginal.id)}</span></span> `
     + `<button type="button">stattdessen einen neuen</button></div>` : "";
   const b = g.querySelector("button");
   if (b) b.addEventListener("click", () => bestaetige(() => { waehleKomplex(null); zeigeTeile(); }, { wohin: "zu einem neuen Sportkomplex" }));
