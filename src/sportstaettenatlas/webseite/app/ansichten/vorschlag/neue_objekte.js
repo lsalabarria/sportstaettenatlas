@@ -62,7 +62,7 @@ export function staettenSuche(eing, ul, ohne, waehle) {
       if (t.length >= 8) break;
     }
     ul.innerHTML = !worte.length ? "" : t.map(e => `<li data-st="${esc(e.p.id)}">${esc(e.p.name || e.kat)}`
-      + `<small>${esc(verbinde([e.p.kategorie, e.p.adresse]))}</small></li>`).join("")
+      + `<small>${esc(verbinde([e.p.kategorie, e.p.adresse]))} · ID <span class="v-id">${esc(e.p.id)}</span></small></li>`).join("")
       || `<li class="gruppe">Keine Sportstätte gefunden</li>`;
   });
   ul.addEventListener("click", ev => {

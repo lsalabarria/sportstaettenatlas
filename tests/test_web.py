@@ -1534,8 +1534,11 @@ def test_sportstaette_loeschen(oeffne):
     page.click(".knopf-gross")
     assert "die Sportstätte wählen, die bleibt" in page.inner_text("#v-fehler")
     page.fill("#v-weg-suche", "Sportplatz Berg")
+    # Treffer und Auswahl mit ID, damit gleichnamige Sportstätten unterscheidbar sind
+    expect(page.locator("#v-weg-treffer li[data-st] .v-id").first).to_have_text(SID)
     page.click("#v-weg-treffer li[data-st]")
     expect(page.locator("#v-weg-ziel")).to_contain_text("Sportplatz Berg")
+    expect(page.locator("#v-weg-ziel .v-id")).to_have_text(SID)
     page.click(".knopf-gross")
     expect(page.locator("#v-pruefschritt ul.saetze")).to_contain_text(
         "Sportstätte „Bolzplatz Tal“ löschen (Doppelung – „Sportplatz Berg“ bleibt)."

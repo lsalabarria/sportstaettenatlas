@@ -83,7 +83,7 @@ export function zeigeWeg() {
   z.el.querySelector("#v-weg-seit").hidden = !w || w.grund !== ABRISS();
   const e = z.wegZiel && z.NACH_ID.get(z.wegZiel);
   z.el.querySelector("#v-weg-ziel").innerHTML = e ? `<span class="chip-s">${esc(wegZielName(z.wegZiel))}`
-    + ` <small>${esc(verbinde([e.p.kategorie, e.p.adresse]))}</small>`
+    + ` <small>${esc(verbinde([e.p.kategorie, e.p.adresse]))} · ID <span class="v-id">${esc(e.p.id)}</span></small>`
     + `<button type="button" data-weg-ziel-weg aria-label="andere wählen">×</button></span>` : "";
   if (w) {
     z.el.querySelector("#v-teil-staette").hidden = true;
