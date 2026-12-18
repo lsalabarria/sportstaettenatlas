@@ -17,6 +17,8 @@ body { font: 13.5px/1.5 var(--schrift); display: flex; flex-direction: column; c
 #leiste { flex: 0 0 420px; overflow-y: auto; background: #faf9f9; border-left: 1px solid var(--linie);
           padding: 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; }
 #leiste:empty, #bereich.leiste-zu #leiste { display: none; }
+/* ist ein Fenster offen (Klick auf einen Punkt), keine Vorschau beim Darüberfahren */
+.fenster-offen .leaflet-tooltip.vorschau { display: none; }
 /* Knopf oben rechts in der Karte: Leiste aus- und einblenden; ohne Leiste (leer) kein Knopf */
 .leiste-knopf { font: inherit; font-weight: 600; font-size: 13px; min-width: 34px; height: 34px;
   padding: 0 10px; border: 2px solid rgba(0,0,0,.2); border-radius: 6px; background: #fff;

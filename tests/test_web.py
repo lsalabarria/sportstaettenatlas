@@ -2235,3 +2235,27 @@ def test_zahlen_im_filter_folgen_suche_und_filtern(oeffne):
     page.locator('input[data-k="Tennissportstätte"]').uncheck()
     page.wait_for_function("document.querySelector('[data-n=\"s:Tennis\"]').textContent === '0'")
     assert (n("k:Sportplatz"), n("k:Tennissportstätte")) == ("2", "1")
+
+
+def test_keine_vorschau_bei_offenem_fenster(oeffne):
+    """Ist das Fenster einer Sportstätte offen, zeigt das Darüberfahren keine Vorschau."""
+    page = oeffne()
+    zweite = BESTAND[1]["id"]
+    # erst weg (schließt eine noch offene Vorschau), dann darüber
+    ueber = (
+        "(() => { const e = ANSICHTEN.bestand.eintraege.find(x => x.p.id === '%s');"
+        " e.layer.fire('mouseout'); e.layer.fire('mouseover', { latlng: L.latLng(e.lat, e.lon) }); })()"
+    )
+    lage = BESTAND[1]["lage"]
+    _karte_ruhig(page)  # erst die Startansicht, sonst überschreibt ihr Zoom den neuen
+    page.evaluate(f"karte.setView([{lage['lat']}, {lage['lon']}], 15, {{ animate: false }})")
+    _karte_ruhig(page)
+    page.evaluate(ueber % zweite)
+    expect(page.locator(".leaflet-tooltip.vorschau")).to_be_visible()
+    page.evaluate(f"ANSICHTEN.bestand.oeffneId('{SID}')")
+    expect(page.locator(".leaflet-popup")).to_contain_text("Sportplatz Berg")
+    page.evaluate(ueber % zweite)
+    expect(page.locator(".leaflet-tooltip.vorschau")).to_be_hidden()
+    page.evaluate("karte.closePopup()")
+    page.evaluate(ueber % zweite)
+    expect(page.locator(".leaflet-tooltip.vorschau")).to_be_visible()
