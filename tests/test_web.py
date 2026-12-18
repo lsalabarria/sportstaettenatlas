@@ -464,6 +464,15 @@ def test_ansicht_laedt_ohne_fehler(oeffne, hash_):
     assert page.title()
 
 
+def test_csv_ohne_formeln(oeffne):
+    """CSV-Downloads: Text, den Excel als Formel ausführen würde, bekommt ein ' davor; Zahlen nicht."""
+    page = oeffne()
+    text = page.evaluate(
+        "csvText([['=HYPERLINK(1)', '+x', '@a', '-x', '-5', '+3,5', -2, 'a;b', 'TuS']])"
+    )
+    assert text == "'=HYPERLINK(1);'+x;'@a;'-x;-5;+3,5;-2;\"a;b\";TuS"
+
+
 def test_datenstand(oeffne):
     """Oben rechts: das letzte Datenupdate aus daten/datenstand.txt."""
     page = oeffne()

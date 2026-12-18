@@ -37,7 +37,6 @@ FELDER_STAETTE: dict[str, list[tuple[str, str]]] = {
     "eigentuemer": [("alt_eigentuemer", QUELLE_ALT)],
     "website": [("alt_website", QUELLE_ALT)],
     "adresse": [("alt_adresse", QUELLE_ALT)],
-    "email": [("alt_email", QUELLE_ALT)],
     "sportarten": [("alt_sportarten", QUELLE_ALT)],
     "betriebsstatus": [("alt_betriebsstatus", QUELLE_ALT)],
     "anlagen_laut_altbestand": [("alt_anlagentypen", QUELLE_ALT)],

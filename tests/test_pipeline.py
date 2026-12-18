@@ -121,3 +121,8 @@ def test_webdaten_mit_datumsspalte():
     assert fc["features"][0]["properties"]["alkis_stand"] == "2025-03-26"
     assert all(v is not None for f in fc["features"] for v in f["properties"].values())
     json.dumps(fc)
+    # Spalten, die nach Kontaktdaten aussehen, kommen nie auf die Webseite
+    an["email"] = "info@example.org"
+    an["telefon_buero"] = "0261 123"
+    props = geojson(an)["features"][0]["properties"]
+    assert "email" not in props and "telefon_buero" not in props

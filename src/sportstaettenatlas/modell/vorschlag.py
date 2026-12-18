@@ -108,6 +108,7 @@ class Vorschlag(Basis):
     sportstaette_id: str | None = _field(
         "Sportstätte",
         "ID der geänderten Sportstätte (bei quelle und „gehört zu Sportstätte“: der zugehörigen)",
+        pattern=UUID_MUSTER,
     )
     sportstaette: Sportstaette | None = _field(
         "Angaben der Sportstätte", "vollständig, nach der Änderung (bei neu und aenderung)"

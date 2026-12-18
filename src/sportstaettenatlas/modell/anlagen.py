@@ -21,6 +21,7 @@ def _schluessel(text: str) -> str:
 # Schreibweisen des Atlas → Typ (Schlüssel: klein, ohne Leerzeichen, siehe _schluessel)
 _VARIANTEN = {
     "großspielfeld(ab5.000m²)": "Großspielfeld",
+    "paddleplatz": "Padelplatz",  # bis Dezember 2026 so geschrieben
     "kleinspielfeld(<5.000m²)": "Kleinspielfeld",
     "nichtnormiertesspielfeld": "Nicht normiertes Spielfeld",
     "beachvolleyballfeld": "Beachvolleyballfeld",

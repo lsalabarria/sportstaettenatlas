@@ -6,8 +6,10 @@
 from __future__ import annotations
 
 import json
+import re
 from typing import TYPE_CHECKING
 
+from ...modell.profil import KONTAKT_NAME
 from ..raum import ars_oder_none, je_gemeinde
 from .kategorien import kategorie
 
@@ -77,6 +79,7 @@ def geojson(gdf: gpd.GeoDataFrame, praezision: float = 1e-6, vereinfachen_m: flo
             if v not in (None, "")
             and k not in UEBERFLUESSIG
             and (not k.startswith("alt_") or k in ALT_BEHALTEN)
+            and not re.search(KONTAKT_NAME, k, re.IGNORECASE)  # nie Kontaktdaten veröffentlichen
         }
     return fc
 

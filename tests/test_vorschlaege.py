@@ -588,3 +588,25 @@ def test_datenstand(tmp_path):
     assert lies_datenstand(tmp_path) is None
     with pytest.raises(ValueError):
         setze_datenstand(tmp_path, "16.12.2026")
+
+
+def test_alte_typnamen_im_vorschlag():
+    """Alte Schreibweisen der Anlagentypen (z. B. Paddleplatz) werden beim Übernehmen zum
+    heutigen Typ; unbekannte Typen bleiben."""
+    from sportstaettenatlas.modell import anlagen
+    from sportstaettenatlas.pflege.vorschlaege import _typen_bereinigen
+
+    assert anlagen.typ("Paddleplatz") == "Padelplatz"
+    v = {
+        "anlagen": [{"typ": "Paddleplatz"}, {"typ": "Eigenbau"}],
+        "neue_sportstaetten": [{"anlagen": [{"typ": "Großspielfeld (ab 5.000 m²)"}]}],
+    }
+    _typen_bereinigen(v)
+    assert [a["typ"] for a in v["anlagen"]] == ["Padelplatz", "Eigenbau"]
+    assert v["neue_sportstaetten"][0]["anlagen"][0]["typ"] == "Großspielfeld"
+
+
+def test_vorschlag_id_format():
+    """Die ID der Sportstätte im Vorschlag muss eine UUID sein (Eingabe von außen)."""
+    v = {"version": 1, "art": "aenderung", "sportstaette_id": "../../x", "anmerkung": "a"}
+    assert any("sportstaette_id" in f for f in modell.pruefe(modell.Vorschlag, v))

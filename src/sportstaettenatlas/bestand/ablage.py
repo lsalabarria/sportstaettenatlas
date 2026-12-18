@@ -11,6 +11,7 @@ E-Mail-Adresse entfallen beim Schreiben (`bereinigen`).
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 import re
 import shutil
@@ -20,6 +21,7 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel
 
@@ -60,8 +62,6 @@ DATENSTAND = "datenstand.txt"
 def lies_datenstand(daten: Path) -> str | None:
     """Tag des letzten Datenupdates aus daten/datenstand.txt (JJJJ-MM-TT); None, wenn die Datei
     fehlt oder kein Datum enthält."""
-    import datetime as dt
-
     pfad = Path(daten) / DATENSTAND
     if not pfad.exists():
         return None
@@ -74,16 +74,11 @@ def lies_datenstand(daten: Path) -> str | None:
 
 def heute_datum() -> str:
     """Heutiges Datum (JJJJ-MM-TT) in deutscher Zeit."""
-    import datetime as dt
-    from zoneinfo import ZoneInfo
-
     return dt.datetime.now(ZoneInfo("Europe/Berlin")).date().isoformat()
 
 
 def setze_datenstand(daten: Path, tag: str | None = None) -> str:
     """daten/datenstand.txt auf `tag` (JJJJ-MM-TT) setzen, ohne `tag` auf heute."""
-    import datetime as dt
-
     tag = dt.date.fromisoformat(tag).isoformat() if tag else heute_datum()
     (Path(daten) / DATENSTAND).write_text(tag + "\n", encoding="utf-8")
     return tag

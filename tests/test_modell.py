@@ -121,18 +121,22 @@ def test_schema_fuer_die_webseite():
     json.dumps(s)
 
 
+SID_X = "9c24bfa6-71c1-4164-b226-061f0a139997"
+
+
 @pytest.mark.parametrize(
     "daten, fehler",
     [
         ({"art": "neu", "sportstaette": STAETTE, "anlagen": [{"typ": "Großspielfeld"}]}, False),
-        ({"art": "aenderung", "sportstaette_id": "x", "sportstaette": STAETTE}, False),
+        ({"art": "aenderung", "sportstaette_id": SID_X, "sportstaette": STAETTE}, False),
         (
-            {"art": "anlagen", "sportstaette_id": "x", "anlagen": [], "entfernte_anlagen": ["1"]},
+            {"art": "anlagen", "sportstaette_id": SID_X, "anlagen": [], "entfernte_anlagen": ["1"]},
             False,
         ),
         ({"art": "anlagen", "anlagen": []}, True),  # welche Sportstätte?
         ({"art": "neu", "sportstaette": STAETTE}, True),  # Anlagen fehlen
-        ({"art": "loeschen", "sportstaette_id": "x"}, True),
+        ({"art": "loeschen", "sportstaette_id": SID_X}, True),
+        ({"art": "aenderung", "sportstaette_id": "x", "sportstaette": STAETTE}, True),  # keine UUID
     ],
 )
 def test_vorschlag(daten, fehler):

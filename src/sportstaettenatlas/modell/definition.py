@@ -462,7 +462,7 @@ ANLAGENGRUPPEN: dict[str, tuple[str, tuple[str, ...]]] = {
             "Rollsportplatz",
         ),
     ),
-    "tennis": ("Tennis", ("Tennisplatz", "Tennishalle", "Ballwand", "Paddleplatz")),
+    "tennis": ("Tennis", ("Tennisplatz", "Tennishalle", "Ballwand", "Padelplatz")),
     "halle": (
         "Hallen und Räume",
         (
@@ -609,7 +609,7 @@ MERKMALE: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...] = (
         ("laenge", "breite", "hoehe", "bodenbelag", "felder_je_sportart"),
     ),
     (("Bühne",), ("laenge", "breite", "hoehe", "trennvorhang")),
-    (("Squashhalle", "Paddleplatz"), ("laenge", "breite", "hoehe", "bodenbelag", "spielfelder")),
+    (("Squashhalle", "Padelplatz"), ("laenge", "breite", "hoehe", "bodenbelag", "spielfelder")),
     (
         ("Kurs-/Übungsraum", "Gerätebereich", "Skateplatz", "Rollsportplatz"),
         ("bodenbelag", "flaeche"),

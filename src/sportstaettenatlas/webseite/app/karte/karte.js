@@ -16,7 +16,7 @@ const hintergruende = {
     maxNativeZoom: 18, maxZoom: 19, className: "sanft", attribution: BKG + DATEN_HINWEIS }),
   "basemap.de Grau": L.tileLayer(BASEMAP, { layer: "de_basemapde_web_raster_grau",
     maxNativeZoom: 18, maxZoom: 19, attribution: BKG + DATEN_HINWEIS }),
-  "OpenStreetMap (nur über http://)": L.tileLayer(
+  "OpenStreetMap": L.tileLayer(
     "https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
       + DATEN_HINWEIS }),

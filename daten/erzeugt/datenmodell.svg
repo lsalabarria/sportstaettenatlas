@@ -262,7 +262,7 @@
 <polygon fill="none" stroke="black" points="1414.5,-1098.5 1414.5,-1121 1565.25,-1121 1565.25,-1098.5 1414.5,-1098.5"/>
 <text xml:space="preserve" text-anchor="start" x="1461.38" y="-1105.25" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">spielfelder</text>
 <polygon fill="none" stroke="black" points="1565.25,-1098.5 1565.25,-1121 1997.25,-1121 1997.25,-1098.5 1565.25,-1098.5"/>
-<text xml:space="preserve" text-anchor="start" x="1669.5" y="-1105.25" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">int | None · nur Squashhalle, Paddleplatz</text>
+<text xml:space="preserve" text-anchor="start" x="1672.88" y="-1105.25" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">int | None · nur Squashhalle, Padelplatz</text>
 <polygon fill="none" stroke="black" points="1414.5,-1076 1414.5,-1098.5 1565.25,-1098.5 1565.25,-1076 1414.5,-1076"/>
 <text xml:space="preserve" text-anchor="start" x="1441.88" y="-1082.75" font-family="Times New Roman,Times,Liberation Serif,serif" font-size="14.00">felder_je_sportart</text>
 <polygon fill="none" stroke="black" points="1565.25,-1076 1565.25,-1098.5 1997.25,-1098.5 1997.25,-1076 1565.25,-1076"/>

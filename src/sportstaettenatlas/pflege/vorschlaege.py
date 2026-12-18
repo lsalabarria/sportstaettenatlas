@@ -74,12 +74,15 @@ from ..bestand import (
     schreibe_organisation,
     schreibe_sportkomplex,
     schreibe_stuetzpunkt,
+    setze_datenstand,
     sportkomplexe_einordnen,
     stillgelegte_einordnen,
     stillgelegte_ordner,
     stilllegen,
 )
+from ..hilfen import land as aktuelles_land
 from ..modell import LOESCHGRUENDE, QUELLEN, Sportanlage, Vorschlag, pruefe, werte
+from ..modell import anlagen as anlagen_typen
 
 UEBERNOMMEN = "vorschlaege_uebernommen.txt"
 ABGELEHNT = "vorschlaege_abgelehnt.txt"
@@ -611,7 +614,7 @@ class _Uebernahme:
             )
         for sid, st in self.staetten.items():
             if sid in self.neu:
-                schreibe_bestand([st], self.daten, "RP", kreis_von, modus="neu")
+                schreibe_bestand([st], self.daten, aktuelles_land().kuerzel, kreis_von, modus="neu")
                 continue
             ordner = self.vorhanden[sid]
             for aid in self.entfernt.get(sid, ()):
@@ -648,6 +651,17 @@ class _Uebernahme:
                 if not any(dateien[kid].parent.iterdir()):
                     dateien[kid].parent.rmdir()
         sportkomplexe_einordnen(self.daten, kreis_von)
+
+
+def _typen_bereinigen(v: dict) -> None:
+    """Alte Schreibweisen der Anlagentypen (modell/anlagen.py) in den Anlagen eines Vorschlags
+    durch den heutigen Typ ersetzen, z. B. aus Formularen vor einer Umbenennung."""
+    listen = [v.get("anlagen") or []] + [
+        n.get("anlagen") or [] for n in v.get("neue_sportstaetten") or []
+    ]
+    for anlage in (x for liste in listen for x in liste):
+        if isinstance(anlage, dict) and anlage.get("typ"):
+            anlage["typ"] = anlagen_typen.typ(anlage["typ"])
 
 
 def uebernimm(
@@ -688,6 +702,7 @@ def uebernimm(
         if fehler := pruefe(Vorschlag, v):
             e.warnungen.append(f"Antwort {a.id}: passt nicht zum Modell – " + "; ".join(fehler))
             continue
+        _typen_bereinigen(v)
         art = v["art"]
         vorher = u.abdruck()
         u.neue_organisationen(a, v)
@@ -715,7 +730,5 @@ def uebernimm(
             ids = sorted(abgelehnt_frueher | set(e.abgelehnt), key=lambda x: (len(x), x))
             liste_ab.write_text("\n".join(ids) + "\n", encoding="utf-8")
         if neu_uebernommen or e.abgelehnt:  # „Letztes Datenupdate“ auf der Webseite
-            from ..bestand import setze_datenstand
-
             e.datenstand = setze_datenstand(daten)
     return e

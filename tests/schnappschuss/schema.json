@@ -669,7 +669,7 @@
       "Mountainbikestrecke",
       "Naturbad",
       "Nicht normiertes Spielfeld",
-      "Paddleplatz",
+      "Padelplatz",
       "Polofeld",
       "Radrennbahn",
       "Radsporthalle",
@@ -1041,7 +1041,7 @@
       "Sporthalle Sondermaße",
       "Sporthalle (Größe unbekannt)",
       "Squashhalle",
-      "Paddleplatz",
+      "Padelplatz",
       "Kurs-/Übungsraum",
       "Gerätebereich",
       "Skateplatz",
@@ -1110,7 +1110,7 @@
       "Sporthalle (Größe unbekannt)",
       "Bühne",
       "Squashhalle",
-      "Paddleplatz",
+      "Padelplatz",
       "Großspielfeld",
       "Kleinspielfeld",
       "Nicht normiertes Spielfeld",
@@ -1416,7 +1416,7 @@
       "Sporthalle (Größe unbekannt)",
       "Bühne",
       "Squashhalle",
-      "Paddleplatz",
+      "Padelplatz",
       "Tennishalle",
       "Führ- und Longierhalle",
       "Stall",
@@ -1559,7 +1559,7 @@
       "Sporthalle (Größe unbekannt)",
       "Bühne",
       "Squashhalle",
-      "Paddleplatz",
+      "Padelplatz",
       "Großspielfeld",
       "Kleinspielfeld",
       "Nicht normiertes Spielfeld",
@@ -1940,7 +1940,7 @@
      "description": "Zahl, wenn nicht nach Sportart bekannt",
      "fuer": [
       "Squashhalle",
-      "Paddleplatz"
+      "Padelplatz"
      ],
      "gruppe": "Belag und Felder",
      "title": "Spielfelder"
@@ -3506,6 +3506,7 @@
     "sportstaette_id": {
      "anyOf": [
       {
+       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
        "type": "string"
       },
       {

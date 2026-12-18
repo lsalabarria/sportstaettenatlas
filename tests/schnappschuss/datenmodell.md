@@ -370,7 +370,7 @@ Was das Formular „Vorschlag“ als JSON in die LimeSurvey-Frage „data“ sch
 |---|---|---|---|---|---|
 | `version` | Version des Formats | Auswahl |  | „1“ |  |
 | `art` | Art | Auswahl | ja | „neu“, „aenderung“, „anlagen“, „organisation“, „sportkomplex“, „stuetzpunkt“, „quelle“ | neu: neue Sportstätte mit Anlagen; aenderung: Angaben einer Sportstätte und, wenn angegeben, ihre Sportanlagen, oder die Sportstätte löschen; anlagen: nur Sportanlagen einer Sportstätte; organisation: Organisation anlegen, ändern oder löschen; sportkomplex: Sportkomplex anlegen, ändern oder auflösen; stuetzpunkt: Stützpunkt anlegen, ändern oder löschen; quelle: Befund zu einem Eintrag einer Datenquelle (z. B. ALKIS: keine Sportstätte) |
-| `sportstaette_id` | Sportstätte | Text |  |  | ID der geänderten Sportstätte (bei quelle und „gehört zu Sportstätte“: der zugehörigen) |
+| `sportstaette_id` | Sportstätte | Text |  | Muster `^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$` | ID der geänderten Sportstätte (bei quelle und „gehört zu Sportstätte“: der zugehörigen) |
 | `sportstaette` | Angaben der Sportstätte | Sportstaette |  |  | vollständig, nach der Änderung (bei neu und aenderung) |
 | `anlagen` | Sportanlagen | Liste von Sportanlage |  |  | bei neu alle Anlagen; bei aenderung und anlagen die geänderten (vorhandene mit ihrer Kurz-ID, dem Anfang der UUID) und neuen (ohne ID) |
 | `entfernte_anlagen` | Entfernte Sportanlagen | Liste von Text |  |  | Kurz-IDs |
@@ -439,7 +439,7 @@ dessen Liste der Sportstätten nennt sie mit `ref`, die ID vergibt erst die Übe
 Nach Gruppen, in der Reihenfolge von Filter und Übersicht. Ein Typ, der hier fehlt, ist erlaubt und landet unter „Weitere“ oder über Stichwörter in einer Gruppe.
 
 - **Spielfelder:** Großspielfeld, Kleinspielfeld, Nicht normiertes Spielfeld, Volleyballfeld, Beachvolleyballfeld, Rollsportplatz
-- **Tennis:** Tennisplatz, Tennishalle, Ballwand, Paddleplatz
+- **Tennis:** Tennisplatz, Tennishalle, Ballwand, Padelplatz
 - **Hallen und Räume:** Sporthalle (Größe unbekannt), Sport-/Turnhalle, Sport-/Turnhalle untermaßig, Einfachsporthalle, Zweifachsporthalle, Dreifachsporthalle, Großsporthalle, Sporthalle Sondermaße, Freilufthalle, Übungsraum, Kurs-/Übungsraum, Kraftraum, Squashhalle
 - **Leichtathletik:** Rundlaufbahn, Kurzstreckenbahn, Weit- und Dreisprunganlage, Hochsprunganlage, Stabhochsprunganlage, Kugelstoßanlage, Speerwurfanlage, Diskus- und Hammerwurfanlage, Hindernislauf mit Wassergraben
 - **Bäder:** Freibad, Hallenbad, Naturbad, Kombibad, Cabriobad
@@ -461,7 +461,7 @@ Felder, die nicht hier stehen, gelten für alle Typen.
 |---|---|
 | Sport-/Turnhalle untermaßig, Einfachsporthalle, Zweifachsporthalle, Dreifachsporthalle, Großsporthalle, Freilufthalle, Sporthalle Sondermaße, Sporthalle (Größe unbekannt) | Länge, Breite, Höhe, Bodenbelag, Spielfelder je Sportart |
 | Bühne | Länge, Breite, Höhe, Trennvorhang |
-| Squashhalle, Paddleplatz | Länge, Breite, Höhe, Bodenbelag, Spielfelder |
+| Squashhalle, Padelplatz | Länge, Breite, Höhe, Bodenbelag, Spielfelder |
 | Kurs-/Übungsraum, Gerätebereich, Skateplatz, Rollsportplatz | Bodenbelag, Fläche |
 | Großspielfeld | Länge, Breite, Bodenbelag, Bewässerung, Spielfelder je Sportart, Kleinfelder je Sportart |
 | Kleinspielfeld, Nicht normiertes Spielfeld | Länge, Breite, Bodenbelag, Bewässerung, Spielfelder je Sportart |
