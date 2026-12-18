@@ -16,9 +16,9 @@ import { setzeSchema } from "./daten/schema.js";
 import { setzeSportkomplexe } from "./daten/sportkomplexe.js";
 import { setzeStuetzpunkte } from "./daten/stuetzpunkte.js";
 import {
-  GEBIET, GEBIET_RAND, NACH_S, grenzenVon, setzeGebiet, starteGebietswahl,
+  GEBIET, NACH_S, grenzenVon, setzeGebiet, starteGebietswahl,
 } from "./karte/gebiete.js";
-import { karte } from "./karte/karte.js";
+import { einpassen, karte } from "./karte/karte.js";
 import { fertig, holeJson, kopfzeile, ladeFehler, zeigeFehler } from "./seite.js";
 
 // auch nach Zoom; lädt Flächen des neuen Ausschnitts
@@ -78,5 +78,5 @@ karte.on("moveend", () => { const a = ANSICHTEN[AKTIV]; if (a && a.aktualisiere)
   const startId = ANSICHTEN.bestand && (gewuenscht || STANDARD) === "bestand" ? hash.get("id") : "";
   if (startId) ANSICHTEN.bestand.startId = startId;
   await zeige(ANSICHTEN[gewuenscht] ? gewuenscht : STANDARD);
-  if (GEBIET && !startId) karte.fitBounds(grenzenVon(GEBIET), GEBIET_RAND);
+  if (GEBIET && !startId) einpassen(grenzenVon(GEBIET));
 })();

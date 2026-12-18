@@ -2192,3 +2192,24 @@ def test_leiste_auf_dem_handy(oeffne):
     assert leiste["y"] >= karte["y"] + karte["height"] - 1
     assert karte["height"] > 200 and leiste["height"] > 200
     assert leiste["width"] > 350
+
+
+def test_zoom_laesst_knoepfe_und_quellen_frei(oeffne):
+    """Zoom auf Treffer: kein Punkt unter der Quellenzeile unten oder den Knöpfen oben links."""
+    page = oeffne()
+    feld = page.locator(".suche input")
+    feld.fill("berg")
+    feld.press("Enter")
+    page.wait_for_function("ANSICHTEN.bestand.eintraege.filter(e => e.an).length === 2")
+    _karte_ruhig(page)
+    frei = page.evaluate("""() => {
+      const q = karte.attributionControl.getContainer().getBoundingClientRect();
+      const tl = karte._controlCorners.topleft.getBoundingClientRect();
+      const k = document.getElementById('karte').getBoundingClientRect();
+      return ANSICHTEN.bestand.eintraege.filter(e => e.an).map(e => {
+        const p = karte.latLngToContainerPoint([e.lat, e.lon]);
+        const x = k.x + p.x, y = k.y + p.y;
+        return y < q.top - 5 && x > tl.right + 5;
+      });
+    }""")
+    assert frei == [True, True]

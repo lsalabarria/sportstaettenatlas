@@ -3,7 +3,7 @@
 // der ars mit dem Schlüssel des Gebiets beginnt (Kreis 5, Verbandsgemeinde 9 Stellen).
 import { esc } from "../lib/text.js";
 import { holeJson } from "../seite.js";
-import { karte } from "./karte.js";
+import { einpassen, karte } from "./karte.js";
 import { landName } from "../daten/schema.js";
 
 export let GEBIETE = [], GEBIET = null;
@@ -11,7 +11,6 @@ export const NACH_S = {};
 const umrisse = {};  // Ebene → Promise der Umrisse
 const umrissEbene = L.layerGroup().addTo(karte);
 // rechts Platz für das Filter-Panel lassen
-export const GEBIET_RAND = { paddingTopLeft: [20, 20], paddingBottomRight: [290, 20] };
 export const EBENE_TEXT = { kreis: "Kreis", vg: "Verbandsgemeinde", gemeinde: "Gemeinde" };
 export function imGebiet(ars) { return !GEBIET || (!!ars && ars.startsWith(GEBIET.s)); }
 export function gemeindeName(ars) {
@@ -125,7 +124,7 @@ export function setzeGebiet(e, zoomen = true) {
   if (e && e.e !== "kreis") wahl.kommune.value = e.s;
   wahl.weg.hidden = !e;
   zeigeUmriss(GEBIET);
-  if (e && zoomen) karte.fitBounds(grenzenVon(e), GEBIET_RAND);
+  if (e && zoomen) einpassen(grenzenVon(e));
   beimWechsel();
 }
 // Was bei einem Wechsel des Gebiets außerdem geschieht (umschalten.js: Adresse, Ansichten)

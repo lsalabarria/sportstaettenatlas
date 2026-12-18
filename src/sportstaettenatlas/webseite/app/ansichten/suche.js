@@ -6,7 +6,7 @@
 // passt keine, nach Orten und Adressen über den OSM-Geocoder Nominatim suchen. Nominatim
 // wird nur auf Enter bzw. Klick gefragt, nicht bei jedem Tastendruck (Nutzungsregeln).
 import { EBENE_TEXT, GEBIETE, imGebiet, setzeGebiet } from "../karte/gebiete.js";
-import { karte, kartenLinks } from "../karte/karte.js";
+import { einpassen, karte, kartenLinks } from "../karte/karte.js";
 import { esc } from "../lib/text.js";
 import { KONFIG } from "../seite.js";
 import { AKTIV, ANSICHTEN } from "./umschalten.js";
@@ -23,7 +23,7 @@ function springe(e) {
   suchMarke.clearLayers();
   if (e.gebiet) { setzeGebiet(e.gebiet); return; }
   const grenzen = e.grenzen();
-  karte.fitBounds(grenzen.pad(0.2), { maxZoom: 17 });
+  einpassen(grenzen.pad(0.2), { maxZoom: 17 });
   if (e.oeffne) { e.oeffne(); return; }
   L.circleMarker(grenzen.getCenter(), { radius: 14, color: "#185FA5", weight: 3, fill: false,
     interactive: false }).bindTooltip(esc(e.titel), { permanent: true, direction: "top",

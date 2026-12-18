@@ -3,7 +3,7 @@
 // docs/daten/abgleich/alkis/). Liefert ein Objekt wie eine Ansicht (siehe bereich.js).
 import { GEBIET, gebietName, imGebiet } from "../../karte/gebiete.js";
 import {
-  bboxVon, info, karte, koord, nSpan, panelDiv, punktGrenzen, setzeZahlen, svgRenderer,
+  bboxVon, einpassen, info, karte, koord, nSpan, panelDiv, punktGrenzen, setzeZahlen, svgRenderer,
 } from "../../karte/karte.js";
 import { esc, leer, suchtext, url, verbinde, wertText, zaehle, zahl } from "../../lib/text.js";
 import { ATLAS as SCHEMA_ATLAS } from "../../daten/schema.js";
@@ -111,7 +111,7 @@ export function abgleichAlkis(start = new URLSearchParams()) {
   function zeigeKarte() {
     ebene.addTo(karte); legende.addTo(karte);
     if (erstmals && !GEBIET && startGrenzen && !ANSICHTEN.bestand) {
-      karte.fitBounds(startGrenzen, { padding: [20, 20] });
+      einpassen(startGrenzen);
     }
     erstmals = false;
     aktualisiere();
@@ -269,7 +269,7 @@ export function abgleichAlkis(start = new URLSearchParams()) {
       L.circleMarker(nach, { radius: 4, color: "#854F0B", fillOpacity: 1, interactive: false })
         .bindTooltip(`ALKIS: ${esc(s.name || s.sportstaette_id)}`, { permanent: true,
           direction: "right", offset: [8, 0] }).addTo(pfeilEbene);
-      karte.fitBounds(L.latLngBounds([von, nach]).pad(0.6), { maxZoom: 17 });
+      einpassen(L.latLngBounds([von, nach]).pad(0.6), { maxZoom: 17 });
     }
     karte.on("popupclose", () => pfeilEbene.clearLayers());
     const atlasPunkte = [];

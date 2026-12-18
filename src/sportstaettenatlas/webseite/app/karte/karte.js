@@ -9,6 +9,14 @@ karte._controlCorners.leiste = document.getElementById("leiste");
 // Die Leiste nimmt der Karte Platz weg (und ändert ihre Breite, wenn sie gefüllt oder geleert
 // wird): Leaflet muss die neue Größe kennen, sonst passen Zoom und Mitte nicht
 new ResizeObserver(() => karte.invalidateSize({ pan: false })).observe(document.getElementById("karte"));
+// Auf Grenzen zoomen, ohne dass etwas unter den Knöpfen (oben links und rechts) oder der Zeile
+// mit den Quellen (unten) liegt: der Rand wächst um deren Größe. rand: Abstand dazu in Pixeln
+export function einpassen(grenzen, { rand = 20, ...optionen } = {}) {
+  const ecke = n => karte._controlCorners[n];
+  return karte.fitBounds(grenzen, {
+    paddingTopLeft: [rand + ecke("topleft").offsetWidth, rand + ecke("topright").offsetHeight],
+    paddingBottomRight: [rand, rand + ecke("bottomright").offsetHeight], ...optionen });
+}
 // Knopf oben rechts in der Karte: Leiste aus- und einblenden (der Browser merkt es sich)
 const LEISTE_ZU = "sportstaettenatlas.leisteZu";
 const leisteKnopf = L.control({ position: "topright" });

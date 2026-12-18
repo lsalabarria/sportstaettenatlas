@@ -4,7 +4,7 @@
 // Halle im Umkreis; als Liste nach Status. „Ausnahme melden“ führt ins Formular (Vorschlag
 // „quelle“, vorschlag/quelle.js). Liefert ein Objekt wie eine Ansicht (siehe bereich.js).
 import { GEBIET, gebietName, gemeindeName, imGebiet } from "../../karte/gebiete.js";
-import { info, karte, koord, nSpan, panelDiv, punktGrenzen, setzeZahlen, svgRenderer } from "../../karte/karte.js";
+import { einpassen, info, karte, koord, nSpan, panelDiv, punktGrenzen, setzeZahlen, svgRenderer } from "../../karte/karte.js";
 import { esc, leer, suchtext, url, verbinde, zahl } from "../../lib/text.js";
 import { fertig, holeJson, zeigeLaden } from "../../seite.js";
 import { balken } from "../uebersicht.js";
@@ -162,7 +162,7 @@ export function abgleichSchulen(start = new URLSearchParams()) {
   function zeigeKarte() {
     ebene.addTo(karte); kreisEbene.addTo(karte); legende.addTo(karte);
     if (erstmals && !GEBIET && !ANSICHTEN.bestand && punkte.some(e => e.layer)) {
-      karte.fitBounds(L.featureGroup(punkte.filter(e => e.layer).map(e => e.layer)).getBounds(), { padding: [20, 20] });
+      einpassen(L.featureGroup(punkte.filter(e => e.layer).map(e => e.layer)).getBounds());
     }
     erstmals = false;
     aktualisiere();

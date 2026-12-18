@@ -14,7 +14,7 @@ import {
 } from "../karte/gebiete.js";
 import { haufen } from "../karte/haufen.js";
 import {
-  hervorheben, info, karte, koord, nSpan, panelDiv, punktGrenzen, setzeZahlen, svgRenderer,
+  einpassen, hervorheben, info, karte, koord, nSpan, panelDiv, punktGrenzen, setzeZahlen, svgRenderer,
 } from "../karte/karte.js";
 import { esc, leer, schluesselName, suchtext, url, verbinde, zaehle, zahl } from "../lib/text.js";
 import { sucheLeeren } from "./suche.js";
@@ -484,7 +484,7 @@ export function ansichtBestand(fc) {
     if (q.trim() && !n) { neu(vorher); return 0; }
     if (n && (textWahl || vorher)) {
       const pkte = eintraege.filter(e => e.an).map(e => [e.lat, e.lon]);
-      const passen = () => karte.fitBounds(L.latLngBounds(pkte), { padding: [30, 30], maxZoom: 16 });
+      const passen = () => einpassen(L.latLngBounds(pkte), { rand: 30, maxZoom: 16 });
       // läuft noch ein Zoom (z. B. der beim Öffnen), ignoriert Leaflet einen neuen: danach
       if (karte._animatingZoom) karte.once("zoomend", passen); else passen();
     }
@@ -527,7 +527,7 @@ export function ansichtBestand(fc) {
     komplexWahl = a.dataset.nurKomplex;
     zeigeWahl(); aktualisiere();
     const pkte = eintraege.filter(e => e.an).map(e => [e.lat, e.lon]);
-    if (pkte.length) karte.fitBounds(L.latLngBounds(pkte).pad(0.3), { maxZoom: 18 });
+    if (pkte.length) einpassen(L.latLngBounds(pkte).pad(0.3), { maxZoom: 18 });
   });
   document.addEventListener("click", ev => {
     const a = ev.target.closest("[data-nur-anlage]");
@@ -586,11 +586,11 @@ export function ansichtBestand(fc) {
       komplexEbene.addTo(karte); ebene.addTo(karte); panel.addTo(karte); aktualisiere();
       const start = erstmals && this.startId;  // #id=… beim Laden: gleich diese Sportstätte
       if (erstmals && !start && !GEBIET && eintraege.length) {
-        karte.fitBounds(L.latLngBounds(eintraege.map(e => [e.lat, e.lon])), { padding: [20, 20] });
+        einpassen(L.latLngBounds(eintraege.map(e => [e.lat, e.lon])));
       }
       erstmals = false;
       if (start && !this.oeffneId(start) && !GEBIET && eintraege.length) {  // unbekannte ID
-        karte.fitBounds(L.latLngBounds(eintraege.map(e => [e.lat, e.lon])), { padding: [20, 20] });
+        einpassen(L.latLngBounds(eintraege.map(e => [e.lat, e.lon])));
       }
     },
     verbergen() { ebene.remove(); komplexEbene.remove(); ringEbene.clearLayers(); panel.remove(); },
@@ -615,7 +615,7 @@ export function ansichtBestand(fc) {
         zeigeChip();
         aktualisiere();
         const pkte = eintraege.filter(e => e.an).map(e => [e.lat, e.lon]);
-        if (pkte.length) karte.fitBounds(L.latLngBounds(pkte).pad(0.15), { maxZoom: 16 });
+        if (pkte.length) einpassen(L.latLngBounds(pkte).pad(0.15), { maxZoom: 16 });
       });
     },
     // nur die Sportstätten eines Stützpunkts zeigen und auf sie zoomen
@@ -624,7 +624,7 @@ export function ansichtBestand(fc) {
         stpWahl = id;
         zeigeWahl(); aktualisiere();
         const pkte = eintraege.filter(e => e.an).map(e => [e.lat, e.lon]);
-        if (pkte.length) karte.fitBounds(L.latLngBounds(pkte).pad(0.3), { maxZoom: 17 });
+        if (pkte.length) einpassen(L.latLngBounds(pkte).pad(0.3), { maxZoom: 17 });
       });
     },
     // nur die Sportstätten eines Sportkomplexes zeigen und auf sie zoomen
@@ -633,7 +633,7 @@ export function ansichtBestand(fc) {
         komplexWahl = id;
         zeigeWahl(); aktualisiere();
         const pkte = eintraege.filter(e => e.an).map(e => [e.lat, e.lon]);
-        if (pkte.length) karte.fitBounds(L.latLngBounds(pkte).pad(0.3), { maxZoom: 18 });
+        if (pkte.length) einpassen(L.latLngBounds(pkte).pad(0.3), { maxZoom: 18 });
       });
     },
     zeigeEintrag(e) {

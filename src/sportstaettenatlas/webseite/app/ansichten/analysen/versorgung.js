@@ -4,7 +4,7 @@
 // gewählten Kennzahl), als Tabelle alle Werte, sortierbar, mit CSV. Liefert ein Objekt wie eine
 // Ansicht (siehe bereich.js).
 import { GEBIET, ladeUmrisse } from "../../karte/gebiete.js";
-import { karte, panelDiv } from "../../karte/karte.js";
+import { einpassen, karte, panelDiv } from "../../karte/karte.js";
 import { ladeCsv } from "../../lib/csv.js";
 import { OHNE, farbe, grenzen as quintile, stufe } from "../../lib/stufen.js";
 import { esc, zahl } from "../../lib/text.js";
@@ -149,7 +149,7 @@ export function analyseVersorgung(start = new URLSearchParams()) {
     if (!legende) baueLegende();
     legende.addTo(karte);
     zeichneKarte();
-    if (ebene && !GEBIET && ebene.getLayers().length) karte.fitBounds(ebene.getBounds(), { padding: [20, 20] });
+    if (ebene && !GEBIET && ebene.getLayers().length) einpassen(ebene.getBounds());
   }
   function verbergeKarte() { if (ebene) karte.removeLayer(ebene); if (legende) legende.remove(); }
   const modus = umschalter({ start, seite: "tabelle", karte: { zeigen: zeigeKarte, verbergen: verbergeKarte },
