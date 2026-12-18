@@ -2002,6 +2002,10 @@ def test_suche_mit_enter_filtert_und_listet(oeffne):
     expect(page.locator("#b-zahl")).to_have_text("1 von 3 Sportstätten")
     expect(page.locator("#b-chip")).to_contain_text("Suche: fußball")
     expect(page.locator(".suche")).not_to_contain_text("Nichts in den Daten")
+    # gezoomt auf den einen Treffer (höchstens Stufe 16), der Punkt ist zu sehen
+    page.wait_for_function("karte.getZoom() === 16")
+    lage = BESTAND[0]["lage"]
+    assert page.evaluate(f"karte.getBounds().contains(L.latLng({lage['lat']}, {lage['lon']}))")
     treffer = page.locator("#b-ergebnis ul.ergebnis li")
     expect(treffer).to_have_count(1)
     expect(treffer).to_have_text("Sportplatz Berg")
@@ -2020,6 +2024,12 @@ def test_suche_mit_enter_filtert_und_listet(oeffne):
     page.locator("#b-chip button[data-weg=text]").click()
     expect(page.locator("#b-zahl")).to_have_text("3 Sportstätten")
     expect(page.locator("#b-ergebnis")).to_be_hidden()
+    # wieder alle im Bild
+    page.wait_for_function(
+        "ANSICHTEN.bestand.eintraege.every(e => karte.getBounds().contains([e.lat, e.lon]))"
+    )
+    breite = page.locator("#karte").bounding_box()["width"]
+    assert abs(page.evaluate("karte.getSize().x") - breite) < 2  # Leaflet kennt die Breite
     assert feld.input_value() == ""
 
 

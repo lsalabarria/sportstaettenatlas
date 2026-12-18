@@ -444,10 +444,21 @@ export function ansichtBestand(fc) {
       betreiberWahl = null; zeigeChip(); aktualisiere();
     }));
   }
+  // Suche setzen (Enter) oder aufheben (""): danach so zoomen, dass alle passenden bzw. wieder
+  // alle Sportstätten zu sehen sind; das Aufheben einer leeren Suche lässt die Karte, wie sie ist
   function setzeText(q) {
+    const vorher = textWahl;
     textWahl = q.trim(); textWorte = suchtext([textWahl]).split(/\s+/).filter(Boolean);
     listeZeigen = LISTE_SCHRITT;
-    zeigeChip(); return aktualisiere();
+    zeigeChip();
+    const n = aktualisiere();
+    if (n && (textWahl || vorher)) {
+      const pkte = eintraege.filter(e => e.an).map(e => [e.lat, e.lon]);
+      const passen = () => karte.fitBounds(L.latLngBounds(pkte), { padding: [30, 30], maxZoom: 16 });
+      // läuft noch ein Zoom (z. B. der beim Öffnen), ignoriert Leaflet einen neuen: danach
+      if (karte._animatingZoom) karte.once("zoomend", passen); else passen();
+    }
+    return n;
   }
 
   // Ein gesuchter Eintrag soll sichtbar werden, auch wenn Filter ihn gerade ausblenden

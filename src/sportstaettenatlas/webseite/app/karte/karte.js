@@ -6,6 +6,9 @@ export const karte = L.map("karte", { preferCanvas: true, maxZoom: 19 });
 // Suche, Filter und Legenden kommen mit L.control({ position: "leiste" }) dorthin statt über
 // die Karte; Leaflet hängt sie in der Reihenfolge des Hinzufügens an (Suche zuerst).
 karte._controlCorners.leiste = document.getElementById("leiste");
+// Die Leiste nimmt der Karte Platz weg (und ändert ihre Breite, wenn sie gefüllt oder geleert
+// wird): Leaflet muss die neue Größe kennen, sonst passen Zoom und Mitte nicht
+new ResizeObserver(() => karte.invalidateSize({ pan: false })).observe(document.getElementById("karte"));
 const DATEN_HINWEIS = QUELLE ? " | Daten: " + esc(QUELLE) : "";
 // basemap.de (BKG) erlaubt den Abruf auch aus lokal geöffneten Dateien (file://);
 // die OSM-Kacheln verlangen dagegen einen Referer und liefern dort 403.
