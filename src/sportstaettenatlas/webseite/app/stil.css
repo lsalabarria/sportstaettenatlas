@@ -14,7 +14,7 @@ body { font: 13.5px/1.5 var(--schrift); display: flex; flex-direction: column; c
 /* links die Karte, rechts die Leiste mit Suche, Filter und Trefferliste (wie im alten Atlas) */
 #bereich { position: relative; flex: 1; min-height: 0; display: flex; }
 #karte { position: relative; flex: 1; min-width: 0; }
-#leiste { flex: 0 0 360px; overflow-y: auto; background: #faf9f9; border-left: 1px solid var(--linie);
+#leiste { flex: 0 0 420px; overflow-y: auto; background: #faf9f9; border-left: 1px solid var(--linie);
           padding: 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; }
 #leiste:empty { display: none; }
 #leiste > .leaflet-control { float: none; clear: none; margin: 0; }
@@ -120,6 +120,7 @@ input:focus-visible, select:focus-visible, button:focus-visible {
 .suche button { padding: 6px 11px; font: inherit; font-weight: 600; cursor: pointer;
                 border: 1px solid #ccc; border-radius: 6px; background: #f7f5f5; }
 .suche button:hover { background: #efeaeb; }
+.suche .hinweis { margin: 5px 1px 0; }
 .suche ul { list-style: none; margin: 6px 0 0; padding: 0; max-height: 45vh; overflow: auto; }
 .suche li { padding: 4px 4px; cursor: pointer; border-radius: 4px; }
 .suche li:hover, .suche li.aktiv { background: #EEF2F7; }
@@ -345,7 +346,9 @@ details.befuellung summary .w { float: right; color: #555; font-variant-numeric:
 /* Liste: Sportstätten und Sportanlagen, rechts alle Angaben */
 .liste-inhalt { max-width: 1500px; }
 .liste-raster { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start; }
-.liste-raster.mit-details { grid-template-columns: minmax(0, 1fr) 440px; }
+/* die Angaben der gewählten Zeile links neben der Tabelle, damit man sie gleich sieht */
+.liste-raster.mit-details { grid-template-columns: 440px minmax(0, 1fr); }
+.liste-raster > aside.details { order: -1; }
 .liste td .swatch { display: inline-block; vertical-align: -1px; margin-right: 5px; }
 .liste td.zahl .w { display: inline-block; width: 38px; color: #555; }
 .mini { display: inline-block; width: 48px; height: 6px; background: #eceae4; border-radius: 3px;

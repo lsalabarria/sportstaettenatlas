@@ -57,9 +57,11 @@ suche.onAdd = () => {
   const div = L.DomUtil.create("div", "panel suche");
   L.DomEvent.disableClickPropagation(div);
   L.DomEvent.disableScrollPropagation(div);
-  div.innerHTML = `<form><input type="search" placeholder="Name, Ort, Sportart, Kategorie, Verein …"
-    aria-label="Suche"><button type="submit" title="Sportstätten filtern, sonst Orte und Adressen suchen">Suchen</button>
-    </form><ul></ul>`;
+  div.innerHTML = `<form><input type="search" placeholder="Suchbegriff …"
+    aria-label="Suche" aria-describedby="such-hilfe"><button type="submit"
+    title="Sportstätten filtern, sonst Orte und Adressen suchen">Suchen</button></form>
+    <div class="hinweis" id="such-hilfe">Name, Straße, Ort, Sportart, Kategorie, Anlagentyp, Verein
+    oder ID; Enter zeigt die passenden Sportstätten</div><ul></ul>`;
   const feld = div.querySelector("input"), liste = div.querySelector("ul");
   let treffer = [], geo = [], laeuft = false, gefiltert = false;
   const zeige = () => {

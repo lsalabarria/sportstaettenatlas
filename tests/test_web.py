@@ -807,6 +807,10 @@ def test_regelverstoesse(oeffne):
     zeile.locator("[data-zur-liste]").click()
     expect(page.locator("#ansichten [aria-selected=true]")).to_have_text("Liste")
     expect(page.locator("#seite-liste aside.details")).to_contain_text("Sportplatz Berg")
+    # die Angaben stehen links neben der Tabelle
+    box_d = page.locator("#seite-liste aside.details").bounding_box()
+    box_t = page.locator("#seite-liste table.liste").bounding_box()
+    assert box_d["x"] + box_d["width"] <= box_t["x"]
     expect(page.locator("#seite-liste details.anlage-details[open]")).to_have_count(1)
     page = oeffne("#ansicht=abgleich&quelle=regeln")
     seite = page.locator("#seite-abgleich [data-unterseite=regeln]")
