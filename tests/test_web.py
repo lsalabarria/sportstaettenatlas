@@ -1970,6 +1970,9 @@ def test_leiste_rechts_und_titel(oeffne):
     assert leiste["x"] >= karte["x"] + karte["width"] - 1 and leiste["width"] > 300
     kinder = page.eval_on_selector_all("#leiste > *", "els => els.map(e => e.className)")
     assert "suche" in kinder[0] and "filter" in kinder[1]
+    # Kopf wie im alten Atlas: große Punkte, großer fetter Titel
+    assert page.locator("#kopf .logo i").first.bounding_box()["width"] >= 20
+    assert page.eval_on_selector("#kopf h1", "h => parseFloat(getComputedStyle(h).fontSize)") >= 24
     farben = page.eval_on_selector_all(
         "#kopf .logo i", "els => els.map(e => getComputedStyle(e).backgroundColor)"
     )
@@ -2012,12 +2015,24 @@ def test_suche_mit_enter_filtert_und_listet(oeffne):
     page.locator("#b-ergebnis [data-details-umschalten]").click()
     text = treffer.inner_text()
     assert "Sportplatz" in text and "Berg" in text and "2 Sportanlagen" in text and SID in text
-    treffer.locator("a").click()  # öffnet die Sportstätte auf der Karte
+    treffer.locator("button").click()  # öffnet die Sportstätte auf der Karte
     expect(page.locator(".leaflet-popup")).to_contain_text("Sportplatz Berg")
-    # zwei Wörter: beide müssen passen; Liste nach Namen
+    # Liste nach Namen; zwei Wörter müssen beide passen
     feld.fill("berg")
     feld.press("Enter")
-    expect(page.locator("#b-ergebnis ul.ergebnis li a")).to_have_text(
+    expect(page.locator("#b-ergebnis ul.ergebnis li button")).to_have_text(
+        ["Sportplatz Berg", "Tennisanlage Bergen"]
+    )
+    page.wait_for_function(  # beide Treffer im Bild
+        "ANSICHTEN.bestand.eintraege.filter(e => e.an)"
+        ".every(e => karte.getBounds().contains([e.lat, e.lon]))"
+    )
+    feld.fill("berg tennis")
+    feld.press("Enter")
+    expect(page.locator("#b-ergebnis ul.ergebnis li button")).to_have_text(["Tennisanlage Bergen"])
+    feld.fill("berg")
+    feld.press("Enter")
+    expect(page.locator("#b-ergebnis ul.ergebnis li button")).to_have_text(
         ["Sportplatz Berg", "Tennisanlage Bergen"]
     )
     # Suche aufheben (Chip): alle wieder, keine Liste, Feld leer
@@ -2041,3 +2056,139 @@ def test_filter_mit_enter(oeffne):
     page.keyboard.press("Enter")
     expect(page.locator("#b-zahl")).to_have_text("2 von 3 Sportstätten")
     expect(page.locator("#b-ergebnis ul.ergebnis li")).to_have_count(2)
+
+
+def test_vorschlaege_beim_tippen(oeffne):
+    """Beim Tippen: Gebiete und Sportstätten zum Anspringen, schwebend über dem Filter (der
+    bleibt, wo er ist); Escape leert; Enter ohne Treffer in den Daten fragt nach Orten."""
+    page = oeffne()
+    filter_y = page.locator(".panel.filter").bounding_box()["y"]
+    feld = page.locator(".suche input")
+    feld.fill("ber")
+    vorschlaege = page.locator("#such-vorschlaege li[data-i]")
+    expect(vorschlaege).to_contain_text(["Kreis Berg", "Sportplatz Berg"])
+    assert page.locator(".panel.filter").bounding_box()["y"] == filter_y
+    # Sportstätte anspringen: Fenster offen, Vorschläge zu
+    vorschlaege.filter(has_text="Sportplatz Berg").click()
+    expect(page.locator(".leaflet-popup")).to_contain_text("Sportplatz Berg")
+    expect(vorschlaege).to_have_count(0)
+    # Gebiet anspringen
+    feld.fill("Kreis Berg")
+    page.locator("#such-vorschlaege li[data-i]", has_text="Kreis Berg").click()
+    expect(page.locator("#b-zahl")).to_contain_text("Sportstätten")
+    assert page.input_value("#g-kreis") != ""
+    # Escape leert Feld und Vorschläge
+    feld.fill("ber")
+    expect(vorschlaege.first).to_be_visible()
+    feld.press("Escape")
+    assert feld.input_value() == ""
+    expect(vorschlaege).to_have_count(0)
+    # nichts in den Daten: Enter fragt Nominatim (hier nachgestellt), ein Ort wird angesprungen
+    page.route(
+        "https://nominatim.openstreetmap.org/**",
+        lambda r: r.fulfill(
+            json=[
+                {
+                    "name": "Irgendwo",
+                    "display_name": "Irgendwo, Deutschland",
+                    "boundingbox": ["50.30", "50.31", "7.60", "7.61"],
+                }
+            ]
+        ),
+    )
+    feld.fill("irgendwo")
+    expect(page.locator("#such-vorschlaege")).to_contain_text("Nichts in den Daten")
+    feld.press("Enter")
+    expect(page.locator(".leaflet-tooltip")).to_contain_text("Irgendwo")
+    expect(page.locator("#b-zahl")).not_to_contain_text("von")  # Bestand bleibt ungefiltert
+
+
+def test_suche_bleibt_beim_reiterwechsel(oeffne):
+    """Die Suche der Karte bleibt beim Wechsel in einen anderen Reiter; dort passt der Hinweis."""
+    page = oeffne()
+    feld = page.locator(".suche input")
+    feld.fill("tennis")
+    feld.press("Enter")
+    expect(page.locator("#b-zahl")).to_have_text("1 von 3 Sportstätten")
+    expect(page.locator("#such-hilfe")).to_contain_text("Enter zeigt die passenden Sportstätten")
+    page.click("#ansichten [data-ansicht=analysen]")
+    expect(page.locator("#such-hilfe")).to_contain_text("Enter sucht Orte")
+    assert feld.input_value() == ""
+    page.click("#ansichten [data-ansicht=bestand]")
+    expect(page.locator("#b-zahl")).to_have_text("1 von 3 Sportstätten")
+    assert feld.input_value() == "tennis"
+    expect(page.locator("#such-hilfe")).to_contain_text("Enter zeigt die passenden Sportstätten")
+
+
+def test_versteckter_filter_klappt_auf(oeffne):
+    """Setzt ein Link einen Filter der erweiterten Suche (hier: Sportkomplex), klappt sie auf."""
+    page = oeffne(erweitert=False)
+    expect(page.locator(".filter .erweiterte")).to_be_hidden()
+    page.evaluate(f"ANSICHTEN.bestand.zeigeKomplex('{KOMPLEX['id']}')")
+    expect(page.locator("#b-zahl")).to_have_text("2 von 3 Sportstätten")
+    expect(page.locator(".filter .erweiterte")).to_be_visible()
+    # gemerkt wird das nicht: die Wahl im Browser bleibt „zu“
+    assert page.evaluate("localStorage.getItem('sportstaettenatlas.erweiterteSuche')") == "0"
+
+
+def test_filter_suchfeld_mit_enter(oeffne):
+    """Enter im Suchfeld einer Filtergruppe (Sportarten) wählt den ersten Treffer."""
+    page = oeffne()
+    page.locator("details:has(#b-sp-n) summary").click()
+    such = page.locator('input[aria-label="Sportart suchen"]')
+    such.fill("tenn")
+    such.press("Enter")
+    expect(page.locator("#b-zahl")).to_have_text("1 von 3 Sportstätten")
+    assert page.locator('input[data-s="Tennis"]').is_checked()
+
+
+def test_trefferliste_gebiet_weitere_und_markierung(oeffne):
+    """Liste auch nur mit Gebiet; „weitere anzeigen“; Treffer unter der Maus: Ring auf der
+    Karte, Punkt unter der Maus: Eintrag markiert."""
+    page = oeffne()
+    page.select_option("#g-kreis", index=1)
+    expect(page.locator("#b-ergebnis ul.ergebnis li")).not_to_have_count(0)
+    page.evaluate("ANSICHTEN.bestand.listeSchritt(1)")
+    expect(page.locator("#b-ergebnis ul.ergebnis li")).to_have_count(1)
+    weitere = page.locator("#b-ergebnis button[data-weitere]")
+    expect(weitere).to_contain_text("weitere 1 von")
+    weitere.click()
+    expect(page.locator("#b-ergebnis ul.ergebnis li")).to_have_count(2)
+    page.locator("#b-ergebnis ul.ergebnis li").first.hover()
+    assert page.evaluate(
+        "Object.values(karte._layers).some(l => l instanceof L.CircleMarker && l.options.radius === 13)"
+    )
+    # Punkt unter der Maus → Eintrag markiert
+    page.evaluate(
+        f"ANSICHTEN.bestand.eintraege.find(e => e.p.id === '{SID}').layer.fire('mouseover')"
+    )
+    expect(page.locator(f'#b-treffer li[data-id="{SID}"]')).to_have_class("aktiv")
+
+
+def test_leiste_einklappen(oeffne):
+    """Der Knopf oben rechts in der Karte blendet die Leiste aus; die Karte wird breiter, Leaflet
+    kennt die neue Breite; der Browser merkt es sich."""
+    page = oeffne()
+    breit_vorher = page.locator("#karte").bounding_box()["width"]
+    knopf = page.locator(".leiste-knopf")
+    expect(knopf).to_have_attribute("aria-expanded", "true")
+    knopf.click()
+    expect(page.locator("#leiste")).to_be_hidden()
+    expect(knopf).to_have_text("‹ Suche und Filter")
+    page.wait_for_function(f"karte.getSize().x > {breit_vorher + 300}")
+    assert page.evaluate("localStorage.getItem('sportstaettenatlas.leisteZu')") == "1"
+    page.reload(wait_until="domcontentloaded")
+    page.wait_for_selector("#laden", state="hidden")
+    expect(page.locator("#leiste")).to_be_hidden()
+    page.locator(".leiste-knopf").click()
+    expect(page.locator("#leiste")).to_be_visible()
+
+
+def test_leiste_auf_dem_handy(oeffne):
+    """Schmaler Bildschirm: die Leiste steht unter der Karte, beide sichtbar."""
+    page = oeffne()
+    page.set_viewport_size({"width": 390, "height": 800})
+    karte, leiste = page.locator("#karte").bounding_box(), page.locator("#leiste").bounding_box()
+    assert leiste["y"] >= karte["y"] + karte["height"] - 1
+    assert karte["height"] > 200 and leiste["height"] > 200
+    assert leiste["width"] > 350

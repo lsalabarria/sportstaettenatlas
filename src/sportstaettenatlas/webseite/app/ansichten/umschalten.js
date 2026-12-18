@@ -5,7 +5,7 @@
 import { GEBIET, beiGebietswechsel } from "../karte/gebiete.js";
 import { esc } from "../lib/text.js";
 import { ladeFehler } from "../seite.js";
-import { sucheLeeren } from "./suche.js";
+import { sucheAnpassen } from "./suche.js";
 
 export const ANSICHTEN = {};
 beiGebietswechsel(() => {
@@ -39,12 +39,12 @@ export async function zeige(name) {
   }
   const alt = ANSICHTEN[AKTIV];
   if (alt && alt.verbergen) alt.verbergen();
-  sucheLeeren();
   AKTIV = name;
   for (const b of nav.querySelectorAll("button")) {
     b.setAttribute("aria-selected", b.dataset.ansicht === name ? "true" : "false");
   }
   a.zeigen();
+  sucheAnpassen();
   merkeZustand();
 }
 export function knoepfe() {

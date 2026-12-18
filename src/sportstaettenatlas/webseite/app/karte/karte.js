@@ -9,6 +9,30 @@ karte._controlCorners.leiste = document.getElementById("leiste");
 // Die Leiste nimmt der Karte Platz weg (und ändert ihre Breite, wenn sie gefüllt oder geleert
 // wird): Leaflet muss die neue Größe kennen, sonst passen Zoom und Mitte nicht
 new ResizeObserver(() => karte.invalidateSize({ pan: false })).observe(document.getElementById("karte"));
+// Knopf oben rechts in der Karte: Leiste aus- und einblenden (der Browser merkt es sich)
+const LEISTE_ZU = "sportstaettenatlas.leisteZu";
+const leisteKnopf = L.control({ position: "topright" });
+leisteKnopf.onAdd = () => {
+  const b = L.DomUtil.create("button", "leiste-knopf");
+  b.type = "button";
+  b.setAttribute("aria-controls", "leiste");
+  L.DomEvent.disableClickPropagation(b);
+  const setze = zu => {
+    document.getElementById("bereich").classList.toggle("leiste-zu", zu);
+    b.setAttribute("aria-expanded", String(!zu));
+    b.title = zu ? "Suche und Filter einblenden" : "Suche und Filter ausblenden";
+    b.innerHTML = zu ? "‹ Suche und Filter" : "›";
+  };
+  let zu = false;
+  try { zu = localStorage.getItem(LEISTE_ZU) === "1"; } catch { /* ohne Speicher: offen */ }
+  setze(zu);
+  b.addEventListener("click", () => {
+    zu = !zu; setze(zu);
+    try { localStorage.setItem(LEISTE_ZU, zu ? "1" : "0"); } catch { /* egal */ }
+  });
+  return b;
+};
+leisteKnopf.addTo(karte);
 const DATEN_HINWEIS = QUELLE ? " | Daten: " + esc(QUELLE) : "";
 // basemap.de (BKG) erlaubt den Abruf auch aus lokal geöffneten Dateien (file://);
 // die OSM-Kacheln verlangen dagegen einen Referer und liefern dort 403.

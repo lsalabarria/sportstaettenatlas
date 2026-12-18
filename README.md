@@ -244,7 +244,10 @@ die passenden Sportstätten (alle Wörter müssen passen), passt keine, sucht si
 OpenStreetMap. Die Filter stehen unter „Erweiterte Suche anzeigen“ (offen oder zu merkt sich der
 Browser) und lassen sich mit Enter bedienen. Ist ein Filter oder eine Suche gesetzt, listet die
 Leiste darunter die passenden Sportstätten nach Namen, mit „Mehr Details anzeigen“ auch
-Kategorie, Ort, Zahl der Sportanlagen und ID; ein Klick öffnet die Sportstätte auf der Karte.
+Kategorie, Ort, Zahl der Sportanlagen und ID; ein Klick öffnet die Sportstätte auf der Karte,
+mit der Maus darüber zeigt ein Ring, wo sie liegt. Enter zoomt auf die Treffer; die Suche der
+Karte bleibt beim Wechsel des Reiters stehen. Ein Knopf oben rechts in der Karte blendet die
+Leiste aus und ein (der Browser merkt es sich).
 
 ### Vorschläge
 

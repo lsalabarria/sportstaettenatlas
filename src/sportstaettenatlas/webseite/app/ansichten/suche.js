@@ -13,6 +13,12 @@ import { AKTIV, ANSICHTEN } from "./umschalten.js";
 
 const suchMarke = L.layerGroup().addTo(karte);
 export let sucheLeeren = () => {};
+// nach dem Wechsel der Ansicht: Feld und Hinweis passend zur neuen Ansicht (die Suche der Karte
+// bleibt stehen und ist beim Zurückkommen wieder im Feld)
+export let sucheAnpassen = () => {};
+const HILFE_FILTER = "Name, Straße, Ort, Sportart, Kategorie, Anlagentyp, Verein oder ID; "
+  + "Enter zeigt die passenden Sportstätten";
+const HILFE_ORTE = "Beim Tippen: passende Gebiete und Einträge; Enter sucht Orte und Adressen";
 function springe(e) {
   suchMarke.clearLayers();
   if (e.gebiet) { setzeGebiet(e.gebiet); return; }
@@ -57,12 +63,13 @@ suche.onAdd = () => {
   const div = L.DomUtil.create("div", "panel suche");
   L.DomEvent.disableClickPropagation(div);
   L.DomEvent.disableScrollPropagation(div);
-  div.innerHTML = `<form><input type="search" placeholder="Suchbegriff …"
-    aria-label="Suche" aria-describedby="such-hilfe"><button type="submit"
-    title="Sportstätten filtern, sonst Orte und Adressen suchen">Suchen</button></form>
-    <div class="hinweis" id="such-hilfe">Name, Straße, Ort, Sportart, Kategorie, Anlagentyp, Verein
-    oder ID; Enter zeigt die passenden Sportstätten</div><ul></ul>`;
+  // die Vorschläge schweben unter dem Feld (über Hinweis und Filter), statt sie wegzuschieben
+  div.innerHTML = `<div class="suche-feld"><form><input type="search" placeholder="Suchbegriff …"
+    aria-label="Suche" aria-describedby="such-hilfe" aria-controls="such-vorschlaege"><button
+    type="submit" title="Sportstätten filtern, sonst Orte und Adressen suchen">Suchen</button></form>
+    <ul id="such-vorschlaege"></ul></div><div class="hinweis" id="such-hilfe"></div>`;
   const feld = div.querySelector("input"), liste = div.querySelector("ul");
+  const hilfe = div.querySelector("#such-hilfe");
   let treffer = [], geo = [], laeuft = false, gefiltert = false;
   const zeige = () => {
     const eintrag = (e, i) => `<li data-i="${i}">${esc(e.titel)}`
@@ -104,17 +111,30 @@ suche.onAdd = () => {
   liste.addEventListener("click", ev => {
     const li = ev.target.closest("li[data-i]");
     if (!li) return;
-    springe([...treffer, ...geo][+li.dataset.i]);
+    const e = [...treffer, ...geo][+li.dataset.i];
+    treffer = []; geo = []; zeige();  // Vorschläge zu, damit sie die Leiste nicht verdecken
+    springe(e);
   });
   sucheLeeren = () => {
     feld.value = ""; treffer = geo = []; gefiltert = false; suchMarke.clearLayers(); zeige();
     const a = ANSICHTEN[AKTIV];
     if (a && a.textFilter) a.textFilter("");
   };
+  sucheAnpassen = () => {
+    const a = ANSICHTEN[AKTIV];
+    feld.value = a && a.textWert ? a.textWert() : "";
+    treffer = []; geo = []; gefiltert = !!feld.value; suchMarke.clearLayers(); zeige();
+    hilfe.textContent = a && a.textFilter ? HILFE_FILTER : HILFE_ORTE;
+  };
+  // Vorschläge schließen, wenn man woanders hinklickt (das Feld behält seinen Text)
+  document.addEventListener("click", ev => {
+    if (!div.contains(ev.target) && (treffer.length || geo.length)) { treffer = []; geo = []; zeige(); }
+  });
   feld.addEventListener("keydown", ev => { if (ev.key === "Escape") sucheLeeren(); });
   return div;
 };
 suche.addTo(karte);
+sucheAnpassen();
 
 // Rechtsklick: Koordinaten der Stelle kopieren ("Breite, Länge" wie bei Google Maps)
 function kopiere(text) {

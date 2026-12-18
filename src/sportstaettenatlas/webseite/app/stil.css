@@ -16,10 +16,22 @@ body { font: 13.5px/1.5 var(--schrift); display: flex; flex-direction: column; c
 #karte { position: relative; flex: 1; min-width: 0; }
 #leiste { flex: 0 0 420px; overflow-y: auto; background: #faf9f9; border-left: 1px solid var(--linie);
           padding: 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; }
-#leiste:empty { display: none; }
+#leiste:empty, #bereich.leiste-zu #leiste { display: none; }
+/* Knopf oben rechts in der Karte: Leiste aus- und einblenden; ohne Leiste (leer) kein Knopf */
+.leiste-knopf { font: inherit; font-weight: 600; font-size: 13px; min-width: 34px; height: 34px;
+  padding: 0 10px; border: 2px solid rgba(0,0,0,.2); border-radius: 6px; background: #fff;
+  background-clip: padding-box; cursor: pointer; color: var(--text); }
+.leiste-knopf:hover { background-color: #f4f4f4; }
+#bereich:has(#leiste:empty) .leiste-knopf { display: none; }
 #leiste > .leaflet-control { float: none; clear: none; margin: 0; }
 #leiste .panel { max-width: none; box-shadow: 0 0 0 1px var(--linie); }
-#leiste .suche { width: auto; }
+#leiste .suche { width: auto; position: relative; z-index: 900; }  /* über dem Filter (Leaflet: 800) */
+/* Vorschläge beim Tippen schweben unter dem Feld über Hinweis und Filter */
+.suche-feld { position: relative; }
+.suche .suche-feld ul { margin: 0; }
+.suche .suche-feld ul:not(:empty) { position: absolute; left: 0; right: 0; top: calc(100% + 4px); margin: 0;
+  background: #fff; border-radius: 8px; padding: 4px; box-shadow: 0 6px 20px rgba(0,0,0,.16),
+  0 0 0 1px rgba(0,0,0,.06); }
 #leiste .filter { width: auto; max-height: none; overflow: visible; }
 @media (max-width: 760px) {
   #bereich { flex-direction: column; }
@@ -28,11 +40,17 @@ body { font: 13.5px/1.5 var(--schrift); display: flex; flex-direction: column; c
 }
 #kopf { background: #fff; border-bottom: 3px solid var(--akzent); z-index: 1001; padding: 8px 18px 0; }
 #kopf .zeile { display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; }
-#kopf h1 { font-size: 19px; margin: 0 auto 4px 0; font-weight: 700; letter-spacing: -0.015em;
-           display: flex; align-items: center; gap: 10px; }
+/* Kopf wie im alten Atlas: drei große Punkte, daneben der Titel groß und fett */
+#kopf h1 { font-size: 26px; line-height: 1.2; margin: 2px auto 6px 0; font-weight: 700;
+           letter-spacing: -0.02em; color: #1c1c1c; display: flex; align-items: center; gap: 16px; }
 /* drei Punkte in Schwarz, Rot, Gold vor dem Titel (wie das Logo des alten Atlas) */
-#kopf .logo { display: inline-flex; gap: 4px; }
-#kopf .logo i { width: 13px; height: 13px; border-radius: 50%; background: #1e1e1e; }
+#kopf .logo { display: inline-flex; gap: 12px; flex: none; }
+#kopf .logo i { width: 22px; height: 22px; border-radius: 50%; background: #1e1e1e; }
+@media (max-width: 640px) {
+  #kopf h1 { font-size: 19px; gap: 10px; }
+  #kopf .logo { gap: 7px; }
+  #kopf .logo i { width: 14px; height: 14px; }
+}
 #kopf .logo i:nth-child(2) { background: #f90c0c; }
 #kopf .logo i:nth-child(3) { background: #f9b70c; }
 #datenstand { font-size: 12px; color: var(--leise); margin-bottom: 4px; white-space: nowrap; }
@@ -139,9 +157,10 @@ input:focus-visible, select:focus-visible, button:focus-visible {
 .ergebnis-kopf h2 { margin: 4px 0; }
 ul.ergebnis { list-style: none; margin: 4px 0; padding: 0; }
 ul.ergebnis li { padding: 3px 4px; border-radius: 4px; }
-ul.ergebnis li:hover { background: #EEF2F7; }
-ul.ergebnis a { color: var(--text); text-decoration: none; }
-ul.ergebnis a:hover { text-decoration: underline; }
+ul.ergebnis li:hover, ul.ergebnis li.aktiv { background: #EEF2F7; }
+ul.ergebnis button[data-treffer] { font: inherit; color: var(--text); background: none; border: 0;
+  padding: 0; cursor: pointer; text-align: left; }
+ul.ergebnis button[data-treffer]:hover { text-decoration: underline; }
 ul.ergebnis.mehr li { padding: 5px 4px; border-bottom: 1px solid #f0eded; }
 ul.ergebnis small { display: block; color: #777; font-size: 11.5px; }
 /* Liste und Übersicht liegen über der Karte */
