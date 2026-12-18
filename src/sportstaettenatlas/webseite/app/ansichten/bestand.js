@@ -115,7 +115,8 @@ export function ansichtBestand(fc) {
     e.text = suchtext([p.name, p.adresse, p.kategorie, p.betreiber, p.eigentuemer, p.id,
       p.sportkomplex ? komplexName(p.sportkomplex) : "", ...(p.nutzer || []), ...e.sp, ...e.typen]);
     e.layer = info(hervorheben(symbolPunkt([lat, lon], symbolFuerKategorie(kat), { radius: 4, weight: 1,
-      color: "#fff", fillColor: PUNKT_FARBE, fillOpacity: 0.95 })), () => tipBestand(e));
+      color: "#fff", fillColor: PUNKT_FARBE, fillOpacity: 0.95 })), () => tipBestand(e),
+      () => tipBestand(e, true));
     if (p.ars) arsVon.set(e.layer, p.ars);
     // Punkt unter der Maus: derselbe Eintrag in der Trefferliste wird markiert
     e.layer.on("mouseover mouseout", ev => {
@@ -561,7 +562,9 @@ export function ansichtBestand(fc) {
     nurAnlage(a.dataset.nurAnlage);
   });
 
-  function tipBestand(e) {
+  // Fenster (Klick) bzw. mit kurz die Vorschau beim Darüberfahren: dort nur zum Lesen, ohne
+  // Links (klicken geht dort nicht), ohne ID, Koordinaten, „Angaben“ und „Vorschlag“
+  function tipBestand(e, kurz = false) {
     const p = e.p, z = [];
     const zeile = (l, v) => { if (!leer(v)) z.push(`<tr><td>${esc(l)}</td><td>${v}</td></tr>`); };
     // Zeilen in der Reihenfolge des Datenmodells; der Name steht in der Überschrift
@@ -573,7 +576,9 @@ export function ansichtBestand(fc) {
         zeile(f.title, leer(p[k]) ? "" : esc(p[k]));
         zeile("Gebiet", esc(gemeindeName(p.ars)));
       } else if (f.widget === "sportkomplex") {
-        zeile(f.title, leer(p[k]) ? "" : komplexZeile(p[k], p.id));
+        zeile(f.title, leer(p[k]) ? "" : kurz ? esc(komplexName(p[k])) : komplexZeile(p[k], p.id));
+      } else if (f.widget === "url" && kurz) {
+        zeile(f.title, leer(p[k]) ? "" : esc(p[k]));
       } else if (f.widget === "url") {
         zeile(f.title, leer(p[k]) ? "" : `<a href="${esc(url(p[k]))}" target="_blank" `
           + `rel="noopener">${esc(p[k])}</a>`);
@@ -583,17 +588,23 @@ export function ansichtBestand(fc) {
       }
     }
     zeile("Stützpunkte", stpZeile(p.id));
-    zeile("ID", leer(p.id) ? "" : `<span class="koord">${esc(p.id)}</span>`);
+    if (!kurz) zeile("ID", leer(p.id) ? "" : `<span class="koord">${esc(p.id)}</span>`);
     const n = (p.anlagen || []).length;
     const anlagen = n ? `<div class="anlagen-tip"><h4>${n === 1 ? "1 Sportanlage" : `${n} Sportanlagen`}</h4>`
       + anlagenNachGruppe(e.anlagen).map(([g, typen]) => `<div>${symbol(symbolFuerGruppe(g))}<span class="gr">${esc(gruppenText(g))}</span> `
-        + typen.map(([text, k, t, d]) => `<a href="#" data-nur-anlage="${esc(t)}" title="Alle Sportstätten mit `
-          + `${esc(t)} zeigen">${k > 1 ? `${k}× ` : ""}${esc(text)}</a>`
+        + typen.map(([text, k, t, d]) => (kurz ? `<span>` : `<a href="#" data-nur-anlage="${esc(t)}" `
+          + `title="Alle Sportstätten mit ${esc(t)} zeigen">`) + `${k > 1 ? `${k}× ` : ""}${esc(text)}`
+          + (kurz ? `</span>` : `</a>`)
           + (d ? ` <span class="details">(${esc(d)})</span>` : "")).join(", ") + `</div>`).join("")
       + `</div>` : `<div class="anlagen-tip leer">Keine Sportanlagen eingetragen</div>`;
+    const kopf = `<div class="tip"><h3>${symbol(symbolFuerKategorie(e.kat), e.kat)}`
+      + `${esc(p.name || p.kategorie || "Sportstätte")}</h3>${anlagen}`;
+    if (kurz) {
+      return kopf + `<table class="meta">${z.join("")}</table>`
+        + `<div class="hinweis">Klicken für alle Angaben, Links und Vorschläge</div></div>`;
+    }
     const alle = `<tr><td>Angaben</td><td><a href="#" data-details="${esc(p.id)}">alle Angaben ansehen</a></td></tr>`;
-    return `<div class="tip"><h3>${symbol(symbolFuerKategorie(e.kat), e.kat)}${esc(p.name || p.kategorie || "Sportstätte")}</h3>${anlagen}`
-      + `<table class="meta">${z.join("")}${koord(e.lat, e.lon)}${alle}${aendernLink(p.id)}</table></div>`;
+    return kopf + `<table class="meta">${z.join("")}${koord(e.lat, e.lon)}${alle}${aendernLink(p.id)}</table></div>`;
   }
 
   const such = eintraege.map(e => ({

@@ -73,11 +73,12 @@ karte.on("popupopen", ev => {
 karte.on("popupopen popupclose", ev => karte.getContainer().classList.toggle("fenster-offen",
   ev.type === "popupopen"));
 const KOPIERHINWEIS = `<div class="hinweis">Text markieren und kopieren möglich</div>`;
-export function info(layer, html) {
+// vorschau: eigener, kürzerer Inhalt für das Darüberfahren (sonst derselbe wie im Fenster)
+export function info(layer, html, vorschau = html) {
   // Darüberfahren: kurze Vorschau; Klicken: bleibt stehen, Text lässt sich markieren. Solange
   // ein Fenster offen ist, gibt es keine Vorschau (sie läge über dem Fenster, stil.css).
   // html darf eine Funktion sein (Inhalt erst beim Anzeigen erzeugen – spart Zeit beim Start).
-  layer.bindTooltip(html, { sticky: true, className: "vorschau" });
+  layer.bindTooltip(vorschau, { sticky: true, className: "vorschau" });
   layer.bindPopup(typeof html === "function" ? () => html() + KOPIERHINWEIS
     : html + KOPIERHINWEIS, POPUP);
   layer.on("popupopen", () => layer.closeTooltip && layer.closeTooltip());

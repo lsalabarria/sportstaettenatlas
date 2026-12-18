@@ -2251,8 +2251,19 @@ def test_keine_vorschau_bei_offenem_fenster(oeffne):
     page.evaluate(f"karte.setView([{lage['lat']}, {lage['lon']}], 15, {{ animate: false }})")
     _karte_ruhig(page)
     page.evaluate(ueber % zweite)
-    expect(page.locator(".leaflet-tooltip.vorschau")).to_be_visible()
+    vorschau = page.locator(".leaflet-tooltip.vorschau")
+    expect(vorschau).to_be_visible()
+    # die Vorschau nur zum Lesen: keine Links, keine ID, Koordinaten, Angaben oder Vorschlag
+    expect(vorschau).to_contain_text("Tennisanlage Bergen")
+    expect(vorschau).to_contain_text("Klicken für alle Angaben")
+    assert vorschau.locator("a").count() == 0
+    text = vorschau.inner_text()
+    assert zweite not in text and "Koordinaten" not in text and "Vorschlag" not in text
+    assert "alle Angaben ansehen" not in text
     page.evaluate(f"ANSICHTEN.bestand.oeffneId('{SID}')")
+    expect(page.locator(f'.leaflet-popup a[data-details="{SID}"]')).to_have_count(
+        1
+    )  # Fenster: alles
     expect(page.locator(".leaflet-popup")).to_contain_text("Sportplatz Berg")
     page.evaluate(ueber % zweite)
     expect(page.locator(".leaflet-tooltip.vorschau")).to_be_hidden()
