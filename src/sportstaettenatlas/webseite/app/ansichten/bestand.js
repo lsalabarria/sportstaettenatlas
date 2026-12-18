@@ -148,15 +148,24 @@ export function ansichtBestand(fc) {
   let textWahl = "", textWorte = [];  // Suche mit Enter: nur Sportstätten mit allen Wörtern
 
   const mitEinem = (wahl, menge) => { for (const x of wahl) if (menge.has(x)) return true; return false; };
+  // Die Filter je Gruppe (Schlüssel wie bei den Zahlen: k: Kategorie, a: Art des Betreibers,
+  // s: Sportart, t: Sportanlagen, ko: Sportkomplex, sp: Stützpunkt; dazu Organisation und Suche)
+  const FILTER = {
+    k: e => katAn[e.kat],
+    a: e => artAn[e.art],
+    org: e => !betreiberWahl || (betreiberWahl.ids ? betreiberWahl.ids.has(e.p.id)
+      : e[betreiberWahl.rolle] === betreiberWahl.schluessel),
+    s: e => !sportWahl.size || mitEinem(sportWahl, e.sp),
+    t: e => !anlagenWahl.size || mitEinem(anlagenWahl, e.typen),
+    ko: e => !komplexWahl || !!(komplexWahl === IN_KOMPLEX ? e.p.sportkomplex
+      : e.p.sportkomplex === komplexWahl),
+    sp: e => !stpWahl || stpPasst(e.p.id, stpWahl),
+    q: e => !textWorte.length || textWorte.every(w => e.text.includes(w)),
+  };
+  const FILTER_N = Object.entries(FILTER);
   function passt(e) {
-    if (!katAn[e.kat] || !artAn[e.art] || !imGebiet(e.p.ars)) return false;
-    if (betreiberWahl && !(betreiberWahl.ids ? betreiberWahl.ids.has(e.p.id)
-      : e[betreiberWahl.rolle] === betreiberWahl.schluessel)) return false;
-    if (sportWahl.size && !mitEinem(sportWahl, e.sp)) return false;
-    if (anlagenWahl.size && !mitEinem(anlagenWahl, e.typen)) return false;
-    if (komplexWahl && !(komplexWahl === IN_KOMPLEX ? e.p.sportkomplex : e.p.sportkomplex === komplexWahl)) return false;
-    if (stpWahl && !stpPasst(e.p.id, stpWahl)) return false;
-    if (textWorte.length && !textWorte.every(w => e.text.includes(w))) return false;
+    if (!imGebiet(e.p.ars)) return false;
+    for (const [, f] of FILTER_N) if (!f(e)) return false;
     return true;
   }
   // Filter in der erweiterten Suche (nicht Suche, Gebiet, Organisation – die stehen sichtbar oben)
@@ -201,6 +210,7 @@ export function ansichtBestand(fc) {
     if (zahlEl) zahlEl.textContent = n === gebiet ? `${zahl(n)} Sportstätten`
       : `${zahl(n)} von ${zahl(gebiet)} Sportstätten`;
     zeichneKomplexe();
+    zaehleGebiet();
     zeigeErgebnis();
     // ein Filter, den man nicht sieht (z. B. über „alle auf der Karte“ gesetzt): aufklappen
     if (filterErweitert()) erwZeigen(true);
@@ -235,23 +245,38 @@ export function ansichtBestand(fc) {
       + (rest > 0 ? `<button type="button" data-weitere>weitere ${zahl(Math.min(rest, LISTE_SCHRITT))} `
         + `von ${zahl(rest)} anzeigen</button>` : "");
   }
-  // Zahlen im Filter: Sportstätten im gewählten Gebiet
+  // Zahlen im Filter: Sportstätten im gewählten Gebiet, die zu Suche und allen übrigen Filtern
+  // passen – je Gruppe ohne ihren eigenen Filter (sonst stünde bei nicht gewählten Kategorien 0).
+  // Eine Sportstätte, die an genau einem Filter scheitert, zählt nur in dessen Gruppe.
   function zaehleGebiet() {
     if (!panelEl) return;
     const z = {};
     const plus = k => { z[k] = (z[k] || 0) + 1; };
     for (const e of eintraege) {
       if (!imGebiet(e.p.ars)) continue;
-      plus("k:" + e.kat); plus("a:" + e.art);
-      if (e.p.sportkomplex) { plus("ko:" + IN_KOMPLEX); plus("ko:" + e.p.sportkomplex); }
-      const sp = STP_JE_STAETTE.get(e.p.id) || [];
-      if (sp.length) plus("sp:*");
-      for (const eb of new Set(sp.map(x => x.ebene))) plus("sp:e:" + eb);
-      for (const x of sp) plus("sp:" + x.id);
-      for (const s of e.sp) plus("s:" + s);
-      const gruppen = new Set();
-      for (const t of e.typen) { plus("t:" + t); gruppen.add(anlagenGruppe(t)); }
-      for (const g of gruppen) plus("g:" + g);
+      let scheitert = null, mehr = false;
+      for (const [g, f] of FILTER_N) {
+        if (f(e)) continue;
+        if (scheitert) { mehr = true; break; }
+        scheitert = g;
+      }
+      if (mehr) continue;
+      const zaehlt = g => !scheitert || scheitert === g;
+      if (zaehlt("k")) plus("k:" + e.kat);
+      if (zaehlt("a")) plus("a:" + e.art);
+      if (zaehlt("ko") && e.p.sportkomplex) { plus("ko:" + IN_KOMPLEX); plus("ko:" + e.p.sportkomplex); }
+      if (zaehlt("sp")) {
+        const sp = STP_JE_STAETTE.get(e.p.id) || [];
+        if (sp.length) plus("sp:*");
+        for (const eb of new Set(sp.map(x => x.ebene))) plus("sp:e:" + eb);
+        for (const x of sp) plus("sp:" + x.id);
+      }
+      if (zaehlt("s")) for (const s of e.sp) plus("s:" + s);
+      if (zaehlt("t")) {
+        const gruppen = new Set();
+        for (const t of e.typen) { plus("t:" + t); gruppen.add(anlagenGruppe(t)); }
+        for (const g of gruppen) plus("g:" + g);
+      }
     }
     setzeZahlen(panelEl, z);
   }
@@ -602,7 +627,7 @@ export function ansichtBestand(fc) {
       if (e) this.zeigeEintrag(e);
       return !!e;
     },
-    gebietGeaendert() { zaehleGebiet(); aktualisiere(); },
+    gebietGeaendert() { aktualisiere(); },
     // Suche mit Enter (Suchfeld oben in der Leiste): nur passende Sportstätten; Zahl der Treffer
     textFilter: q => setzeText(q),
     textWert: () => textWahl,

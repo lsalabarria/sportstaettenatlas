@@ -2213,3 +2213,25 @@ def test_zoom_laesst_knoepfe_und_quellen_frei(oeffne):
       });
     }""")
     assert frei == [True, True]
+
+
+def test_zahlen_im_filter_folgen_suche_und_filtern(oeffne):
+    """Die Zahlen hinter den Einstellungen zählen nur Sportstätten, die zur Suche und zu den
+    übrigen Filtern passen; die eigene Gruppe zählt ohne ihren Filter."""
+    page = oeffne()
+    n = lambda k: page.locator(f'[data-n="{k}"]').first.text_content()
+    assert (n("k:Sportplatz"), n("k:Tennissportstätte"), n("s:Tennis")) == ("2", "1", "1")
+    feld = page.locator(".suche input")
+    feld.fill("fußball")
+    feld.press("Enter")
+    page.wait_for_function(
+        "document.querySelector('[data-n=\"k:Sportplatz\"]').textContent === '1'"
+    )
+    assert (n("k:Tennissportstätte"), n("s:Tennis"), n("s:Fußball")) == ("0", "0", "1")
+    assert "null" in page.locator('label:has([data-n="s:Tennis"])').first.get_attribute("class")
+    page.locator("#b-chip button[data-weg=text]").click()
+    # nur Sportplätze: die Kategorien zählen weiter alle, die Sportarten nur Sportplätze
+    page.locator("details:has(input[data-k]) summary").first.click()
+    page.locator('input[data-k="Tennissportstätte"]').uncheck()
+    page.wait_for_function("document.querySelector('[data-n=\"s:Tennis\"]').textContent === '0'")
+    assert (n("k:Sportplatz"), n("k:Tennissportstätte")) == ("2", "1")
