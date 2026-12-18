@@ -326,7 +326,7 @@ export function abgleichAlkis(start = new URLSearchParams()) {
     };
 
     // Legende: Typgruppen und – falls angereichert – Verifikationsstufen
-    legende = L.control({ position: "topright" });
+    legende = L.control({ position: "leiste" });
     legende.onAdd = () => {
       const div = panelDiv("filter");
       // Reihenfolge und Auswahl der Zeilen nach den Zahlen für das ganze Land;

@@ -111,7 +111,7 @@ export function abgleichSchulen(start = new URLSearchParams()) {
       m.on("popupclose", () => kreisEbene.clearLayers());
       punkte.push({ status: p.status, halle: !!p.halle_nah, ars: p.ars, layer: m });
     }
-    legende = L.control({ position: "topright" });
+    legende = L.control({ position: "leiste" });
     legende.onAdd = () => {
       const div = panelDiv("filter");
       div.innerHTML = `<h1>Schulen</h1>`

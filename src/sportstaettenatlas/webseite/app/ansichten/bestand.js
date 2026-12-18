@@ -17,6 +17,7 @@ import {
   hervorheben, info, karte, koord, nSpan, panelDiv, punktGrenzen, setzeZahlen, svgRenderer,
 } from "../karte/karte.js";
 import { esc, leer, schluesselName, suchtext, url, verbinde, zaehle, zahl } from "../lib/text.js";
+import { sucheLeeren } from "./suche.js";
 import { AKTIV, merkeZustand, zeige } from "./umschalten.js";
 import { aendernLink } from "./vorschlag/links.js";
 
@@ -111,6 +112,8 @@ export function ansichtBestand(fc) {
       // Sportarten: die der Sportstätte und die ihrer Anlagen
       sp: new Set([...(p.sportarten || []), ...anlagen.flatMap(a => a.sportarten || [])]),
       betreiber: schluesselName(p.betreiber), eigentuemer: schluesselName(p.eigentuemer) };
+    e.text = suchtext([p.name, p.adresse, p.kategorie, p.betreiber, p.eigentuemer, p.id,
+      p.sportkomplex ? komplexName(p.sportkomplex) : "", ...(p.nutzer || []), ...e.sp, ...e.typen]);
     e.layer = info(hervorheben(symbolPunkt([lat, lon], symbolFuerKategorie(kat), { radius: 4, weight: 1,
       color: "#fff", fillColor: PUNKT_FARBE, fillOpacity: 0.95 })), () => tipBestand(e));
     if (p.ars) arsVon.set(e.layer, p.ars);
@@ -137,6 +140,7 @@ export function ansichtBestand(fc) {
   let komplexWahl = "";  // "": alle, IN_KOMPLEX: in irgendeinem Sportkomplex, sonst dessen ID
   let stpWahl = "";  // Stützpunkte: "", "*", "e:<Ebene>" oder die ID (stpPasst)
   let betreiberWahl = null;  // { rolle, schluessel, name }
+  let textWahl = "", textWorte = [];  // Suche mit Enter: nur Sportstätten mit allen Wörtern
 
   const mitEinem = (wahl, menge) => { for (const x of wahl) if (menge.has(x)) return true; return false; };
   function passt(e) {
@@ -147,8 +151,13 @@ export function ansichtBestand(fc) {
     if (anlagenWahl.size && !mitEinem(anlagenWahl, e.typen)) return false;
     if (komplexWahl && !(komplexWahl === IN_KOMPLEX ? e.p.sportkomplex : e.p.sportkomplex === komplexWahl)) return false;
     if (stpWahl && !stpPasst(e.p.id, stpWahl)) return false;
+    if (textWorte.length && !textWorte.every(w => e.text.includes(w))) return false;
     return true;
   }
+  // Ist irgendein Filter gesetzt (auch ein Gebiet)? Dann steht unter dem Filter die Liste.
+  const filterAktiv = () => !!(GEBIET || betreiberWahl || textWorte.length || sportWahl.size
+    || anlagenWahl.size || komplexWahl || stpWahl || Object.values(katAn).some(v => !v)
+    || Object.values(artAn).some(v => !v));
   // Sportkomplexe: ist einer (oder „nur in einem Sportkomplex“) gewählt, umrandet ein schwarzer
   // Umriss die Sportstätten jedes gezeigten Komplexes – so sieht man, was zusammengehört.
   // Neu gezeichnet in aktualisiere() (auch nach jedem Verschieben und Zoomen der Karte).
@@ -182,7 +191,36 @@ export function ansichtBestand(fc) {
     if (zahlEl) zahlEl.textContent = n === gebiet ? `${zahl(n)} Sportstätten`
       : `${zahl(n)} von ${zahl(gebiet)} Sportstätten`;
     zeichneKomplexe();
+    zeigeErgebnis();
     return n;
+  }
+  // Liste der passenden Sportstätten unter dem Filter, wie im alten Atlas: erst nur die Namen,
+  // mit „Mehr Details anzeigen“ auch Kategorie, Ort, Zahl der Sportanlagen und ID
+  const LISTE_SCHRITT = 100, ERWEITERT = "sportstaettenatlas.erweiterteSuche";
+  let mehrDetails = false, listeZeigen = LISTE_SCHRITT, listeTreffer = [];
+  function zeigeErgebnis() {
+    const el = panelEl && panelEl.querySelector("#b-ergebnis");
+    if (!el) return;
+    if (!filterAktiv()) { el.hidden = true; el.innerHTML = ""; return; }
+    listeTreffer = eintraege.filter(e => e.an)
+      .sort((a, b) => (a.p.name || a.kat).localeCompare(b.p.name || b.kat, "de"));
+    const zeile = (e, i) => {
+      const n = e.anlagen.length;
+      return `<li><a href="#" data-treffer="${i}">${esc(e.p.name || e.kat)}</a>` + (mehrDetails
+        ? `<small>${esc(verbinde([e.p.kategorie, e.p.ort || e.p.adresse,
+          n === 1 ? "1 Sportanlage" : `${zahl(n)} Sportanlagen`]))}</small>`
+          + `<small class="koord">${esc(e.p.id)}</small>` : "") + "</li>";
+    };
+    const rest = listeTreffer.length - listeZeigen;
+    el.hidden = false;
+    el.innerHTML = `<div class="ergebnis-kopf"><h2>Suchergebnisse</h2>`
+      + `<button type="button" data-details-umschalten aria-pressed="${mehrDetails}">`
+      + `${mehrDetails ? "Weniger Details" : "Mehr Details anzeigen"}</button></div>`
+      + (listeTreffer.length ? `<ul class="ergebnis${mehrDetails ? " mehr" : ""}">`
+        + listeTreffer.slice(0, listeZeigen).map(zeile).join("") + `</ul>`
+        : `<div class="hinweis">Keine Sportstätte passt zum Filter.</div>`)
+      + (rest > 0 ? `<button type="button" data-weitere>weitere ${zahl(Math.min(rest, LISTE_SCHRITT))} `
+        + `von ${zahl(rest)} anzeigen</button>` : "");
   }
   // Zahlen im Filter: Sportstätten im gewählten Gebiet
   function zaehleGebiet() {
@@ -206,7 +244,7 @@ export function ansichtBestand(fc) {
   }
 
   // Filter-Panel
-  const panel = L.control({ position: "topright" });
+  const panel = L.control({ position: "leiste" });
   let panelEl = null;
   function anlagenFilterHtml() {
     const typenJe = {};
@@ -232,6 +270,8 @@ export function ansichtBestand(fc) {
     const kats = Object.keys(katAlle).sort((a, b) => katAlle[b] - katAlle[a]);
     const sps = Object.keys(spAlle).sort((a, b) => a.localeCompare(b, "de"));
     div.innerHTML = `<h1 id="b-zahl"></h1><div id="b-chip"></div>`
+      + `<button type="button" class="erweitert" aria-expanded="false">Erweiterte Suche anzeigen</button>`
+      + `<div class="erweiterte" hidden>`
       + `<details><summary>Sportstätten nach Kategorie <span id="b-kat-n"></span></summary><div class="knoepfe">`
       + `<button type="button" data-alle="kat">alle</button><button type="button" data-keine="kat">keine</button></div>`
       + kats.map(k => `<label><input type="checkbox" data-k="${esc(k)}" checked>`
@@ -267,8 +307,42 @@ export function ansichtBestand(fc) {
           + `<input type="radio" name="b-sp" data-sp="${esc(x.id)}">${esc(x.name)}${nSpan("sp:" + x.id)}</label>`).join("")
           + (STUETZPUNKTE.size ? "" : `<div class="hinweis">Noch keine Stützpunkte eingetragen.</div>`)
         + `</div><div class="hinweis">Olympia-, Bundes- und Landesstützpunkte des Leistungssports</div></details>`
+      + `</div><div id="b-ergebnis" hidden></div>`
       + `<div class="hinweis">Klick auf einen Punkt: Angaben bleiben stehen · Rechtsklick: Koordinaten</div>`;
     zahlEl = div.querySelector("#b-zahl");
+    // Erweiterte Suche (die Filter): zu Beginn zu; offen oder zu merkt sich der Browser
+    const erw = div.querySelector(".erweitert");
+    const erwZeigen = auf => {
+      div.querySelector(".erweiterte").hidden = !auf;
+      erw.setAttribute("aria-expanded", auf);
+      erw.textContent = auf ? "Erweiterte Suche ausblenden" : "Erweiterte Suche anzeigen";
+    };
+    try { erwZeigen(localStorage.getItem(ERWEITERT) === "1"); } catch { /* ohne Speicher: zu */ }
+    erw.addEventListener("click", () => {
+      const auf = div.querySelector(".erweiterte").hidden;
+      erwZeigen(auf);
+      try { localStorage.setItem(ERWEITERT, auf ? "1" : "0"); } catch { /* egal */ }
+    });
+    // Liste: Klick öffnet die Sportstätte auf der Karte; Details und „weitere“ umschalten
+    div.querySelector("#b-ergebnis").addEventListener("click", ev => {
+      const a = ev.target.closest("[data-treffer]");
+      if (a) { ev.preventDefault(); zeigeImErgebnis(listeTreffer[+a.dataset.treffer]); return; }
+      if (ev.target.closest("[data-details-umschalten]")) { mehrDetails = !mehrDetails; zeigeErgebnis(); }
+      if (ev.target.closest("[data-weitere]")) { listeZeigen += LISTE_SCHRITT; zeigeErgebnis(); }
+    });
+    // Mit der Tastatur: Enter schaltet Häkchen und Auswahlknöpfe wie ein Klick; in einem
+    // Suchfeld des Filters wählt Enter den ersten sichtbaren Treffer
+    div.addEventListener("keydown", ev => {
+      if (ev.key !== "Enter") return;
+      const t = ev.target;
+      if (t.matches("input[type=checkbox], input[type=radio]")) { ev.preventDefault(); t.click(); return; }
+      if (t.matches("input[type=search]")) {
+        ev.preventDefault();
+        const erster = [...t.parentElement.querySelectorAll("label")].find(l => !l.hidden
+          && !l.closest("[hidden]") && l.querySelector("input:not(:checked)"));
+        if (erster) erster.querySelector("input").click();
+      }
+    });
     // Häkchen: bei jeder Änderung `setze(Häkchen)` aufrufen, dann Karte und Zähler erneuern
     const beiAenderung = (auswahl, setze) => div.querySelectorAll(auswahl).forEach(cb =>
       cb.addEventListener("change", () => { setze(cb); zeigeWahl(); aktualisiere(); }));
@@ -360,20 +434,36 @@ export function ansichtBestand(fc) {
   function zeigeChip() {
     const el = panelEl && panelEl.querySelector("#b-chip");
     if (!el) return;
-    el.innerHTML = betreiberWahl ? `<div class="chip">${{ betreiber: "Betreiber", eigentuemer: "Eigentümer",
+    el.innerHTML = (betreiberWahl ? `<div class="chip">${{ betreiber: "Betreiber", eigentuemer: "Eigentümer",
       nutzer: "Nutzer" }[betreiberWahl.rolle]}: <b>${esc(betreiberWahl.name)}</b> `
-      + `<button type="button" title="Filter aufheben">× aufheben</button></div>` : "";
-    const b = el.querySelector("button");
-    if (b) b.addEventListener("click", () => { betreiberWahl = null; zeigeChip(); aktualisiere(); });
+      + `<button type="button" data-weg="betreiber" title="Filter aufheben">× aufheben</button></div>` : "")
+      + (textWahl ? `<div class="chip">Suche: <b>${esc(textWahl)}</b> `
+        + `<button type="button" data-weg="text" title="Suche aufheben">× aufheben</button></div>` : "");
+    el.querySelectorAll("button[data-weg]").forEach(b => b.addEventListener("click", () => {
+      if (b.dataset.weg === "text") { setzeText(""); sucheLeeren(); return; }
+      betreiberWahl = null; zeigeChip(); aktualisiere();
+    }));
+  }
+  function setzeText(q) {
+    textWahl = q.trim(); textWorte = suchtext([textWahl]).split(/\s+/).filter(Boolean);
+    listeZeigen = LISTE_SCHRITT;
+    zeigeChip(); return aktualisiere();
   }
 
   // Ein gesuchter Eintrag soll sichtbar werden, auch wenn Filter ihn gerade ausblenden
   function filterZurueck() {
     betreiberWahl = null; sportWahl.clear(); anlagenWahl.clear(); komplexWahl = ""; stpWahl = "";
+    textWahl = ""; textWorte = [];
     for (const k in katAn) katAn[k] = true;
     for (const a in artAn) artAn[a] = true;
     if (panelEl) panelEl.querySelectorAll("input[data-k],input[data-a]").forEach(c => { c.checked = true; });
     zeigeChip(); zeigeWahl();
+  }
+  // aus der Liste: auf die Sportstätte zoomen und ihr Fenster öffnen
+  function zeigeImErgebnis(e) {
+    if (!e) return;
+    karte.setView([e.lat, e.lon], Math.max(karte.getZoom(), 16), { animate: false });
+    if (e.an) { ebene.einzeln(e.layer); e.layer.openPopup(); }
   }
   function oeffne(e) {
     if (!imGebiet(e.p.ars)) setzeGebiet(null, false);
@@ -442,10 +532,7 @@ export function ansichtBestand(fc) {
 
   const such = eintraege.map(e => ({
     titel: e.p.name || e.kat, sub: verbinde([e.p.kategorie, e.p.adresse, e.p.betreiber]),
-    text: suchtext([e.p.name, e.p.adresse, e.p.kategorie, e.p.betreiber, e.p.eigentuemer, e.p.id,
-      e.p.sportkomplex ? komplexName(e.p.sportkomplex) : "",
-      ...(e.p.nutzer || []),
-      ...(e.p.sportarten || []), ...e.typen]),
+    text: e.text,
     grenzen: () => punktGrenzen(e.lat, e.lon),
     oeffne: () => oeffne(e),
     ars: e.p.ars,
@@ -475,6 +562,8 @@ export function ansichtBestand(fc) {
       return !!e;
     },
     gebietGeaendert() { zaehleGebiet(); aktualisiere(); },
+    // Suche mit Enter (Suchfeld oben in der Leiste): nur passende Sportstätten; Zahl der Treffer
+    textFilter: q => setzeText(q),
     suchindex: () => such,
     // Sportstätten einer Organisation zeigen; ids: die Sportstätten (sonst über den Namen)
     zeigeBetreiber(rolle, schluessel, name, ids = null) {

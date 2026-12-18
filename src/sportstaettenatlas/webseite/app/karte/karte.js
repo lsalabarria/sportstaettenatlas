@@ -1,7 +1,11 @@
-// Die Karte: Hintergründe, Popups, Links zu Luftbild und Google Maps, Panel für Filter.
+// Die Karte: Hintergründe, Popups, Links zu Luftbild und Google Maps, Leiste für Suche und Filter.
 import { esc, leer, zahl } from "../lib/text.js";
 
 export const karte = L.map("karte", { preferCanvas: true, maxZoom: 19 });
+// Eigene Position für Steuerelemente: die Leiste rechts neben der Karte (#leiste, index.html).
+// Suche, Filter und Legenden kommen mit L.control({ position: "leiste" }) dorthin statt über
+// die Karte; Leaflet hängt sie in der Reihenfolge des Hinzufügens an (Suche zuerst).
+karte._controlCorners.leiste = document.getElementById("leiste");
 const DATEN_HINWEIS = QUELLE ? " | Daten: " + esc(QUELLE) : "";
 // basemap.de (BKG) erlaubt den Abruf auch aus lokal geöffneten Dateien (file://);
 // die OSM-Kacheln verlangen dagegen einen Referer und liefern dort 403.
@@ -98,7 +102,7 @@ export function bboxVon(geom) {
 export function punktGrenzen(lat, lon) { return L.latLngBounds([[lat, lon], [lat, lon]]); }
 export const svgRenderer = L.svg({ padding: 0.3 });
 
-// Panel rechts oben (Filter, Legende): Klicks und Scrollen gehen nicht an die Karte.
+// Panel in der Leiste (Filter, Legende): Klicks und Scrollen gehen nicht an die Karte.
 // Zahlen stehen in <span class="n" data-n="schlüssel"> und werden je Gebiet neu gesetzt.
 export function panelDiv(klasse) {
   const div = L.DomUtil.create("div", "panel " + klasse);

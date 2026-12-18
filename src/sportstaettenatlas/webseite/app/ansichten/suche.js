@@ -1,8 +1,10 @@
 // Suche über Karte und Daten, Rechtsklick-Menü (Koordinaten kopieren).
 // ---------- Suche -----------------------------------------------------------------------
-// Zuerst in den eigenen Daten (Name, Adresse, Betreiber, ID) und den Gebieten, mit Enter auch
-// nach Orten und Adressen über den OSM-Geocoder Nominatim. Nur auf Enter
-// bzw. Klick wird angefragt, nicht bei jedem Tastendruck (Nutzungsregeln von Nominatim).
+// Oben in der Leiste rechts. Beim Tippen: Treffer in den eigenen Daten (Name, Adresse, Betreiber,
+// ID) und den Gebieten zum Anspringen. Enter bzw. „Suchen“: auf der Karte (Ansicht mit
+// textFilter) nur noch die passenden Sportstätten zeigen, die Liste steht unter dem Filter;
+// passt keine, nach Orten und Adressen über den OSM-Geocoder Nominatim suchen. Nominatim
+// wird nur auf Enter bzw. Klick gefragt, nicht bei jedem Tastendruck (Nutzungsregeln).
 import { EBENE_TEXT, GEBIETE, imGebiet, setzeGebiet } from "../karte/gebiete.js";
 import { karte, kartenLinks } from "../karte/karte.js";
 import { esc } from "../lib/text.js";
@@ -50,16 +52,16 @@ export async function geocode(q) {
     sub: t.display_name, grenzen: () => L.latLngBounds(
       [+t.boundingbox[0], +t.boundingbox[2]], [+t.boundingbox[1], +t.boundingbox[3]]) }));
 }
-const suche = L.control({ position: "topleft" });
+const suche = L.control({ position: "leiste" });
 suche.onAdd = () => {
   const div = L.DomUtil.create("div", "panel suche");
   L.DomEvent.disableClickPropagation(div);
   L.DomEvent.disableScrollPropagation(div);
-  div.innerHTML = `<form><input type="search" placeholder="Ort, Sportstätte, Verein …"
-    aria-label="Suche"><button type="submit" title="Orte und Adressen suchen">Suchen</button>
+  div.innerHTML = `<form><input type="search" placeholder="Name, Ort, Sportart, Kategorie, Verein …"
+    aria-label="Suche"><button type="submit" title="Sportstätten filtern, sonst Orte und Adressen suchen">Suchen</button>
     </form><ul></ul>`;
   const feld = div.querySelector("input"), liste = div.querySelector("ul");
-  let treffer = [], geo = [], laeuft = false;
+  let treffer = [], geo = [], laeuft = false, gefiltert = false;
   const zeige = () => {
     const eintrag = (e, i) => `<li data-i="${i}">${esc(e.titel)}`
       + (e.sub ? `<small>${esc(e.sub)}</small>` : "") + "</li>";
@@ -68,12 +70,16 @@ suche.onAdd = () => {
     if (geo.length) h += `<li class="gruppe">Orte (© OpenStreetMap-Mitwirkende)</li>`
       + geo.map((e, i) => eintrag(e, treffer.length + i)).join("");
     if (laeuft) h += `<li class="gruppe">Suche Orte …</li>`;
+    else if (gefiltert) { /* Treffer stehen in der Liste unter dem Filter */ }
     else if (feld.value.trim().length >= 2 && !treffer.length && !geo.length)
       h += `<li class="gruppe">Nichts in den Daten – Enter sucht nach Orten</li>`;
     liste.innerHTML = h;
   };
   feld.addEventListener("input", () => {
     const q = feld.value.trim();
+    const a = ANSICHTEN[AKTIV];
+    if (!q && a && a.textFilter) a.textFilter("");  // Feld geleert: Suche aufheben
+    gefiltert = false;
     geo = [];
     treffer = q.length >= 2 ? lokaleTreffer(q) : [];
     zeige();
@@ -81,6 +87,10 @@ suche.onAdd = () => {
   div.querySelector("form").addEventListener("submit", async ev => {
     ev.preventDefault();
     const q = feld.value.trim();
+    const a = ANSICHTEN[AKTIV];
+    if (a && a.textFilter && q.length >= 2 && a.textFilter(q)) {  // Treffer stehen in der Liste
+      treffer = []; geo = []; gefiltert = true; zeige(); return;
+    }
     if (q.length < 2 || laeuft) return;
     laeuft = true; zeige();
     try { geo = await geocode(q); }
@@ -94,7 +104,11 @@ suche.onAdd = () => {
     if (!li) return;
     springe([...treffer, ...geo][+li.dataset.i]);
   });
-  sucheLeeren = () => { feld.value = ""; treffer = geo = []; suchMarke.clearLayers(); zeige(); };
+  sucheLeeren = () => {
+    feld.value = ""; treffer = geo = []; gefiltert = false; suchMarke.clearLayers(); zeige();
+    const a = ANSICHTEN[AKTIV];
+    if (a && a.textFilter) a.textFilter("");
+  };
   feld.addEventListener("keydown", ev => { if (ev.key === "Escape") sucheLeeren(); });
   return div;
 };

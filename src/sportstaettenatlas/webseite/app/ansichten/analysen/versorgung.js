@@ -83,7 +83,7 @@ export function analyseVersorgung(start = new URLSearchParams()) {
       + `</select></label>`;
   }
   function baueLegende() {
-    legende = L.control({ position: "topright" });
+    legende = L.control({ position: "leiste" });
     legende.onAdd = () => {
       const div = panelDiv("filter");
       div.innerHTML = `<h1>Versorgung je Kreis</h1>`

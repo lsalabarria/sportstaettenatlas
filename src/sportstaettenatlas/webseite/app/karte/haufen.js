@@ -14,7 +14,7 @@
 // grenzlinien(null) nimmt sie weg
 import { zahl } from "../lib/text.js";
 
-const KREISE_BIS = 10, GEMEINDEN_BIS = 13;
+const KREISE_BIS = 12, GEMEINDEN_BIS = 14;
 // linien: Grenzen der Ebene darüber, dünn (auf der Ebene der Gemeinden die der Kreise)
 const HAUFEN_STUFEN = [{ ebene: "kreis", bis: KREISE_BIS, stellen: 5, linien: null },
   { ebene: "gemeinde", bis: GEMEINDEN_BIS, stellen: 12, linien: "kreis" }];

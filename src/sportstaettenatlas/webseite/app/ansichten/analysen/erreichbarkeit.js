@@ -104,7 +104,7 @@ export function analyseErreichbarkeit(start = new URLSearchParams()) {
     div.querySelector(".landwert").textContent = landText();
   }
   function baueLegende() {
-    legende = L.control({ position: "topright" });
+    legende = L.control({ position: "leiste" });
     legende.onAdd = () => {
       const div = panelDiv("filter");
       div.innerHTML = `<h1>Erreichbarkeit</h1>`

@@ -11,7 +11,7 @@ export function kopfzeile() {
   const k = KONFIG, fuss = document.getElementById("fusslinks");
   const link = (u, text, extra = "") => u ? `<a href="${esc(u)}"${extra}`
     + `${/^https?:/.test(u) ? ' target="_blank" rel="noopener"' : ""}>${text}</a>` : "";
-  if (k.titel) { document.querySelector("#kopf h1").textContent = k.titel; document.title = k.titel; }
+  if (k.titel) { document.getElementById("titel").textContent = k.titel; document.title = k.titel; }
   // oben rechts: Tag des letzten Datenupdates (daten/datenstand.txt, beim Bauen ins Schema)
   const stand = ATLAS().datenstand, standEl = document.getElementById("datenstand");
   if (stand && standEl) {

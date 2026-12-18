@@ -351,12 +351,16 @@ def oeffne(browser, url):
     kontext.route("https://**", lambda r: r.abort())
     fehler: list[str] = []
 
-    def oeffne_(hash_: str = ""):
+    def oeffne_(hash_: str = "", erweitert: bool = True):
         page = kontext.new_page()
         page.on("pageerror", lambda e: fehler.append(str(e)))
+        # erweitert: die erweiterte Suche (Filter) offen, wie zuletzt im Browser gewählt
         page.add_init_script(
             "window.__url = null; window.open = u => { window.__url = u; };"
             "Element.prototype.scrollIntoView = function () {};"
+            "try { localStorage.setItem('sportstaettenatlas.erweiterteSuche', "
+            + ("'1'" if erweitert else "'0'")
+            + "); } catch (e) {}"
         )
         # Was beim Laden schiefgeht (Konsole, fehlgeschlagene oder fehlende eigene Dateien),
         # steht in der Meldung, falls die Seite nicht fertig wird
@@ -1804,12 +1808,22 @@ def test_haufen_je_kreis_und_gemeinde(oeffne):
     page.mouse.move(5, 300)
     page.wait_for_function("hoverEbene.getLayers().length === 0")
     kreise.click()  # mindestens bis zu den Gemeinden
-    page.wait_for_function("karte.getZoom() >= 10")
+    page.wait_for_function("karte.getZoom() >= 12")
     _karte_ruhig(page)
-    assert 10 <= page.evaluate("karte.getZoom()") < 13
+    assert 12 <= page.evaluate("karte.getZoom()") < 14
 
-    zoom(11)  # Gemeinden
+    zoom(11)  # noch Kreise (Gemeinden erst ab 12)
+    assert page.locator(".haufen.kreis").count() == 1
+    zoom(13)  # Gemeinden
     assert page.locator(".haufen.kreis").count() == 0
+    # den Haufen in die Mitte der Karte schieben (bei Zoom 13 liegt er sonst außerhalb)
+    page.evaluate("""() => {
+      const h = document.querySelector('.haufen.gemeinde').getBoundingClientRect();
+      const k = document.getElementById('karte').getBoundingClientRect();
+      karte.panBy([h.x + h.width / 2 - k.x - k.width / 2, h.y + h.height / 2 - k.y - k.height / 2],
+        { animate: false });
+    }""")
+    _karte_ruhig(page)
     gemeinden = page.locator(".haufen.gemeinde")
     assert gemeinden.count() == 1 and gemeinden.inner_text() == "3"
     assert "Bergland (Ortsgemeinde)" in gemeinden.get_attribute("title")
@@ -1822,7 +1836,7 @@ def test_haufen_je_kreis_und_gemeinde(oeffne):
     expect(page.locator(".haufen.gemeinde")).to_have_text("2")
     page.locator('input[data-ko=""]').check()
     page.locator(".haufen.gemeinde").click()  # bis zu den Sportstätten
-    page.wait_for_function("karte.getZoom() >= 13")
+    page.wait_for_function("karte.getZoom() >= 14")
     _karte_ruhig(page)
     expect(page.locator(".haufen")).to_have_count(0)
     page.wait_for_function("linienEbene.getLayers().length === 0")  # Punkte: ohne Kreisgrenzen
@@ -1939,3 +1953,77 @@ def test_regeln_wie_in_python(oeffne):
     assert ergebnis["ort"] == [f[3] for f in faelle["ort"]["faelle"]]
     zahlen = [0.5, 820, 1234.5, 3000000.5, 0.0001234, 123456.7, 1e-5]
     assert ergebnis["zahl_g"] == [format(x, "g") for x in zahlen]
+
+
+# --- Leiste rechts: Suche, erweiterte Suche, Trefferliste ----------------------------------------
+
+
+def test_leiste_rechts_und_titel(oeffne):
+    """Links die Karte, rechts die Leiste: erst die Suche, dann der Filter; vor dem Titel drei
+    Punkte in Schwarz, Rot, Gold."""
+    page = oeffne(erweitert=False)
+    karte, leiste = page.locator("#karte").bounding_box(), page.locator("#leiste").bounding_box()
+    assert leiste["x"] >= karte["x"] + karte["width"] - 1 and leiste["width"] > 300
+    kinder = page.eval_on_selector_all("#leiste > *", "els => els.map(e => e.className)")
+    assert "suche" in kinder[0] and "filter" in kinder[1]
+    farben = page.eval_on_selector_all(
+        "#kopf .logo i", "els => els.map(e => getComputedStyle(e).backgroundColor)"
+    )
+    assert farben == ["rgb(30, 30, 30)", "rgb(249, 12, 12)", "rgb(249, 183, 12)"]
+    assert page.locator("#titel").inner_text() != ""
+    # die Legende der Analysen steht ebenfalls in der Leiste
+    page = oeffne("#ansicht=analysen", erweitert=False)
+    assert page.locator("#leiste .panel").count() >= 1
+
+
+def test_erweiterte_suche_umschalten(oeffne):
+    page = oeffne(erweitert=False)
+    knopf = page.locator(".filter button.erweitert")
+    expect(knopf).to_have_text("Erweiterte Suche anzeigen")
+    expect(page.locator(".filter .erweiterte")).to_be_hidden()
+    knopf.click()
+    expect(page.locator(".filter .erweiterte")).to_be_visible()
+    expect(knopf).to_have_text("Erweiterte Suche ausblenden")
+    assert page.evaluate("localStorage.getItem('sportstaettenatlas.erweiterteSuche')") == "1"
+
+
+def test_suche_mit_enter_filtert_und_listet(oeffne):
+    """Enter im Suchfeld: nur passende Sportstätten, darunter die Liste (erst nur Namen, mit
+    „Mehr Details anzeigen“ auch Kategorie, Ort, Zahl der Sportanlagen und ID)."""
+    page = oeffne(erweitert=False)
+    expect(page.locator("#b-ergebnis")).to_be_hidden()  # ohne Filter keine Liste
+    feld = page.locator(".suche input")
+    feld.fill("fußball")
+    feld.press("Enter")
+    expect(page.locator("#b-zahl")).to_have_text("1 von 3 Sportstätten")
+    expect(page.locator("#b-chip")).to_contain_text("Suche: fußball")
+    expect(page.locator(".suche")).not_to_contain_text("Nichts in den Daten")
+    treffer = page.locator("#b-ergebnis ul.ergebnis li")
+    expect(treffer).to_have_count(1)
+    expect(treffer).to_have_text("Sportplatz Berg")
+    page.locator("#b-ergebnis [data-details-umschalten]").click()
+    text = treffer.inner_text()
+    assert "Sportplatz" in text and "Berg" in text and "2 Sportanlagen" in text and SID in text
+    treffer.locator("a").click()  # öffnet die Sportstätte auf der Karte
+    expect(page.locator(".leaflet-popup")).to_contain_text("Sportplatz Berg")
+    # zwei Wörter: beide müssen passen; Liste nach Namen
+    feld.fill("berg")
+    feld.press("Enter")
+    expect(page.locator("#b-ergebnis ul.ergebnis li a")).to_have_text(
+        ["Sportplatz Berg", "Tennisanlage Bergen"]
+    )
+    # Suche aufheben (Chip): alle wieder, keine Liste, Feld leer
+    page.locator("#b-chip button[data-weg=text]").click()
+    expect(page.locator("#b-zahl")).to_have_text("3 Sportstätten")
+    expect(page.locator("#b-ergebnis")).to_be_hidden()
+    assert feld.input_value() == ""
+
+
+def test_filter_mit_enter(oeffne):
+    """Filter mit der Tastatur: Enter auf einem Häkchen schaltet es; die Liste zeigt die Treffer."""
+    page = oeffne()
+    page.locator("details:has(#b-ko-n) summary").click()
+    page.locator('input[data-ko="*"]').focus()
+    page.keyboard.press("Enter")
+    expect(page.locator("#b-zahl")).to_have_text("2 von 3 Sportstätten")
+    expect(page.locator("#b-ergebnis ul.ergebnis li")).to_have_count(2)

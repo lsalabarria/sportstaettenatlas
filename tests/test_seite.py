@@ -73,7 +73,7 @@ def test_webseite_verlinkt_app_und_laedt_daten_nach():
     assert set(karte) == {f"./app/{m}" for m in web.module()}
     assert all(v.startswith(k + "?v=") for k, v in karte.items())
     assert 'id="laden"' in seite and 'id="analysenwahl"' in seite
-    assert "<h1>Atlas &lt;RLP&gt;</h1>" in seite
+    assert '<span id="titel">Atlas &lt;RLP&gt;</span></h1>' in seite
     assert "__" not in seite.split("<body>")[1].replace("__log", "")
 
 
