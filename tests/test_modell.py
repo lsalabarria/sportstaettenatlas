@@ -76,12 +76,6 @@ def test_lies_bestand_meldet_verstoesse_ohne_abbruch(tmp_path):
     assert verstoesse[0][0].endswith("_meta.json")
 
 
-@pytest.fixture(autouse=True)
-def _aufraeumen():
-    yield
-    (Path(__file__).parent / "_export_modell.csv").unlink(missing_ok=True)
-
-
 def test_schema_fuer_die_webseite():
     s = modell.schema()
     st = s["$defs"]["Sportstaette"]

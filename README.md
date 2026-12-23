@@ -696,12 +696,16 @@ geprüft, wenn Node.js installiert ist.
 Ansicht lädt ohne JavaScript-Fehler, jede Art von Vorschlag ergibt JSON, das das Modell
 `Vorschlag` annimmt, das Formular lehnt ab, was das Modell ablehnt, Änderungsliste,
 Markierungen und Prüfschritt, Wechsel zwischen neuen Sportstätten ohne Verlust, dazu Organisationssuche,
-Liste und Übersicht. Einmalig den Browser installieren, sonst werden diese Tests übersprungen:
+Liste und Übersicht. Einmalig den Browser installieren, sonst werden diese Tests übersprungen
+(in der GitHub Action ist ein übersprungener Test ein Fehler, `tests/conftest.py`):
 
 ```bash
 uv run playwright install chromium        # unter Linux ggf. mit --with-deps
 uv run pytest tests/test_web.py           # nur die Browser-Tests (gut 30 Sekunden)
 ```
+
+`tests/test_befehle.py` ruft die Befehle so auf, wie man sie eintippt, auch mit lückenhaften
+Sportstätten. Ein neuer Befehl oder eine neue Option bekommt dort einen Fall.
 
 Manches rechnen Python und das Formular je für sich. Gemeinsame Testfälle prüfen beide Seiten
 (in Python und in `test_web.py`); wer daran etwas ändert, ergänzt dort einen Fall:

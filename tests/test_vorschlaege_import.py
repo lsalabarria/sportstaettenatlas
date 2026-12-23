@@ -222,7 +222,8 @@ def test_aenderung_ohne_liste_der_geaenderten_felder(tmp_path):
 
 
 def test_widerspruechliche_listen(tmp_path):
-    """Zwei Antworten setzen dasselbe Feld verschieden: beide Werte, mit Warnung."""
+    """Zwei Antworten setzen dasselbe Feld verschieden: bei Listen bleibt der erste Wert, mit
+    Warnung (bei Texten stehen beide da, siehe test_widerspruch_text_und_zahl)."""
     daten = _bestand(tmp_path)
     eins = {**NAME, "sportstaette": {**NAME["sportstaette"], "sportarten": ["Fußball"]}}
     zwei = {**NAME, "sportstaette": {**NAME["sportstaette"], "sportarten": ["Tennis", "Golf"]}}
@@ -235,6 +236,8 @@ def test_widerspruechliche_listen(tmp_path):
             "„Fußball“ (Antwort 1) bleibt, „Tennis; Golf“ (Antwort 2) nicht eingetragen"
         )
     ]
+    (st,) = lies_bestand(daten)
+    assert st["sportarten"] == ["Fußball"]
 
 
 def _anlage(daten, aid=A1):

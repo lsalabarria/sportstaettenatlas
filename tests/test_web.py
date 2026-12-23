@@ -84,7 +84,7 @@ STUETZPUNKTE = [
         "name": "Bundesstützpunkt Tennis Berg",
         "art": "Bundesstützpunkt",
         "sportarten": ["Tennis"],
-        "gueltig_bis": "2028-12-31",
+        "gueltig_bis": "2098-12-31",
         "sportkomplexe": [KOMPLEX["id"]],
     },
     {
@@ -461,12 +461,22 @@ def _karte_ruhig(page) -> None:
 
 
 @pytest.mark.parametrize(
-    "hash_",
-    ["", "#ansicht=liste", "#ansicht=uebersicht", "#ansicht=vorschlag", "#ansicht=abgleich"],
+    ("hash_", "wo", "text"),
+    [
+        ("", "#b-zahl", "3 Sportstätten"),
+        ("#ansicht=datenmodell", "#seite-datenmodell", "Großspielfeld"),
+        ("#ansicht=liste", "#seite-liste table.liste", "Bolzplatz Tal"),
+        ("#ansicht=uebersicht", "#seite-uebersicht", "Befüllung"),
+        ("#ansicht=abgleich", "#seite-abgleich", "adresse.ort: liegt nicht in Berg"),
+        ("#ansicht=analysen", ".panel.filter", "Versorgung je Kreis"),
+        ("#ansicht=vorschlag", "#v-form", "Sportstätte"),
+    ],
 )
-def test_ansicht_laedt_ohne_fehler(oeffne, hash_):
+def test_ansicht_laedt_ohne_fehler(oeffne, hash_, wo, text):
+    """Jede Ansicht zeigt ihren Inhalt; JavaScript-Fehler meldet die Fixture oeffne."""
     page = oeffne(hash_)
-    assert page.title()
+    expect(page.locator(wo)).to_be_visible()
+    expect(page.locator(wo)).to_contain_text(text)
 
 
 def test_csv_ohne_formeln(oeffne):
@@ -563,6 +573,50 @@ def test_alkis_als_liste(oeffne):
     # Adresse mit Liste und Gruppe öffnet die Liste
     page = oeffne("#ansicht=abgleich&quelle=alkis&modus=liste&gruppe=bestaetigt")
     expect(page.locator("#seite-abgleich .teile [aria-pressed=true]")).to_contain_text("Bestätigt")
+
+
+def test_alkis_als_neue_sportstaette(oeffne):
+    """Der Link in der ALKIS-Liste öffnet das Formular mit Kategorie, Lage und Anmerkung."""
+    page = oeffne("#ansicht=abgleich&quelle=alkis&modus=liste&gruppe=nur")
+    page.locator("#seite-abgleich [data-vorschlag-alkis=ST000001]").click()
+    expect(page.locator("#ansichten [aria-selected=true]")).to_have_text("Vorschlag")
+    expect(page.locator("select[name=kategorie]")).to_have_value("Sportplatz")
+    expect(page.locator("textarea[name=anmerkung]")).to_have_value(
+        re.compile("^Aus ALKIS übernommen")
+    )
+    page.fill("input[name=name]", "Platz aus ALKIS")
+    _senden(page)
+    d = _gesendet(page)
+    assert modell.pruefe(modell.Vorschlag, d) == []
+    assert d["art"] == "neu" and d["sportstaette"]["lage"] == {"lat": 50.3001, "lon": 7.6501}
+
+
+def test_gemeinde_waehlen(oeffne):
+    """Hat ein Kreis mehrere Gemeinden, steht dahinter ihre Auswahl; bei einer bleibt sie weg."""
+    page = oeffne()
+    page.select_option("#g-kreis", "07137")
+    expect(page.locator("#g-kommune")).to_be_hidden()
+
+    def zweite_gemeinde(route):
+        d = route.fetch().json()
+        (eine,) = [e for e in d["eintraege"] if e["e"] == "gemeinde"]
+        d["eintraege"].append({**eine, "s": "071375001002", "n": "Talland"})
+        route.fulfill(json=d)
+
+    page.route("**/daten/gebiete.json*", zweite_gemeinde)
+    page.goto(page.url.split("#")[0])
+    page.reload()
+    page.wait_for_selector("#laden", state="hidden")
+    page.select_option("#g-kreis", "07137")
+    gemeinden = page.locator("#g-kommune")
+    expect(gemeinden).to_be_visible()
+    expect(gemeinden.locator("option")).to_have_text(
+        ["alle Gemeinden", "VG Berg – gesamt", "Bergland (Ortsgemeinde)", "Talland (Ortsgemeinde)"]
+    )
+    gemeinden.select_option("071375001002")
+    expect(page.locator("#b-zahl")).to_have_text("0 Sportstätten")
+    gemeinden.select_option("071375001001")
+    expect(page.locator("#b-zahl")).to_have_text("3 Sportstätten")
 
 
 def test_fehler_in_alkis_melden(oeffne):
@@ -926,7 +980,7 @@ def test_keine_regelverstoesse(oeffne):
 def test_befund_im_popup(oeffne):
     page = oeffne("#ansicht=abgleich&quelle=alkis")
     page.evaluate("karte.setView([50.3101, 7.6601], 17)")
-    page.wait_for_timeout(300)
+    _karte_ruhig(page)
     texte = page.evaluate(
         """() => { const out = []; karte.eachLayer(l => { const p = l.getPopup && l.getPopup();
           const t = l.getTooltip && l.getTooltip(); for (const x of [p, t]) if (x) {
@@ -1143,7 +1197,7 @@ def test_nach_sportkomplex_filtern(oeffne):
 def test_stuetzpunkte(oeffne):
     page = oeffne()
     assert "Bundesstützpunkt Tennis Berg" in page.evaluate(f"stpZeile('{SID}')")
-    assert "(bis 31.12.2028)" in page.evaluate(f"stpZeile('{SID}')")
+    assert "(bis 31.12.2098)" in page.evaluate(f"stpZeile('{SID}')")
     page.locator("details:has(#b-stp-n) summary").click()
     page.locator('input[data-sp="e:Bund"]').check()
     assert page.locator("#b-zahl").inner_text() == "2 von 3 Sportstätten"
@@ -1171,7 +1225,7 @@ def test_stuetzpunkt_vorschlagen(oeffne):
     expect(page.locator("#v-stp-gewaehlt .v-id")).to_have_text(
         "eeeeeeee-6666-4666-8666-666666666666"
     )
-    page.fill("input[name='sp.gueltig_bis']", "2030-12-31")
+    page.fill("input[name='sp.gueltig_bis']", "2099-12-31")
     _senden(page)
     d = _gesendet(page)
     assert modell.pruefe(modell.Vorschlag, d) == []
@@ -1212,6 +1266,32 @@ def test_neue_sportstaette(oeffne):
     assert modell.pruefe(modell.Vorschlag, d) == []
     assert d["art"] == "neu" and d["sportstaette"]["name"] == "Neue Halle"
     assert [a["typ"] for a in d["anlagen"]] == ["Einfeldhalle"]
+
+
+def test_doppelung_bei_neuer_sportstaette(oeffne):
+    """Steht schon eine ähnliche Sportstätte daneben, warnt das Formular; übergeben wird erst
+    nach der Bestätigung, dass es eine andere ist."""
+    page = oeffne("#ansicht=vorschlag")
+    page.evaluate("ANSICHTEN.vorschlag.neu({ lage: { lat: 50.2047, lon: 7.8023 } })")  # 22 m
+    page.fill("input[name=name]", "Bolzplatz Tal")
+    page.select_option("select[name=kategorie]", "Sportplatz")
+    warnung = page.locator("#v-dubletten .warnung")
+    expect(warnung).to_contain_text("Mögliche Doppelung")
+    expect(warnung.locator("li")).to_have_count(1)
+    expect(warnung.locator("li")).to_contain_text("Bolzplatz Tal")
+    expect(warnung.locator(".grund")).to_have_text("nur 22 m entfernt · gleicher Name")
+    _senden(page)
+    assert "Mögliche Doppelung prüfen" in page.inner_text("#v-fehler")
+    assert page.evaluate("window.__url") is None
+    page.check("#v-keine-doppelung")
+    _senden(page)
+    d = _gesendet(page)
+    assert modell.pruefe(modell.Vorschlag, d) == []
+    assert d["dubletten_geprueft"] == [T3]
+    # weit weg und mit anderem Namen: keine Warnung
+    page.evaluate("ANSICHTEN.vorschlag.neu({ lage: { lat: 50.0012, lon: 7.0034 } })")
+    page.fill("input[name=name]", "Neue Halle")
+    expect(page.locator("#v-dubletten")).to_contain_text("Keine ähnliche Sportstätte")
 
 
 def test_angaben_aendern(oeffne):

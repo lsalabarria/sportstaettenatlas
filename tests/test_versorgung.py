@@ -61,10 +61,10 @@ def test_einwohner_laden(monkeypatch):
             )
             return r
 
-    zeilen = [  # ars, gen, gf, ewz
-        ("071370000000", "Kreis Berg", 4, 20000),
-        ("071370000000", "Kreis Berg", 2, 0),  # Gewässer: weg
-        ("081110000000", "Anderes Land", 4, 99),
+    zeilen = [  # ars, gen, gf, ewz, kfl
+        ("071370000000", "Kreis Berg", 4, 20000, 800.0),
+        ("071370000000", "Kreis Berg", 2, 30000, 950.0),  # Gewässer: weg, auch mit größeren Werten
+        ("081110000000", "Anderes Land", 4, 99, 10.0),
     ]
     gdf = gpd.GeoDataFrame(
         {
@@ -73,7 +73,7 @@ def test_einwohner_laden(monkeypatch):
             "bez": "Landkreis",
             "gf": [z[2] for z in zeilen],
             "ewz": [z[3] for z in zeilen],
-            "kfl": 800.0,
+            "kfl": [z[4] for z in zeilen],
         },
         geometry=[Point(0, 0)] * len(zeilen),
     )

@@ -4,6 +4,7 @@ import json
 
 from sportstaettenatlas import modell
 from sportstaettenatlas.bestand import lies_bestand, schreibe_bestand
+from sportstaettenatlas.bestand.ablage import ist_uuid
 from sportstaettenatlas.pflege import einlesen
 
 S1 = "51000000-0000-4000-8000-000000000001"
@@ -51,6 +52,7 @@ def test_sportstaetten_lesen(tmp_path):
     assert "info@" not in json.dumps(d)
     # ohne ID: feste ID aus Name und Lage – gleiche Datei, gleiche IDs
     assert [x["id"] for x in einlesen.lies_csv(p, lage_aus=_fake)[0]] == [x["id"] for x in d]
+    assert ist_uuid(platz["id"]) and ist_uuid(halle["id"]) and platz["id"] != halle["id"]
 
 
 def test_werte():
@@ -233,6 +235,18 @@ def test_organisationen(tmp_path):
     p0 = fc["features"][0]["properties"]
     assert p0["betreiber_typ"] == "Sportverein im LSB RLP" and p0["betreiber_art"] == "Verein"
     assert p0["nutzer"] == ["SV Nachbarort", "TuS Musterdorf"]
+
+
+def test_zwei_organisationen_mit_demselben_namen(tmp_path):
+    from sportstaettenatlas.bestand import lies_organisationen, schreibe_organisation
+
+    for oid, name, weitere in (("o1", "TuS Berg", []), ("o2", "TuS Tal", ["tus  berg"])):
+        o = {"id": oid, "name": name, "typ": "Sonstiger Sportverein", "weitere_namen": weitere}
+        schreibe_organisation(tmp_path, o)
+    verstoesse = []
+    lies_organisationen(tmp_path, verstoesse)
+    (meldung,) = [m for _, m in verstoesse if "steht auch bei" in m]
+    assert meldung in ("name: „tus  berg“ steht auch bei o1", "name: „TuS Berg“ steht auch bei o2")
 
 
 def test_trennzeichen_aus_der_kopfzeile():

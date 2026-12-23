@@ -171,12 +171,6 @@ def _befund(befund, lat, lon, sid=""):
 
 
 def test_befunde_anwenden():
-    assert (
-        bf.STUFE_BESTAETIGT
-        == __import__(
-            "sportstaettenatlas.abgleich.alkis.verifikation", fromlist=["x"]
-        ).STUFE_BESTAETIGT
-    )
     d = _dateien()
     warnungen = bf.wende_an(
         d,
