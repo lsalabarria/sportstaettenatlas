@@ -24,7 +24,7 @@ export function attribute(el, d) {
       zeile("alle (allgemein)", "alle", m.links(m.allgemein), m.allgemein),
       ...d.merkmale.map(g => zeile(g.typen.map(typ).join(", "), g.typen.map(t => typen[t]).join(" "),
         m.links(g.felder) || "keine weiteren", g.felder)),
-      zeile(offen.map(t => typ(t.schluessel)).join(", "), offen.map(t => t.titel).join(" "), "noch nicht festgelegt, alle möglich", []),
+      offen.length ? zeile(offen.map(t => typ(t.schluessel)).join(", "), offen.map(t => t.titel).join(" "), "noch nicht festgelegt, alle möglich", []) : "",
     ].join(""))
     + `</section>${listenHtml(d.listen, "dm-listen")}</div></div>`;
   return verdrahte(el);

@@ -20,7 +20,7 @@ description: >-
   ist der Standort (ein Punkt auf der Karte), eine Sportanlage eine Einheit darin (z. B. Großspielfeld,
   Rundlaufbahn, Halle, Becken). Kategorie und Anlagentyp sind getrennte Listen: Zu den
   meisten Kategorien gibt es typische Anlagentypen; andere Typen sind zusätzlich erlaubt.
-version: 0.5.0
+version: 0.6.0
 license: https://creativecommons.org/licenses/by/4.0/
 in_language: de
 prefixes:
@@ -237,6 +237,10 @@ classes:
       bezeichnung:
         title: Name
         description: eigener Name der Anlage, z. B. „Halle 1“, „Kunstrasen B“
+        range: string
+      beschreibung:
+        title: Beschreibung
+        description: was es für eine Anlage ist, wenn der Typ allein es nicht sagt
         range: string
       betriebsstatus:
         title: Betriebsstatus
@@ -1066,6 +1070,8 @@ enums:
         comments:
           - 'Dazu: Felder für Beachhandball, Beachsoccer, Beachtennis.'
           - Auch in Hallen (Beachhalle) – ob eigener Typ, ist offen.
+        annotations:
+          felder: keine
       rollsportplatz:
         title: Rollsportplatz
         description: >-
@@ -1633,12 +1639,15 @@ enums:
         is_a: freizeit
         comments:
           - 'Nicht dazu: Tischtennis in Hallen (→ Hallentypen).'
+        annotations:
+          felder: keine
       spielplatz:
         title: Spielplatz
         description: Spielplatz für Kinder.
         is_a: freizeit
         annotations:
           kategorien: oeffentlicher_sport_und_bewegungsraum
+          felder: beschreibung
       rad_motor:
         title: Rad- und Motorsport
         description: Strecken und Hallen für Rad- und Motorsport.
@@ -1724,6 +1733,8 @@ enums:
         title: Rudersportanlage
         description: Anlage an einem Gewässer mit Steg und Bootslager für Rudern oder Kanu.
         is_a: wasser
+        annotations:
+          felder: laenge, breite, wasserflaeche
       sporthafen:
         title: Sporthafen
         description: Hafen oder Steganlage für Sportboote.
@@ -1848,6 +1859,8 @@ enums:
         title: Geräteraum
         description: Raum zur Aufbewahrung von Sportgeräten, der zu einer Sportanlage gehört.
         is_a: neben
+        annotations:
+          felder: laenge, breite, hoehe
       stall:
         title: Stall
         description: Stall für Pferde einer Reitsportstätte.
@@ -1913,6 +1926,8 @@ enums:
           - >-
             Die ursprüngliche Bezeichnung im Datenbestand festhalten. Häufige Fälle sind Kandidaten
             für einen neuen Typ.
+        annotations:
+          felder: beschreibung
 
   Betriebsstatus:
     title: Betriebsstatus

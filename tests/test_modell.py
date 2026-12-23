@@ -191,7 +191,9 @@ def test_linkml_begriffe():
     assert {t["oberbegriff"] for t in typen.values()} - {""} == ober
     assert all(set(t["kategorien"]) <= kategorien for t in typen.values())
     assert typen["grossspielfeld"]["felder"][:2] == ["laenge", "breite"]
-    assert typen["ballwand"]["felder"] == [] and typen["spielplatz"]["felder"] is None
+    assert typen["ballwand"]["felder"] == []
+    assert typen["spielplatz"]["felder"] == ["beschreibung"]
+    assert [k for k, t in typen.items() if t["oberbegriff"] and t["felder"] is None] == []
     # die Merkmale je Typ nennen nur Typen und Felder, die es gibt
     for namen, felder in modell.MERKMALE:
         assert set(namen) <= set(modell.ANLAGENGRUPPE_VON), namen

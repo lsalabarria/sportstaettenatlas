@@ -2359,7 +2359,7 @@ def test_datenmodell_begriffe(oeffne):
     # Merkmale je Typ; ein Merkmal führt zu den Attributen und dort ein Typ zurück
     expect(golf).to_contain_text("Merkmale: Bahnen")
     expect(page.locator("#typ-ballwand")).to_contain_text("Merkmale: nur die allgemeinen")
-    expect(page.locator("#typ-spielplatz")).to_contain_text("noch nicht festgelegt")
+    expect(page.locator("#typ-spielplatz")).to_contain_text("Merkmale: Beschreibung")
     expect(page.locator("#dm-typen > .dm-text")).to_contain_text("Baujahr")
     golf.locator("a", has_text="Bahnen").click()
     expect(page.locator("#dm-feld-Sportanlage-bahnen")).to_be_in_viewport()

@@ -625,6 +625,7 @@
       "BMX-Strecke",
       "Bahnengolf",
       "Ballwand",
+      "Beachvolleyballfeld",
       "Bewegungsparcours",
       "Bob-/Rodelbahn",
       "Bogenschießanlage",
@@ -648,6 +649,7 @@
       "Führ- und Longierhalle",
       "Führ- und Longierplatz",
       "Geländeparcours",
+      "Geräteraum",
       "Golfplatz",
       "Großspielfeld",
       "Großsporthalle",
@@ -683,6 +685,7 @@
       "Reitplatz",
       "Rollsporthalle",
       "Rollsportplatz",
+      "Rudersportanlage",
       "Rundlaufbahn",
       "Rundrennstrecke (Motorboot)",
       "Schießstand",
@@ -694,6 +697,7 @@
       "Skisprungschanze",
       "Sonderlandeplatz",
       "Speerwurfanlage",
+      "Spielplatz",
       "Sport-/Turnhalle untermaßig",
       "Sportflugplatz",
       "Sporthafen",
@@ -707,11 +711,13 @@
       "SuperMoto-Strecke",
       "Tennishalle",
       "Tennisplatz",
+      "Tischtennistisch",
       "Volleyballfeld",
       "Weit- und Dreisprunganlage",
       "Wildwasseranlage",
       "Wurfscheibenanlage",
-      "Zweifachsporthalle"
+      "Zweifachsporthalle",
+      "sonstige Sportanlage"
      ],
      "typfeld": "typ"
     }
@@ -979,6 +985,25 @@
      "gruppe": "Becken",
      "title": "Becken über 50 m"
     },
+    "beschreibung": {
+     "anyOf": [
+      {
+       "maxLength": 500,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "was es für eine Anlage ist, wenn der Typ allein es nicht sagt",
+     "fuer": [
+      "Spielplatz",
+      "sonstige Sportanlage"
+     ],
+     "gruppe": "Allgemein",
+     "title": "Beschreibung"
+    },
     "betriebsstatus": {
      "anyOf": [
       {
@@ -1152,9 +1177,11 @@
       "Radsporthalle",
       "Führ- und Longierhalle",
       "Eissporthalle",
+      "Geräteraum",
       "Stall",
       "Bootshaus/-halle",
       "Klettersporthalle",
+      "Rudersportanlage",
       "Wildwasseranlage",
       "Eissportanlage ungedeckt",
       "Sportflugplatz",
@@ -1459,6 +1486,7 @@
       "Radsporthalle",
       "Führ- und Longierhalle",
       "Eissporthalle",
+      "Geräteraum",
       "Stall",
       "Bootshaus/-halle",
       "Klettersporthalle",
@@ -1613,6 +1641,7 @@
       "Radsporthalle",
       "Führ- und Longierhalle",
       "Eissporthalle",
+      "Geräteraum",
       "Stall",
       "Bootshaus/-halle",
       "Pferde-Rennbahn",
@@ -1627,6 +1656,7 @@
       "SuperMoto-Strecke",
       "Bob-/Rodelbahn",
       "Klettersporthalle",
+      "Rudersportanlage",
       "Wildwasseranlage",
       "Rundrennstrecke (Motorboot)",
       "Eissportanlage ungedeckt",
@@ -2230,8 +2260,9 @@
       "Naturbad",
       "Natürliche Badestelle",
       "Regattastrecke",
-      "Sporthafen",
+      "Rudersportanlage",
       "Wildwasseranlage",
+      "Sporthafen",
       "Rundrennstrecke (Motorboot)"
      ],
      "gruppe": "Becken",

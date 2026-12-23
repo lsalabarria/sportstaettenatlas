@@ -149,6 +149,7 @@ FELDER: dict[str, dict[str, dict[str, Any]]] = {
     "Sportanlage": {
         "typ": {"min_length": 1, "max_length": 100},
         "bezeichnung": {"max_length": 100},
+        "beschreibung": {"max_length": 500},
         "baujahr": {
             "hinweise": [
                 h.nicht_vor(

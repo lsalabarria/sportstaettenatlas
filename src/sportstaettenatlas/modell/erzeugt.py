@@ -16,7 +16,7 @@ from pydantic import Field
 
 from .basis import JAHR, Basis
 
-version = "0.5.0"
+version = "0.6.0"
 
 Jahr = Annotated[int, JAHR, Field(ge=1800, le=2100)]
 Anzahl = Annotated[int, Field(ge=0, le=10000)]
@@ -432,6 +432,11 @@ class Sportanlage(Basis):
         default=None,
         title="Name",
         description="eigener Name der Anlage, z. B. „Halle 1“, „Kunstrasen B“",
+    )
+    beschreibung: str | None = Field(
+        default=None,
+        title="Beschreibung",
+        description="was es für eine Anlage ist, wenn der Typ allein es nicht sagt",
     )
     betriebsstatus: Betriebsstatus | None = Field(default=None, title="Betriebsstatus")
     baujahr: Jahr | None = Field(default=None, title="Baujahr")

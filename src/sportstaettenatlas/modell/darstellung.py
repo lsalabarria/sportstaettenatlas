@@ -55,7 +55,14 @@ ABSCHNITTE: dict[str, dict[str, tuple[str, ...]]] = {
         "Kosten": ("sanierungen", "foerderungen"),
     },
     "Sportanlage": {
-        "Allgemein": ("typ", "bezeichnung", "betriebsstatus", "baujahr", "letzte_sanierung"),
+        "Allgemein": (
+            "typ",
+            "bezeichnung",
+            "beschreibung",
+            "betriebsstatus",
+            "baujahr",
+            "letzte_sanierung",
+        ),
         "Sportarten": ("sportarten", "wettkampf"),
         "Maße": ("laenge", "breite", "hoehe", "flaeche", "bahnlaenge", "bahnen"),
         "Belag und Felder": (
