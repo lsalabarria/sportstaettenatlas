@@ -15,8 +15,8 @@ description: >-
   Gemeinsame Begriffe und Merkmale für die Erfassung von Sportstätten: Sportstätten mit ihrer Kategorie,
   ihre Sportanlagen mit ihrem Typ, Sportkomplexe, Stützpunkte und Organisationen. Eine Sportstätte
   ist der Standort (ein Punkt auf der Karte), eine Sportanlage eine Einheit darin (z. B. Großspielfeld,
-  Rundlaufbahn, Halle, Becken). Kategorie und Anlagentyp sind getrennte Listen: Welcher Typ zu welcher
-  Kategorie gehört, ist nicht festgelegt.
+  Rundlaufbahn, Halle, Becken). Kategorie und Anlagentyp sind getrennte Listen: Zu den
+  meisten Kategorien gibt es typische Anlagentypen; andere Typen sind zusätzlich erlaubt.
 version: 0.4.0
 license: https://creativecommons.org/licenses/by/4.0/
 in_language: de
