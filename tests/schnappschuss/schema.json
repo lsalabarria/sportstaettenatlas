@@ -2036,6 +2036,9 @@
       }
      ],
      "default": null,
+     "fuer": [
+      "Spielplatz"
+     ],
      "gruppe": "Ausstattung",
      "title": "Spielgeräte"
     },
@@ -2069,6 +2072,9 @@
       }
      ],
      "default": null,
+     "fuer": [
+      "Reitplatz"
+     ],
      "gruppe": "Ausstattung",
      "title": "Springplatz",
      "widget": "ja_nein"

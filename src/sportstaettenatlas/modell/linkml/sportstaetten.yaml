@@ -20,7 +20,7 @@ description: >-
   ist der Standort (ein Punkt auf der Karte), eine Sportanlage eine Einheit darin (z. B. Großspielfeld,
   Rundlaufbahn, Halle, Becken). Kategorie und Anlagentyp sind getrennte Listen: Zu den
   meisten Kategorien gibt es typische Anlagentypen; andere Typen sind zusätzlich erlaubt.
-version: 0.6.0
+version: 0.7.0
 license: https://creativecommons.org/licenses/by/4.0/
 in_language: de
 prefixes:
@@ -1466,7 +1466,7 @@ enums:
           - 'Nicht dazu: Plätze mit fest aufgebauten Hindernissen (→ Springparcours).'
         annotations:
           kategorien: reitsportstaette
-          felder: bodenbelag, flaeche, bewaesserung, dressurplatz
+          felder: bodenbelag, flaeche, bewaesserung, dressurplatz, springplatz
       reithalle:
         title: Reithalle
         description: Halle mit Reitboden für Dressur, Springen und Reitunterricht.
@@ -1647,7 +1647,7 @@ enums:
         is_a: freizeit
         annotations:
           kategorien: oeffentlicher_sport_und_bewegungsraum
-          felder: beschreibung
+          felder: beschreibung, spielgeraete
       rad_motor:
         title: Rad- und Motorsport
         description: Strecken und Hallen für Rad- und Motorsport.

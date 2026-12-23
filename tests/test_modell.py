@@ -192,7 +192,7 @@ def test_linkml_begriffe():
     assert all(set(t["kategorien"]) <= kategorien for t in typen.values())
     assert typen["grossspielfeld"]["felder"][:2] == ["laenge", "breite"]
     assert typen["ballwand"]["felder"] == []
-    assert typen["spielplatz"]["felder"] == ["beschreibung"]
+    assert typen["spielplatz"]["felder"] == ["beschreibung", "spielgeraete"]
     assert [k for k, t in typen.items() if t["oberbegriff"] and t["felder"] is None] == []
     # die Merkmale je Typ nennen nur Typen und Felder, die es gibt
     for namen, felder in modell.MERKMALE:
@@ -283,6 +283,7 @@ def test_merkmale_je_anlagentyp():
             assert t in modell.ANLAGENGRUPPE_VON, t
     assert "Tennisplatz" in modell.fuer_von("felder_je_belag")
     assert "Großspielfeld" not in modell.fuer_von("felder_je_belag")
+    assert modell.fuer_von("springplatz") == ["Reitplatz"]
     assert modell.fuer_von("flutlicht") is None  # für alle Typen
     assert modell.fuer_von("barrierefrei_erreichbar") is None
     assert set(modell.fuer_von("sprungturm")) == set(modell.ANLAGENGRUPPEN["bad"][1])
