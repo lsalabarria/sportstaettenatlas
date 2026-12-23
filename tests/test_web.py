@@ -2500,6 +2500,35 @@ def test_datenmodell_diagramm(oeffne):
     expect(page.locator("#dm-feld-Sportanlage-felder_je_belag")).to_be_in_viewport()
 
 
+def test_diagramm_hebt_pfeile_hervor(oeffne):
+    """Maus über einem Pfeil oder seinem Feld: der Pfeil mit beiden Enden; über dem Kopf einer
+    Klasse: alle ihre Pfeile; daneben: nichts."""
+    page = oeffne("#ansicht=datenmodell&modell=diagramm")
+    page.set_viewport_size({"width": 1500, "height": 1400})  # das ganze Diagramm im Bild
+    pfeile = page.locator(".dm-bez.an")
+    kaesten = page.locator(".dm-klasse.an .titel")
+    pfeil = page.locator(".dm-bez", has_text="Sportstätte → Sportanlage")
+    # ein Punkt auf der Linie, 5 px daneben: die Trefferfläche ist breiter als die Linie
+    x, y = pfeil.locator(".dm-treffer").evaluate("""p => {
+      const l = p.getPointAtLength(p.getTotalLength() * 0.6), m = p.getScreenCTM();
+      return [l.x * m.a + m.e, l.y * m.d + m.f + 5]; }""")
+    page.mouse.move(x, y)
+    expect(pfeile).to_have_count(1)
+    expect(pfeile.locator("title")).to_have_text("Sportstätte → Sportanlage (anlagen, 0..n)")
+    expect(kaesten).to_have_text(["Sportstätte", "Sportanlage"])
+    expect(page.locator(".dm-klasse text.an")).to_contain_text(["anlagen"])
+    page.locator("[data-klasse=Sportanlage] [data-feld=sanierungen]").hover()
+    expect(pfeile.locator("title")).to_have_text("Sportanlage → Sanierung (sanierungen, 0..n)")
+    page.locator("[data-klasse=Sanierung] .titel").hover()
+    expect(pfeile).to_have_count(2)  # von der Sportstätte und von der Sportanlage
+    expect(kaesten).to_have_count(3)
+    page.locator("[data-klasse=Adresse] [data-feld=plz]").hover()  # Feld ohne Pfeil
+    expect(pfeile).to_have_count(0)
+    page.locator("[data-klasse=Sanierung] .titel").hover()
+    page.locator("#seite-datenmodell h2:visible").hover()
+    expect(page.locator(".dm-diagramm svg.hebt")).to_have_count(0)
+
+
 def test_datenmodell_links_haben_ein_ziel(oeffne):
     """Jeder Link in den vier Unterreitern führt zu etwas, das es gibt."""
     ziele, ids = set(), set()
