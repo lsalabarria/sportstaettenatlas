@@ -32,6 +32,16 @@ def annotation(element: dict, name: str) -> Any:
     return wert.get("value") if isinstance(wert, dict) else wert
 
 
+def typisch_fuer() -> dict[str, list[str]]:
+    """Anlagentyp → Kategorien, für die er typisch ist (Titel). Typen ohne Angabe fehlen."""
+    kategorien = {k["schluessel"]: k["titel"] for k in begriffe("Sportstaettenkategorie")}
+    return {
+        t["titel"]: [kategorien[k] for k in t["kategorien"]]
+        for t in begriffe("Anlagentyp")
+        if t["oberbegriff"] and t["kategorien"]
+    }
+
+
 def begriffe(liste: str) -> list[dict[str, Any]]:
     """Werte einer Auswahlliste mit Definition, in der Reihenfolge des Schemas."""
     return [

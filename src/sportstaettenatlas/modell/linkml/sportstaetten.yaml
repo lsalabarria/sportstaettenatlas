@@ -4,6 +4,8 @@
 # (modell/erzeugt.py); der Reiter „Datenmodell“ der Webseite zeigt Begriffe, Merkmale und Klassendiagramm. Die Begriffe
 # (Kategorien, Anlagentypen) sind aufgebaut wie in dsa-definition auf openCode.
 # Regeln, die LinkML nicht ausdrücken kann, stehen in modell/regeln.py.
+# Annotation `kategorien` am Anlagentyp: für welche Sportstättenkategorien er typisch ist (mehrere mit
+# Komma); danach prüft die Regel „Typische Anlage“.
 # In den Daten stehen die Titel der Auswahllisten, nicht die Schlüssel.
 
 id: https://gitlab.opencode.de/oc000184556061/dsa-definition
@@ -1481,7 +1483,7 @@ enums:
         description: Bahn oder Fläche mit Splitt- oder Sandbelag für Boule bzw. Pétanque.
         is_a: freizeit
         annotations:
-          kategorien: sportgelegenheiten_in_sonstigen_gebaeuden
+          kategorien: oeffentlicher_sport_und_bewegungsraum, sportgelegenheiten_in_sonstigen_gebaeuden
       skateplatz:
         title: Skateplatz
         description: >-
@@ -1506,7 +1508,7 @@ enums:
         comments:
           - 'Nicht dazu: Golfplätze (→ Golfplatz).'
         annotations:
-          kategorien: oeffentlicher_sport_und_bewegungsraum
+          kategorien: oeffentlicher_sport_und_bewegungsraum, golfsportstaette
       calisthenicsanlage:
         title: Calisthenicsanlage
         description: >-

@@ -190,6 +190,7 @@ stehen in `src/sportstaettenatlas/bestand/pruefung.py`:
 - **Anlagentyp:** Kein Feld ist befüllt, das nicht zum Typ der Sportanlage passt (`MERKMALE`). *(Modell)*
 - **Kategorie:** Kein Feld ist befüllt, das nicht zur Sportstättenkategorie passt (`KATEGORIE_MERKMALE`). *(Modell)*
 - **Wettkampfanlage:** Eine Wettkampfanlage Typ A/B/C (am Sportplatz) hat eine Rundlaufbahn als Anlage. *(Modell)*
+- **Typische Anlage:** Jede Sportstätte hat mindestens eine Sportanlage, und mindestens eine hat einen Typ, der für ihre Kategorie typisch ist (Reiter „Datenmodell“, Begriffe). Typen ohne Zuordnung zählen nicht als Verstoß. *(Modell)*
 - **Sportarten:** Die Sportarten einer Anlage stehen auch bei ihrer Sportstätte. *(Modell)*
 - **Schreibweise der Sportarten:** Keine Varianten wie „Fussball“ neben „Fußball“.
 - **Name nur Sportart:** Eine Sportstätte heißt nicht nur wie eine Sportart (z. B. „Segeln“).

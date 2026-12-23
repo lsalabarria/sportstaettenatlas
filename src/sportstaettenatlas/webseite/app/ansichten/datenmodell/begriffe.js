@@ -6,20 +6,24 @@ import { navigation, springeZu, suchleiste, verdrahte } from "./gemeinsam.js";
 const LIZENZEN = { "https://creativecommons.org/licenses/by/4.0/": "CC BY 4.0" };
 
 export function begriffe(el, d, start) {
-  const katTitel = Object.fromEntries(d.kategorien.map(k => [k.schluessel, k.titel]));
+  // Zuordnung in beide Richtungen: am Typ, wofür er typisch ist; an der Kategorie ihre Typen
+  const kategorien = Object.fromEntries(d.kategorien.map(k => [k.schluessel, k]));
+  const verweise = (titel, art, liste) => (liste.length ? `<p class="klein">${titel}: ${liste.map(x =>
+    `<a href="#" data-ziel="${art}-${esc(x.schluessel)}">${esc(x.titel)}</a>`).join(", ")}</p>` : "");
   const neuesIssue = `${d.repo}/-/issues/new`;
   const issue = (liste, w) => `${neuesIssue}?issue[title]=${encodeURIComponent(`${liste}: ${w.titel}`)}`
     + `&issue[description]=${encodeURIComponent(`**Begriff:** ${w.titel} (\`${w.schluessel}\`)\n**Liste:** ${liste}\n\n`
       + `**Aktuelle Definition:** ${w.beschreibung}\n\n**Vorschlag / Frage:**\n\n`)}`;
   const karte = (liste, art, w, gruppe = "") => {
-    const id = `${art}-${w.schluessel}`, kats = w.kategorien.map(k => katTitel[k] || k).join(", ");
+    const id = `${art}-${w.schluessel}`;
     const such = [w.titel, w.schluessel, w.beschreibung, ...w.synonyme, ...w.grenzfaelle, gruppe].join(" ").toLowerCase();
     return `<article class="dm-karte" id="${esc(id)}" data-such="${esc(such)}"><h4>${esc(w.titel)}</h4>`
       + `<code title="Schlüssel">${esc(w.schluessel)}</code>`
       + `<p>${esc(w.beschreibung)}</p>`
       + (w.grenzfaelle.length ? `<ul>${w.grenzfaelle.map(g => `<li>${esc(g)}</li>`).join("")}</ul>` : "")
       + (w.synonyme.length ? `<p class="klein">auch: ${esc(w.synonyme.join(", "))}</p>` : "")
-      + (kats ? `<p class="klein">Typisch bei: ${esc(kats)}</p>` : "")
+      + verweise("Typisch für", "kategorie", w.kategorien.map(k => kategorien[k]).filter(Boolean))
+      + (art === "kategorie" ? verweise("Typische Anlagentypen", "typ", d.typen.filter(t => t.kategorien.includes(w.schluessel))) : "")
       + (w.quelle ? `<p class="klein">Quelle: ${esc(w.quelle)}</p>` : "")
       + `<div class="aktionen"><a href="${esc(issue(liste, w))}" target="_blank" rel="noopener">Diskutieren</a>`
       + `<button type="button" data-kopiere="${esc(id)}" title="Link zu diesem Begriff kopieren">Link</button></div></article>`;

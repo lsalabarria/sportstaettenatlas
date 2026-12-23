@@ -2441,6 +2441,291 @@
       "Wettkampfanlage Typ B",
       "Wettkampfanlage Typ C"
      ]
+    },
+    {
+     "kategoriefeld": "kategorie",
+     "meldung": "anlagen: keine ist typisch für die Kategorie „{kategorie}“",
+     "ohne": "anlagen: keine Sportanlage eingetragen",
+     "pruefung": "Typische Anlage",
+     "regel": "typische_anlage",
+     "typen": {
+      "Alpine Skianlage": [
+       "Wintersportstätte"
+      ],
+      "BMX-Strecke": [
+       "Radsportstätte"
+      ],
+      "Bahnengolf": [
+       "Öffentlicher Sport- und Bewegungsraum",
+       "Golfsportstätte"
+      ],
+      "Ballwand": [
+       "Tennissportstätte"
+      ],
+      "Bewegungsparcours": [
+       "Öffentlicher Sport- und Bewegungsraum"
+      ],
+      "Bob-/Rodelbahn": [
+       "Wintersportstätte"
+      ],
+      "Bogenschießanlage": [
+       "Schießsportstätte"
+      ],
+      "Bootshaus/-halle": [
+       "Wassersportstätte"
+      ],
+      "Bouleanlage": [
+       "Öffentlicher Sport- und Bewegungsraum",
+       "Sportgelegenheiten in sonstigen Gebäuden"
+      ],
+      "Bowlingbahn": [
+       "Sportgelegenheiten in sonstigen Gebäuden"
+      ],
+      "Bühne": [
+       "Sportgelegenheiten in sonstigen Gebäuden",
+       "Sporthalle"
+      ],
+      "Cabriobad": [
+       "Schwimmsportstätte"
+      ],
+      "Calisthenicsanlage": [
+       "Öffentlicher Sport- und Bewegungsraum"
+      ],
+      "Diskus- und Hammerwurfanlage": [
+       "Sportplatz"
+      ],
+      "Dreifachsporthalle": [
+       "Sporthalle"
+      ],
+      "Einfachsporthalle": [
+       "Sporthalle"
+      ],
+      "Eisschnelllaufbahn": [
+       "Eissportstätte"
+      ],
+      "Eissportanlage ungedeckt": [
+       "Eissportstätte"
+      ],
+      "Eissporthalle": [
+       "Eissportstätte"
+      ],
+      "Enduro-Strecke": [
+       "Motorsportstätte"
+      ],
+      "Freestyleanlage": [
+       "Wintersportstätte"
+      ],
+      "Freibad": [
+       "Schwimmsportstätte"
+      ],
+      "Freilufthalle": [
+       "Sporthalle"
+      ],
+      "Freizeitbad": [
+       "Schwimmsportstätte"
+      ],
+      "Führ- und Longierhalle": [
+       "Reitsportstätte"
+      ],
+      "Führ- und Longierplatz": [
+       "Reitsportstätte"
+      ],
+      "Geländeparcours": [
+       "Reitsportstätte"
+      ],
+      "Golfplatz": [
+       "Golfsportstätte"
+      ],
+      "Großspielfeld": [
+       "Sportplatz"
+      ],
+      "Großsporthalle": [
+       "Sporthalle"
+      ],
+      "Hallenbad": [
+       "Schwimmsportstätte"
+      ],
+      "Hindernislauf mit Wassergraben": [
+       "Sportplatz"
+      ],
+      "Hochsprunganlage": [
+       "Sportplatz"
+      ],
+      "Hotelbad": [
+       "Schwimmsportstätte"
+      ],
+      "Kartbahn": [
+       "Motorsportstätte"
+      ],
+      "Kegelbahn": [
+       "Sportgelegenheiten in sonstigen Gebäuden"
+      ],
+      "Kleinspielfeld": [
+       "Sportplatz"
+      ],
+      "Klettersportanlage Outdoor": [
+       "Klettersportstätte"
+      ],
+      "Klettersporthalle": [
+       "Klettersportstätte"
+      ],
+      "Klinikbad": [
+       "Schwimmsportstätte"
+      ],
+      "Kraftraum": [
+       "Fitnessstudio"
+      ],
+      "Kugelstoßanlage": [
+       "Sportplatz"
+      ],
+      "Kurs-/Übungsraum": [
+       "Fitnessstudio",
+       "Sportgelegenheiten in sonstigen Gebäuden",
+       "Sporthalle"
+      ],
+      "Kurzstreckenbahn": [
+       "Sportplatz"
+      ],
+      "Motocross-Strecke": [
+       "Motorsportstätte"
+      ],
+      "Motorsport-Rennstrecke": [
+       "Motorsportstätte"
+      ],
+      "Mountainbikestrecke": [
+       "Radsportstätte"
+      ],
+      "Naturbad": [
+       "Schwimmsportstätte"
+      ],
+      "Natürliche Badestelle": [
+       "Schwimmsportstätte"
+      ],
+      "Nicht normiertes Spielfeld": [
+       "Öffentlicher Sport- und Bewegungsraum",
+       "Sportplatz"
+      ],
+      "Padelplatz": [
+       "Tennissportstätte"
+      ],
+      "Pferde-Fahrparcours": [
+       "Reitsportstätte"
+      ],
+      "Pferde-Rennbahn": [
+       "Reitsportstätte"
+      ],
+      "Polofeld": [
+       "Reitsportstätte"
+      ],
+      "Radrennbahn": [
+       "Radsportstätte"
+      ],
+      "Radsporthalle": [
+       "Radsportstätte"
+      ],
+      "Regattastrecke": [
+       "Wassersportstätte"
+      ],
+      "Reithalle": [
+       "Reitsportstätte"
+      ],
+      "Reitplatz": [
+       "Reitsportstätte"
+      ],
+      "Rollsporthalle": [
+       "Roll- und Skatesportstätte"
+      ],
+      "Rollsportplatz": [
+       "Roll- und Skatesportstätte"
+      ],
+      "Rundlaufbahn": [
+       "Sportplatz"
+      ],
+      "Rundrennstrecke (Motorboot)": [
+       "Wassersportstätte"
+      ],
+      "Schießstand": [
+       "Schießsportstätte"
+      ],
+      "Schulbad": [
+       "Schwimmsportstätte"
+      ],
+      "Segelfluggelände": [
+       "Flugsportstätte"
+      ],
+      "Skatehalle": [
+       "Roll- und Skatesportstätte"
+      ],
+      "Skateplatz": [
+       "Roll- und Skatesportstätte"
+      ],
+      "Skilanglauf- und Biathlonanlage": [
+       "Wintersportstätte"
+      ],
+      "Skisprungschanze": [
+       "Wintersportstätte"
+      ],
+      "Sonderlandeplatz": [
+       "Flugsportstätte"
+      ],
+      "Speerwurfanlage": [
+       "Sportplatz"
+      ],
+      "Spielplatz": [
+       "Öffentlicher Sport- und Bewegungsraum"
+      ],
+      "Sport-/Turnhalle untermaßig": [
+       "Sporthalle"
+      ],
+      "Sportflugplatz": [
+       "Flugsportstätte"
+      ],
+      "Sporthafen": [
+       "Wassersportstätte"
+      ],
+      "Sporthalle (Größe unbekannt)": [
+       "Sporthalle"
+      ],
+      "Sporthalle Sondermaße": [
+       "Sporthalle"
+      ],
+      "Sportkindergarten": [
+       "Sportgelegenheiten in sonstigen Gebäuden"
+      ],
+      "Springparcours": [
+       "Reitsportstätte"
+      ],
+      "Squashhalle": [
+       "Sporthalle"
+      ],
+      "Stabhochsprunganlage": [
+       "Sportplatz"
+      ],
+      "Stall": [
+       "Reitsportstätte"
+      ],
+      "SuperMoto-Strecke": [
+       "Motorsportstätte"
+      ],
+      "Tennishalle": [
+       "Tennissportstätte"
+      ],
+      "Tennisplatz": [
+       "Tennissportstätte"
+      ],
+      "Weit- und Dreisprunganlage": [
+       "Sportplatz"
+      ],
+      "Wildwasseranlage": [
+       "Wassersportstätte"
+      ],
+      "Wurfscheibenanlage": [
+       "Schießsportstätte"
+      ],
+      "Zweifachsporthalle": [
+       "Sporthalle"
+      ]
+     }
     }
    ],
    "properties": {

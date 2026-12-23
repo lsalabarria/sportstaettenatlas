@@ -150,6 +150,16 @@ def passt_zur_kategorie(kategoriefeld: str, pruefung: str, meldung: str) -> dict
             "meldung": meldung}  # fmt: skip
 
 
+def typische_anlage(kategoriefeld: str, typen: dict[str, list[str]], pruefung: str,
+                    meldung: str, ohne: str) -> dict:  # fmt: skip
+    """Mindestens eine Anlage hat einen Typ, der für die Kategorie im Feld `kategoriefeld` typisch
+    ist (`typen`: Typ → Kategorien). Nicht entscheiden lässt sich das bei einer Kategorie ohne
+    typische Typen und bei einer Anlage, deren Typ keine Zuordnung hat. `ohne`: Meldung, wenn gar
+    keine Anlage eingetragen ist (bei jeder Kategorie). Vorlage: {kategorie}."""
+    return {"regel": "typische_anlage", "kategoriefeld": kategoriefeld, "typen": typen,
+            "pruefung": pruefung, "meldung": meldung, "ohne": ohne}  # fmt: skip
+
+
 # --- Auswerten --------------------------------------------------------------------------
 
 
@@ -326,6 +336,18 @@ def _klassenregel(r: dict, modell: type[BaseModel], werte: dict, kontext: dict) 
         if any(isinstance(a, dict) and a.get("typ") == r["anlagentyp"] for a in anlagen):
             return []
         return [m.format(feld=r["wennfeld"], wert=wert, anlage=r["anlagentyp"])]
+    if art == "typische_anlage":
+        kat = werte.get(r["kategoriefeld"])
+        if _leer(kat):  # fehlt: das meldet schon die Pflicht
+            return []
+        anlagen = [a.get("typ") for a in werte.get("anlagen") or [] if isinstance(a, dict)]
+        if not anlagen:
+            return [r["ohne"]]
+        if not any(kat in kategorien for kategorien in r["typen"].values()):
+            return []
+        if any(t not in r["typen"] or kat in r["typen"][t] for t in anlagen):
+            return []
+        return [m.format(kategorie=kat)]
     mitglieder = kontext.get("mitglieder")
     if mitglieder is None or r["aus"] not in profil:
         return []

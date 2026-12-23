@@ -41,7 +41,8 @@ Diagramm, Attribute). Geändert wird das Modell in
 Für die Ablage in diesem Ordner gilt:
 
 - Zu welcher Sportstätte eine **Sportanlage** gehört, sagt allein der Ordner, in dem ihre Datei
-  liegt. Eine Sportstätte kann (noch) ohne Anlagen sein.
+  liegt. Eine Sportstätte ohne Anlage ist lesbar, aber ein Regelverstoß
+  („Typische Anlage“).
 - Eine **Organisation** steht einmal in `organisationen/`; die Sportstätten nennen sie beim Namen,
   auch in einer ihrer weiteren Schreibweisen. Ihre Art steht bei der Sportstätte (`betreiber_typ`,
   `eigentuemer_typ`) oder sonst im Verzeichnis; fehlt sie, ist sie unbekannt – aus dem Namen wird

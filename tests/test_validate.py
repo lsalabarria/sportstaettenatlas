@@ -43,6 +43,7 @@ def _st(sid, name, lon, lat, **mehr):
         "name": name,
         "kategorie": "Sportplatz",
         "lage": {"lon": lon, "lat": lat},
+        "anlagen": [{"id": f"x{sid[0]}", "typ": "Großspielfeld"}],  # typisch für die Kategorie
         **mehr,
     }
 

@@ -153,7 +153,12 @@ def test_jahr_der_stilllegung(tmp_path):
     assert e.stillgelegt == [S2] and "nur als Jahreszahl beim Grund „abgerissen“" in e.warnungen[0]
     assert lies_stillgelegte(daten)[0]["stillgelegt_seit"] == 2024
     # Regeln: nur bei Betriebsstatus „stillgelegt/geschlossen“, nicht vor dem Baujahr
-    p = {"name": "x", "kategorie": "Sportplatz", "stillgelegt_seit": 2020}
+    p = {
+        "name": "x",
+        "kategorie": "Sportplatz",
+        "stillgelegt_seit": 2020,
+        "anlagen": [{"typ": "Großspielfeld"}],
+    }
     regeln = lambda d: sorted(r for r, _ in finde_hinweise(modell.Sportstaette, d, {}))
     assert regeln(p) == ["Betriebsstatus"]
     assert regeln({**p, "betriebsstatus": "in Betrieb"}) == ["Betriebsstatus"]

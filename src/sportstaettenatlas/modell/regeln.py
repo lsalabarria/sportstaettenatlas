@@ -448,6 +448,13 @@ KLASSEN: dict[str, list[dict]] = {
             "Wettkampfanlage",
             "{feld}: „{wert}“ braucht eine Anlage vom Typ „{anlage}“",
         ),
+        h.typische_anlage(
+            "kategorie",
+            linkml.typisch_fuer(),
+            "Typische Anlage",
+            "anlagen: keine ist typisch für die Kategorie „{kategorie}“",
+            "anlagen: keine Sportanlage eingetragen",
+        ),
     ],
     "Sportkomplex": [
         h.mindestens_mitglieder(

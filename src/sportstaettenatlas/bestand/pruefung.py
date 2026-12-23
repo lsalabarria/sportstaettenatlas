@@ -506,6 +506,10 @@ PRUEFUNGEN: dict[str, tuple[str, bool]] = {
         "Eine Wettkampfanlage Typ A/B/C (am Sportplatz) hat eine Rundlaufbahn als Anlage.",
         True,
     ),
+    "Typische Anlage": (
+        "Jede Sportstätte hat mindestens eine Sportanlage, und mindestens eine hat einen Typ, der für ihre Kategorie typisch ist (Reiter „Datenmodell“, Begriffe). Typen ohne Zuordnung zählen nicht als Verstoß.",
+        True,
+    ),
     "Sportarten": (
         "Die Sportarten einer Anlage stehen auch bei ihrer Sportstätte.",
         True,

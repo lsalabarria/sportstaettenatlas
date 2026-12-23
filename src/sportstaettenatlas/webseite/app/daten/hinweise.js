@@ -108,6 +108,16 @@ function klassenregel(r, modell, werte, kontext) {
     if (anlagen.some(a => a && a.typ === r.anlagentyp)) return [];
     return [vorlage(m, { feld: r.wennfeld, wert, anlage: r.anlagentyp })];
   }
+  if (art === "typische_anlage") {
+    const kategorie = werte[r.kategoriefeld];
+    if (leer(kategorie)) return [];  // fehlt: das meldet schon die Pflicht
+    const typen = (werte.anlagen || []).filter(Boolean).map(a => a.typ);
+    if (!typen.length) return [r.ohne];
+    if (!Object.values(r.typen).some(k => k.includes(kategorie))) return [];
+    // ein Typ ohne Zuordnung: lässt sich nicht entscheiden
+    if (typen.some(t => !Object.hasOwn(r.typen, t) || r.typen[t].includes(kategorie))) return [];
+    return [vorlage(m, { kategorie })];
+  }
   const mitglieder = kontext.mitglieder;
   if (!mitglieder || !(r.aus in p)) return [];
   if (art === "mindestens_mitglieder") {

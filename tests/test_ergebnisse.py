@@ -75,6 +75,7 @@ def _bestand(daten):
         "name": "Sporthalle Ort A",
         "kategorie": "Sporthalle",
         "lage": {"lon": 7.5001, "lat": 50.5001},
+        "anlagen": [{"id": "a1", "typ": "Einfachsporthalle"}],
     }
     schreibe_bestand([st], daten, "RP", lambda lon, lat: "07137-kreis-a")
 

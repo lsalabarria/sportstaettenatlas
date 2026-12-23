@@ -655,6 +655,10 @@
      "wettkampfanlage: ist befüllt, gehört aber nicht zur Kategorie „Sporthalle“"
     ],
     [
+     "Typische Anlage",
+     "anlagen: keine Sportanlage eingetragen"
+    ],
+    [
      "Wettkampfanlage",
      "wettkampfanlage: „Wettkampfanlage Typ C“ braucht eine Anlage vom Typ „Rundlaufbahn“"
     ]
@@ -730,6 +734,141 @@
     [
      "Stilllegung",
      "stillgelegt_seit: 1960 liegt vor dem Baujahr 1975"
+    ]
+   ]
+  },
+  {
+   "modell": "Sportstaette",
+   "objekt": {
+    "name": "X",
+    "kategorie": "Sportplatz",
+    "anlagen": [
+     {
+      "typ": "Tennisplatz"
+     }
+    ]
+   },
+   "kontext": {},
+   "funde": [
+    [
+     "Typische Anlage",
+     "anlagen: keine ist typisch für die Kategorie „Sportplatz“"
+    ]
+   ]
+  },
+  {
+   "modell": "Sportstaette",
+   "objekt": {
+    "name": "X",
+    "kategorie": "Sportplatz",
+    "anlagen": [
+     {
+      "typ": "Tennisplatz"
+     },
+     {
+      "typ": "Großspielfeld"
+     }
+    ]
+   },
+   "kontext": {},
+   "funde": []
+  },
+  {
+   "modell": "Sportstaette",
+   "objekt": {
+    "name": "X",
+    "kategorie": "Öffentlicher Sport- und Bewegungsraum",
+    "anlagen": [
+     {
+      "typ": "Bouleanlage"
+     }
+    ]
+   },
+   "kontext": {},
+   "funde": []
+  },
+  {
+   "modell": "Sportstaette",
+   "objekt": {
+    "name": "X",
+    "kategorie": "Öffentlicher Sport- und Bewegungsraum",
+    "anlagen": [
+     {
+      "typ": "Bahnengolf"
+     }
+    ]
+   },
+   "kontext": {},
+   "funde": []
+  },
+  {
+   "modell": "Sportstaette",
+   "objekt": {
+    "name": "X",
+    "kategorie": "Golfsportstätte",
+    "anlagen": [
+     {
+      "typ": "Bahnengolf"
+     }
+    ]
+   },
+   "kontext": {},
+   "funde": []
+  },
+  {
+   "modell": "Sportstaette",
+   "objekt": {
+    "name": "X",
+    "kategorie": "Sportplatz",
+    "anlagen": [
+     {
+      "typ": "sonstige Sportanlage"
+     }
+    ]
+   },
+   "kontext": {},
+   "funde": []
+  },
+  {
+   "modell": "Sportstaette",
+   "objekt": {
+    "name": "X",
+    "kategorie": "Segelsportstätte",
+    "anlagen": [
+     {
+      "typ": "Hallenbad"
+     }
+    ]
+   },
+   "kontext": {},
+   "funde": []
+  },
+  {
+   "modell": "Sportstaette",
+   "objekt": {
+    "name": "X",
+    "kategorie": "Schwimmsportstätte",
+    "anlagen": []
+   },
+   "kontext": {},
+   "funde": [
+    [
+     "Typische Anlage",
+     "anlagen: keine Sportanlage eingetragen"
+    ]
+   ]
+  },
+  {
+   "modell": "Sportstaette",
+   "objekt": {
+    "name": "X",
+    "kategorie": "Segelsportstätte"
+   },
+   "kontext": {},
+   "funde": [
+    [
+     "Typische Anlage",
+     "anlagen: keine Sportanlage eingetragen"
     ]
    ]
   }

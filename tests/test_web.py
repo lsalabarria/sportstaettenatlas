@@ -1501,6 +1501,21 @@ def test_vorschlag_ort_passt_nicht_zur_koordinate(oeffne):
     expect(page.locator("input[name='adresse.ort']")).to_have_value("Bergland")  # vorbefüllt
     page.fill("input[name=name]", "Neue Halle")
     page.select_option("select[name=kategorie]", "Sporthalle")
+    # Regel „Typische Anlage“: Warnung ohne Sportanlage und ohne eine typische
+    page.click(".knopf-gross")
+    folgen, warnung = (
+        page.locator("#v-regelfolgen"),
+        "Typische Anlage · Neue Sportstätte „Neue Halle“",
+    )
+    expect(folgen).to_contain_text(f"{warnung}: keine Sportanlage eingetragen")
+    page.click("#v-zurueck")
+    page.click("#v-anlage-dazu")
+    typ = page.locator("#v-anlagen tr.anlage").last.locator("input[data-f=typ]")
+    typ.fill("Tennisplatz")
+    page.click(".knopf-gross")
+    expect(folgen).to_contain_text(f"{warnung}: keine ist typisch für die Kategorie „Sporthalle“")
+    page.click("#v-zurueck")
+    typ.fill("Einfachsporthalle")
     page.click(".knopf-gross")
     expect(page.locator("#v-regelfolgen")).to_contain_text("keine neuen Auffälligkeiten")
     page.click("#v-zurueck")
@@ -2295,6 +2310,15 @@ def test_datenmodell_begriffe(oeffne):
     expect(page.locator("#dm-gruppe-bad .dm-karte")).to_have_count(10)
     assert "/dsa-definition/-/issues/new" in page.locator(".dm-knopf").get_attribute("href")
     assert "Hallenbad" in bad.locator("a", has_text="Diskutieren").get_attribute("href")
+    # ein Typ kann für mehrere Kategorien typisch sein; an der Kategorie stehen ihre Typen
+    golf = page.locator("#typ-bahnengolf")
+    expect(golf).to_contain_text(
+        "Typisch für: Öffentlicher Sport- und Bewegungsraum, Golfsportstätte"
+    )
+    kategorie = page.locator("#kategorie-golfsportstaette")
+    expect(kategorie).to_contain_text("Typische Anlagentypen: Bahnengolf, Golfplatz")
+    golf.locator("a", has_text="Golfsportstätte").click()
+    expect(kategorie).to_be_in_viewport()
     # Suche: nur passende Begriffe, leere Gruppen verschwinden
     such = page.locator("#seite-datenmodell .dm-leiste input")
     such.fill("rehabilitation")
