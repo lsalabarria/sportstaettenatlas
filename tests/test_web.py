@@ -2500,6 +2500,20 @@ def test_datenmodell_diagramm(oeffne):
     expect(page.locator("#dm-feld-Sportanlage-felder_je_belag")).to_be_in_viewport()
 
 
+def test_datenmodell_links_haben_ein_ziel(oeffne):
+    """Jeder Link in den vier Unterreitern führt zu etwas, das es gibt."""
+    ziele, ids = set(), set()
+    for unter in ("begriffe", "diagramm", "attribute", "vorschlaege"):
+        page = oeffne(f"#ansicht=datenmodell&modell={unter}")
+        page.wait_for_selector("#seite-datenmodell [data-ziel]")
+        teil = page.evaluate("""() => { const s = document.getElementById("seite-datenmodell");
+          return [[...s.querySelectorAll("[data-ziel]")].map(a => a.dataset.ziel),
+            [...s.querySelectorAll("[id]")].map(e => e.id)]; }""")
+        ziele |= set(teil[0])
+        ids |= set(teil[1])
+    assert len(ziele) > 150 and ziele - ids == set()
+
+
 def test_datenmodell_attribute(oeffne):
     """Alle Felder je Klasse; ein Typ führt zu seiner Auswahlliste."""
     page = oeffne("#ansicht=datenmodell&modell=attribute")
@@ -2509,6 +2523,13 @@ def test_datenmodell_attribute(oeffne):
     kategorie.locator("a", has_text="Auswahl").click()
     expect(page.locator("#dm-liste-Sportstaettenkategorie")).to_be_in_viewport()
     expect(page.locator("#dm-liste-Sportstaettenkategorie")).to_contain_text("Schwimmsportstätte")
+    # der Link nennt seine Liste; sie ist nach dem Sprung hervorgehoben, nur sie
+    page.locator("#dm-feld-Sportstaette-oeffentlicher_zugang a").click()
+    expect(page.locator("#dm-feld-Sportstaette-oeffentlicher_zugang a")).to_have_text(
+        "Auswahl: Ja/Nein"
+    )
+    expect(page.locator("#dm-liste-JaNein")).to_be_in_viewport()
+    expect(page.locator("#seite-datenmodell .ziel")).to_have_attribute("id", "dm-liste-JaNein")
     expect(page.locator("#dm-klasse-Vorschlag")).to_have_count(0)
 
 

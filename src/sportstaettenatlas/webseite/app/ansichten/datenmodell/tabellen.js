@@ -5,20 +5,20 @@ export const link = (ziel, text, titel = "") => `<a href="#" data-ziel="${esc(zi
 export const tabelle = (kopf, zeilen) => `<div class="dm-tabelle"><table class="tabelle"><thead><tr>`
   + `${kopf.map(t => `<th>${t}</th>`).join("")}</tr></thead><tbody>${zeilen}</tbody></table></div>`;
 
-// Tabellen der Klassen; ein Typ aus `listen` verweist auf seine Auswahlliste, sonst
-// auf seine Klasse
+// Tabellen der Klassen; ein Typ aus `listen` verweist auf seine Auswahlliste und nennt sie
+// („Auswahl: Bodenbelag“), sonst auf seine Klasse
 export function klassenHtml(klassen, auswahl) {
-  const listen = new Set(auswahl.map(l => l.name));
+  const listen = Object.fromEntries(auswahl.map(l => [l.name, l.titel]));
   const zeile = (k, f) => {
-    const regeln = f.regeln.map(esc);
+    const regeln = f.regeln.map(esc), liste = listen[f.ziel], typ = liste ? `${f.typ}: ${liste}` : f.typ;
     if (f.nur_typen) {
       const { anzahl, text } = f.nur_typen;
       regeln.push(anzahl < 4 ? `nur bei ${esc(text)}` : `<details><summary>nur bei ${zahl(anzahl)} Typen</summary>${esc(text)}</details>`);
     }
     if (f.nur_kategorien) regeln.push(`nur bei ${esc(f.nur_kategorien)}`);
-    const such = [k.titel, f.name, f.titel, f.typ, f.beschreibung, ...f.regeln, f.nur_typen ? f.nur_typen.text : ""].join(" ").toLowerCase();
+    const such = [k.titel, f.name, f.titel, typ, f.beschreibung, ...f.regeln, f.nur_typen ? f.nur_typen.text : ""].join(" ").toLowerCase();
     return `<tr id="dm-feld-${esc(k.name)}-${esc(f.name)}" data-such="${esc(such)}"><td><code>${esc(f.name)}</code></td><td>${esc(f.titel)}</td>`
-      + `<td>${f.ziel ? link(`dm-${listen.has(f.ziel) ? "liste" : "klasse"}-${f.ziel}`, f.typ) : esc(f.typ)}</td>`
+      + `<td>${f.ziel ? link(`dm-${liste ? "liste" : "klasse"}-${f.ziel}`, typ) : esc(typ)}</td>`
       + `<td>${f.pflicht ? "ja" : ""}</td><td>${regeln.join("; ")}</td><td>${esc(f.beschreibung)}</td></tr>`;
   };
   return klassen.map(k => `<section id="dm-klasse-${esc(k.name)}" data-abschnitt><h3>${esc(k.titel)}</h3>`

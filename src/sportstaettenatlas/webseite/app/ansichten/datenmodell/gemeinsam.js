@@ -13,9 +13,12 @@ export const suchleiste = (ziele, platzhalter) => `<div class="dm-leiste">`
   + ziele.map(([id, titel, unter]) => `<option value="${esc(id)}">${unter ? "– " : ""}${esc(titel)}</option>`).join("")
   + `</select></div>`;
 
+// Springt zum Ziel und hebt es hervor: Weit unten auf der Seite rückt es nicht bis nach oben.
 export function springeZu(el, id) {
   const ziel = el.querySelector(`[id="${CSS.escape(id)}"]`);
   if (!ziel) return false;
+  for (const alt of el.querySelectorAll(".ziel")) alt.classList.remove("ziel");
+  ziel.classList.add("ziel");
   const seite = el.closest(".seite"), leiste = el.querySelector(".dm-leiste");
   seite.scrollTop += ziel.getBoundingClientRect().top - seite.getBoundingClientRect().top - leiste.offsetHeight - 8;
   return true;

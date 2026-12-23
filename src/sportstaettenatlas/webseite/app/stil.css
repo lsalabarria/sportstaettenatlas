@@ -547,6 +547,9 @@ ul.dm-text { padding-left: 20px; }
 .dm-gitter { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
 .dm-karte { border: 1px solid var(--linie); border-radius: 8px; padding: 11px 13px; display: flex; flex-direction: column; gap: 6px; }
 .dm-karte.ziel { outline: 2px solid var(--akzent); }
+.dm-tabelle tr.ziel > td { background: #f6ecee; }
+.dm-tabelle tr.ziel > td:first-child { box-shadow: inset 3px 0 var(--akzent); padding-left: 10px; }
+section.ziel > h3 { color: var(--akzent); }
 .dm-karte h4, .dm-karte p, .dm-karte ul { margin: 0; }
 .dm-karte h4 { font-size: 14.5px; }
 .dm-karte code { align-self: flex-start; overflow-wrap: anywhere; }

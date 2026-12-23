@@ -62,7 +62,7 @@ export function begriffe(el, d, start) {
   return {
     springe,
     zeigen() {
-      if (begriff && springeZu(el, begriff)) el.querySelector(`[id="${CSS.escape(begriff)}"]`).classList.add("ziel");
+      if (begriff) springeZu(el, begriff);
       begriff = null;
     },
   };
