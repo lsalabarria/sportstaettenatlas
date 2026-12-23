@@ -2385,9 +2385,13 @@ def test_keine_vorschau_bei_offenem_fenster(oeffne):
         " e.layer.fire('mouseout'); e.layer.fire('mouseover', { latlng: L.latLng(e.lat, e.lon) }); })()"
     )
     lage = BESTAND[1]["lage"]
+
+    def zeige_zweite():
+        page.evaluate(f"karte.setView([{lage['lat']}, {lage['lon']}], 15, {{ animate: false }})")
+        _karte_ruhig(page)
+
     _karte_ruhig(page)  # erst die Startansicht, sonst überschreibt ihr Zoom den neuen
-    page.evaluate(f"karte.setView([{lage['lat']}, {lage['lon']}], 15, {{ animate: false }})")
-    _karte_ruhig(page)
+    zeige_zweite()
     page.evaluate(ueber % zweite)
     vorschau = page.locator(".leaflet-tooltip.vorschau")
     expect(vorschau).to_be_visible()
@@ -2403,11 +2407,18 @@ def test_keine_vorschau_bei_offenem_fenster(oeffne):
         1
     )  # Fenster: alles
     expect(page.locator(".leaflet-popup")).to_contain_text("Sportplatz Berg")
+    # das Fenster hat die Karte verschoben: zurück zur zweiten, die alte Vorschau ist ganz weg –
+    # sonst prüfte das Folgende nur ihr Ausblenden
+    zeige_zweite()
+    expect(page.locator(".leaflet-popup")).to_have_count(1)
+    expect(vorschau).to_have_count(0)
     page.evaluate(ueber % zweite)
-    expect(page.locator(".leaflet-tooltip.vorschau")).to_be_hidden()
+    expect(vorschau).to_have_count(1)  # da, aber unsichtbar (stil.css: .fenster-offen)
+    expect(vorschau).to_be_hidden()
     page.evaluate("karte.closePopup()")
+    _karte_ruhig(page)
     page.evaluate(ueber % zweite)
-    expect(page.locator(".leaflet-tooltip.vorschau")).to_be_visible()
+    expect(vorschau).to_be_visible()
 
 
 # --- Reiter „Datenmodell“ -------------------------------------------------------------------------
