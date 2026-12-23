@@ -114,6 +114,8 @@ def test_umkreis_und_ausnahmen():
         _schule("4", 50.031, 7.0),  # nutzt eine weiter entfernte
         _schule("5", None, None),  # ohne Lage
         _schule("6", 51.0, 7.0),  # Lage von Hand korrigiert
+        _schule("7", 49.9915, 7.0),  # ~945 m bis zur nächsten: noch im Umkreis von 1 km
+        _schule("8", 49.9905, 7.0),  # ~1056 m: nicht mehr
     ]
     befunde = [
         _ausnahme("3", "keine eigene Sportstätte"),
@@ -132,14 +134,16 @@ def test_umkreis_und_ausnahmen():
     assert p["1"]["status"] == "nah" and p["1"]["anzahl_umkreis"] == 2 and p["1"]["halle_nah"]
     assert [n["id"] for n in p["1"]["naechste"]] == [SID, HALLE]
     assert p["2"]["status"] == "fehlt" and not p["2"]["halle_nah"]
-    assert p["2"]["naechste_weiter"]["m"] > 500
+    assert p["2"]["naechste_weiter"]["m"] > 1000
+    assert p["7"]["status"] == "nah" and p["7"]["anzahl_umkreis"] == 1
+    assert p["8"]["status"] == "fehlt"
     assert p["3"]["status"] == "ausnahme" and p["3"]["befund"] == "keine eigene Sportstätte"
     assert p["4"]["status"] == "nutzt" and p["4"]["nutzt"]["id"] == WEIT
     assert p["5"]["status"] == "ohne_lage"
     assert p["6"]["status"] == "nah" and p["6"]["lage_quelle"] == "von Hand korrigiert"
     assert dateien["schulen.geojson"]["features"][4]["geometry"] is None
     z = dateien["zusammenfassung.json"]
-    assert z["je_gemeinde"]["071110000000"] == [2, 1, 1, 1, 0] and z["ohne_gemeinde"] == [
+    assert z["je_gemeinde"]["071110000000"] == [3, 2, 1, 1, 0] and z["ohne_gemeinde"] == [
         0,
         0,
         0,

@@ -32,7 +32,7 @@ export function abgleichSchulen(start = new URLSearchParams()) {
   const ebene = L.layerGroup(), kreisEbene = L.layerGroup();
   const seite = unterseite("abgleich", "schulen");
   let liste = null;
-  let legende = null, ZUSAMMEN = null, umkreis = 500;
+  let legende = null, ZUSAMMEN = null, umkreis = 1000;
   const punkte = [];  // { status, halle, ars, layer }
   const an = Object.fromEntries(Object.keys(FARBEN).map(k => [k, true]));
   const halleAn = { ja: true, nein: true };
@@ -44,7 +44,7 @@ export function abgleichSchulen(start = new URLSearchParams()) {
     const [SCH, ZUS] = await Promise.all(["schulen.geojson", "zusammenfassung.json"].map(n => holeJson("abgleich/schulen/" + n)));
     fertig();
     if (!SCH) throw new Error("Schulen fehlen (abgleich/schulen/schulen.geojson)");
-    ZUSAMMEN = ZUS; umkreis = (ZUS && ZUS.umkreis_m) || 500;
+    ZUSAMMEN = ZUS; umkreis = (ZUS && ZUS.umkreis_m) || 1000;
     TEXT = ZUS ? Object.fromEntries(ZUS.schluessel.map((k, i) => [k, ZUS.status[i]])) : {};
     baue(SCH);
     liste = abgleichListe(seite, zeilen(SCH), {

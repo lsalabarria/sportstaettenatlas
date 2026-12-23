@@ -3994,7 +3994,7 @@
    "ort_toleranz_m": 250,
    "quelle_m": 100,
    "rechtsform": "\\b(e ?v|g?gmbh|mbh|ag|kg|ug|gbr)\\b",
-   "schule_m": 500
+   "schule_m": 1000
   },
   "quellen": {
    "alkis": {

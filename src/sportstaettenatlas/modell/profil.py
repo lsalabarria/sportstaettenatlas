@@ -58,7 +58,7 @@ PRUEFUNG: dict[str, Any] = {
     # dieselbe (sonst neu)
     "quelle_m": 100,
     # Datenabgleich Schulen: so weit darf die nächste Sportstätte von der Schule entfernt sein
-    "schule_m": 500,
+    "schule_m": 1000,
 }
 
 # Beispiele je Klasse (model_config, json_schema_extra.examples), aus Rheinland-Pfalz

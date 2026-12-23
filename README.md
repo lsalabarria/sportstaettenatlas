@@ -591,7 +591,7 @@ ab (`lagen.json`, ins Git), was nicht gefunden wurde zum Prüfen in
 `results/out/schulen_ohne_lage.csv`.
 
 `seite` sucht bei jedem Lauf (auch in der GitHub Action) je Schule die Sportstätten des Atlas im Umkreis
-von 500 m (`PRUEFUNG["schule_m"]`). Im Reiter „Datenabgleich“ → Schulen
+von 1 km (`PRUEFUNG["schule_m"]`). Im Reiter „Datenabgleich“ → Schulen
 sind Schulen ohne Sportstätte im Umkreis rot, ein dunkler Rand heißt: Halle im Umkreis
 (Sporthalle oder eine Anlage, deren Typ eine Halle ist). Klick auf eine Schule zeigt den Umkreis
 und die Sportstätten darin; als Liste nach Status. **Ausnahmen** („Ausnahme melden“, über
