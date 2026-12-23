@@ -15,6 +15,7 @@ export function attribute(el, d) {
     + `Ein Jahresverbrauch braucht eine Menge, eine Sportstätte aber keinen Jahresverbrauch. Die ID steht ohne „ja“, weil ein neuer Datensatz noch keine hat; `
     + `in den gespeicherten Daten ist sie Pflicht.</li>`
     + `<li><b>Nur bei … Typen:</b> Das Merkmal gibt es nur bei diesen Anlagentypen. Es darf auch dort leer bleiben.</li>`
+    + `<li><b>Bool (Ja/Nein):</b> In den Daten steht „ja“ oder „nein“, ohne Wert ist es unbekannt.</li>`
     + `<li><b>Hinweis:</b> Eine Prüfung, die nur auf Auffälliges aufmerksam macht.</li></ul>`
     + `<p class="dm-text">Angaben ohne Wert fehlen in den Daten ganz.</p>`
     + `<div class="dm-rahmen">${navigation(ziele)}<div>${suchleiste(ziele, PLATZHALTER)}`

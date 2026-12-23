@@ -27,6 +27,8 @@ from .vorschlag import AUSWAHL_VORSCHLAG, Bezugspunkt
 
 # nicht Teil des Modells: das Format, in dem ein Vorschlag aus dem Formular kommt (eigener Unterreiter)
 KLASSEN_VORSCHLAG = (Vorschlag, NeueSportstaette, Bezugspunkt)
+# Auswahllisten, die der Typ schon ganz nennt: kein Verweis, keine eigene Liste
+TYP_STATT_LISTE = {"JaNein": "Bool (Ja/Nein)"}
 TITEL_VORSCHLAG = {"Vorschlag": "Vorschlag", "NeueSportstaette": "Neue Sportstätte"}
 
 
@@ -57,7 +59,9 @@ def _typ(p: dict) -> tuple[str, str]:
         if name := _ref(t.get("propertyNames", {})):
             texte.append("Anzahl je Wert")
             ziel = name
-        elif name := _ref(innen):
+        elif (name := _ref(innen)) in TYP_STATT_LISTE:
+            texte.append(TYP_STATT_LISTE[name])
+        elif name:
             text = "Auswahl" if name in listen else _klassen_titel(name)
             texte.append(f"Liste: {text}" if innen is not t else text)
             ziel = name
@@ -207,7 +211,11 @@ def datenmodell() -> dict[str, Any]:
         "typen": [t for t in typen if t["oberbegriff"]],
         "klassen": [_klasse(m) for m in MODELLE if m not in KLASSEN_VORSCHLAG],
         "beziehungen": _beziehungen(),
-        "listen": [_liste(a) for a in AUSWAHL if a not in AUSWAHL_VORSCHLAG],
+        "listen": [
+            _liste(a)
+            for a in AUSWAHL
+            if a not in AUSWAHL_VORSCHLAG and a.__name__ not in TYP_STATT_LISTE
+        ],
         "merkmale": [
             {"typen": [schluessel[t] for t in namen], "felder": list(felder)}
             for namen, felder in MERKMALE

@@ -2524,12 +2524,16 @@ def test_datenmodell_attribute(oeffne):
     expect(page.locator("#dm-liste-Sportstaettenkategorie")).to_be_in_viewport()
     expect(page.locator("#dm-liste-Sportstaettenkategorie")).to_contain_text("Schwimmsportstätte")
     # der Link nennt seine Liste; sie ist nach dem Sprung hervorgehoben, nur sie
-    page.locator("#dm-feld-Sportstaette-oeffentlicher_zugang a").click()
-    expect(page.locator("#dm-feld-Sportstaette-oeffentlicher_zugang a")).to_have_text(
-        "Auswahl: Ja/Nein"
-    )
-    expect(page.locator("#dm-liste-JaNein")).to_be_in_viewport()
-    expect(page.locator("#seite-datenmodell .ziel")).to_have_attribute("id", "dm-liste-JaNein")
+    belag = page.locator("#dm-feld-Sportanlage-bodenbelag a")
+    expect(belag).to_have_text("Auswahl: Bodenbelag")
+    belag.click()
+    expect(page.locator("#dm-liste-Bodenbelag")).to_be_in_viewport()
+    expect(page.locator("#seite-datenmodell .ziel")).to_have_attribute("id", "dm-liste-Bodenbelag")
+    # Ja/Nein: kein Link, keine eigene Liste
+    zugang = page.locator("#dm-feld-Sportstaette-oeffentlicher_zugang")
+    expect(zugang).to_contain_text("Bool (Ja/Nein)")
+    expect(zugang.locator("a")).to_have_count(0)
+    expect(page.locator("#dm-liste-JaNein")).to_have_count(0)
     expect(page.locator("#dm-klasse-Vorschlag")).to_have_count(0)
 
 
