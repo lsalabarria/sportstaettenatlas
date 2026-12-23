@@ -129,6 +129,18 @@ def _ids(w) -> list[str]:
     return [x.strip() for x in str(w or "").split("|") if x.strip()]
 
 
+def veraltet(dateien: dict, bestand: set[str], stillgelegt: set[str]) -> tuple[int, int]:
+    """Wie weit das gespeicherte Ergebnis hinter dem Bestand liegt: (Sportstätten, die darin noch
+    fehlen; IDs darin, die es weder im Bestand noch stillgelegt gibt). Die Zuordnung Atlas ↔ ALKIS
+    rechnet nur der Befehl `alkis`."""
+    drin: set[str] = set()
+    for datei in ("sportstaetten.geojson", "atlas_abgleich.geojson"):
+        for f in dateien.get(datei, {}).get("features", []):
+            p = f["properties"]
+            drin.update(_ids(p.get("alt_atlas_id")) or _ids(p.get("alt_id")))
+    return len(bestand - drin), len(drin - bestand - stillgelegt)
+
+
 def stillgelegte(
     dateien: dict,
     stillgelegt: dict[str, tuple[float, float] | None],

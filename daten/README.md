@@ -219,6 +219,10 @@ Regelverstößen.
 | `ergaenzen` | anlegen | füllen | bleiben |
 | `aktualisieren` | anlegen | füllen | überschreiben |
 
+Neue Einträge haben in der Spalte `id` nichts oder eine UUID; eine andere ID (z. B. eine laufende
+Nummer) wird gezählt und übersprungen. Eine Sportstätte, deren ID schon unter `stillgelegt/` oder
+`outside/` liegt, legt das Einlesen nicht noch einmal an, sondern nennt den Ordner.
+
 Gelöscht wird nie etwas, leere Zellen ändern nichts. Eine **Änderung** braucht nur die `id`
 (auch die Kurz-ID) und die Spalten, die sich ändern, mit `--modus aktualisieren`. Eine
 Tabelle der Sportanlagen legt auch
@@ -254,7 +258,7 @@ so nah, wirkt er nicht mehr, und das Log warnt. Die Liste zeigt die ersten beide
 „Fehler in ALKIS“; eine zugeordnete Fläche zählt als bestätigt („von Hand zugeordnet“).
 
 **Schulen** (`schulen.csv`, dazu `schulnummer` aus der Schuldatenbank; `lat`, `lon` nur bei
-„Lage korrigiert“) – Ausnahmen von der Prüfung „Sportstätte im Umkreis von 500 m“. Auf der
+„Lage korrigiert“) – Ausnahmen von der Prüfung „Sportstätte im Umkreis von 1 km“. Auf der
 Webseite heißen sie „Ausnahme“, in der Datei und im Code wie bei ALKIS „Befund“ (derselbe Weg
 über Vorschlag und `vorschlaege`):
 

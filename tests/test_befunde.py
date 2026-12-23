@@ -248,6 +248,16 @@ def test_befunde_zweimal_anwenden_und_sonderfaelle():
     assert len(bf.wende_an(ohne, [_befund("keine Sportstätte", 50.0, 7.0)])) == 1
 
 
+def test_ergebnis_aelter_als_der_bestand():
+    dateien = {
+        "sportstaetten.geojson": {"features": [{"properties": {"alt_atlas_id": "a | b"}}]},
+        "atlas_abgleich.geojson": {"features": [{"properties": {"alt_atlas_id": "c"}}]},
+    }
+    # d und e fehlen im Ergebnis, a gibt es nicht mehr; c ist stillgelegt und zählt nicht
+    assert bf.veraltet(dateien, {"b", "d", "e"}, {"c"}) == (2, 1)
+    assert bf.veraltet(dateien, {"a", "b", "c"}, set()) == (0, 0)
+
+
 def test_stillgelegte_nicht_aktuell():
     """Eine bestätigte ALKIS-Sportstätte, deren Atlas-Eintrag stillgelegt ist: „bestätigt – aber
     nicht aktuell“; ein stillgelegter Atlas-Punkt verschwindet; die Zusammenfassung zählt beide

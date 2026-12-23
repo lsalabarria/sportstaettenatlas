@@ -21,6 +21,7 @@ from pathlib import Path
 from .. import modell
 from ..bestand import KONTAKT, LISTE_ANLAGEN, NUR_ANLAGEN, NUR_LISTE
 from ..hilfen import normiert as _norm
+from ..modell import anlagen as anlagen_typen
 from ..modell import werte
 from . import atlas_export as atlas
 
@@ -341,6 +342,7 @@ def lies_csv(pfad: Path, lage_aus=atlas.lage) -> tuple[list[dict], Bericht]:
         if ist_anlagen:
             sid = str(d.pop("sportstaette_id", "") or "")
             if sid and d.get("typ"):
+                d["typ"] = anlagen_typen.typ(d["typ"])  # einheitlich, wie in der Spalte „anlagen“
                 je_staette.setdefault(sid, []).append(d)
             else:
                 b.nicht_lesbar["sportstaette_id oder typ fehlt"] += 1

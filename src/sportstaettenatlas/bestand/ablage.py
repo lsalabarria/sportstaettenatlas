@@ -31,6 +31,7 @@ from ..modell import (
     EMAIL_MUSTER,
     GESCHLOSSEN,
     KONTAKT_NAME,
+    UUID_MUSTER,
     Organisation,
     Sportanlage,
     Sportkomplex,
@@ -82,6 +83,14 @@ def setze_datenstand(daten: Path, tag: str | None = None) -> str:
     tag = dt.date.fromisoformat(tag).isoformat() if tag else heute_datum()
     (Path(daten) / DATENSTAND).write_text(tag + "\n", encoding="utf-8")
     return tag
+
+
+_UUID = re.compile(UUID_MUSTER)
+
+
+def ist_uuid(i) -> bool:
+    """Taugt `i` als ID eines neuen Eintrags? Sie wird zum Datei- bzw. Ordnernamen."""
+    return bool(_UUID.fullmatch(str(i or "")))
 
 
 # feste Basis, damit dieselbe Anlage bei jedem Einlesen dieselbe ID bekommt
@@ -182,6 +191,8 @@ class Ergebnis:
     ohne_sportstaette: int = 0  # Sportanlagen zu einer Sportstätte, die es nicht gibt
     unbekannt: int = 0  # Zeilen mit einer ID, die es nicht gibt (und ohne Lage für eine neue)
     doppelt: int = 0
+    falsche_id: int = 0  # neue Einträge, deren ID keine UUID ist (nicht angelegt)
+    woanders: list[str] = field(default_factory=list)  # Ordner: ID gibt es schon (stillgelegt …)
     nicht_mehr_in_quelle: int = 0
     anlagen_neu: int = 0
     anlagen_geaendert: int = 0
@@ -264,7 +275,7 @@ def _anlagen_zusammen(sid: str, alt: list[dict], neu: list[dict], modus: str, e:
         ]
         if len(treffer) == 1:
             aid = treffer[0]
-        elif roh and len(roh) >= 32:  # vollständige, neue UUID
+        elif ist_uuid(roh):  # vollständige, neue UUID
             aid = roh
         else:
             aid = anlage_id(sid, a.get("typ", ""), nr[a.get("typ")])
@@ -336,6 +347,8 @@ def schreibe_bestand(
     einer vorhandenen Sportstätte; im Modus "neu" kommen nur neue Anlagen dazu. Datensätze
     mit NUR_LISTE (Sanierungen, Förderungen …) ergänzen diese Liste der Sportstätte bzw. ihrer
     Anlagen; "aktualisieren" ersetzt sie durch die der Quelle (_liste_zusammen).
+    Neue Sportstätten brauchen eine UUID als ID, die es in daten/ noch nirgends gibt (auch nicht
+    stillgelegt oder unter outside/); sonst übersprungen (falsche_id, woanders).
     Gelöscht wird nie etwas: Sportstätten und Anlagen, die in der Quelle fehlen, bleiben.
     """
     if modus not in MODI:
@@ -343,6 +356,10 @@ def schreibe_bestand(
     ordner = ziel / (land if land == OUTSIDE else land.upper())
     ordner.mkdir(parents=True, exist_ok=True)
     vorhanden = _staetten_ordner(ordner)
+    woanders = stillgelegte_ordner(ziel)
+    for o in _laender(ziel):
+        if o != ordner:
+            woanders |= _staetten_ordner(o)
     e = Ergebnis()
     gesehen: set[str] = set()
     ganze = False  # stehen ganze Sportstätten in der Quelle (nicht nur Anlagen)?
@@ -375,6 +392,12 @@ def schreibe_bestand(
             continue
         if d["id"] in gesehen and not nur_anlagen:
             e.doppelt += 1
+            continue
+        if st_ordner is None and not ist_uuid(d["id"]):
+            e.falsche_id += 1
+            continue
+        if st_ordner is None and d["id"] in woanders:
+            e.woanders.append(str(woanders[d["id"]]))
             continue
         gesehen.add(d["id"])
         neu = st_ordner is None
@@ -810,6 +833,9 @@ def schreibe_organisationen(datensaetze, daten: Path, modus: str = "neu") -> Erg
         if not o.get("name") and not o.get("id"):
             continue
         alt = nach_id.get(o.get("id", "")) or verzeichnis.get(org_schluessel(o.get("name")))
+        if alt is None and o.get("id") and not ist_uuid(o["id"]):
+            e.falsche_id += 1
+            continue
         if alt is None:
             o.setdefault("id", organisation_id(o["name"]))
             neu = o
@@ -947,6 +973,9 @@ def schreibe_sportkomplexe(
             except ValueError:
                 e.ohne_sportstaette += 1
         alt = vorhanden.get(d.get("id", ""))
+        if alt is None and d.get("id") and not ist_uuid(d["id"]):
+            e.falsche_id += 1
+            continue
         if alt is None:
             k = d
             e.neu += 1
@@ -1051,6 +1080,9 @@ def schreibe_stuetzpunkte(datensaetze, daten: Path, modus: str = "neu") -> Ergeb
                 d[feld], n = _volle_ids(d[feld], alle)
                 e.ohne_sportstaette += n
         alt = vorhanden.get(d.get("id", ""))
+        if alt is None and d.get("id") and not ist_uuid(d["id"]):
+            e.falsche_id += 1
+            continue
         if alt is None:
             st = d
             e.neu += 1

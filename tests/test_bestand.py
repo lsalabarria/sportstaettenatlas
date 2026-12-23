@@ -13,13 +13,14 @@ KOPF = (
     '"Name des Eigentümers","Name des Betreibers",E-Mail,Webseite,Sportarten,'
     "Sportanlagen,Latitude,Longitude\n"
 )
+S101, S103 = (f"{n}00000-0000-4000-8000-000000000000" for n in (101, 103))
 ZEILEN = (
-    '101,"Sportplatz Musterdorf","Am Weg",1,11111,Musterdorf,Sportplatz,Ja,Nein,250,'
+    f'{S101},"Sportplatz Musterdorf","Am Weg",1,11111,Musterdorf,Sportplatz,Ja,Nein,250,'
     '"in Betrieb","Ortsgemeinde Musterdorf","TuS Musterdorf",vorstand@tus.example,'
     'www.tus.example,"Fußball, Leichtathletik",'
     '"Großspielfeld (ab 5.000 m², Rasen), Rundlaufbahn",5514805.26,402741.96\n'
     '102,"Halle ohne Lage",,,11111,Musterdorf,Sporthalle,,,,,,,,,,Einfeldhalle,,\n'
-    '103,"Reitplatz","Hof 2",,11111,Musterdorf,Reitsportstätte,,,,,'
+    f'{S103},"Reitplatz","Hof 2",,11111,Musterdorf,Reitsportstätte,,,,,'
     '"Kontakt: max@privat.example",,,,,Reitplatz,5515000.0,403000.0\n'
 )
 
@@ -48,10 +49,10 @@ def test_ordner_je_sportstaette(export, tmp_path):
     e = schreibe_bestand(lies_export(export, lage_aus=_fake), ziel, "RP", _kreis)
     assert (e.neu, e.ohne_lage) == (2, 1)
     assert e.entfernt == {"eigentuemer": 1}  # Wert mit E-Mail-Adresse fliegt raus
-    ordner = ziel / "RP" / "07111-kreis-a" / "101"
-    meta = _lies(ordner / "101_meta.json")
-    assert "anlagen" not in meta and "hausnummer" in meta["adresse"] and meta["id"] == "101"
-    anlagen = [_lies(p) for p in sorted(ordner.glob("*.json")) if p.name != "101_meta.json"]
+    ordner = ziel / "RP" / "07111-kreis-a" / S101
+    meta = _lies(ordner / f"{S101}_meta.json")
+    assert "anlagen" not in meta and "hausnummer" in meta["adresse"] and meta["id"] == S101
+    anlagen = [_lies(p) for p in sorted(ordner.glob("*.json")) if p.name != f"{S101}_meta.json"]
     assert sorted(a["typ"] for a in anlagen) == [
         "Großspielfeld (ab 5.000 m², Rasen)",
         "Rundlaufbahn",
@@ -60,19 +61,21 @@ def test_ordner_je_sportstaette(export, tmp_path):
         anlagen, sorted(p for p in ordner.glob("*.json") if "_meta" not in p.name), strict=True
     ):
         assert "sportstaette_id" not in a and pfad.stem == a["id"]  # die Sportstätte: der Ordner
-    reit = _lies(ziel / "RP" / "07137-kreis-b" / "103" / "103_meta.json")
+    reit = _lies(ziel / "RP" / "07137-kreis-b" / S103 / f"{S103}_meta.json")
     assert "eigentuemer" not in reit and "betriebsstatus" not in reit  # leer → weggelassen
 
     # Lesen setzt Sportstätte und Anlagen wieder zusammen
     b = {d["id"]: d for d in lies_bestand(ziel)}
-    assert set(b) == {"101", "103"} and len(b["101"]["anlagen"]) == 2
+    assert set(b) == {S101, S103} and len(b[S101]["anlagen"]) == 2
 
     # von Hand gepflegt: Modus "neu" lässt den Ordner in Ruhe
     meta["name"] = "Sportpark Musterdorf"
-    (ordner / "101_meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
+    (ordner / f"{S101}_meta.json").write_text(
+        json.dumps(meta, ensure_ascii=False), encoding="utf-8"
+    )
     e = schreibe_bestand(lies_export(export, lage_aus=_fake), ziel, "RP", _kreis)
     assert (e.neu, e.behalten) == (0, 2)
-    assert _lies(ordner / "101_meta.json")["name"] == "Sportpark Musterdorf"
+    assert _lies(ordner / f"{S101}_meta.json")["name"] == "Sportpark Musterdorf"
 
     # "aktualisieren" übernimmt den Stand der Quelle; gleiche IDs der Anlagen
     ids = sorted(p.name for p in ordner.glob("*.json"))
@@ -80,7 +83,7 @@ def test_ordner_je_sportstaette(export, tmp_path):
         lies_export(export, lage_aus=_fake), ziel, "RP", _kreis, modus="aktualisieren"
     )
     assert (e.aktualisiert, e.unveraendert) == (1, 1)
-    assert _lies(ordner / "101_meta.json")["name"] == "Sportplatz Musterdorf"
+    assert _lies(ordner / f"{S101}_meta.json")["name"] == "Sportplatz Musterdorf"
     assert sorted(p.name for p in ordner.glob("*.json")) == ids
 
     # Sportstätte, die nicht (mehr) in der Quelle steht, wird gezählt, nicht gelöscht

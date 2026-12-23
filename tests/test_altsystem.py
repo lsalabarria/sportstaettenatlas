@@ -148,8 +148,18 @@ def _altsystem(ordner: Path) -> Path:
     t(
         "leistungssport_stuetzpunkt",
         [
-            {"id": "sp1", "sportstaetteid": S1, "typid": TID["BSP"], "bezeichnung": "DFB"},
-            {"id": "sp2", "sportstaetteid": S3, "typid": TID["LSP"], "bezeichnung": "demo"},
+            {
+                "id": "5a000000-0000-4000-8000-000000000001",
+                "sportstaetteid": S1,
+                "typid": TID["BSP"],
+                "bezeichnung": "DFB",
+            },
+            {
+                "id": "5a000000-0000-4000-8000-000000000002",
+                "sportstaetteid": S3,
+                "typid": TID["LSP"],
+                "bezeichnung": "demo",
+            },
         ],
     )
     form_aenderung = {
@@ -260,10 +270,12 @@ def test_altsystem(tmp_path):
     assert s1["sportkomplex"] == K1 and s2["sportkomplex"] == K1
 
     sp = {s["id"]: s for s in lies_stuetzpunkte(daten)}
-    assert sp["sp1"] == {
-        "id": "sp1", "name": "DFB", "art": "Bundesstützpunkt", "sportstaetten": [S1]
+    assert sp["5a000000-0000-4000-8000-000000000001"] == {
+        "id": "5a000000-0000-4000-8000-000000000001", "name": "DFB", "art": "Bundesstützpunkt", "sportstaetten": [S1]
     }  # fmt: skip
-    assert sp["sp2"]["art"] == "Landesstützpunkt" and sp["sp2"]["sportstaetten"] == [S3]
+    assert sp["5a000000-0000-4000-8000-000000000002"]["art"] == "Landesstützpunkt" and sp[
+        "5a000000-0000-4000-8000-000000000002"
+    ]["sportstaetten"] == [S3]
 
     # offene Vorschläge als LimeSurvey-Export
     assert "example.org" not in export.read_text("utf-8")

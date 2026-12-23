@@ -135,11 +135,18 @@ def cmd_bestand(args):
                 + " (nicht in daten/, übersprungen)",
             ),
             ("doppelte ID", e.doppelt, "(nur der erste Eintrag übernommen)"),
+            (
+                "keine gültige ID",
+                e.falsche_id,
+                "(neue Einträge ohne ID oder mit UUID, übersprungen)",
+            ),
             ("nicht in der Quelle", e.nicht_mehr_in_quelle, "Sportstätten (bleiben)"),
         ]
         for text, n, zusatz in zeilen:
             if n:
                 print(f"  {text + ':':<23}{n} {zusatz}".rstrip())
+        for pfad in e.woanders:
+            print(f"  WARNUNG: nicht angelegt, die ID gibt es schon: {pfad}")
         if e.entfernt:
             weg = ", ".join(f"{k} {v}×" for k, v in sorted(e.entfernt.items()))
             print(f"  entfernt (enthielt E-Mail-Adresse): {weg}")

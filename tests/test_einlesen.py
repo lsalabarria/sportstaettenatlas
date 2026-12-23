@@ -6,6 +6,8 @@ from sportstaettenatlas import modell
 from sportstaettenatlas.bestand import lies_bestand, schreibe_bestand
 from sportstaettenatlas.pflege import einlesen
 
+S1 = "51000000-0000-4000-8000-000000000001"
+
 
 def _fake(a, b):  # Ersatz für pyproj
     return {"lon": round(b / 1e5, 6), "lat": round(a / 1e5, 6)} if a > 1e5 else {"lon": b, "lat": a}
@@ -65,7 +67,7 @@ def test_werte():
 def test_sportanlagen_zusammenfuehren(tmp_path):
     ziel = tmp_path / "daten"
     platz = {
-        "id": "s1",
+        "id": S1,
         "name": "Sportplatz Musterdorf",
         "kategorie": "Sportplatz",
         "lage": {"lon": 7.5, "lat": 50.0},
@@ -80,8 +82,8 @@ def test_sportanlagen_zusammenfuehren(tmp_path):
         tmp_path,
         "anlagen.csv",
         "sportstaette_id,id,typ,Länge,felder_je_belag_sand,felder_je_belag_rasen,Flutlicht\n"
-        f's1,{gross["id"][:8]},Großspielfeld,"105,5",,1,ja\n'
-        "s1,,Kleinspielfeld,40,2,,\n"
+        f'{S1},{gross["id"][:8]},Großspielfeld,"105,5",,1,ja\n'
+        f"{S1},,Kleinspielfeld,40,2,,\n"
         "s9,,Tennisplatz,,,,\n",
     )
     d, b = einlesen.lies_csv(p)
@@ -103,7 +105,7 @@ def test_sportanlagen_zusammenfuehren(tmp_path):
 def test_modi(tmp_path):
     ziel = tmp_path / "daten"
     alt = {
-        "id": "s1",
+        "id": S1,
         "name": "Alt",
         "kategorie": "Sportplatz",
         "lage": {"lon": 7.5, "lat": 50.0},
@@ -111,7 +113,7 @@ def test_modi(tmp_path):
     }
     schreibe_bestand([alt], ziel, "RP", _kreis)
     neu = {
-        "id": "s1",
+        "id": S1,
         "name": "Neu",
         "betreiber": "TuS",
         "adresse": {"plz": "22222", "ort": "X"},
@@ -193,7 +195,7 @@ def test_organisationen(tmp_path):
 
     ziel = tmp_path / "daten"
     platz = {
-        "id": "s1",
+        "id": S1,
         "name": "Sportplatz",
         "kategorie": "Sportplatz",
         "lage": {"lon": 7.5, "lat": 50.0},
@@ -257,7 +259,7 @@ def test_listen_einlesen(tmp_path):
     oder (mit sportanlage_id, auch der Kurz-ID) zu einer ihrer Sportanlagen."""
     ziel = tmp_path / "daten"
     platz = {
-        "id": "s1",
+        "id": S1,
         "name": "Sportplatz Musterdorf",
         "kategorie": "Sportplatz",
         "lage": {"lon": 7.5, "lat": 50.0},
@@ -271,10 +273,10 @@ def test_listen_einlesen(tmp_path):
         tmp_path,
         "sanierungen.csv",
         "Sportstätte;Sportanlage;Objekt der Sanierung;Sanierungskosten;Sanierungsjahr;Kommentar\n"
-        "s1;;Zaun;;2010;\n"  # gibt es schon
-        "s1;;Umkleiden;250000;2015;Duschen erneuert\n"
-        f"s1;{gross[:8]};Kunstrasen;380000;2021;\n"
-        "s1;ffffffff;Laufbahn;;2019;\n"  # Anlage gibt es nicht
+        f"{S1};;Zaun;;2010;\n"  # gibt es schon
+        f"{S1};;Umkleiden;250000;2015;Duschen erneuert\n"
+        f"{S1};{gross[:8]};Kunstrasen;380000;2021;\n"
+        f"{S1};ffffffff;Laufbahn;;2019;\n"  # Anlage gibt es nicht
         "s9;;Dach;;2020;\n",  # Sportstätte gibt es nicht
     )
     d, b = einlesen.lies_csv(p)
@@ -293,7 +295,7 @@ def test_listen_einlesen(tmp_path):
     # noch einmal: nichts doppelt
     assert schreibe_bestand(d, ziel, "RP", _kreis, modus="ergaenzen").eintraege_neu == 0
     # aktualisieren: die Liste der Quelle ersetzt die vorhandene
-    p = _csv(tmp_path, "s2.csv", "sportstaette_id;objekt;sanierungsjahr\ns1;Dach;2024\n")
+    p = _csv(tmp_path, "s2.csv", f"sportstaette_id;objekt;sanierungsjahr\n{S1};Dach;2024\n")
     d, b = einlesen.lies_csv(p)
     schreibe_bestand(d, ziel, "RP", _kreis, modus="aktualisieren")
     (s,) = lies_bestand(ziel)
@@ -320,3 +322,46 @@ def test_listen_erkennen(tmp_path):
     p = _csv(tmp_path, "st.csv", "name;kategorie;lat;lon;sanierungen\nA;Sportplatz;50,1;7,1;Dach\n")
     d, b = einlesen.lies_csv(p, lage_aus=_fake)
     assert b.ignoriert == ["sanierungen"] and "sanierungen" not in d[0]
+
+
+def test_alte_typnamen_in_der_tabelle_der_sportanlagen(tmp_path):
+    p = _csv(tmp_path, "a.csv", f"sportstaette_id;typ\n{S1};Übungsraum\n{S1};Paddleplatz\n")
+    [d], _ = einlesen.lies_csv(p)
+    assert [a["typ"] for a in d["anlagen"]] == ["Kurs-/Übungsraum", "Padelplatz"]
+
+
+def test_nur_gueltige_neue_ids(tmp_path):
+    """Eine neue ID wird zum Dateinamen: nur eine UUID, die es in daten/ noch nirgends gibt."""
+    from sportstaettenatlas.bestand import (
+        OUTSIDE,
+        lies_stillgelegte,
+        schreibe_organisationen,
+        schreibe_sportkomplexe,
+        schreibe_stuetzpunkte,
+        stilllegen,
+    )
+
+    ziel = tmp_path / "daten"
+    platz = {
+        "id": S1,
+        "name": "Platz",
+        "kategorie": "Sportplatz",
+        "lage": {"lon": 7.5, "lat": 50.0},
+    }
+    schreibe_bestand([platz], ziel, "RP", _kreis)
+    vorher = sorted(tmp_path.rglob("*"))
+    for falsch in ("../../../../weg", "17"):
+        d = {"id": falsch, "name": "Neu"}
+        assert schreibe_bestand([{**platz, "id": falsch}], ziel, "RP", _kreis).falsche_id == 1
+        assert schreibe_organisationen([d], ziel).falsche_id == 1
+        assert schreibe_stuetzpunkte([d], ziel).falsche_id == 1
+        assert schreibe_sportkomplexe([d], ziel, _kreis).falsche_id == 1
+    assert sorted(tmp_path.rglob("*")) == vorher  # nichts geschrieben, auch nicht daneben
+    # stillgelegt oder außerhalb des Landes: nicht noch einmal anlegen, sondern melden
+    stilllegen(ziel, ziel / "RP" / "07111-kreis-a" / S1)
+    e = schreibe_bestand([platz], ziel, "RP", _kreis)
+    assert e.neu == 0 and len(e.woanders) == 1 and "stillgelegt" in e.woanders[0]
+    assert len(lies_stillgelegte(ziel)) == 1 and list(lies_bestand(ziel)) == []
+    draussen = {**platz, "id": S1.replace("1", "2")}
+    schreibe_bestand([draussen], ziel, OUTSIDE, _kreis)
+    assert OUTSIDE in schreibe_bestand([draussen], ziel, "RP", _kreis).woanders[0]

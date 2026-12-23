@@ -135,7 +135,7 @@ def speichere() -> Path:
 def auf_seite(k: Kontext, inhalte: dict) -> tuple[dict, dict]:
     """Das gespeicherte Ergebnis mit den Befunden aus daten/abgleich/alkis.csv (befunde.py);
     ändert `inhalte`."""
-    from ...bestand import lies_stillgelegte
+    from ...bestand import OUTSIDE, lies_stillgelegte
     from ...hilfen import DATEN
     from . import befunde as bf
     from . import webdaten
@@ -143,6 +143,13 @@ def auf_seite(k: Kontext, inhalte: dict) -> tuple[dict, dict]:
     namen = {str(d.get("id")): d.get("name") for d in k.bestand if d.get("name")}
     still = lies_stillgelegte(DATEN)
     namen |= {str(d["id"]): d["name"] for d in still if d.get("name")}
+    im_land = {str(d["id"]) for d in k.bestand if d.get("_land") != OUTSIDE and d.get("lage")}
+    fehlen, weg = bf.veraltet(inhalte, im_land, {str(d["id"]) for d in still})
+    if fehlen or weg:
+        print(
+            f"Hinweis: ALKIS-Abgleich älter als der Bestand ({fehlen} Sportstätten fehlen darin, "
+            f"{weg} gibt es nicht mehr) – uv run sportstaettenatlas -v alkis"
+        )
     for w in bf.wende_an(inhalte, _befunde(), namen):
         print(f"WARNUNG: ALKIS: {w}")
     lagen = {
