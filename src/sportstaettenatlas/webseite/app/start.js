@@ -62,7 +62,8 @@ karte.on("moveend", () => { const a = ANSICHTEN[AKTIV]; if (a && a.aktualisiere)
     ["analysen", "Analysen", ANALYSEN, analysen, "analyse"],
   ];
   for (const [ansicht, titel, eintraege, index, schluessel] of bereiche) {
-    const namen = (index && index[ansicht] || []).map(a => a.name).filter(n => eintraege[n]);
+    const vorhanden = new Set((index && index[ansicht] || []).map(a => a.name));
+    const namen = Object.keys(eintraege).filter(n => vorhanden.has(n));  // der erste öffnet sich zuerst
     if (namen.length) {
       ANSICHTEN[ansicht] = ansichtBereich({ ansicht, titel, eintraege, namen, schluessel,
         gewuenscht: hash.get(schluessel), wahl: document.getElementById(ansicht + "wahl"),

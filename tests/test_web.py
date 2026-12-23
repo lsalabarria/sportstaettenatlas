@@ -500,20 +500,22 @@ def test_reiter_datenabgleich(oeffne):
         "Vorschlag",
     ]
     expect(page.locator("#ansichten [aria-selected=true]")).to_have_text("Datenabgleich")
-    expect(page.locator(".panel.filter h1")).to_have_text("ALKIS-Abgleich")
-    # Unterreiter je Quelle; ALKIS zuerst
+    # die Regelverstöße stehen vorn und öffnen sich zuerst, dahinter die Quellen
+    expect(page.locator("#seite-abgleich [data-unterseite=regeln]")).to_be_visible()
     expect(page.locator("#abgleichwahl")).to_be_visible()
     assert page.locator("#abgleichwahl button").all_inner_texts() == [
+        "Regelverstöße",
         "ALKIS",
         "Schulen",
-        "Regelverstöße",
     ]
+    page.click("#abgleichwahl [data-unter=alkis]")
+    expect(page.locator(".panel.filter h1")).to_have_text("ALKIS-Abgleich")
     page.click("#ansichten [data-ansicht=liste]")
     expect(page.locator(".panel.filter h1")).to_have_count(0)
 
 
 def test_alkis_als_liste(oeffne):
-    page = oeffne("#ansicht=abgleich")
+    page = oeffne("#ansicht=abgleich&quelle=alkis")
     page.click("[data-alkis-modus=liste]")
     liste = page.locator("#seite-abgleich")
     expect(liste).to_be_visible()
@@ -559,12 +561,12 @@ def test_alkis_als_liste(oeffne):
     assert page.evaluate("karte.getZoom()") == 17
     assert page.evaluate("location.hash") == "#ansicht=abgleich&quelle=alkis"
     # Adresse mit Liste und Gruppe öffnet die Liste
-    page = oeffne("#ansicht=abgleich&modus=liste&gruppe=bestaetigt")
+    page = oeffne("#ansicht=abgleich&quelle=alkis&modus=liste&gruppe=bestaetigt")
     expect(page.locator("#seite-abgleich .teile [aria-pressed=true]")).to_contain_text("Bestätigt")
 
 
 def test_fehler_in_alkis_melden(oeffne):
-    page = oeffne("#ansicht=abgleich&modus=liste&gruppe=fehler")
+    page = oeffne("#ansicht=abgleich&quelle=alkis&modus=liste&gruppe=fehler")
     liste = page.locator("#seite-abgleich")
     expect(liste.locator("tbody tr")).to_have_count(1)
     expect(liste.locator("tbody tr")).to_contain_text("Befund: keine Sportstätte (2026-01-02)")
@@ -644,7 +646,7 @@ def test_unterreiter_beginnen_ohne_zustand_der_anderen(oeffne):
     # auch ein anderer Reiter vorher gibt nichts weiter
     page = oeffne("#ansicht=liste&q=xyz")
     page.click("#ansichten [data-ansicht=abgleich]")
-    expect(page.locator(".panel.filter h1")).to_have_text("ALKIS-Abgleich")
+    expect(page.locator("#seite-abgleich [data-unterseite=regeln] [data-f=q]")).to_have_value("")
     assert "q=" not in page.evaluate("location.hash")
 
 
@@ -922,7 +924,7 @@ def test_keine_regelverstoesse(oeffne):
 
 
 def test_befund_im_popup(oeffne):
-    page = oeffne("#ansicht=abgleich")
+    page = oeffne("#ansicht=abgleich&quelle=alkis")
     page.evaluate("karte.setView([50.3101, 7.6601], 17)")
     page.wait_for_timeout(300)
     texte = page.evaluate(
