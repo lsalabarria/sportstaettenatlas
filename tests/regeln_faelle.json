@@ -871,6 +871,62 @@
      "anlagen: keine Sportanlage eingetragen"
     ]
    ]
+  },
+  {
+   "modell": "Sportstaette",
+   "objekt": {
+    "name": "X",
+    "kategorie": "Öffentlicher Sport- und Bewegungsraum",
+    "anlagen": [
+     {
+      "typ": "Kleinspielfeld"
+     }
+    ]
+   },
+   "kontext": {},
+   "funde": []
+  },
+  {
+   "modell": "Sportstaette",
+   "objekt": {
+    "name": "X",
+    "kategorie": "Öffentlicher Sport- und Bewegungsraum",
+    "anlagen": [
+     {
+      "typ": "Skateplatz"
+     }
+    ]
+   },
+   "kontext": {},
+   "funde": []
+  },
+  {
+   "modell": "Sportstaette",
+   "objekt": {
+    "name": "X",
+    "kategorie": "Öffentlicher Sport- und Bewegungsraum",
+    "anlagen": [
+     {
+      "typ": "Volleyballfeld"
+     }
+    ]
+   },
+   "kontext": {},
+   "funde": []
+  },
+  {
+   "modell": "Sportstaette",
+   "objekt": {
+    "name": "X",
+    "kategorie": "Sportplatz",
+    "anlagen": [
+     {
+      "typ": "Volleyballfeld"
+     }
+    ]
+   },
+   "kontext": {},
+   "funde": []
   }
  ],
  "ort": {

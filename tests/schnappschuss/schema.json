@@ -2561,7 +2561,8 @@
        "Sportgelegenheiten in sonstigen Gebäuden"
       ],
       "Kleinspielfeld": [
-       "Sportplatz"
+       "Sportplatz",
+       "Öffentlicher Sport- und Bewegungsraum"
       ],
       "Klettersportanlage Outdoor": [
        "Klettersportstätte"
@@ -2657,7 +2658,8 @@
        "Roll- und Skatesportstätte"
       ],
       "Skateplatz": [
-       "Roll- und Skatesportstätte"
+       "Roll- und Skatesportstätte",
+       "Öffentlicher Sport- und Bewegungsraum"
       ],
       "Skilanglauf- und Biathlonanlage": [
        "Wintersportstätte"
@@ -2712,6 +2714,10 @@
       ],
       "Tennisplatz": [
        "Tennissportstätte"
+      ],
+      "Volleyballfeld": [
+       "Sportplatz",
+       "Öffentlicher Sport- und Bewegungsraum"
       ],
       "Weit- und Dreisprunganlage": [
        "Sportplatz"

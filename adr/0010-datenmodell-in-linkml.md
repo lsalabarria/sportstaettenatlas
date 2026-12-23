@@ -38,6 +38,8 @@ Klassen und Merkmale, Auswahllisten mit Schlüssel, Titel und Definition, Anlage
   zwei Stellen (YAML und `regeln.py`).
 - Die Anlagentypen sind seit Ende Dezember 2026 dieselben wie auf openCode; bei den Kategorien hat der
   Atlas zusätzlich „Leistungsstützpunkt“.
+  Für fünf Typen nennt der Atlas mehr typische Kategorien (Bouleanlage, Bahnengolf, Kleinspielfeld,
+  Skateplatz, Volleyballfeld); openCode zieht später nach.
 - Offen: Umstieg der Daten von Titeln auf Schlüssel; Einbindung von `dsa-definition` als
   Paket in fester Version.
 

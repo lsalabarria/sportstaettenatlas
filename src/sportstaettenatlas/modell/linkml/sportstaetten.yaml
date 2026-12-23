@@ -1052,7 +1052,7 @@ enums:
             ohne normgerechte Maße (→ Nicht normiertes Spielfeld).
         annotations:
           quelle: DIN 18035-1 (Sportplätze – Freianlagen für Spiele und Leichtathletik)
-          kategorien: sportplatz
+          kategorien: sportplatz, oeffentlicher_sport_und_bewegungsraum
       nicht_normiertes_spielfeld:
         title: Nicht normiertes Spielfeld
         description: >-
@@ -1071,6 +1071,8 @@ enums:
         is_a: spielfeld
         comments:
           - 'Nicht dazu: Felder mit Sandbelag (→ Beachvolleyballfeld).'
+        annotations:
+          kategorien: sportplatz, oeffentlicher_sport_und_bewegungsraum
       beachvolleyballfeld:
         title: Beachvolleyballfeld
         description: Spielfeld mit Sandbelag für Beachvolleyball und andere Beachsportarten.
@@ -1493,7 +1495,7 @@ enums:
         comments:
           - 'Nicht dazu: ebene Flächen für Rollhockey oder Rollkunstlauf (→ Rollsportplatz).'
         annotations:
-          kategorien: roll_und_skatesportstaette
+          kategorien: roll_und_skatesportstaette, oeffentlicher_sport_und_bewegungsraum
       skatehalle:
         title: Skatehalle
         description: >-
