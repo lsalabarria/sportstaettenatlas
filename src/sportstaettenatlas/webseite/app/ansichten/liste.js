@@ -166,8 +166,7 @@ export function ansichtListe(bestand, start = new URLSearchParams()) {
     zeilen.set("Adresse und Lage", lage);
     const bs = anteilVon(p, FELDER_STAETTE());
     const vorschlag = ANSICHTEN.vorschlag
-      ? ` <a class="knopf2" href="#" data-bearbeiten="${esc(p.id)}">Angaben ändern</a>`
-        + ` <a class="knopf2" href="#" data-bearbeiten="${esc(p.id)}" data-teil="anlagen">Sportanlagen ändern</a>` : "";
+      ? ` <a class="knopf2" href="#" data-bearbeiten="${esc(p.id)}">Angaben ändern</a>` : "";
     const anlagen = e.anlagen.map(a => {
       const za = feldZeilen("Sportanlage", a, f => f.gruppe || "Allgemein", leere, a.typ);
       return `<details class="anlage-details" data-anlage="${esc(a.id)}"${a.id === z.anlage ? " open" : ""}>`
