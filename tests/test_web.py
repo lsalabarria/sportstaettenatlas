@@ -2500,6 +2500,23 @@ def test_datenmodell_diagramm(oeffne):
     expect(page.locator("#dm-feld-Sportanlage-felder_je_belag")).to_be_in_viewport()
 
 
+def test_diagramm_pfeile_enden_am_kopf(oeffne):
+    """Jeder Pfeil zeigt auf den Namen einer Klasse, nicht zufällig auf eines ihrer Felder – auch
+    der einer Organisation auf ihre übergeordnete Organisation."""
+    page = oeffne("#ansicht=datenmodell&modell=diagramm")
+    enden = page.evaluate("""() => [...document.querySelectorAll(".dm-bez")].map(g => {
+      const p = g.querySelector(".dm-linie"), e = p.getPointAtLength(p.getTotalLength());
+      const ziel = [...document.querySelectorAll(".dm-klasse")].find(k => {
+        const b = k.querySelector(".kopf").getBBox();
+        return e.y > b.y && e.y < b.y + b.height && (Math.abs(e.x - b.x) < 4 || Math.abs(e.x - b.x - b.width) < 4);
+      });
+      return [g.querySelector("title").textContent, ziel ? ziel.querySelector(".titel").textContent : null];
+    })""")
+    assert len(enden) >= 15
+    assert [t for t, ziel in enden if t.split(" → ")[1].split(" (")[0] != ziel] == []
+    assert ["Organisation → Organisation (uebergeordnet, 0..1)", "Organisation"] in enden
+
+
 def test_diagramm_hebt_pfeile_hervor(oeffne):
     """Maus über einem Pfeil oder seinem Feld: der Pfeil mit beiden Enden; über dem Kopf einer
     Klasse: alle ihre Pfeile; daneben: nichts."""

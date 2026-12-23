@@ -607,7 +607,7 @@ section.ziel > h3 { color: var(--akzent); }
 @media (max-width: 700px) { .dm-blatt { grid-template-columns: minmax(0, 1fr); } .dm-baum ul { padding-left: 8px; } }
 #dm-spitze path { fill: #8a7f82; }
 #dm-spitze-an path { fill: var(--akzent); }
-.dm-anzahl { fill: #6b6b6b; font-size: 10.5px; }
+.dm-anzahl { fill: #6b6b6b; font-size: 10.5px; stroke: #fcfbfb; stroke-width: 3; paint-order: stroke; }
 @media (max-width: 900px) {
   .dm-rahmen { display: block; }
   .dm-nav { display: none; }

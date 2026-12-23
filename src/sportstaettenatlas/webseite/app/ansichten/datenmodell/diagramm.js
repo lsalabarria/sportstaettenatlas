@@ -64,27 +64,26 @@ export function diagramm(el, d) {
     const gruppe = (b, klasse, weg, text) => `<g class="dm-bez" data-bez="${linien.indexOf(b)}">`
       + `<title>${esc(`${klassen[b.von].titel} → ${klassen[b.zu].titel} (${b.feld}, ${anzahl(b)})`)}</title>`
       + `<path class="dm-treffer" d="${weg}"/><path class="${klasse}" d="${weg}" marker-end="url(#dm-spitze)"/>${text}</g>`;
+    // jeder Pfeil endet am Kopf der Klasse, die er meint (nicht neben einem ihrer Felder); die Zahl
+    // steht am Anfang, neben dem Feld
     const linie = b => {
       const v = kasten[b.von], z = kasten[b.zu];
       const y1 = v.y + KOPF + (v.felder.findIndex(f => f.name === b.feld) + 0.5) * ZEILE + 2;
       const klasse = `dm-linie${b.verweis ? " verweis" : ""}`;
-      const text = (x, y, anker) => `<text class="dm-anzahl" x="${x}" y="${y - 5}" text-anchor="${anker}">${anzahl(b)}</text>`;
+      const y2 = z.y + KOPF / 2;
+      const text = (x, r) => `<text class="dm-anzahl" x="${x + r * 5}" y="${y1 - 4}" text-anchor="${r > 0 ? "start" : "end"}">${anzahl(b)}</text>`;
       if (v.s === z.s) {  // dieselbe Spalte: außen herum
-        const x = v.x + BREITE, y2 = b.von === b.zu ? y1 - 2 * ZEILE : z.y + (z.y < v.y ? z.h - 12 : KOPF / 2);
-        return gruppe(b, klasse, `M${x},${y1} C${x + 45},${y1} ${x + 45},${y2} ${x + 2},${y2}`, text(x + 12, y2, "start"));
+        const x = v.x + BREITE;
+        return gruppe(b, klasse, `M${x},${y1} C${x + 45},${y1} ${x + 45},${y2} ${x + 2},${y2}`, text(x, 1));
       }
       const rechts = z.s > v.s, x1 = rechts ? v.x + BREITE : v.x, x2 = rechts ? z.x - 2 : z.x + BREITE + 2;
-      const r = rechts ? 1 : -1, anker = rechts ? "end" : "start";
+      const r = rechts ? 1 : -1;
       if (Math.abs(z.s - v.s) > 1) {  // über eine Spalte hinweg: darunter hindurch
         const xa = kasten[spalten[v.s + r][0]].x + (rechts ? 0 : BREITE), xb = xa + r * BREITE;
-        const y2 = Math.min(Math.max(unten, z.y + KOPF), z.y + z.h - 12);
         return gruppe(b, klasse, `M${x1},${y1} C${x1 + r * 60},${y1} ${xa - r * 60},${unten} ${xa},${unten} L${xb},${unten} `
-          + `C${xb + r * 40},${unten} ${x2 - r * 40},${y2} ${x2},${y2}`, text(x2 - r * 10, y2, anker));
+          + `C${xb + r * 40},${unten} ${x2 - r * 40},${y2} ${x2},${y2}`, text(x1, r));
       }
-      // mehrere Linien auf dieselbe Klasse: untereinander ankommen
-      const gleiche = linien.filter(l => l.zu === b.zu && kasten[l.von].s === v.s), i = gleiche.indexOf(b);
-      const y2 = Math.min(z.y + KOPF / 2 + i * 20, z.y + z.h - 8);
-      return gruppe(b, klasse, `M${x1},${y1} C${x1 + r * 55},${y1} ${x2 - r * 55},${y2} ${x2},${y2}`, text(x2 - r * 10, y2, anker));
+      return gruppe(b, klasse, `M${x1},${y1} C${x1 + r * 55},${y1} ${x2 - r * 55},${y2} ${x2},${y2}`, text(x1, r));
     };
     const kaestchen = n => {
       const k = kasten[n], innen = k.y + KOPF;
