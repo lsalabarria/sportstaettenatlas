@@ -7,7 +7,7 @@ from pathlib import Path
 
 from ..hilfen import DATEN, land
 
-# in daten/, im Git (Verlauf, Lesen ohne die Webseite); schreibt `pruefen`, auf main die GitHub Action
+# in daten/, im Git (Verlauf, Lesen ohne die Webseite); schreibt `pruefen`
 REGELVERSTOESSE = Path("erzeugt") / "regelverstoesse.csv"
 
 
@@ -45,7 +45,7 @@ def lies_daten():
     try:
         bestand = list(lies_bestand(DATEN, verstoesse))
         organisationen = lies_organisationen(DATEN, verstoesse)
-        lies_sportkomplexe(DATEN, verstoesse)  # nur die Regeln des Modells; validate liest selbst
+        lies_sportkomplexe(DATEN, verstoesse)  # nur die Regeln des Modells; `pruefe` liest selbst
         lies_stuetzpunkte(DATEN, verstoesse)
     except ValueError as exc:
         raise SystemExit(f"Datenbestand: {exc}") from None
@@ -88,7 +88,7 @@ def schreibe_regelverstoesse(zeilen: list[tuple], datei: Path) -> None:
 
 def cmd_pruefen(args):
     """Prüfen: Regeln des Datenmodells und bestand/pruefung.py, Liste nach
-    daten/erzeugt/regelverstoesse.csv (im Git; die GitHub Action hält sie aktuell)."""
+    daten/erzeugt/regelverstoesse.csv (im Git; die GitHub Action prüft, ob sie aktuell ist)."""
     bestand, organisationen, verstoesse = lies_daten()
     datei = DATEN / REGELVERSTOESSE
     zeilen = pruefe_und_melde(bestand, organisationen, verstoesse, lade_gebiete(), datei)

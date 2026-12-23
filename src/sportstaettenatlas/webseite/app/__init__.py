@@ -9,7 +9,7 @@
     daten/          geladene Daten und ihr Zustand: schema.js (Datenmodell), hinweise.js
                     (Hinweis-Regeln des Modells auswerten), organisationen.js, sportkomplexe.js,
                     stuetzpunkte.js
-    karte/          karte.js (Karte, Popups), haufen.js, gebiete.js (Auswahl, Umrisse), suche.js,
+    karte/          karte.js (Karte, Popups), haufen.js, gebiete.js (Auswahl, Umrisse),
                     symbole.js (Symbole für Kategorien und Anlagentypen, Punkte mit Symbol)
     ansichten/      umschalten.js (welche Ansicht gezeigt wird) und je Ansicht eine Datei:
                     bestand.js (Karte), liste.js, uebersicht.js (Diagramme zum Bestand:

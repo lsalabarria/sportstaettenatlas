@@ -198,15 +198,11 @@ def aus_bestand(datensaetze, crs: str = "EPSG:25832") -> gpd.GeoDataFrame:
                 "alt_typ": text(d.get("kategorie")),
                 "alt_adresse": text(adresse_text(d.get("adresse") or {})),
                 "alt_datei": "/".join(x for x in (d.get("_ordner"), d["id"]) if x),
-                "alt_schulsport": text(d.get("schulsport")),
-                "alt_oeffentlich": text(d.get("oeffentlicher_zugang")),
-                "alt_zuschauer": text(d.get("zuschauerplaetze")),
                 "alt_betriebsstatus": text(d.get("betriebsstatus")),
                 "alt_eigentuemer": text(d.get("eigentuemer")),
                 "alt_betreiber": text(d.get("betreiber")),
                 "alt_website": text(d.get("website")),
                 "alt_sportarten": text(", ".join(sportarten)),
-                "alt_anzahl_anlagen": sum(typen.values()),
                 "alt_anlagentypen": text(
                     "; ".join(f"{n}× {t}" if n > 1 else t for t, n in typen.most_common())
                 ),

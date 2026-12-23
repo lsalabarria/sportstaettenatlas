@@ -31,6 +31,7 @@ from ..hilfen import als_liste as _liste
 from ..hilfen import land
 from ..modell.hinweise import abstand_m, finde_hinweise, norm_name
 from .ablage import (
+    EMAIL,
     OHNE_KREIS,
     OUTSIDE,
     STILLGELEGT,
@@ -789,9 +790,6 @@ def ziel_zu(datei: str | Path) -> dict | None:
     return None
 
 
-_EMAIL = re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+")
-
-
 def fuer_webseite(zeilen: list[tuple[str, str, str, str]], stand: str) -> dict:
     """Liste der Regelverstöße (Datei, Name, Prüfung, Meldung) und die geprüften Regeln für den
     Reiter Datenabgleich → Regelverstöße. Nur, was auch auf der Seite ist: ohne Einträge
@@ -809,7 +807,7 @@ def fuer_webseite(zeilen: list[tuple[str, str, str, str]], stand: str) -> dict:
                 "datei": str(d),
                 "name": name,
                 "pruefung": p,
-                "meldung": _EMAIL.sub("[E-Mail]", m),
+                "meldung": EMAIL.sub("[E-Mail]", m),
                 "ziel": ziel_zu(d),
             }
             for d, name, p, m in zeilen

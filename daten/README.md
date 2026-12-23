@@ -143,8 +143,6 @@ Sportstätten passt, als „bestätigt – aber nicht aktuell“.
 `uv run sportstaettenatlas bestand DATEI.csv …` schreibt CSV-Dateien direkt in die
 JSON-Dateien. `--probe` zeigt vorher, welche Spalte in welches Feld geht. Erkannt werden:
 
-- der **Export des bisherigen Atlas** (Spalten ID, Name, Sportstättenkategorie, …, Latitude,
-  Longitude),
 - eine Tabelle der **Sportstätten** (eine Zeile je Sportstätte; `anlagen` darf die Typen ihrer
   Sportanlagen nennen),
 - eine Tabelle der **Sportanlagen** (eine Zeile je Anlage, mit `sportstaette_id`: in welchen

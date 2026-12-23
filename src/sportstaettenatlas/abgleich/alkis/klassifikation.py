@@ -28,7 +28,6 @@ class Treffer:
     typ: str
     rolle: str
     pruefen: bool
-    stichwort_regel: str
     nur_mit_bestand: bool = False
 
 
@@ -81,7 +80,6 @@ class Regelwerk:
                     regel.typ,
                     regel.rolle,
                     regel.pruefen,
-                    ",".join(regel.enthaelt),
                     regel.nur_mit_bestand,
                 )
         return None

@@ -1,7 +1,7 @@
-"""Schreibweisen der Anlagentypen bereinigen (Einlesen von Exporten und Altdaten).
+"""Schreibweisen der Anlagentypen bereinigen (CSV-Dateien und Vorschläge).
 
 Die Typen und ihre Gruppen gehören zur fachlichen Definition (linkml/sportstaetten.yaml).
-Exporte schreiben dieselbe Anlage oft verschieden ("Großspielfeld (ab 5.000 m²)",
+Tabellen schreiben dieselbe Anlage oft verschieden ("Großspielfeld (ab 5.000 m²)",
 "Nichtnormiertes Spielfeld"); `typ` macht daraus einen einheitlichen Typ. Unbekannte
 Bezeichnungen bleiben, wie sie sind; `gruppe` ordnet sie über Stichwörter ein oder unter
 „Weitere“.
@@ -18,7 +18,7 @@ def _schluessel(text: str) -> str:
     return re.sub(r"\s+", "", text.lower())
 
 
-# Schreibweisen des Atlas → Typ (Schlüssel: klein, ohne Leerzeichen, siehe _schluessel)
+# andere Schreibweisen → Typ (Schlüssel: klein, ohne Leerzeichen, siehe _schluessel)
 _VARIANTEN = {
     "großspielfeld(ab5.000m²)": "Großspielfeld",
     "paddleplatz": "Padelplatz",  # bis Dezember 2026 so geschrieben

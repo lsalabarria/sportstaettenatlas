@@ -120,16 +120,6 @@ def _nach(liste: str, angabe: str) -> dict[str, str]:
 
 KATEGORIEN = _titel(Sportstaettenkategorie)
 BETRIEBSSTATUS = _titel(Betriebsstatus)
-WAEHRUNGEN = _titel(Waehrung)
-FUNKTIONSRAEUME = _titel(Funktionsraum)
-ENERGIEBEREICHE = _titel(Energiebereich)
-ENERGIETRAEGER = _titel(Energietraegerart)
-VERBRAUCHSARTEN = _titel(Verbrauchsart)
-EINHEITEN = _titel(Einheit)
-BODENBELAEGE = _titel(Bodenbelag)
-KLEINFELDER = _titel(Kleinfeldart)
-# Arten von Stützpunkten, je Ebene (Übersicht und Filter der Webseite zählen nach Ebene)
-STUETZPUNKTARTEN = _nach("Stuetzpunktart", "ebene")
 # Arten von Organisationen und ihre Art auf der Karte (Kommune, Verein, sonstige). Das Profil
 # kann Titel für das Land festlegen (profil.ORGANISATIONSTYPEN_TITEL, z. B. „Sportverein im LSB
 # RLP“); im Atlas gelten dann diese.

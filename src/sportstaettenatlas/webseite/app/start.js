@@ -52,10 +52,6 @@ karte.on("moveend", () => { const a = ANSICHTEN[AKTIV]; if (a && a.aktualisiere)
     ANSICHTEN.liste = ansichtListe(b, hash.get("ansicht") === "liste" ? hash : new URLSearchParams());
     ANSICHTEN.uebersicht = ansichtUebersicht(b);
   }
-  // alte Adressen: der ALKIS-Abgleich stand bis Ende 2026 unter „Analysen“
-  if (hash.get("ansicht") === "analysen" && ABGLEICH[hash.get("analyse")]) {
-    hash.set("ansicht", "abgleich"); hash.set("quelle", hash.get("analyse")); hash.delete("analyse");
-  }
   // Reiter mit Unterreitern: nur mit Ergebnissen, die die Seite auch darstellen kann
   const bereiche = [
     ["abgleich", "Datenabgleich", ABGLEICH, abgleich, "quelle"],

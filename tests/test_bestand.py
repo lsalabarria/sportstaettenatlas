@@ -5,12 +5,12 @@ import json
 import pytest
 
 from sportstaettenatlas.bestand import einordnen, lies_bestand, schreibe_bestand
-from sportstaettenatlas.pflege.atlas_export import lies_export
+from sportstaettenatlas.pflege.einlesen import lies_csv
 
 KOPF = (
-    "ID,Name,Straße,Hausnummer,PLZ,Stadt,Sportstättenkategorie,Schulsport,"
-    '"Öffentlicher Zugang","Zuschauerplätze Gesamt",Betriebsstatus,'
-    '"Name des Eigentümers","Name des Betreibers",E-Mail,Webseite,Sportarten,'
+    "ID,Name,Straße,Hausnummer,PLZ,Ort,Sportstättenkategorie,Schulsport,"
+    '"Öffentlicher Zugang","Zuschauerplätze",Betriebsstatus,'
+    "Eigentümer,Betreiber,E-Mail,Webseite,Sportarten,"
     "Sportanlagen,Latitude,Longitude\n"
 )
 S101, S103 = (f"{n}00000-0000-4000-8000-000000000000" for n in (101, 103))
@@ -46,7 +46,7 @@ def _lies(pfad):
 
 def test_ordner_je_sportstaette(export, tmp_path):
     ziel = tmp_path / "daten"
-    e = schreibe_bestand(lies_export(export, lage_aus=_fake), ziel, "RP", _kreis)
+    e = schreibe_bestand(lies_csv(export, lage_aus=_fake)[0], ziel, "RP", _kreis)
     assert (e.neu, e.ohne_lage) == (2, 1)
     assert e.entfernt == {"eigentuemer": 1}  # Wert mit E-Mail-Adresse fliegt raus
     ordner = ziel / "RP" / "07111-kreis-a" / S101
@@ -73,14 +73,14 @@ def test_ordner_je_sportstaette(export, tmp_path):
     (ordner / f"{S101}_meta.json").write_text(
         json.dumps(meta, ensure_ascii=False), encoding="utf-8"
     )
-    e = schreibe_bestand(lies_export(export, lage_aus=_fake), ziel, "RP", _kreis)
+    e = schreibe_bestand(lies_csv(export, lage_aus=_fake)[0], ziel, "RP", _kreis)
     assert (e.neu, e.behalten) == (0, 2)
     assert _lies(ordner / f"{S101}_meta.json")["name"] == "Sportpark Musterdorf"
 
     # "aktualisieren" übernimmt den Stand der Quelle; gleiche IDs der Anlagen
     ids = sorted(p.name for p in ordner.glob("*.json"))
     e = schreibe_bestand(
-        lies_export(export, lage_aus=_fake), ziel, "RP", _kreis, modus="aktualisieren"
+        lies_csv(export, lage_aus=_fake)[0], ziel, "RP", _kreis, modus="aktualisieren"
     )
     assert (e.aktualisiert, e.unveraendert) == (1, 1)
     assert _lies(ordner / f"{S101}_meta.json")["name"] == "Sportplatz Musterdorf"
@@ -88,7 +88,7 @@ def test_ordner_je_sportstaette(export, tmp_path):
 
     # Sportstätte, die nicht (mehr) in der Quelle steht, wird gezählt, nicht gelöscht
     (ziel / "RP" / "07111-kreis-a" / "999").mkdir()
-    e = schreibe_bestand(lies_export(export, lage_aus=_fake), ziel, "RP", _kreis)
+    e = schreibe_bestand(lies_csv(export, lage_aus=_fake)[0], ziel, "RP", _kreis)
     assert e.nicht_mehr_in_quelle == 1 and (ziel / "RP" / "07111-kreis-a" / "999").exists()
 
 

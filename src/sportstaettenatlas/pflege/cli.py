@@ -19,7 +19,7 @@ SEITE_URL = "https://lsalabarria.github.io/sportstaettenatlas/"
 
 
 def cmd_bestand(args):
-    """CSV-Dateien (Atlas-Export, Sportstätten, Sportanlagen, Sportkomplexe, Stützpunkte,
+    """CSV-Dateien (Sportstätten, Sportanlagen, Sportkomplexe, Stützpunkte,
     Organisationen oder Listen wie Sanierungen) in daten/ übernehmen. Tabellen zum Entfernen (art, id, begruendung) kommen
     danach dran, in der Reihenfolge der Dateien und Zeilen."""
     from ..bestand import (
@@ -45,7 +45,6 @@ def cmd_bestand(args):
         except ValueError as exc:
             raise SystemExit(str(exc)) from None
         art = {
-            "atlas": "Export des bisherigen Atlas",
             "sportstaetten": "Sportstätten",
             "sportanlagen": "Sportanlagen",
             "sportkomplexe": "Sportkomplexe",
@@ -405,7 +404,7 @@ def befehle(sub) -> None:
     sp.add_argument(
         "dateien",
         nargs="+",
-        help="Atlas-Export, Tabellen der Sportstätten, Sportanlagen, Sportkomplexe, Stützpunkte, "
+        help="Tabellen der Sportstätten, Sportanlagen, Sportkomplexe, Stützpunkte, "
         "Organisationen; Tabellen zum Entfernen kommen zuletzt dran",
     )
     sp.add_argument(
@@ -519,8 +518,7 @@ def befehle(sub) -> None:
         "--bereinigen",
         action="store_true",
         help="Formfehler beheben: Hausnummer „6.0“ → „6“ und „Aug 14“ → „8-14“, PLZ ohne "
-        "führende Null, Ort als Dict-Text, Webseite ohne https://, Platzhalter „-“, Fläche einer "
-        "Halle, die nur Länge × Breite ist",
+        "führende Null, Webseite ohne https://, Platzhalter „-“",
     )
     sp.add_argument("--probe", action="store_true", help="nur zählen, nichts schreiben")
     sp.set_defaults(func=cmd_migrieren)

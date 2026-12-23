@@ -1,4 +1,4 @@
-"""Werte aus Text lesen – gemeinsam für den Atlas-Export (pflege/atlas_export.py) und andere CSV (einlesen.py).
+"""Werte aus Text lesen – für alle CSV-Dateien (einlesen.py).
 
 Die Regeln für Zellen (Zahlen, ja/nein, Listen) beschreibt daten/README.md („CSV einlesen“).
 Jede Funktion wirft ValueError, wenn der Text nicht passt; `oder_none` macht daraus None.
@@ -161,27 +161,6 @@ def plz(t: str) -> str:
     return f"0{t}" if re.fullmatch(r"\d{4}", t) else t
 
 
-def ort_aus_dict(adresse: dict) -> bool:
-    """Ort, der als Text eines Python-Dicts gespeichert ist („{'ags': '07131006', 'ort': 'Bad
-    Breisig, Stadt', 'postleitzahl': '53498'}“, Altsystem): Ort daraus, fehlende PLZ auch.
-    True, wenn sich etwas geändert hat."""
-    import ast
-
-    t = adresse.get("ort")
-    if not (isinstance(t, str) and t.strip().startswith("{")):
-        return False
-    try:
-        d = ast.literal_eval(t.strip())
-    except (ValueError, SyntaxError):
-        return False
-    if not isinstance(d, dict) or not str(d.get("ort") or "").strip():
-        return False
-    adresse["ort"] = str(d["ort"]).strip()
-    if not adresse.get("plz") and str(d.get("postleitzahl") or "").strip():
-        adresse["plz"] = str(d["postleitzahl"]).strip()
-    return True
-
-
 def website(t: str) -> str | None:
     """„www.verein.de“ → „https://www.verein.de“; Platzhalter wie „-“ → None. Was nicht wie
     eine einzelne Adresse aussieht (z. B. zwei durch Komma), bleibt, wie es ist."""
@@ -191,76 +170,10 @@ def website(t: str) -> str | None:
     return f"https://{t}" if _DOMAIN.fullmatch(t) else t
 
 
-def flaeche_berechnet(d: dict) -> bool:
-    """Sportanlage, deren `flaeche` nur Länge × Breite ist (auf 1 % genau) und nicht zu ihrem
-    Typ gehört: im Altsystem bei Hallen so berechnet – ohne neue Angabe."""
-    from .klassen import fuer_von
-
-    f, lg, br = d.get("flaeche"), d.get("laenge"), d.get("breite")
-    if not d.get("typ") or not (
-        isinstance(f, int | float) and isinstance(lg, int | float) and isinstance(br, int | float)
-    ):
-        return False
-    if d["typ"] in (fuer_von("flaeche") or ()):
-        return False
-    return lg * br > 0 and abs(f - lg * br) <= 0.01 * lg * br
-
-
-DM_JE_EURO = 1.95583  # amtlicher Umrechnungskurs
-
-
-def zahl_text_de(x: float) -> str:
-    """1234567.5 → „1.234.567,5“."""
-    text = f"{x:,.2f}".rstrip("0").rstrip(".")
-    return text.replace(",", "_").replace(".", ",").replace("_", ".")
-
-
-def kosten_in_euro(d: dict) -> list[str]:
-    """Sanierungen und Förderungen auf den Stand des Modells: ohne `waehrung` (alles in Euro;
-    D-Mark umgerechnet, eine andere Währung bleibt und steht als Hinweis im Kommentar bzw. im
-    Programm),
-    `beschreibung` einer Sanierung heißt `kommentar`. Liefert die geänderten Felder."""
-    geaendert = []
-    for feld, text in (("sanierungen", "kommentar"), ("foerderungen", "programm")):
-        liste = d.get(feld)
-        if not isinstance(liste, list):
-            continue
-        for x in liste:
-            if not isinstance(x, dict):
-                continue
-            alt = dict(x)
-            if "beschreibung" in x and feld == "sanierungen":
-                if not x.get("kommentar"):
-                    x["kommentar"] = x["beschreibung"]
-                del x["beschreibung"]
-            w = x.pop("waehrung", None)
-            betrag = "kosten" if feld == "sanierungen" else "hoehe"
-            if w and w not in ("€", "EUR", "Euro"):
-                b = x.get(betrag)
-                if w in ("DM", "D-Mark") and isinstance(b, (int, float)):  # fester Kurs von 1999
-                    x[betrag] = round(b / DM_JE_EURO)
-                    hinweis = f"umgerechnet aus {zahl_text_de(b)} DM"
-                else:
-                    hinweis = f"Betrag in {w}"
-                x[text] = f"{x[text]} ({hinweis})" if x.get(text) else hinweis
-            if x != alt:
-                geaendert.append(feld)
-    return sorted(set(geaendert))
-
-
 def bereinige(d: dict) -> list[str]:
     """In einem Datensatz (Sportstätte, Sportkomplex, Organisation …) `website`,
-    `adresse.hausnummer`, `adresse.plz` und einen Ort als Dict-Text (ort_aus_dict) bereinigen,
-    bei einer Sportanlage eine nur berechnete `flaeche` (flaeche_berechnet) weglassen,
-    Sanierungen und Förderungen in Euro (kosten_in_euro); liefert die Pfade, die sich geändert
-    haben."""
+    `adresse.hausnummer` und `adresse.plz` bereinigen; liefert die Pfade, die sich geändert haben."""
     geaendert = []
-    if flaeche_berechnet(d):
-        del d["flaeche"]
-        geaendert.append("flaeche")
-    geaendert += kosten_in_euro(d)
-    if isinstance(d.get("adresse"), dict) and ort_aus_dict(d["adresse"]):
-        geaendert.append("adresse.ort")
     for pfad, regel in (
         ("website", website),
         ("adresse.hausnummer", hausnummer),

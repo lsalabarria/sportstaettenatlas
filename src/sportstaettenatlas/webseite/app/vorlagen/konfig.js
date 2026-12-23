@@ -6,8 +6,8 @@ window.KONFIG = {
 
   // Link zur LimeSurvey-Umfrage (sportstaette_vorschlagen.lss). „Weiter zu LimeSurvey“ im
   // Reiter „Vorschlag“ öffnet sie und schreibt den ganzen Vorschlag als JSON in die Frage
-  // „data“, die Anmerkung in die Frage „kommentar“. Aufbau des JSON: Modell „Vorschlag“ in
-  // daten/README.md. Ändert sich das Datenmodell, bleibt die Umfrage, wie sie ist.
+  // „data“, die Anmerkung in die Frage „kommentar“. Aufbau des JSON: Reiter
+  // „Datenmodell“ → „Vorschläge“. Ändert sich das Datenmodell, bleibt die Umfrage, wie sie ist.
   // Leer = der Knopf zeigt nur an, was übertragen würde.
   // Beispiel: "https://limesurvey.hs-koblenz.de/index.php/123456?lang=de"
   vorschlag_url: "",

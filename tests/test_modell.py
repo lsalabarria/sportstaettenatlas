@@ -76,29 +76,6 @@ def test_lies_bestand_meldet_verstoesse_ohne_abbruch(tmp_path):
     assert verstoesse[0][0].endswith("_meta.json")
 
 
-def test_atlas_export_nutzt_nur_felder_des_modells():
-    from sportstaettenatlas.pflege import atlas_export as atlas
-
-    d = next(atlas.lies_export(_export(), lage_aus=lambda a, b: {"lon": b, "lat": a}))
-    assert set(d) <= set(modell.Sportstaette.model_fields)
-    assert set(d["adresse"]) <= set(modell.Adresse.model_fields)
-    for a in d["anlagen"]:
-        assert set(a) <= set(modell.Sportanlage.model_fields)
-
-
-def _export(tmp=Path(__file__).parent):
-    pfad = tmp / "_export_modell.csv"
-    pfad.write_text(
-        "ID;Name;Sportstättenkategorie;Latitude;Longitude;Straße;Hausnummer;PLZ;Stadt;"
-        "Sportanlagen;Sportarten;Öffentlicher Zugang;Schulsport;Zuschauerplätze Gesamt;"
-        "Betriebsstatus;Name des Eigentümers;Name des Betreibers;Webseite\n"
-        "abc;Platz;Sportplatz;50,35;7,59;Am Weg;1;56068;Musterdorf;Großspielfeld;Fußball;"
-        "ja;nein;100;in Betrieb;Gemeinde;TuS;https://example.org\n",
-        encoding="utf-8",
-    )
-    return pfad
-
-
 @pytest.fixture(autouse=True)
 def _aufraeumen():
     yield
@@ -398,29 +375,10 @@ def test_bereinigen():
     assert werte.hausnummer("14. Aug") == "8-14" and werte.hausnummer("Mär-03") == "3-3"
     assert werte.hausnummer("Mai 2") == "2-5" and werte.hausnummer("12 b") == "12 b"
     assert werte.hausnummer("Augustastraße 2") == "Augustastraße 2"  # kein Monat
-    # PLZ ohne führende Null; Ort als Dict-Text (Altsystem)
+    # PLZ ohne führende Null
     assert werte.plz("4109") == "04109" and werte.plz("56068") == "56068"
-    d = {
-        "name": "X",
-        "adresse": {
-            "plz": "9125",
-            "ort": "{'ags': '07131006', 'ort': 'Bad Breisig, Stadt', 'postleitzahl': '53498'}",
-        },
-    }
-    assert sorted(werte.bereinige(d)) == ["adresse.ort", "adresse.plz"]
-    assert d["adresse"] == {"plz": "09125", "ort": "Bad Breisig, Stadt"}  # PLZ bleibt die eigene
-    ohne = {"adresse": {"ort": "{'ort': 'Worms, Stadt', 'postleitzahl': '67547'}"}}
-    assert werte.bereinige(ohne) == ["adresse.ort"]
-    assert ohne["adresse"] == {"ort": "Worms, Stadt", "plz": "67547"}
-    kaputt = {"adresse": {"ort": "{kein dict"}}
-    assert werte.bereinige(kaputt) == [] and kaputt["adresse"]["ort"] == "{kein dict"
-    # Fläche einer Halle, nur Länge × Breite (Altsystem): fällt weg; beim Reitplatz bleibt sie
-    halle = {"typ": "Dreifachsporthalle", "laenge": 45.0, "breite": 27.0, "flaeche": 1215.0}
-    assert werte.bereinige(halle) == ["flaeche"] and "flaeche" not in halle
-    anders = {"typ": "Dreifachsporthalle", "laenge": 45.0, "breite": 27.0, "flaeche": 1400.0}
-    assert werte.bereinige(anders) == []  # weicht ab: bleibt, die Prüfung meldet sie
-    reitplatz = {"typ": "Reitplatz", "laenge": 40.0, "breite": 20.0, "flaeche": 800.0}
-    assert werte.bereinige(reitplatz) == []
+    d = {"name": "X", "adresse": {"plz": "9125"}}
+    assert werte.bereinige(d) == ["adresse.plz"] and d["adresse"]["plz"] == "09125"
 
 
 def test_migrieren_bereinigen(tmp_path):
@@ -445,32 +403,6 @@ def test_migrieren_bereinigen(tmp_path):
     assert neu["website"] == "https://www.verein.de" and neu["adresse"]["hausnummer"] == "6"
     assert json.loads(org.read_text("utf-8"))["website"] == "https://tus.de"
     assert migriere_bestand(tmp_path, bereinigen=True).dateien == 0
-
-
-def test_kosten_in_euro():
-    """Sanierungen und Förderungen: ohne Währung, D-Mark umgerechnet, beschreibung → kommentar."""
-    from sportstaettenatlas.modell import werte
-
-    d = {
-        "sanierungen": [
-            {"jahr": 1995, "kosten": 100000.0, "waehrung": "DM", "beschreibung": "Dach"},
-            {"kosten": 5000.0, "waehrung": "€"},
-            {"kosten": 10.0, "waehrung": "RM"},
-        ],
-        "foerderungen": [{"hoehe": 1000.0, "waehrung": "DM", "programm": "Goldener Plan"}],
-    }
-    assert werte.kosten_in_euro(d) == ["foerderungen", "sanierungen"]
-    assert d["sanierungen"] == [
-        {"jahr": 1995, "kosten": 51129, "kommentar": "Dach (umgerechnet aus 100.000 DM)"},
-        {"kosten": 5000.0},
-        {"kosten": 10.0, "kommentar": "Betrag in RM"},
-    ]
-    assert d["foerderungen"] == [
-        {"hoehe": 511, "programm": "Goldener Plan (umgerechnet aus 1.000 DM)"}
-    ]
-    assert werte.kosten_in_euro(d) == []  # ein zweites Mal ändert nichts
-    for s in d["sanierungen"]:
-        assert modell.pruefe(modell.Sanierung, s) == []
 
 
 def test_profil_liegt_ueber_der_definition():

@@ -4,22 +4,10 @@
 window.KONFIG = {
   titel: "Sportstättenatlas Rheinland-Pfalz",
 
-  // LimeSurvey-Umfrage für Vorschläge. „Weiter zu LimeSurvey“ im Reiter „Vorschlag“ öffnet
-  // sie und füllt die Fragen mit den Werten des Formulars (newtest=Y hängt die Seite an).
+  // Link zur LimeSurvey-Umfrage (sportstaette_vorschlagen.lss). „Weiter zu LimeSurvey“ im
+  // Reiter „Vorschlag“ öffnet sie und schreibt den ganzen Vorschlag als JSON in die Frage
+  // „data“, die Anmerkung in die Frage „kommentar“.
   vorschlag_url: "https://limesurvey.hs-koblenz.de/index.php/868266?lang=de",
-  // Welches Feld des Formulars in welche Frage geht: Feld: "Fragecode". Nur diese Felder
-  // werden übertragen (passend zur Umfrage sportstaette_vorschlagen.lss).
-  vorschlag_felder: {
-    art: "SSart", id: "SSid", geaendert: "SSgeaendert", quelle: "SSquelle",
-    name: "SSname", kategorie: "SSkategorie", betriebsstatus: "SSstatus",
-    strasse: "SSstrasse", hausnummer: "SShausnr", adresszusatz: "SSzusatz",
-    plz: "SSplz", ort: "SSort", gemeinde: "SSgemeinde", ars: "SSars",
-    lat: "SSlat", lon: "SSlon",
-    oeffentlicher_zugang: "SSoeffentlich", schulsport: "SSschulsport",
-    zuschauerplaetze: "SSzuschauer", sportarten: "SSsportarten", anlagen: "SSanlagen",
-    eigentuemer: "SSeigentuemer", betreiber: "SSbetreiber", website: "SSwebsite",
-    anmerkung: "SSanmerkung", dubletten: "SSdubletten",
-  },
 
   // Knopf „Bug melden“: neues Ticket auf GitHub mit der Vorlage .github/ISSUE_TEMPLATE/fehler.yml.
   // Leer = kein Knopf.
@@ -37,6 +25,6 @@ window.KONFIG = {
   // So sollen Nutzende die Quelle nennen (ergänzt um den Quellenvermerk der ALKIS-Daten)
   namensnennung: "Sportstättenatlas Rheinland-Pfalz",
 
-  // Ortssuche über OpenStreetMap (Nominatim/Photon). false = nur Suche in den eigenen Daten.
+  // Ortssuche über OpenStreetMap (Nominatim). false = nur Suche in den eigenen Daten.
   ortssuche: true,
 };

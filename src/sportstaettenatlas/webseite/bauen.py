@@ -313,7 +313,7 @@ def schreibe_webseite(
     from ..bestand import gebiete as gb
 
     # Lage in keiner Gemeinde des Landes (falsche Koordinate oder eigentlich outside): nicht
-    # auf die Karte; validate meldet sie als Regelverstoß
+    # auf die Karte; `pruefen` meldet sie als Regelverstoß
     ausserhalb = set()
     if ars_von and bestand:
         for d in bestand:

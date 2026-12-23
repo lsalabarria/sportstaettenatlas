@@ -1,6 +1,6 @@
 """CSV-Dateien in den Datenbestand daten/ übernehmen (Befehl `bestand`).
 
-`lies_csv` erkennt die Art der Tabelle (Atlas-Export, Sportstätten, Sportanlagen,
+`lies_csv` erkennt die Art der Tabelle (Sportstätten, Sportanlagen,
 Sportkomplexe, Stützpunkte, Organisationen; Listen wie Sanierungen oder Förderungen, eine Zeile
 je Eintrag mit `sportstaette_id` und gegebenenfalls `sportanlage_id`), ordnet die Spalten über das Modell zu (`spalten_namen`) und liest die
 Werte nach dem Typ des Feldes (`wert`, mit werte.py). Geschrieben wird in bestand/ablage.py
@@ -23,7 +23,6 @@ from ..bestand import KONTAKT, LISTE_ANLAGEN, NUR_ANLAGEN, NUR_LISTE
 from ..hilfen import normiert as _norm
 from ..modell import anlagen as anlagen_typen
 from ..modell import werte
-from . import atlas_export as atlas
 
 _STAETTEN_NAMENSRAUM = uuid.UUID("0b6a1f63-3f7e-4f1a-9b55-6c2d9e8a4c21")
 _KOMPLEX_NAMENSRAUM = uuid.UUID("6e2b9d14-7c3a-4f85-a1d0-3b8e5c7f9a42")
@@ -42,7 +41,7 @@ class Bericht:
     """Was beim Einlesen einer Datei passiert ist (für die Ausgabe der Kommandozeile)."""
 
     datei: str
-    # atlas, sportstaetten, sportanlagen, sportkomplexe, stuetzpunkte, organisationen oder der
+    # sportstaetten, sportanlagen, sportkomplexe, stuetzpunkte, organisationen oder der
     # Name einer Liste (energietraeger, verbraeuche, sanierungen, foerderungen; siehe listen())
     art: str = ""
     zeilen: int = 0
@@ -153,6 +152,27 @@ def _zaehler_spalte(modellname: str, spalte: str) -> tuple[str, str] | None:
     return None
 
 
+# --- Lage ------------------------------------------------------------------------------
+
+
+@functools.cache
+def _transformer(von: str, nach: str):
+    from pyproj import Transformer
+
+    return Transformer.from_crs(von, nach, always_xy=True)
+
+
+def lage(a: float, b: float) -> dict:
+    """Spalten lat=a, lon=b → {"lon", "lat"} in WGS84; UTM-Werte (EPSG:25832, Hochwert und
+    Rechtswert in beliebiger Reihenfolge) werden erkannt und umgerechnet."""
+    if a > 1e5 and b > 1e5:
+        x, y = (b, a) if a > b else (a, b)
+        lon, lat = _transformer("EPSG:25832", "EPSG:4326").transform(x, y)
+    else:
+        lon, lat = b, a
+    return {"lon": round(lon, 6), "lat": round(lat, 6)}
+
+
 # --- Werte -------------------------------------------------------------------------------
 
 
@@ -220,7 +240,7 @@ def _komplex_id(name: str, adresse: dict | None) -> str:
     return str(uuid.uuid5(_KOMPLEX_NAMENSRAUM, schluessel))
 
 
-def lies_csv(pfad: Path, lage_aus=atlas.lage) -> tuple[list[dict], Bericht]:
+def lies_csv(pfad: Path, lage_aus=lage) -> tuple[list[dict], Bericht]:
     """CSV → Datensätze für bestand.schreibe_bestand, dazu ein Bericht.
 
     Sportstätten kommen mit ihren Feldern (und ggf. "anlagen"), Sportanlagen gebündelt je
@@ -230,11 +250,6 @@ def lies_csv(pfad: Path, lage_aus=atlas.lage) -> tuple[list[dict], Bericht]:
     zeilen = werte.zeilen(werte.text(pfad.read_bytes()))
     kopf = [k for k in (zeilen[0] if zeilen else {}) if k]  # ohne Überzählige (Schlüssel None)
     b.zeilen = len(zeilen)
-    if atlas.PFLICHT <= set(kopf):
-        b.art = "atlas"
-        b.kontakt = [k for k in kopf if KONTAKT.search(k)]
-        return list(atlas.lies_export(pfad, lage_aus)), b
-
     staetten_namen = spalten_namen("Sportstaette")
     normiert = {_norm(k) for k in kopf}
     if liste := _liste_erkennen(normiert):
@@ -313,7 +328,7 @@ def lies_csv(pfad: Path, lage_aus=atlas.lage) -> tuple[list[dict], Bericht]:
             if not text:
                 continue
             if pfad_ == "anlagen":
-                d["anlagen"] = atlas.anlagen_aus(_liste(text))
+                d["anlagen"] = [{"typ": anlagen_typen.typ(b)} for b in _liste(text)]
                 continue
             if pfad_ == MITGLIEDER:
                 d[MITGLIEDER] = _liste(text)
@@ -347,10 +362,10 @@ def lies_csv(pfad: Path, lage_aus=atlas.lage) -> tuple[list[dict], Bericht]:
             else:
                 b.nicht_lesbar["sportstaette_id oder typ fehlt"] += 1
             continue
-        lage = d.get("lage") or {}
-        if isinstance(lage.get("lat"), float) and isinstance(lage.get("lon"), float):
-            d["lage"] = lage_aus(lage["lat"], lage["lon"])
-        elif lage:
+        werte_lage = d.get("lage") or {}
+        if isinstance(werte_lage.get("lat"), float) and isinstance(werte_lage.get("lon"), float):
+            d["lage"] = lage_aus(werte_lage["lat"], werte_lage["lon"])
+        elif werte_lage:
             b.nicht_lesbar["lage"] += 1
             d.pop("lage")
         if ist_stp:

@@ -940,12 +940,6 @@ def test_befund_im_popup(oeffne):
     assert offen and "Befund zu ALKIS melden" in offen[0]
 
 
-def test_alte_adresse_des_alkis_abgleichs(oeffne):
-    page = oeffne("#ansicht=analysen&analyse=alkis")
-    expect(page.locator("#ansichten [aria-selected=true]")).to_have_text("Datenabgleich")
-    assert page.evaluate("location.hash") == "#ansicht=abgleich&quelle=alkis"
-
-
 def test_koordinaten_mit_google_maps_und_luftbild(oeffne):
     page = oeffne()
     zeile = page.evaluate("koord(50.4555, 7.2885)")

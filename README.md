@@ -90,7 +90,7 @@ Alle mit `uv run sportstaettenatlas …`; `--help` zeigt die Optionen.
 | `organisationen` | Stand des Verzeichnisses; `--gebiete` legt alle Landkreise, Städte, Verbands- und Ortsgemeinden an, `--aus-bestand` fehlende Eigentümer, Betreiber und Nutzer |
 | `einordnen` | Sportstätten und Sportkomplexe in den Ordner ihres Kreises, stillgelegte nach `daten/stillgelegt/` (und wieder geöffnete zurück), Organisationen in den Ordner ihrer Art verschieben |
 | `sportkomplex ID ID …` | Sportkomplex anlegen (`--name`) oder ergänzen (`--zu KOMPLEX`) und die Sportstätten zuordnen; `--entfernen` nimmt sie heraus (siehe [Sportkomplexe](daten/README.md#sportkomplexe)) |
-| `migrieren` | Felder in allen Dateien von `daten/` umbenennen oder entfernen (`--umbenennen ALT=NEU`, `--entfernen FELD`, `--probe`); `--bereinigen` behebt Formfehler (Hausnummer `6.0` oder als Datum wie `Aug 14` → `8-14`, PLZ ohne führende Null, Ort als Dict-Text, Webseite ohne `https://`, Fläche einer Halle, die nur Länge × Breite ist) und bringt Sanierungen und Förderungen auf Euro ohne Feld Währung (D-Mark zum amtlichen Kurs umgerechnet, mit Hinweis), `beschreibung` einer Sanierung heißt `kommentar` |
+| `migrieren` | Felder in allen Dateien von `daten/` umbenennen oder entfernen (`--umbenennen ALT=NEU`, `--entfernen FELD`, `--probe`); `--bereinigen` behebt Formfehler (Hausnummer `6.0` oder als Datum wie `Aug 14` → `8-14`, PLZ ohne führende Null, Webseite ohne `https://`) |
 | `pruefen` | Bestand prüfen, Liste nach `daten/erzeugt/regelverstoesse.csv` (auch als Pre-Commit-Hook) |
 | `seite` | Webseite nach `docs/` (`--vorschau`: lokal ansehen); liest nur, schreibt nur dorthin |
 | `-v alkis` | ALKIS-Abgleich, speichert das Ergebnis für die Webseite (siehe unten) |
@@ -231,7 +231,7 @@ liefert den Ordner aus, ohne Server und Datenbank. Lokal ansehen: `seite --vorsc
 | **Datenmodell** | was die Daten bedeuten: Begriffe (Kategorien, Anlagentypen) mit Definition und Suche, Klassendiagramm mit den Merkmalen je Anlagentyp, Attribute mit Typ und Regeln, Auswahllisten; daneben das Format der Vorschläge aus dem Formular |
 | **Liste** | alle Sportstätten, Sportanlagen, Sportkomplexe, Stützpunkte bzw. Organisationen (als Eigentümer, Betreiber oder Nutzer), filterbar nach Sportart, Kategorie, Typ, Sportkomplex, Stützpunkt und Text, sortierbar (auch nach Befüllung); bei Sportstätten der Tag der letzten Änderung im Git mit Link auf ihren Ordner bei GitHub (dort die Historie; `webseite/versionen.py`, nicht Teil des Datenmodells); ein Klick zeigt alle Angaben, „Karte“ springt zum Punkt |
 | **Übersicht** | Zahlen (auch Olympia-, Bundes- und Landesstützpunkte), filterbar nach Sportart; Diagramme zum Bestand, nur gezählt (Baujahr und letzte Sanierung nach Jahrzehnt, Hallen nach Typ, Spielfelder nach Belag und Flutlicht, Bäder mit Becken und Wasserfläche, Art von Betreiber und Eigentümer je Kategorie, häufigste Organisationen und Sportarten, Sportkomplexe, Stützpunkte nach Sportart), je mit Basis „n von N mit Angabe“; Befüllung der Angaben von Sportstätten, Sportanlagen, Sportkomplexen und Organisationen nach Abschnitten (Felder nur unter den Einträgen, für die sie gedacht sind), Kategorien und Typen, je Kreis |
-| **Datenabgleich** | zuerst die Regelverstöße des Bestands (siehe [Prüfungen](#prüfungen)) als Liste mit Link je Zeile ins Formular, ohne Verstöße die Liste der geprüften Regeln; dahinter externe Quellen im Vergleich mit dem Bestand: Schulen (Sportstätte im Umkreis?) und ALKIS, je als Karte oder Liste (Gruppen: bestätigt, bestätigt – aber nicht aktuell, Lage prüfen, nicht in ALKIS, nur in ALKIS, Fehler in ALKIS, unklar; auf der ALKIS-Karte filtert „Befund“ nach ohne Befund, unklar und Fehler in ALKIS); lädt erst beim Öffnen (alte Links `#ansicht=analysen&analyse=alkis` führen hierher) |
+| **Datenabgleich** | zuerst die Regelverstöße des Bestands (siehe [Prüfungen](#prüfungen)) als Liste mit Link je Zeile ins Formular, ohne Verstöße die Liste der geprüften Regeln; dahinter externe Quellen im Vergleich mit dem Bestand: Schulen (Sportstätte im Umkreis?) und ALKIS, je als Karte oder Liste (Gruppen: bestätigt, bestätigt – aber nicht aktuell, Lage prüfen, nicht in ALKIS, nur in ALKIS, Fehler in ALKIS, unklar; auf der ALKIS-Karte filtert „Befund“ nach ohne Befund, unklar und Fehler in ALKIS); lädt erst beim Öffnen |
 | **Analysen** | Auswertungen des Bestands: Versorgung je Kreis (Sportstätten und Sportanlagen je 10.000 Einwohner) als Karte und Tabelle; erscheint erst, wenn es eine gibt |
 | **Vorschlag** | Formular für neue Sportstätten, Änderungen (auch Löschen einer Sportstätte mit Grund), Organisationen, Sportkomplexe und Stützpunkte; Prüfschritt, dann weiter zu LimeSurvey |
 
@@ -299,7 +299,7 @@ Sportstätte, Sportkomplex, Stützpunkt oder Organisation, „Formular leeren“
 oder Liste), wird vorher gefragt („Hier bleiben“ oder „Verwerfen und wechseln“). Nach dem
 Übergeben fragt das Formular nicht mehr. Sie hat zwei Fragen: `data`
 (versteckt) bekommt den ganzen Vorschlag als JSON nach dem Modell `Vorschlag` (Felder im
-Reiter „Datenmodell“ der Webseite unter „Attribute“), `kommentar` die Anmerkung. Ändert sich das
+Reiter „Datenmodell“ der Webseite unter „Vorschläge“), `kommentar` die Anmerkung. Ändert sich das
 Datenmodell, bleibt die Umfrage, wie sie ist. Die Umfrage zum Importieren:
 `sportstaette_vorschlagen.lss` (nicht im Repository, enthält die Adresse der Verwaltung).
 
@@ -640,7 +640,6 @@ src/sportstaettenatlas/
     vorschlaege.py     Vorschläge aus dem Formular übernehmen
     regelfolgen.py     Regelverstöße vor und nach der Übernahme vergleichen
     kommunen.py        Gebietskörperschaften als Organisationen
-    atlas_export.py    Export des bisherigen Atlas lesen
   abgleich/          Aufsatz: externe Quellen mit dem Bestand vergleichen – liest daten/ nur
                      (Befehle `alkis`, `schulen`)
     raum.py            Umkreissuche (Raster) und Zählung je Gemeinde, ohne Geo-Bibliotheken

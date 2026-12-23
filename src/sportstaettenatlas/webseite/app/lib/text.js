@@ -5,7 +5,7 @@ export function esc(s) {
     '"': "&quot;", "'": "&#39;" }[c]));
 }
 export function leer(v) {
-  return v === null || v === undefined || v === "" || v === "nan"
+  return v === null || v === undefined || v === ""
     || (Array.isArray(v) && !v.length);
 }
 export function zahl(n) { return ZAHL.format(n); }
