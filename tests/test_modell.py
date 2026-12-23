@@ -529,3 +529,28 @@ def test_darstellung_aus_dem_typ():
     assert modell.angabe(modell.Sportstaette, "sanierungen", "widget") == "objektliste"
     assert modell.angabe(modell.Sportstaette, "anlagen", "widget") is None  # nicht im Formular
     assert modell.angabe(modell.Organisation, "id", "formular") is False
+
+
+ALTE_TYPEN = {
+    "Sport-/Turnhalle": "Sporthalle (Größe unbekannt)",
+    "Übungsraum": "Kurs-/Übungsraum",
+    "Gerätebereich": "Kraftraum",
+    "Rennbahn": "Pferde-Rennbahn",
+    "Fahrparcours": "Pferde-Fahrparcours",
+}
+
+
+def test_alte_typen_werden_heutige():
+    """Zusammengelegte und umbenannte Typen: Exporte und Vorschläge mit alten Namen passen noch."""
+    from sportstaettenatlas.modell import anlagen
+
+    for alt, neu in ALTE_TYPEN.items():
+        assert anlagen.typ(alt) == neu and neu in modell.ANLAGENGRUPPE_VON
+        assert alt not in modell.ANLAGENGRUPPE_VON
+    assert anlagen.typ("Sport-/Turnhalle untermaßig") == "Sport-/Turnhalle untermaßig"
+
+
+def test_typen_unter_ihrem_oberbegriff():
+    gruppe = modell.ANLAGENGRUPPE_VON
+    assert gruppe["Pferde-Rennbahn"] == gruppe["Pferde-Fahrparcours"] == "reiten"
+    assert gruppe["Freestyleanlage"] == "winter"

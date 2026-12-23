@@ -40,7 +40,7 @@ const KATEGORIE = {
 // Typen, die ein eigenes Symbol statt das ihrer Gruppe bekommen
 const TYP = {
   "Golfplatz": "golf", "Bahnengolf": "golf", "Klettersportanlage Outdoor": "klettern",
-  "Klettersporthalle": "klettern", "Calisthenicsanlage": "fitness", "Gerätebereich": "fitness",
+  "Klettersporthalle": "klettern", "Calisthenicsanlage": "fitness", "Kraftraum": "fitness",
 };
 const gibt = n => (n in PFADE ? n : "weitere");
 export const symbolFuerKategorie = k => gibt(KATEGORIE[k]);

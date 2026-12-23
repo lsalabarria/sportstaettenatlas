@@ -15,7 +15,7 @@ description: >-
   ist der Standort (ein Punkt auf der Karte), eine Sportanlage eine Einheit darin (z. B. Großspielfeld,
   Rundlaufbahn, Halle, Becken). Kategorie und Anlagentyp sind getrennte Listen: Welcher Typ zu welcher
   Kategorie gehört, ist nicht festgelegt.
-version: 0.2.0
+version: 0.3.0
 license: https://creativecommons.org/licenses/by/4.0/
 in_language: de
 prefixes:
@@ -1133,12 +1133,6 @@ enums:
         annotations:
           kategorien: sporthalle
           quelle: DIN 18032-1 (Sporthallen – Hallen und Räume für Sport und Mehrzwecknutzung)
-      sport_turnhalle:
-        title: Sport-/Turnhalle
-        description: Sport- oder Turnhalle, deren Größe (I bis VI) nicht angegeben ist.
-        is_a: halle
-        annotations:
-          quelle: DIN 18032-1 (Sporthallen – Hallen und Räume für Sport und Mehrzwecknutzung)
       sport_turnhalle_untermassig:
         title: Sport-/Turnhalle untermaßig
         description: >-
@@ -1208,12 +1202,6 @@ enums:
           - Maßgeblich ist die Bauform, die Größe der Halle spielt keine Rolle.
         annotations:
           kategorien: sporthalle
-      uebungsraum:
-        title: Übungsraum
-        description: Raum für Sport ohne Spielfeldmaße, z. B. für Gymnastik, Tanz oder Kampfsport.
-        is_a: halle
-        annotations:
-          quelle: DIN 18032-1 (Sporthallen – Hallen und Räume für Sport und Mehrzwecknutzung)
       kurs_uebungsraum:
         title: Kurs-/Übungsraum
         description: >-
@@ -1446,6 +1434,18 @@ enums:
         is_a: reiten
         annotations:
           kategorien: reitsportstaette
+      pferderennbahn:
+        title: Pferde-Rennbahn
+        description: Bahn für Pferderennen (Galopp oder Trab).
+        is_a: reiten
+        annotations:
+          kategorien: reitsportstaette
+      pferdefahrparcours:
+        title: Pferde-Fahrparcours
+        description: Parcours für den Fahrsport mit Pferdegespannen (Kutschen).
+        is_a: reiten
+        annotations:
+          kategorien: reitsportstaette
       schiessen:
         title: Schießen
         description: Anlagen für Schießsport.
@@ -1535,13 +1535,6 @@ enums:
         is_a: freizeit
         annotations:
           kategorien: klettersportstaette
-      freestyleanlage:
-        title: Freestyleanlage
-        description: Anlage für Freestyle-Wintersport mit Sprüngen, Rails und Halfpipes, z. B. ein
-          Snowpark.
-        is_a: freizeit
-        annotations:
-          kategorien: wintersportstaette
       rollsporthalle:
         title: Rollsporthalle
         description: >-
@@ -1587,12 +1580,6 @@ enums:
           - 'Nicht dazu: Bahnen in Hallen (→ Radsporthalle).'
         annotations:
           kategorien: radsportstaette
-      rennbahn:
-        title: Rennbahn
-        description: Bahn für Pferderennen (Galopp oder Trab).
-        is_a: rad_motor
-        annotations:
-          kategorien: reitsportstaette
       motocross_strecke:
         title: Motocross-Strecke
         description: Geschlossene Geländestrecke mit Sprüngen und Steilkurven für Motocross.
@@ -1629,12 +1616,6 @@ enums:
         is_a: rad_motor
         annotations:
           kategorien: radsportstaette
-      fahrparcours:
-        title: Fahrparcours
-        description: Parcours für den Fahrsport mit Pferdegespannen (Kutschen).
-        is_a: rad_motor
-        annotations:
-          kategorien: reitsportstaette
       wasser:
         title: Wassersport
         description: Anlagen auf oder an Gewässern für Bootssport.
@@ -1719,6 +1700,13 @@ enums:
           - 'Dazu: Naturrodelbahnen.'
         annotations:
           kategorien: wintersportstaette
+      freestyleanlage:
+        title: Freestyleanlage
+        description: Anlage für Freestyle-Wintersport mit Sprüngen, Rails und Halfpipes, z. B. ein
+          Snowpark.
+        is_a: winter
+        annotations:
+          kategorien: wintersportstaette
       luft:
         title: Luftsport
         description: Flugplätze und Gelände für Luftsport.
@@ -1751,12 +1739,6 @@ enums:
         title: Geräteraum
         description: Raum zur Aufbewahrung von Sportgeräten, der zu einer Sportanlage gehört.
         is_a: neben
-      geraetebereich:
-        title: Gerätebereich
-        description: Trainingsfläche mit Kraft- und Ausdauergeräten in einem Fitnessstudio.
-        is_a: neben
-        annotations:
-          kategorien: fitnessstudio
       stall:
         title: Stall
         description: Stall für Pferde einer Reitsportstätte.

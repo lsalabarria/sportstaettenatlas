@@ -52,7 +52,6 @@ ARTEN: dict[str, tuple[str, tuple[str, ...] | None, tuple[float, ...]]] = {
         "Sporthalle",
         (
             "Sporthalle (Größe unbekannt)",
-            "Sport-/Turnhalle",
             "Sport-/Turnhalle untermaßig",
             "Einfachsporthalle",
             "Zweifachsporthalle",

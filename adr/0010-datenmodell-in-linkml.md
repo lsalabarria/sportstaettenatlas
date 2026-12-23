@@ -36,8 +36,9 @@ Klassen und Merkmale, Auswahllisten mit Schlüssel, Titel und Definition, Anlage
 - Preis: Nach einer Änderung am YAML muss `erzeugt.py` neu entstehen (macht der Pre-Commit-Hook);
   `linkml` bringt viele Pakete in die Entwicklungsumgebung; ein Feld mit besonderen Regeln steht an
   zwei Stellen (YAML und `regeln.py`).
-- Offen: Die Listen von Atlas und openCode sind noch nicht gleich (zusammengelegte und umbenannte
-  Anlagentypen); Umstieg der Daten von Titeln auf Schlüssel; Einbindung von `dsa-definition` als
+- Die Anlagentypen sind seit Ende Dezember 2026 dieselben wie auf openCode; bei den Kategorien hat der
+  Atlas zusätzlich „Leistungsstützpunkt“.
+- Offen: Umstieg der Daten von Titeln auf Schlüssel; Einbindung von `dsa-definition` als
   Paket in fester Version.
 
 ## Betrachtete Alternativen

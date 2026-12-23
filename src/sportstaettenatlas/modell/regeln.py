@@ -75,7 +75,7 @@ MERKMALE: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...] = (
     (("Bühne",), ("laenge", "breite", "hoehe", "trennvorhang")),
     (("Squashhalle", "Padelplatz"), ("laenge", "breite", "hoehe", "bodenbelag", "spielfelder")),
     (
-        ("Kurs-/Übungsraum", "Gerätebereich", "Skateplatz", "Rollsportplatz"),
+        ("Kurs-/Übungsraum", "Kraftraum", "Skateplatz", "Rollsportplatz"),
         ("bodenbelag", "flaeche"),
     ),
     (
@@ -105,10 +105,10 @@ MERKMALE: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...] = (
         ("Führ- und Longierhalle", "Stall", "Eissporthalle", "Bootshaus/-halle"),
         ("laenge", "breite", "hoehe"),
     ),
-    (("Rennbahn", "Eisschnelllaufbahn"), ("laenge", "bahnen")),
+    (("Pferde-Rennbahn", "Eisschnelllaufbahn"), ("laenge", "bahnen")),
     (
         (
-            "Fahrparcours",
+            "Pferde-Fahrparcours",
             "Bob-/Rodelbahn",
             "Mountainbikestrecke",
             "BMX-Strecke",
