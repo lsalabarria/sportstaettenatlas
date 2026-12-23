@@ -194,6 +194,7 @@ def aus_bestand(datensaetze, crs: str = "EPSG:25832") -> gpd.GeoDataFrame:
                 "atlas_id": d["id"],
                 "atlas_name": text(d.get("name")),
                 "atlas_typ": text(d.get("kategorie")),
+                "atlas_typgruppe": gruppe(d.get("kategorie")),
                 "atlas_adresse": text(adresse_text(d.get("adresse") or {})),
                 "atlas_datei": "/".join(x for x in (d.get("_ordner"), d["id"]) if x),
                 "atlas_betriebsstatus": text(d.get("betriebsstatus")),
@@ -208,9 +209,8 @@ def aus_bestand(datensaetze, crs: str = "EPSG:25832") -> gpd.GeoDataFrame:
                 "lat": float(lage["lat"]),
             }
         )
-    df = pd.DataFrame(zeilen, columns=list(zeilen[0]) if zeilen else ["atlas_id", "lon", "lat"])
-    df["atlas_typgruppe"] = df.get("atlas_typ", pd.Series(dtype=object)).map(
-        lambda t: gruppe(t) if t else None
+    df = pd.DataFrame(
+        zeilen, columns=list(zeilen[0]) if zeilen else ["atlas_id", "atlas_typgruppe", "lon", "lat"]
     )
     punkte = gpd.points_from_xy(df["lon"], df["lat"])
     return gpd.GeoDataFrame(
@@ -319,7 +319,7 @@ def atlas_bericht(alt, staetten, anlagen, zuordnung, max_nah_m: float = 200) -> 
 
     def passt(o, g):
         vor_ort = gruppen.get(o, set()) - {"unbestimmt"}  # Sammelbegriff sagt nichts
-        if not isinstance(o, str) or not g or not vor_ort:
+        if not isinstance(o, str) or not isinstance(g, str) or not vor_ort:
             return None
         return g in vor_ort
 

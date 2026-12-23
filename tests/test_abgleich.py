@@ -96,6 +96,38 @@ def test_anreichern_mit_bestand():
     assert not any(c.startswith(("osm_", "wd_", "web_")) for c in erg_st.columns)
 
 
+def test_sportstaette_ohne_kategorie():
+    """Fehlt die Kategorie, macht pandas daraus NaN – der Abgleich läuft trotzdem durch."""
+    from sportstaettenatlas.abgleich.alkis import webdaten
+    from sportstaettenatlas.abgleich.alkis import zuordnung as abgleich
+
+    st = _kandidaten().rename(columns={"kandidat_id": "sportstaette_id"})
+    an = gpd.GeoDataFrame(
+        {
+            "anlage_id": ["A1", "A2"],
+            "sportstaette_id": ["SK1", "SK2"],
+            "typgruppe": ["spielfeld", "halle"],
+        },
+        geometry=list(st.geometry[:2]),
+        crs=CRS,
+    )
+    orte = st.geometry[:2].representative_point().to_crs("EPSG:4326")
+    bestand = [
+        {"id": f"b-{i}", "name": f"Ort {i}", "kategorie": k, "lage": {"lon": o.x, "lat": o.y}}
+        for i, (k, o) in enumerate(zip(["Sportplatz", None], orte, strict=True))
+    ]
+    atlas = abgleich.aus_bestand(bestand)
+    assert atlas.loc[0, "atlas_typgruppe"] == "spielfeld"
+    assert atlas["atlas_typgruppe"].isna().tolist() == [False, True]
+
+    erg_st, erg_an, bericht = abgleich.anreichern(st, an, atlas)
+    b = bericht.abgleich_atlas.set_index("atlas_id")
+    assert b["status"].tolist() == ["zugeordnet", "zugeordnet"]
+    assert b.loc["b-0", "typ_passt"] is True
+    assert b.loc["b-1", "typ_passt"] is None  # unbekannt, nicht "passt nicht"
+    webdaten.webdaten(erg_st, erg_an, bericht.abgleich_atlas)
+
+
 def test_atlas_bericht(tmp_path):
     from sportstaettenatlas.abgleich.alkis import zuordnung as abgleich
     from sportstaettenatlas.abgleich.alkis.zuordnung import je_objekt
