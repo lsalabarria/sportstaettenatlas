@@ -572,11 +572,29 @@ ul.dm-text { padding-left: 20px; }
 .dm-klasse .kopf { fill: #f6ecee; }
 .dm-klasse .titel { font-weight: 700; font-size: 13.5px; fill: var(--akzent); }
 .dm-klasse .pflicht { font-weight: 700; }
+.dm-klasse .je-typ { font-style: italic; }
 .dm-klasse .typ { fill: #777; font-size: 11px; }
 .dm-klasse .mehr { fill: var(--akzent); cursor: pointer; }
 .dm-klasse .mehr:hover, .dm-klasse .mehr:focus-visible { text-decoration: underline; }
 .dm-linie { fill: none; stroke: #8a7f82; stroke-width: 1.4; }
 .dm-linie.verweis { stroke-dasharray: 5 4; }
+.dm-baum { max-width: 1240px; font-size: 13px; }
+.dm-baum h4 { margin: 0 0 6px; font-size: 14px; }
+.dm-baum ul { list-style: none; margin: 0; padding: 0 0 0 22px; }
+.dm-baum li { position: relative; padding: 10px 0 0 22px; }
+/* Linien des Baums: senkrecht bis zum nächsten Ast (beim letzten nur bis zu ihm), waagrecht zu ihm hin */
+.dm-baum li::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1.5px solid #cfc6c8; }
+.dm-baum li:last-child::before { bottom: auto; height: 21px; }
+.dm-baum li::after { content: ""; position: absolute; left: 0; top: 20px; width: 16px; border-top: 1.5px solid #cfc6c8; }
+.dm-baum li > h4 { color: var(--akzent); }
+.dm-wurzel { border: 1px solid #cfc6c8; border-radius: 8px; padding: 10px 12px; }
+.dm-wurzel h4 { color: var(--akzent); }
+.dm-blatt { display: grid; grid-template-columns: minmax(180px, 330px) minmax(0, 1fr); gap: 4px 16px; align-items: baseline; }
+.dm-baum .dm-blatt a { text-decoration: none; }
+.dm-marken { display: flex; flex-wrap: wrap; gap: 4px; }
+.dm-baum .dm-marken a { background: #f6ecee; color: var(--text); border-radius: 5px; padding: 1px 7px; text-decoration: none; }
+.dm-baum a:hover { text-decoration: underline !important; }
+@media (max-width: 700px) { .dm-blatt { grid-template-columns: minmax(0, 1fr); } .dm-baum ul { padding-left: 8px; } }
 #dm-spitze path { fill: #8a7f82; }
 .dm-anzahl { fill: #6b6b6b; font-size: 10.5px; }
 @media (max-width: 900px) {

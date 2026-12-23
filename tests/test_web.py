@@ -2402,6 +2402,16 @@ def test_datenmodell_diagramm(oeffne):
     page.keyboard.press("Enter")
     expect(text.filter(has_text="sprungtuerme_10m")).to_have_count(1)
     expect(mehr).to_have_text("weniger anzeigen")
+    # typabhängige Merkmale kursiv; darunter der Baum mit allen Typen
+    expect(page.locator(".dm-klasse text.je-typ", has_text="sprungtuerme_10m")).to_have_count(1)
+    expect(page.locator(".dm-baum > ul > li")).to_have_count(14)
+    expect(page.locator(".dm-wurzel")).to_contain_text("Baujahr")
+    blatt = page.locator(".dm-blatt", has_text="Tennishalle")
+    expect(blatt.locator(".dm-marken a")).to_have_text(
+        ["Länge", "Breite", "Höhe", "Felder je Belag"]
+    )
+    typen = page.locator(".dm-blatt > div:first-child a").all_text_contents()
+    assert len(typen) == len(set(typen)) == len(modell.ANLAGENGRUPPE_VON)
     # keine Klasse überdeckt eine andere
     kaesten = page.eval_on_selector_all(
         ".dm-klasse rect",
@@ -2410,6 +2420,8 @@ def test_datenmodell_diagramm(oeffne):
     for i, (x, y, b, h) in enumerate(kaesten):
         for x2, y2, b2, h2 in kaesten[i + 1 :]:
             assert x + b <= x2 or x2 + b2 <= x or y + h <= y2 or y2 + h2 <= y
+    blatt.locator("a", has_text="Felder je Belag").click()
+    expect(page.locator("#dm-feld-Sportanlage-felder_je_belag")).to_be_in_viewport()
 
 
 def test_datenmodell_attribute(oeffne):

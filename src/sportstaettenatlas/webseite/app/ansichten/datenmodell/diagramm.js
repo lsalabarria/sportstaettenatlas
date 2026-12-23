@@ -1,12 +1,36 @@
 // Datenmodell → Diagramm: Klassendiagramm als SVG, gezeichnet aus denselben Daten. Durchgezogen:
 // eine Klasse enthält die andere; gestrichelt: sie nennt sie über ID oder Namen. Lange Klassen
-// zeigen erst die wichtigsten Felder (die ersten und alle mit einer Linie).
+// zeigen erst die wichtigsten Felder (die ersten und alle mit einer Linie). Darunter als Baum die
+// Sportanlage nach Typ: allgemeine Merkmale, Oberbegriffe, Typen mit ihren eigenen Merkmalen.
 import { esc } from "../../lib/text.js";
+import { link, merkmale } from "./tabellen.js";
 
 // Spalten von links nach rechts; Klassen, die hier fehlen, kommen in die dritte
 const SPALTEN = [["Organisation", "Stuetzpunkt"], ["Sportkomplex", "Sportstaette"],
   ["Adresse", "Lage", "Energietraeger", "Verbrauch", "Sanierung", "Foerderung"], ["Sportanlage"]];
-const BREITE = 235, LUECKE = 95, ZEILE = 19, KOPF = 30, ABSTAND = 34, RAND = 16, ZUERST = 8;
+const BREITE = 255, LUECKE = 90, ZEILE = 19, KOPF = 30, ABSTAND = 34, RAND = 16, ZUERST = 8;
+
+// Baum: Sportanlage → Oberbegriff → Typen; Typen mit denselben Merkmalen stehen zusammen
+function baumHtml(d) {
+  const m = merkmale(d);
+  const marken = namen => namen.map(n => link(`dm-feld-Sportanlage-${n}`, m.titel[n])).join("");
+  const ast = g => {
+    const gruppen = new Map();
+    for (const t of d.typen.filter(x => x.oberbegriff === g.schluessel)) {
+      const k = JSON.stringify(t.felder);
+      gruppen.set(k, [...(gruppen.get(k) || []), t]);
+    }
+    return `<li><h4>${esc(g.titel)}</h4><ul>` + [...gruppen.values()].map(typen => {
+      const f = typen[0].felder;
+      return `<li class="dm-blatt"><div>${typen.map(t => link(`typ-${t.schluessel}`, t.titel)).join(", ")}</div>`
+        + `<div class="dm-marken">${!f ? `<span class="klein">noch nicht festgelegt, alle möglich</span>`
+          : f.length ? marken(f) : `<span class="klein">nur die allgemeinen</span>`}</div></li>`;
+    }).join("") + `</ul></li>`;
+  };
+  return `<h3>Sportanlage nach Typ</h3><p class="dm-text">Jede Sportanlage hat die allgemeinen Merkmale, `
+    + `je nach Typ kommen weitere dazu.</p><div class="dm-baum"><div class="dm-wurzel"><h4>Sportanlage</h4>`
+    + `<div class="dm-marken">${marken(m.allgemein)}</div></div><ul>${d.gruppen.map(ast).join("")}</ul></div>`;
+}
 
 export function diagramm(el, d) {
   const offen = new Set();
@@ -63,7 +87,7 @@ export function diagramm(el, d) {
       return `<g class="dm-klasse"><rect x="${k.x}" y="${k.y}" width="${BREITE}" height="${k.h}" rx="8"/>`
         + `<path class="kopf" d="M${k.x},${innen - 4} v${-(KOPF - 12)} a8,8 0 0 1 8,-8 h${BREITE - 16} a8,8 0 0 1 8,8 v${KOPF - 12} z"/>`
         + `<text class="titel" x="${k.x + 12}" y="${k.y + 18}">${esc(k.titel)}</text>`
-        + k.felder.map((f, i) => `<text x="${k.x + 12}" y="${innen + i * ZEILE + 15}"${f.pflicht ? ' class="pflicht"' : ""}>${esc(f.name)}`
+        + k.felder.map((f, i) => `<text x="${k.x + 12}" y="${innen + i * ZEILE + 15}"${f.pflicht ? ' class="pflicht"' : f.nur_typen ? ' class="je-typ"' : ""}>${esc(f.name)}`
           + `<title>${esc([f.titel, f.beschreibung].filter(Boolean).join(" – "))}</title></text>`
           + `<text class="typ" x="${k.x + BREITE - 12}" y="${innen + i * ZEILE + 15}" text-anchor="end">${esc(typ(f))}</text>`).join("")
         + (k.lang ? `<text class="mehr" role="button" tabindex="0" data-mehr="${esc(n)}" x="${k.x + 12}" y="${innen + k.felder.length * ZEILE + 15}">`
@@ -75,8 +99,8 @@ export function diagramm(el, d) {
   }
   el.classList.add("breit");
   el.innerHTML = `<h2>Diagramm</h2><p class="dm-text">Durchgezogene Linie: Die Klasse enthält die andere. Gestrichelt: Sie nennt sie über ihre ID `
-    + `oder ihren Namen. <b>Fett</b>: Pflicht. Die Zahl am Pfeil sagt, wie viele es sein können.</p>`
-    + `<div class="dm-diagramm"></div>`;
+    + `oder ihren Namen. <b>Fett</b>: Pflicht. <i>Kursiv</i>: nur bei bestimmten Anlagentypen, siehe unten. Die Zahl am Pfeil sagt, wie viele es sein können.</p>`
+    + `<div class="dm-diagramm"></div>${baumHtml(d)}`;
   zeichne();
   const umschalten = ev => {
     const m = ev.target.closest("[data-mehr]");
@@ -88,5 +112,11 @@ export function diagramm(el, d) {
     if (ev.type === "keydown") el.querySelector(`[data-mehr="${n}"]`).focus();
   };
   el.addEventListener("click", umschalten);
+  el.addEventListener("click", ev => {  // Typ → Begriffe, Merkmal → Attribute (datenmodell.js)
+    const b = ev.target.closest("[data-ziel]");
+    if (!b) return;
+    ev.preventDefault();
+    b.dispatchEvent(new CustomEvent("dm-ziel", { bubbles: true, detail: b.dataset.ziel }));
+  });
   el.addEventListener("keydown", umschalten);
 }
