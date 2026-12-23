@@ -13,10 +13,10 @@ def _daten():
         {
             "sportstaette_id": ["ST1", "ST2", "ST3"],
             "name": ["Sportpark Oberwerth", None, None],
-            "alt_id": ["A1", "A2", None],
-            "alt_name": ["Stadion Oberwerth", "Freibad Test", None],
-            "alt_betreiber": ["Stadtwerke", None, None],
-            "alt_website": [None, "www.bad.example", None],
+            "atlas_id": ["A1", "A2", None],
+            "atlas_name": ["Stadion Oberwerth", "Freibad Test", None],
+            "atlas_betreiber": ["Stadtwerke", None, None],
+            "atlas_website": [None, "www.bad.example", None],
         }
     )
     anlagen = pd.DataFrame(
@@ -66,7 +66,7 @@ def test_datum_text_gemischt():
 
 def test_nur_alkis_unbestimmt():
     st = pd.DataFrame(
-        {"sportstaette_id": ["S1", "S2", "S3", "S4"], "alt_id": [None, None, "A1", None]}
+        {"sportstaette_id": ["S1", "S2", "S3", "S4"], "atlas_id": [None, None, "A1", None]}
     )
     an = pd.DataFrame(
         {

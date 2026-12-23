@@ -38,11 +38,11 @@ def test_kontaktdaten_werden_entfernt():
                 "name": "Sportpark",
                 "email": "info@verein.example",
                 "email_quelle": "Atlas",
-                "alt_email": "max.muster@example.org",
+                "atlas_email": "max.muster@example.org",
                 "telefon": "0261 123456",
                 "betreiber": "TuS Test (kontakt: vorstand@tus.example)",
-                "alt_name": "Sportpark alt",
-                "alt_typ": "Sportplatz",
+                "atlas_name": "Sportpark alt",
+                "atlas_typ": "Sportplatz",
                 "verifikation": "ALKIS",
                 "verifikation_sportstaette": "ALKIS",
             }
@@ -51,12 +51,12 @@ def test_kontaktdaten_werden_entfernt():
     p = fc["features"][0]["properties"]
     assert p == {
         "name": "Sportpark",
-        "alt_name": "Sportpark alt",
-        "alt_typ": "Sportplatz",
+        "atlas_name": "Sportpark alt",
+        "atlas_typ": "Sportplatz",
         "verifikation": "ALKIS",
         "verifikation_sportstaette": "ALKIS",
     }
-    assert weg["email"] == 1 and weg["alt_email"] == 1 and weg["telefon"] == 1
+    assert weg["email"] == 1 and weg["atlas_email"] == 1 and weg["telefon"] == 1
     assert weg["E-Mail-Adresse in „betreiber“"] == 1
 
 

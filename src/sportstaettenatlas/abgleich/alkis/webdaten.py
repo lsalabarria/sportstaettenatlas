@@ -29,25 +29,24 @@ DATEIEN = {  # Datei → Beschreibung auf der Download-Seite
 STATUS = {"zugeordnet": "in ALKIS", "nah": "in der Nähe", "nicht in ALKIS": "nicht in ALKIS"}
 NUR_ATLAS = ("nicht in ALKIS", "nah")  # diese Einträge erscheinen als eigene Punkte
 # Rohspalten des Bestands, die die Karte an ALKIS-Objekten noch braucht (Suche, Verweis);
-# alle anderen alt_* stecken schon in den zusammengeführten Feldern
-ALT_BEHALTEN = {"alt_bezug", "alt_name", "alt_adresse", "alt_typ", "alt_atlas_id", "alt_id"}
+# alle anderen atlas_* stecken schon in den zusammengeführten Feldern
+ATLAS_BEHALTEN = {"atlas_bezug", "atlas_name", "atlas_adresse", "atlas_typ", "atlas_id"}
 UEBERFLUESSIG = {"verifikation_sportstaette", "verifikation_anzahl"}
 # Spalten des Abgleichs, die die Karte zu jedem Atlas-Punkt zeigt (Beschriftung: app/ansichten/abgleich/alkis.js)
 ATLAS_SPALTEN = (
-    "alt_name",
-    "alt_typ",
-    "alt_anlagentypen",
-    "alt_adresse",
+    "atlas_name",
+    "atlas_typ",
+    "atlas_anlagentypen",
+    "atlas_adresse",
     "alkis_nutzung_vor_ort",
     "alkis_gebaeude_vor_ort",
     "naechste_sportstaette_id",
     "abstand_m",
     "alkis_typgruppen",
     "typ_passt",
-    "alt_betriebsstatus",
-    "alt_datei",
-    "alt_atlas_id",
-    "alt_id",
+    "atlas_betriebsstatus",
+    "atlas_datei",
+    "atlas_id",
 )
 
 
@@ -78,7 +77,7 @@ def geojson(gdf: gpd.GeoDataFrame, praezision: float = 1e-6, vereinfachen_m: flo
             for k, v in f["properties"].items()
             if v not in (None, "")
             and k not in UEBERFLUESSIG
-            and (not k.startswith("alt_") or k in ALT_BEHALTEN)
+            and (not k.startswith("atlas_") or k in ATLAS_BEHALTEN)
             and not re.search(KONTAKT_NAME, k, re.IGNORECASE)  # nie Kontaktdaten veröffentlichen
         }
     return fc

@@ -7,7 +7,7 @@ wirkt der Befund nicht (Warnung im Log), und die Fläche erscheint wieder wie vo
 
 - „keine Sportstätte“, „gibt es nicht mehr“: die Sportstätte bekommt `befund` und
   `befund_datum` (Liste: Gruppe „Fehler in ALKIS“).
-- „gehört zu Sportstätte“: dazu `verifikation_stufe` „bestätigt“ und `alt_atlas_id`/`alt_name`
+- „gehört zu Sportstätte“: dazu `verifikation_stufe` „bestätigt“ und `atlas_id`/`atlas_name`
   der Sportstätte des Atlas; deren Punkt verschwindet aus atlas_abgleich.geojson, und die
   Zusammenfassung zählt sie als „in ALKIS“.
 
@@ -88,9 +88,9 @@ def wende_an(dateien: dict, befunde: list[dict], namen: dict[str, str] | None = 
         if z["befund"] == ZUORDNUNG:
             sid = z["sportstaette_id"]
             p["verifikation_stufe"] = STUFE_BESTAETIGT
-            p["alt_atlas_id"] = sid
+            p["atlas_id"] = sid
             if name := (namen or {}).get(sid):
-                p["alt_name"] = name
+                p["atlas_name"] = name
             zugeordnet[str(p.get("sportstaette_id"))] = sid
     if zugeordnet:  # Anlagen übernehmen die Stufe ihrer Sportstätte
         for f in dateien.get("sportanlagen.geojson", {}).get("features", []):
@@ -110,7 +110,7 @@ def _atlas_zuordnen(dateien: dict, ids: set[str]) -> None:
     bleiben = []
     for f in atlas["features"]:
         p = f["properties"]
-        if str(p.get("alt_atlas_id")) not in ids:
+        if str(p.get("atlas_id")) not in ids:
             bleiben.append(f)
             continue
         if z and p.get("status") in status:
@@ -137,7 +137,7 @@ def veraltet(dateien: dict, bestand: set[str], stillgelegt: set[str]) -> tuple[i
     for datei in ("sportstaetten.geojson", "atlas_abgleich.geojson"):
         for f in dateien.get(datei, {}).get("features", []):
             p = f["properties"]
-            drin.update(_ids(p.get("alt_atlas_id")) or _ids(p.get("alt_id")))
+            drin.update(_ids(p.get("atlas_id")))
     return len(bestand - drin), len(drin - bestand - stillgelegt)
 
 
@@ -168,7 +168,7 @@ def stillgelegte(
     nicht_aktuell, gezaehlt = set(), set()
     for f in dateien.get("sportstaetten.geojson", {}).get("features", []):
         p = f["properties"]
-        ids = _ids(p.get("alt_atlas_id")) or _ids(p.get("alt_id"))
+        ids = _ids(p.get("atlas_id"))
         if p.get("verifikation_stufe") != STUFE_BESTAETIGT or not ids:
             continue
         if all(i in stillgelegt and i not in im_bestand for i in ids):
@@ -186,7 +186,7 @@ def stillgelegte(
         bleiben = []
         for f in atlas["features"]:
             p = f["properties"]
-            sid = str(p.get("alt_atlas_id") or p.get("alt_id") or "")
+            sid = str(p.get("atlas_id") or "")
             if sid in stillgelegt and sid not in im_bestand:
                 if p.get("status") in status:
                     weniger(p.get("ars"), status.index(p["status"]))

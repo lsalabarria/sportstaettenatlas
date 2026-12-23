@@ -27,16 +27,15 @@ const FARBEN = {
 };
 // Felder der Atlas-Einträge im Popup (Spalten aus abgleich/alkis/webdaten.py: ATLAS_SPALTEN)
 const ATLAS_FELDER = {
-  alt_name: "Name", alt_typ: "Typ", alt_anlagentypen: "Anlagen", alt_adresse: "Adresse",
+  atlas_name: "Name", atlas_typ: "Typ", atlas_anlagentypen: "Anlagen", atlas_adresse: "Adresse",
   alkis_nutzung_vor_ort: "ALKIS-Nutzung hier", alkis_gebaeude_vor_ort: "ALKIS-Gebäude hier",
   naechste_sportstaette_id: "nächste ALKIS-Sportstätte",
   abstand_m: "Abstand m", alkis_typgruppen: "ALKIS dort", typ_passt: "Typ passt",
-  alt_betriebsstatus: "Betriebsstatus", alt_datei: "Ordner in daten/", alt_atlas_id: "ID",
-  alt_id: "Abgleich-ID",
+  atlas_betriebsstatus: "Betriebsstatus", atlas_datei: "Ordner in daten/", atlas_id: "ID",
 };
 const ZOOM_FLAECHEN = 15;
 // Schraffur je Verifikationsstufe: Die Füllfarbe zeigt die Klasse (Typgruppe), die
-// Schraffur darüber in Grautönen die Verifikation – dunkel = auch im bisherigen Atlas.
+// Schraffur darüber in Grautönen die Verifikation – dunkel = auch im Atlas.
 // Einträge, die nur im Sportstättenatlas RLP stehen, sind gegenläufig schraffiert (−45°).
 const SCHRAFFUR = {
   "nur ALKIS – unbestimmt": { grau: "#F1EFE8", abstand: 6, breite: 1.2, winkel: 0 },
@@ -122,12 +121,12 @@ export function abgleichAlkis(start = new URLSearchParams()) {
     liste: { zeigen: () => liste.zeigen(), verbergen: () => liste.verbergen() } });
   function baue(ANLAGEN, STAETTEN, ATLAS, ZUSAMMEN) {
     const farbe = gruppe => FARBEN[gruppe] || "#D85A30";
-    // Rohspalten des Atlas (alt_*) erscheinen nicht im Tooltip; ihre Werte
+    // Rohspalten des Atlas (atlas_*) erscheinen nicht im Tooltip; ihre Werte
     // stecken in den zusammengeführten Feldern, deren Herkunft in Klammern steht.
-    const ROH = /^alt_|_quelle$|^verifikation|^befund|^(lon|lat|geometry|ars)$/;
+    const ROH = /^atlas_|_quelle$|^verifikation|^befund|^(lon|lat|geometry|ars)$/;
     const LABEL = { flaeche_m2: "fläche m²", alkis_text: "ALKIS", alkis_oid: "ALKIS-OID",
       sportstaette_id: "Sportstätte", anlage_id: "Anlage", anzahl_anlagen: "Anlagen",
-      pruefen: "zu prüfen", alkis_stand: "ALKIS-Stand", anlagen_laut_altbestand: "Anlagen (Atlas)" };
+      pruefen: "zu prüfen", alkis_stand: "ALKIS-Stand", anlagen_laut_atlas: "Anlagen (Atlas)" };
     const ZUERST = ["name", "typ", "typgruppe", "kategorie", "betreiber", "eigentuemer", "adresse", "sportarten",
       "website", "email", "betriebsstatus"];
     function zeilen(p, ohne = new Set()) {
@@ -147,8 +146,8 @@ export function abgleichAlkis(start = new URLSearchParams()) {
     function verifikation(p) {
       if (leer(p.verifikation)) return "";
       const i = Math.max(0, STUFEN.indexOf(p.verifikation_stufe));
-      const bezug = leer(p.alt_bezug) ? ""
-        : ` <span class="q">(Atlas: ${esc(p.alt_bezug)})</span>`;
+      const bezug = leer(p.atlas_bezug) ? ""
+        : ` <span class="q">(Atlas: ${esc(p.atlas_bezug)})</span>`;
       return `<tr><td>Verifikation</td><td><span class="verif stufe-${i}">`
         + `${esc(p.verifikation_stufe || "")}</span> ${esc(p.verifikation)}${bezug}</td></tr>`;
     }
@@ -163,7 +162,7 @@ export function abgleichAlkis(start = new URLSearchParams()) {
     function befund(s) {
       if (leer(s.befund)) return "";
       const q = SCHEMA_ATLAS().quellen.alkis;
-      const text = s.befund === q.zuordnung ? `von Hand zugeordnet${leer(s.alt_name) ? "" : ` zu „${esc(s.alt_name)}“`}`
+      const text = s.befund === q.zuordnung ? `von Hand zugeordnet${leer(s.atlas_name) ? "" : ` zu „${esc(s.atlas_name)}“`}`
         : s.befund === q.offen ? "unklar, ob es eine Sportstätte ist (geprüft)" : `Fehler in ALKIS: ${esc(s.befund)}`;
       return `<tr><td>Befund</td><td>${text}${s.befund_datum ? ` <span class="q">(${esc(s.befund_datum)})</span>` : ""}</td></tr>`;
     }
@@ -238,7 +237,7 @@ export function abgleichAlkis(start = new URLSearchParams()) {
     }
     const sichtbar = L.layerGroup().addTo(ebene);
 
-    // Was nur im bisherigen Sportstättenatlas RLP steht (aus dem Abgleich mit ALKIS)
+    // Was nur im Sportstättenatlas RLP steht (aus dem Abgleich mit ALKIS)
     const ATLAS_STIL = {
       "nicht in ALKIS": { color: "#A32D2D", fillColor: "#F09595", kurz: "nur Atlas",
         label: "nur im Sportstättenatlas RLP – keine ALKIS-Sportstätte im Umkreis von 200 m" },
@@ -278,11 +277,11 @@ export function abgleichAlkis(start = new URLSearchParams()) {
       const [lon, lat] = f.geometry.coordinates;
       const zeilenA = Object.entries(ATLAS_FELDER).filter(([k]) => !leer(p[k])).map(([k, l]) =>
         `<tr><td>${esc(l)}</td><td>${wertText(p[k])}</td></tr>`).join("");
-      const tip = `<div class="tip"><h3>Sportstättenatlas RLP: ${esc(p.alt_name || "")}</h3>`
+      const tip = `<div class="tip"><h3>Sportstättenatlas RLP: ${esc(p.atlas_name || "")}</h3>`
         + `<table class="meta"><tr><td>Verifikation</td><td><span class="verif" `
         + `style="background:${st.fillColor};color:${st.color}">${esc(st.kurz)}</span> `
         + `${esc(st.label)}</td></tr>${zeilenA}${koord(lat, lon)}`
-        + `${leer(p.alt_atlas_id) ? "" : aendernLink(String(p.alt_atlas_id).toLowerCase())}</table></div>`;
+        + `${leer(p.atlas_id) ? "" : aendernLink(String(p.atlas_id).toLowerCase())}</table></div>`;
       const kreis = { radius: 5, renderer: svgRenderer };
       const ziel = STAETTE[p.naechste_sportstaette_id];
       // ALKIS führt hier eine Sportfläche, für deren Bezeichnung es keine Regel gibt
@@ -383,14 +382,14 @@ export function abgleichAlkis(start = new URLSearchParams()) {
       const titel = !leer(p.name) ? p.name : (p.typ || "Sportstätte");
       such.push({ titel, sub: verbinde([p.sportstaette_id, p.typ, p.adresse]), ars: p.ars,
         text: suchtext([p.name, p.adresse, p.sportstaette_id, p.typ, p.anlagentypen, p.betreiber,
-          p.alt_name, p.alt_adresse, p.alt_typ, p.alt_atlas_id]),
+          p.atlas_name, p.atlas_adresse, p.atlas_typ, p.atlas_id]),
         grenzen: () => L.geoJSON(f).getBounds() });
     }
     for (const f of ATLAS.features) {
       const p = f.properties, [lon, lat] = f.geometry.coordinates;
-      such.push({ titel: p.alt_name || "Atlas-Eintrag", ars: p.ars,
-        sub: verbinde(["Sportstättenatlas RLP", p.alt_typ, p.alt_adresse]),
-        text: suchtext([p.alt_name, p.alt_adresse, p.alt_typ, p.alt_atlas_id, p.alt_id]),
+      such.push({ titel: p.atlas_name || "Atlas-Eintrag", ars: p.ars,
+        sub: verbinde(["Sportstättenatlas RLP", p.atlas_typ, p.atlas_adresse]),
+        text: suchtext([p.atlas_name, p.atlas_adresse, p.atlas_typ, p.atlas_id]),
         grenzen: () => punktGrenzen(lat, lon) });
     }
     if (STAETTEN.features.length) startGrenzen = staetten.getBounds();

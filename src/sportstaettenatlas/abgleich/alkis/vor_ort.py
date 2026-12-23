@@ -119,13 +119,13 @@ def ergaenze(
     bericht = bericht.copy()
     for s in SPALTEN:
         bericht[s] = None
-    geom = alt.set_index("alt_id").geometry.to_crs(quelle.crs)
+    geom = alt.set_index("atlas_id").geometry.to_crs(quelle.crs)
     zeilen = list(bericht.index[bericht["status"].isin(status)])
     neu = fehler = 0
     with requests.Session() as session:
         session.headers["User-Agent"] = USER_AGENT
         for i in tqdm(zeilen, desc="ALKIS vor Ort", unit="Ort", dynamic_ncols=True):
-            p = geom.get(bericht.at[i, "alt_id"])
+            p = geom.get(bericht.at[i, "atlas_id"])
             if p is None:
                 continue
             key = _schluessel(quelle, p, radius_m)
@@ -135,7 +135,7 @@ def ergaenze(
                     nutzung = _lies(session, quelle, quelle.typ_nutzung, bbox)
                     gebaeude = _lies(session, quelle, quelle.typ_gebaeude, bbox)
                 except (requests.RequestException, WfsFehler) as exc:
-                    log.warning("ALKIS vor Ort für %s: %s", bericht.at[i, "alt_id"], exc)
+                    log.warning("ALKIS vor Ort für %s: %s", bericht.at[i, "atlas_id"], exc)
                     fehler += 1
                     continue
                 werte = speicher[key] = beschreibe(p, nutzung, gebaeude, radius_m)

@@ -96,7 +96,7 @@ def test_freizeitanlage_nur_mit_bestand():
         crs=CRS,
     )
     bestand = gpd.GeoDataFrame(
-        {"alt_id": ["Boule"]}, geometry=[Point(X + 20, Y + 20)], crs=CRS
+        {"atlas_id": ["Boule"]}, geometry=[Point(X + 20, Y + 20)], crs=CRS
     ).to_crs("EPSG:4326")
     regeln = Regelwerk.laden()
     assert list(sportflaechen(nutzung, regeln, bestand)["alkis_oid"]) == ["F1"]

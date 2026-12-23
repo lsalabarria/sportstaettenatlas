@@ -147,7 +147,7 @@ def _dateien():
                 {
                     "type": "Feature",
                     "geometry": {"type": "Point", "coordinates": [7.002, 50.01]},
-                    "properties": {"status": "nah", "alt_atlas_id": SID, "ars": "071110000000"},
+                    "properties": {"status": "nah", "atlas_id": SID, "ars": "071110000000"},
                 }
             ],
         },
@@ -190,7 +190,7 @@ def test_befunde_anwenden():
     st = [f["properties"] for f in d["sportstaetten.geojson"]["features"]]
     assert st[0]["befund"] == "keine Sportstätte" and st[0]["verifikation_stufe"] == "nur ALKIS"
     assert st[1]["verifikation_stufe"] == "bestätigt"
-    assert (st[1]["alt_atlas_id"], st[1]["alt_name"]) == (SID, "Sportplatz Musterdorf")
+    assert (st[1]["atlas_id"], st[1]["atlas_name"]) == (SID, "Sportplatz Musterdorf")
     assert (
         d["sportanlagen.geojson"]["features"][0]["properties"]["verifikation_stufe"] == "bestätigt"
     )
@@ -243,15 +243,15 @@ def test_befunde_zweimal_anwenden_und_sonderfaelle():
     }
     d = {"sportstaetten.geojson": {"type": "FeatureCollection", "features": [flaeche]}}
     assert bf.wende_an(d, [_befund("gehört zu Sportstätte", 50.001, 7.001, SID)]) == []
-    assert flaeche["properties"]["alt_atlas_id"] == SID
+    assert flaeche["properties"]["atlas_id"] == SID
     ohne = {"sportstaetten.geojson": {"features": [{"geometry": None, "properties": {}}]}}
     assert len(bf.wende_an(ohne, [_befund("keine Sportstätte", 50.0, 7.0)])) == 1
 
 
 def test_ergebnis_aelter_als_der_bestand():
     dateien = {
-        "sportstaetten.geojson": {"features": [{"properties": {"alt_atlas_id": "a | b"}}]},
-        "atlas_abgleich.geojson": {"features": [{"properties": {"alt_atlas_id": "c"}}]},
+        "sportstaetten.geojson": {"features": [{"properties": {"atlas_id": "a | b"}}]},
+        "atlas_abgleich.geojson": {"features": [{"properties": {"atlas_id": "c"}}]},
     }
     # d und e fehlen im Ergebnis, a gibt es nicht mehr; c ist stillgelegt und zählt nicht
     assert bf.veraltet(dateien, {"b", "d", "e"}, {"c"}) == (2, 1)
@@ -265,8 +265,8 @@ def test_stillgelegte_nicht_aktuell():
     d = _dateien()
     still = "22222222-2222-4222-8222-222222222222"
     st = d["sportstaetten.geojson"]["features"]
-    st[0]["properties"] |= {"verifikation_stufe": "bestätigt", "alt_atlas_id": still}
-    st[1]["properties"] |= {"verifikation_stufe": "bestätigt", "alt_atlas_id": f"{still} | {SID}"}
+    st[0]["properties"] |= {"verifikation_stufe": "bestätigt", "atlas_id": still}
+    st[1]["properties"] |= {"verifikation_stufe": "bestätigt", "atlas_id": f"{still} | {SID}"}
     d["sportanlagen.geojson"]["features"][0]["properties"]["sportstaette_id"] = "alkis-1"
     lagen = {still: (7.0, 50.0), SID: (7.002, 50.01)}
     n = bf.stillgelegte(d, lagen, im_bestand=set(), ars_von=lambda lon, lat: "071110000000")
@@ -283,7 +283,7 @@ def test_stillgelegte_nicht_aktuell():
     d = _dateien()
     d["sportstaetten.geojson"]["features"][1]["properties"] |= {
         "verifikation_stufe": "bestätigt",
-        "alt_atlas_id": f"{still} | {SID}",
+        "atlas_id": f"{still} | {SID}",
     }
     assert bf.stillgelegte(d, {still: (7.0, 50.0)}, im_bestand={SID}) == 0
     assert bf.stillgelegte(d, {}, im_bestand=set()) == 0

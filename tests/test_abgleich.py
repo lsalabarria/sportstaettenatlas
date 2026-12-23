@@ -77,14 +77,14 @@ def test_anreichern_mit_bestand():
         },
     ]
     atlas = abgleich.aus_bestand(bestand)
-    assert atlas.crs == CRS and list(atlas["alt_id"]) == ["a-1", "a-2"]
-    assert atlas.loc[0, "alt_anlagentypen"] == "2× Großspielfeld"
-    assert atlas.loc[0, "alt_sportarten"] == "Fußball"  # aus der Anlage
-    assert atlas.loc[0, "alt_datei"] == "07111-koblenz/a-1"
-    assert atlas.loc[0, "alt_typgruppe"] == "spielfeld"
+    assert atlas.crs == CRS and list(atlas["atlas_id"]) == ["a-1", "a-2"]
+    assert atlas.loc[0, "atlas_anlagentypen"] == "2× Großspielfeld"
+    assert atlas.loc[0, "atlas_sportarten"] == "Fußball"  # aus der Anlage
+    assert atlas.loc[0, "atlas_datei"] == "07111-koblenz/a-1"
+    assert atlas.loc[0, "atlas_typgruppe"] == "spielfeld"
 
     erg_st, erg_an, bericht = abgleich.anreichern(st, an, atlas)
-    assert len(bericht.abgleich_altbestand) == 1  # a-2 liegt außerhalb des Gebiets
+    assert len(bericht.abgleich_atlas) == 1  # a-2 liegt außerhalb des Gebiets
     assert erg_st.loc[0, "verifikation"] == "ALKIS, Sportstättenatlas RLP"
     assert erg_st.loc[0, "verifikation_stufe"] == "bestätigt"
     assert erg_st.loc[0, "name"] == "Sportplatz Test"
@@ -112,15 +112,15 @@ def test_atlas_bericht(tmp_path):
     )
     alt = gpd.GeoDataFrame(
         {
-            "alt_id": ["ALT1", "ALT2", "ALT3"],
-            "alt_name": ["Sportplatz", "Halle", "Fitness"],
-            "alt_typgruppe": ["spielfeld", "spielfeld", None],
+            "atlas_id": ["ALT1", "ALT2", "ALT3"],
+            "atlas_name": ["Sportplatz", "Halle", "Fitness"],
+            "atlas_typgruppe": ["spielfeld", "spielfeld", None],
         },
         geometry=[Point(X + 100, Y + 75), Point(X + 700, Y + 10), Point(X + 5000, Y)],
         crs=CRS,
     )
-    z = je_objekt(st, alt, ["alt_id", "alt_name", "alt_typgruppe"], "alt_", max_m=100)
-    b = abgleich.atlas_bericht(alt, st, an, z).set_index("alt_id")
+    z = je_objekt(st, alt, ["atlas_id", "atlas_name", "atlas_typgruppe"], "atlas_", max_m=100)
+    b = abgleich.atlas_bericht(alt, st, an, z).set_index("atlas_id")
     assert b.loc["ALT1", "status"] == "zugeordnet" and b.loc["ALT1", "typ_passt"]
     assert b.loc["ALT2", "status"] == "nah"  # ~160 m neben SK2 (Grenze 200 m)
     assert not b.loc["ALT2", "typ_passt"]  # dort steht eine Halle, kein Spielfeld
@@ -163,9 +163,9 @@ def test_alkis_vor_ort_zwischenspeicher(tmp_path, monkeypatch):
 
     monkeypatch.setattr(vor_ort, "_lies", falsch_lies)
     alt = gpd.GeoDataFrame(
-        {"alt_id": ["A1", "A2"]}, geometry=[Point(X, Y), Point(X + 900, Y)], crs=CRS
+        {"atlas_id": ["A1", "A2"]}, geometry=[Point(X, Y), Point(X + 900, Y)], crs=CRS
     )
-    bericht = pd.DataFrame({"alt_id": ["A1", "A2"], "status": ["nicht in ALKIS", "zugeordnet"]})
+    bericht = pd.DataFrame({"atlas_id": ["A1", "A2"], "status": ["nicht in ALKIS", "zugeordnet"]})
     speicher = tmp_path / "vor_ort.json"
     e1 = vor_ort.ergaenze(bericht, alt, RP, speicher_pfad=speicher)
     assert len(anfragen) == 2  # Nutzung und Gebäude, nur für A1
@@ -190,14 +190,14 @@ def test_nachbarflaechen_werden_mitbestaetigt():
         crs=CRS,
     )
     alt = gpd.GeoDataFrame(
-        {"alt_id": ["ALT1"], "alt_name": ["Tennisplatz"]},
+        {"atlas_id": ["ALT1"], "atlas_name": ["Tennisplatz"]},
         geometry=[Point(X + 30, Y + 20)],
         crs=CRS,
     )
-    z = je_objekt(st, alt, ["alt_id", "alt_name"], "alt_", max_m=100)
-    assert z["alt_id"].notna().sum() == 1
-    erg = nachbarn_mitbestaetigen(st, alt, z, ["alt_id", "alt_name"], "alt_")
-    assert erg["alt_id"].isna().iloc[3]
-    assert erg["alt_id"].iloc[:3].tolist() == ["ALT1"] * 3
-    assert erg["alt_bezug"].iloc[0] is None
-    assert erg["alt_bezug"].iloc[2] == "Nachbarfläche von ST1"
+    z = je_objekt(st, alt, ["atlas_id", "atlas_name"], "atlas_", max_m=100)
+    assert z["atlas_id"].notna().sum() == 1
+    erg = nachbarn_mitbestaetigen(st, alt, z, ["atlas_id", "atlas_name"], "atlas_")
+    assert erg["atlas_id"].isna().iloc[3]
+    assert erg["atlas_id"].iloc[:3].tolist() == ["ALT1"] * 3
+    assert erg["atlas_bezug"].iloc[0] is None
+    assert erg["atlas_bezug"].iloc[2] == "Nachbarfläche von ST1"

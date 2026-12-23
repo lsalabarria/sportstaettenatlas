@@ -1,6 +1,6 @@
-"""Herkunft der Werte und Verifikation ALKIS ↔ bisheriger Sportstättenatlas (nur pandas).
+"""Herkunft der Werte und Verifikation ALKIS ↔ Sportstättenatlas (nur pandas).
 
-Eine Sportstätte aus ALKIS gilt als bestätigt, wenn der bisherige Sportstättenatlas RLP
+Eine Sportstätte aus ALKIS gilt als bestätigt, wenn der Sportstättenatlas RLP
 sie ebenfalls führt (direkt oder als Nachbarfläche einer zugeordneten Stätte).
 
 - `verifikation`        "ALKIS" oder "ALKIS, Sportstättenatlas RLP"
@@ -10,10 +10,10 @@ sie ebenfalls führt (direkt oder als Nachbarfläche einer zugeordneten Stätte)
                         Sammelbegriff "Sportanlage" (sportanlage_unbestimmt) – oft
                         Nebenflächen, Parkplätze o. ä.; zuerst prüfen
 
-Einträge, die nur im Atlas stehen, erscheinen im Bericht abgleich_altbestand.csv.
+Einträge, die nur im Atlas stehen, erscheinen im Bericht abgleich_atlas.csv.
 Sportanlagen übernehmen die Verifikation ihrer Sportstätte, weil der Atlas Punkte je
 Sportstätte führt. Für zusammengeführte Felder steht die Herkunft in `<feld>_quelle`;
-die Rohwerte des Atlas bleiben mit Präfix alt_* erhalten.
+die Rohwerte des Atlas bleiben mit Präfix atlas_* erhalten.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ import pandas as pd
 
 from .stufen import (
     QUELLE_ALKIS,
-    QUELLE_ALT,
+    QUELLE_ATLAS,
     STUFE_BESTAETIGT,
     STUFE_NUR_ALKIS,
     STUFE_UNBESTIMMT,
@@ -32,14 +32,14 @@ TYP_UNBESTIMMT = "sportanlage_unbestimmt"
 
 # Feld → Kandidaten in Prioritätsreihenfolge (Spalte, Quelle)
 FELDER_STAETTE: dict[str, list[tuple[str, str]]] = {
-    "name": [("name", QUELLE_ALKIS), ("alt_name", QUELLE_ALT)],
-    "betreiber": [("alt_betreiber", QUELLE_ALT)],
-    "eigentuemer": [("alt_eigentuemer", QUELLE_ALT)],
-    "website": [("alt_website", QUELLE_ALT)],
-    "adresse": [("alt_adresse", QUELLE_ALT)],
-    "sportarten": [("alt_sportarten", QUELLE_ALT)],
-    "betriebsstatus": [("alt_betriebsstatus", QUELLE_ALT)],
-    "anlagen_laut_altbestand": [("alt_anlagentypen", QUELLE_ALT)],
+    "name": [("name", QUELLE_ALKIS), ("atlas_name", QUELLE_ATLAS)],
+    "betreiber": [("atlas_betreiber", QUELLE_ATLAS)],
+    "eigentuemer": [("atlas_eigentuemer", QUELLE_ATLAS)],
+    "website": [("atlas_website", QUELLE_ATLAS)],
+    "adresse": [("atlas_adresse", QUELLE_ATLAS)],
+    "sportarten": [("atlas_sportarten", QUELLE_ATLAS)],
+    "betriebsstatus": [("atlas_betriebsstatus", QUELLE_ATLAS)],
+    "anlagen_laut_atlas": [("atlas_anlagentypen", QUELLE_ATLAS)],
 }
 FELDER_ANLAGE: dict[str, list[tuple[str, str]]] = {
     "name": [("name", QUELLE_ALKIS)],
@@ -76,9 +76,9 @@ def verifiziere(staetten: pd.DataFrame, anlagen: pd.DataFrame) -> tuple[pd.DataF
     staetten = staetten.copy()
     anlagen = anlagen.copy()
 
-    im_atlas = _hat(staetten, "alt_id")
+    im_atlas = _hat(staetten, "atlas_id")
     staetten["verifikation"] = [
-        f"{QUELLE_ALKIS}, {QUELLE_ALT}" if a else QUELLE_ALKIS for a in im_atlas
+        f"{QUELLE_ALKIS}, {QUELLE_ATLAS}" if a else QUELLE_ALKIS for a in im_atlas
     ]
     staetten["verifikation_anzahl"] = [2 if a else 1 for a in im_atlas]
     staetten["verifikation_stufe"] = [STUFE_BESTAETIGT if a else STUFE_NUR_ALKIS for a in im_atlas]

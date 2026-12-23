@@ -306,7 +306,7 @@ def _doppelt(a: dict, b: dict) -> bool:
     """Namen ähnlich genug für eine Doppelung? Im selben Sportkomplex nur bei gleichem Namen
     (bis auf Groß- und Kleinschreibung und Leerzeichen) – dort ist „Halle 1“ neben „Halle 2“
     gewollt – und gleicher Kategorie: Tennisplätze und Sportplatz eines Komplexes unter seinem
-    Namen sind keine Doppelung (so im Altsystem angelegt)."""
+    Namen sind keine Doppelung (so aus dem alten Atlas übernommen)."""
     if a.get("sportkomplex") and a.get("sportkomplex") == b.get("sportkomplex"):
         if a.get("kategorie") and b.get("kategorie") and a["kategorie"] != b["kategorie"]:
             return False

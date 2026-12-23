@@ -47,15 +47,15 @@ export function alkisZeilen(STAETTEN, ATLAS) {
     const fehler = !leer(p.befund) && p.befund !== ZUORDNUNG && !unklar, datum = p.befund_datum ? ` (${p.befund_datum})` : "";
     out.push({
       gruppe: fehler ? "fehler" : unklar ? "unklar" : nichtAktuell ? "nichtaktuell" : bestaetigt ? "bestaetigt" : "nur",
-      name: (bestaetigt && p.alt_name) || p.name || p.typ || p.sportstaette_id,
+      name: (bestaetigt && p.atlas_name) || p.name || p.typ || p.sportstaette_id,
       typ: p.kategorie || p.typ || p.typgruppe || "",
       hinweis: fehler ? `Befund: ${p.befund}${datum}` : unklar ? `unklar${datum}; ALKIS: ${p.typ || p.typgruppe || "Sportstätte"}`
         : p.befund === ZUORDNUNG ? `von Hand zugeordnet${datum}; ALKIS: ${p.typ || p.typgruppe || "Sportstätte"}`
         : nichtAktuell ? `im Atlas stillgelegt; ALKIS: ${p.typ || p.typgruppe || "Sportstätte"}`
         : bestaetigt ? `ALKIS: ${p.typ || p.typgruppe || "Sportstätte"}`
         : p.verifikation_stufe === "nur ALKIS – unbestimmt" ? "ALKIS: nur „Sportanlage“ (Art unbestimmt)" : (p.anlagentypen || ""),
-      ars: p.ars, lat, lon, alkis: p.sportstaette_id, atlas: bestaetigt ? einID(p.alt_atlas_id) : "",
-      text: suchtext([p.name, p.typ, p.adresse, p.sportstaette_id, p.alt_name, p.alt_adresse, p.alt_atlas_id]),
+      ars: p.ars, lat, lon, alkis: p.sportstaette_id, atlas: bestaetigt ? einID(p.atlas_id) : "",
+      text: suchtext([p.name, p.typ, p.adresse, p.sportstaette_id, p.atlas_name, p.atlas_adresse, p.atlas_id]),
     });
   }
   for (const f of ATLAS.features) {
@@ -63,12 +63,12 @@ export function alkisZeilen(STAETTEN, ATLAS) {
     const ziel = nachId[p.naechste_sportstaette_id];
     out.push({
       gruppe: nah ? "lage" : "nicht",
-      name: p.alt_name || "Atlas-Eintrag", typ: p.alt_typ || "",
+      name: p.atlas_name || "Atlas-Eintrag", typ: p.atlas_typ || "",
       hinweis: nah ? `${p.abstand_m != null ? zahl(Math.round(p.abstand_m)) + " m bis " : ""}`
         + `ALKIS-Sportstätte ${ziel ? ziel.name || ziel.typ || "" : ""}`.trim()
         : (p.alkis_nutzung_vor_ort ? `ALKIS hier: ${p.alkis_nutzung_vor_ort}` : ""),
-      ars: p.ars, lat, lon, alkis: nah ? p.naechste_sportstaette_id || "" : "", atlas: einID(p.alt_atlas_id),
-      text: suchtext([p.alt_name, p.alt_typ, p.alt_adresse, p.alt_atlas_id, p.alt_id]),
+      ars: p.ars, lat, lon, alkis: nah ? p.naechste_sportstaette_id || "" : "", atlas: einID(p.atlas_id),
+      text: suchtext([p.atlas_name, p.atlas_typ, p.atlas_adresse, p.atlas_id]),
     });
   }
   for (const z of out) z.gemeinde = gemeindeName(z.ars);

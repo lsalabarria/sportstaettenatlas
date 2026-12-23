@@ -30,9 +30,9 @@ def _fc(props):
 def _bericht():
     return pd.DataFrame(
         {
-            "alt_id": ["A1", "A2", "A3", "A4"],
+            "atlas_id": ["A1", "A2", "A3", "A4"],
             "status": ["zugeordnet", "nicht in ALKIS", "nah", "nah"],
-            "alt_name": ["Platz", "Reitanlage Hof", None, "Bad"],
+            "atlas_name": ["Platz", "Reitanlage Hof", None, "Bad"],
             "alkis_nutzung_vor_ort": [None, "Landwirtschaft (Grünland)", None, None],
             "abstand_m": [0.0, None, 230.5, 80.0],
             "typ_passt": [True, None, False, True],
@@ -45,7 +45,7 @@ def _bericht():
 def test_atlas_punkte():
     fc = atlas_geojson(_bericht())
     # nur „nicht in ALKIS“ und „nah“ mit Koordinate
-    assert [f["properties"]["alt_id"] for f in fc["features"]] == ["A2", "A3"]
+    assert [f["properties"]["atlas_id"] for f in fc["features"]] == ["A2", "A3"]
     assert "abstand_m" not in fc["features"][0]["properties"]  # leer → weggelassen
     assert fc["features"][0]["properties"]["alkis_nutzung_vor_ort"] == "Landwirtschaft (Grünland)"
     assert "alkis_nutzung_vor_ort" not in fc["features"][1]["properties"]

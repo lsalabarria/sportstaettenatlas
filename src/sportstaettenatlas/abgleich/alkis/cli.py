@@ -1,6 +1,6 @@
 """Befehl `sportstaettenatlas alkis`: ALKIS laden, Sportstätten bauen, mit daten/ abgleichen.
 
-Zwischenergebnis in results/out/ (sportstaetten.gpkg, abgleich_altbestand.csv,
+Zwischenergebnis in results/out/ (sportstaetten.gpkg, abgleich_atlas.csv,
 QUELLENVERMERK.txt), für die Webseite gespeichert in webseite/abgleich/alkis/ (`speichere`, im
 Git). `sportstaettenatlas seite` wendet mit `auf_seite` bei jedem Lauf die Befunde aus
 daten/abgleich/alkis.csv an (befunde.py).
@@ -64,7 +64,7 @@ def cmd_alkis(args):
     print(f"3/3 mit dem Datenbestand abgleichen ({len(bestand)} Sportstätten) …")
     st, an, bericht = anreichern(ergebnis.sportstaetten, ergebnis.sportanlagen, atlas)
     # was ALKIS dort führt, wo es keine Sportstätte gibt (Abfrage je Ort, mit Zwischenspeicher)
-    bericht.abgleich_altbestand = vor_ort.ergaenze(bericht.abgleich_altbestand, atlas, RP)
+    bericht.abgleich_atlas = vor_ort.ergaenze(bericht.abgleich_atlas, atlas, RP)
     schreibe(st, an, bericht, ZIEL, RP, bbox)
     print("\n".join(bericht.zeilen))
     ziel = speichere()
@@ -119,8 +119,8 @@ def speichere() -> Path:
     from . import webdaten
 
     gpkg = ZIEL / "sportstaetten.gpkg"
-    altbestand = ZIEL / "abgleich_altbestand.csv"
-    bericht = pd.read_csv(altbestand) if altbestand.exists() else None
+    atlas_csv = ZIEL / "abgleich_atlas.csv"
+    bericht = pd.read_csv(atlas_csv) if atlas_csv.exists() else None
     staetten = gpd.read_file(gpkg, layer="sportstaetten")
     anlagen = gpd.read_file(gpkg, layer="sportanlagen")
     ars_von = gb.Zuordnung(lade_gebiete()["gemeinde"]).ars

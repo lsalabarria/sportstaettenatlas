@@ -1,9 +1,8 @@
 """Abgleich der ALKIS-Sportstätten mit dem Datenbestand (daten/).
 
-`aus_bestand` macht aus dem Datenbestand eine Tabelle mit den Spalten alt_* (eine Zeile je
+`aus_bestand` macht aus dem Datenbestand eine Tabelle mit den Spalten atlas_* (eine Zeile je
 Sportstätte), `anreichern` ordnet diese Punkte den ALKIS-Flächen zu und übernimmt ihre
-Angaben mit Herkunft. Die Spalten heißen alt_*, weil der Bestand aus dem bisherigen Atlas
-stammt; verglichen wird aber immer der aktuelle Stand in daten/.
+Angaben mit Herkunft.
 """
 
 from __future__ import annotations
@@ -157,7 +156,7 @@ def nachbarn_mitbestaetigen(
 class Bericht:
     zeilen: list[str] = field(default_factory=list)
     lizenzen: list[str] = field(default_factory=list)
-    abgleich_altbestand: Any = None  # DataFrame mit dem Abgleich Atlas ↔ ALKIS
+    abgleich_atlas: Any = None  # DataFrame mit dem Abgleich Atlas ↔ ALKIS
 
     def __call__(self, text: str) -> None:
         log.info(text)
@@ -165,9 +164,9 @@ class Bericht:
 
 
 def aus_bestand(datensaetze, crs: str = "EPSG:25832") -> gpd.GeoDataFrame:
-    """Datenbestand (bestand.lies_bestand) → Punkte mit den Spalten alt_* für den Abgleich.
+    """Datenbestand (bestand.lies_bestand) → Punkte mit den Spalten atlas_* für den Abgleich.
 
-    alt_id und alt_atlas_id sind die ID der Sportstätte (Ordnername in daten/), alt_datei
+    atlas_id ist die ID der Sportstätte (Ordnername in daten/), atlas_datei
     ihr Ordner. Die Sportarten umfassen die der Sportstätte und die ihrer Anlagen.
     """
     from collections import Counter
@@ -192,26 +191,25 @@ def aus_bestand(datensaetze, crs: str = "EPSG:25832") -> gpd.GeoDataFrame:
         )
         zeilen.append(
             {
-                "alt_id": d["id"],
-                "alt_atlas_id": d["id"],
-                "alt_name": text(d.get("name")),
-                "alt_typ": text(d.get("kategorie")),
-                "alt_adresse": text(adresse_text(d.get("adresse") or {})),
-                "alt_datei": "/".join(x for x in (d.get("_ordner"), d["id"]) if x),
-                "alt_betriebsstatus": text(d.get("betriebsstatus")),
-                "alt_eigentuemer": text(d.get("eigentuemer")),
-                "alt_betreiber": text(d.get("betreiber")),
-                "alt_website": text(d.get("website")),
-                "alt_sportarten": text(", ".join(sportarten)),
-                "alt_anlagentypen": text(
+                "atlas_id": d["id"],
+                "atlas_name": text(d.get("name")),
+                "atlas_typ": text(d.get("kategorie")),
+                "atlas_adresse": text(adresse_text(d.get("adresse") or {})),
+                "atlas_datei": "/".join(x for x in (d.get("_ordner"), d["id"]) if x),
+                "atlas_betriebsstatus": text(d.get("betriebsstatus")),
+                "atlas_eigentuemer": text(d.get("eigentuemer")),
+                "atlas_betreiber": text(d.get("betreiber")),
+                "atlas_website": text(d.get("website")),
+                "atlas_sportarten": text(", ".join(sportarten)),
+                "atlas_anlagentypen": text(
                     "; ".join(f"{n}× {t}" if n > 1 else t for t, n in typen.most_common())
                 ),
                 "lon": float(lage["lon"]),
                 "lat": float(lage["lat"]),
             }
         )
-    df = pd.DataFrame(zeilen, columns=list(zeilen[0]) if zeilen else ["alt_id", "lon", "lat"])
-    df["alt_typgruppe"] = df.get("alt_typ", pd.Series(dtype=object)).map(
+    df = pd.DataFrame(zeilen, columns=list(zeilen[0]) if zeilen else ["atlas_id", "lon", "lat"])
+    df["atlas_typgruppe"] = df.get("atlas_typ", pd.Series(dtype=object)).map(
         lambda t: gruppe(t) if t else None
     )
     punkte = gpd.points_from_xy(df["lon"], df["lat"])
@@ -232,7 +230,7 @@ def anreichern(
     from .verifikation import (
         FELDER_ANLAGE,
         FELDER_STAETTE,
-        QUELLE_ALT,
+        QUELLE_ATLAS,
         verifiziere,
         zusammenfuehren,
     )
@@ -249,20 +247,20 @@ def anreichern(
         print(f"Datenbestand: {int(im_gebiet.sum())} von {len(ab)} Sportstätten im Gebiet")
         ab = ab[im_gebiet.to_numpy()].copy()
 
-    spalten = [c for c in ab.columns if c.startswith("alt_")]
-    zuordnung = je_objekt(st, ab, spalten, "alt_", max_m=100)
+    spalten = [c for c in ab.columns if c.startswith("atlas_")]
+    zuordnung = je_objekt(st, ab, spalten, "atlas_", max_m=100)
     direkt = zuordnung.copy()  # Bericht: nur echte Treffer, keine Nachbarflächen
-    zuordnung = nachbarn_mitbestaetigen(st, ab, zuordnung, spalten, "alt_")
+    zuordnung = nachbarn_mitbestaetigen(st, ab, zuordnung, spalten, "atlas_")
     st = st.join(zuordnung)
-    bericht.abgleich_altbestand = atlas_bericht(ab, st, an, direkt)
-    z = bericht.abgleich_altbestand["status"].value_counts().to_dict()
+    bericht.abgleich_atlas = atlas_bericht(ab, st, an, direkt)
+    z = bericht.abgleich_atlas["status"].value_counts().to_dict()
     bericht(
         f"Datenbestand: {len(ab)} Sportstätten im Gebiet; "
         + ", ".join(f"{k}: {v}" for k, v in z.items())
-        + f"; {_anzahl(st, 'alt_id')} ALKIS-Sportstätten bestätigt"
-        + f" (davon {_anzahl(st, 'alt_bezug')} als Nachbarfläche)"
+        + f"; {_anzahl(st, 'atlas_id')} ALKIS-Sportstätten bestätigt"
+        + f" (davon {_anzahl(st, 'atlas_bezug')} als Nachbarfläche)"
     )
-    bericht.lizenzen.append(QUELLE_ALT)
+    bericht.lizenzen.append(QUELLE_ATLAS)
 
     st = zusammenfuehren(st, FELDER_STAETTE)
     an = zusammenfuehren(an, FELDER_ANLAGE)
@@ -273,14 +271,14 @@ def anreichern(
 
 
 def atlas_bericht(alt, staetten, anlagen, zuordnung, max_nah_m: float = 200) -> pd.DataFrame:
-    """Bericht aus Sicht des Altbestands: Wo liegt jede Altsystem-Sportstätte in ALKIS?
+    """Bericht aus Sicht des Bestands: Wo liegt jede Sportstätte des Atlas in ALKIS?
 
     `zuordnung` ist das Ergebnis von je_objekt (welche unserer Sportstätten welches
-    Altsystem-Objekt bekommen hat). Status:
+    Objekt des Atlas bekommen hat). Status:
     - zugeordnet           – einer ALKIS-Sportstätte zugeordnet
     - nah                  – nächste ALKIS-Sportstätte 100–200 m entfernt (Koordinate prüfen)
     - nicht in ALKIS       – im Umkreis von 200 m keine ALKIS-Sportstätte
-    `typ_passt` vergleicht den Altsystem-Typ mit den Typgruppen der Anlagen vor Ort.
+    `typ_passt` vergleicht den Typ des Atlas mit den Typgruppen der Anlagen vor Ort.
     Was ALKIS an der Stelle der übrigen führt, ergänzt vor_ort.ergaenze.
     """
     import geopandas as gpd
@@ -290,25 +288,25 @@ def atlas_bericht(alt, staetten, anlagen, zuordnung, max_nah_m: float = 200) -> 
     bericht["lon"], bericht["lat"] = punkte.x.round(6).values, punkte.y.round(6).values
     # wer hat welches Objekt bekommen?
     hat = {}
-    if "alt_id" in zuordnung:
-        for sid, ids in zip(staetten["sportstaette_id"], zuordnung["alt_id"], strict=False):
+    if "atlas_id" in zuordnung:
+        for sid, ids in zip(staetten["sportstaette_id"], zuordnung["atlas_id"], strict=False):
             for i in str(ids).split(" | ") if isinstance(ids, str) else []:
                 hat[i] = sid
-    bericht["sportstaette_id"] = bericht["alt_id"].map(hat)
+    bericht["sportstaette_id"] = bericht["atlas_id"].map(hat)
 
     naechste = (
         gpd.sjoin_nearest(
-            alt[["alt_id", "geometry"]],
+            alt[["atlas_id", "geometry"]],
             staetten[["sportstaette_id", "geometry"]],
             how="left",
             max_distance=max_nah_m,
             distance_col="abstand_m",
         )
-        .drop_duplicates("alt_id")
-        .set_index("alt_id")
+        .drop_duplicates("atlas_id")
+        .set_index("atlas_id")
     )
-    bericht["naechste_sportstaette_id"] = bericht["alt_id"].map(naechste["sportstaette_id"])
-    bericht["abstand_m"] = bericht["alt_id"].map(naechste["abstand_m"]).round(1)
+    bericht["naechste_sportstaette_id"] = bericht["atlas_id"].map(naechste["sportstaette_id"])
+    bericht["abstand_m"] = bericht["atlas_id"].map(naechste["abstand_m"]).round(1)
     bericht["status"] = "nicht in ALKIS"
     bericht.loc[bericht["naechste_sportstaette_id"].notna(), "status"] = "nah"
     bericht.loc[bericht["sportstaette_id"].notna(), "status"] = "zugeordnet"
@@ -325,25 +323,26 @@ def atlas_bericht(alt, staetten, anlagen, zuordnung, max_nah_m: float = 200) -> 
             return None
         return g in vor_ort
 
-    bericht["typ_passt"] = [passt(o, g) for o, g in zip(ort, bericht["alt_typgruppe"], strict=True)]
+    bericht["typ_passt"] = [
+        passt(o, g) for o, g in zip(ort, bericht["atlas_typgruppe"], strict=True)
+    ]
     spalten = [
-        "alt_id",
+        "atlas_id",
         "status",
         "sportstaette_id",
         "naechste_sportstaette_id",
         "abstand_m",
         "typ_passt",
-        "alt_typ",
-        "alt_typgruppe",
+        "atlas_typ",
+        "atlas_typgruppe",
         "alkis_typgruppen",
         "alkis_nutzung_vor_ort",
         "alkis_gebaeude_vor_ort",
-        "alt_name",
-        "alt_adresse",
-        "alt_anlagentypen",
-        "alt_betriebsstatus",
-        "alt_atlas_id",
-        "alt_datei",
+        "atlas_name",
+        "atlas_adresse",
+        "atlas_anlagentypen",
+        "atlas_betriebsstatus",
+        "atlas_datei",
         "lon",
         "lat",
     ]

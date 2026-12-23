@@ -303,7 +303,7 @@ def baue(
 
 def schreibe(staetten, anlagen, bericht, ziel: Path, quelle: WfsQuelle, bbox) -> Path:
     """Ergebnis nach `ziel`: sportstaetten.gpkg (Layer sportstaetten, sportanlagen,
-    metadaten), abgleich_altbestand.csv (Sicht des Datenbestands), QUELLENVERMERK.txt."""
+    metadaten), abgleich_atlas.csv (Sicht des Datenbestands), QUELLENVERMERK.txt."""
     ziel.mkdir(parents=True, exist_ok=True)
     gpkg = ziel / "sportstaetten.gpkg"
     gpkg.unlink(missing_ok=True)
@@ -321,7 +321,7 @@ def schreibe(staetten, anlagen, bericht, ziel: Path, quelle: WfsQuelle, bbox) ->
     }
     tabelle = pd.DataFrame({"schluessel": list(meta), "wert": list(meta.values())})
     pyogrio.write_dataframe(tabelle, gpkg, layer="metadaten", driver="GPKG")
-    bericht.abgleich_altbestand.to_csv(ziel / "abgleich_altbestand.csv", index=False)
+    bericht.abgleich_atlas.to_csv(ziel / "abgleich_atlas.csv", index=False)
     zeilen = [vermerk, *bericht.lizenzen, f"Lizenz: {quelle.lizenz}"]
     (ziel / "QUELLENVERMERK.txt").write_text("\n".join(zeilen) + "\n", encoding="utf-8")
     return gpkg

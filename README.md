@@ -506,7 +506,7 @@ Die Antworten liegen in `results/cache/alkis_vor_ort.json`; ein neuer Lauf fragt
 Orte ab.
 
 Das Ergebnis steht in `results/out/` (`sportstaetten.gpkg` zum Öffnen in QGIS,
-`abgleich_altbestand.csv` mit einer Zeile je Sportstätte des Bestands). Die Dateien für die
+`abgleich_atlas.csv` mit einer Zeile je Sportstätte des Bestands). Die Dateien für die
 Webseite daraus legt `alkis` in `webseite/abgleich/alkis/` ab (ohne Kontaktdaten); erst
 mit diesem Ordner im Git zeigt auch die Seite auf GitHub den neuen Stand. Nur nach einem
 Lauf für ganz Rheinland-Pfalz einchecken, nicht nach `--gebiet koblenz-innenstadt`. Auf der Webseite
