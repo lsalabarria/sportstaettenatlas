@@ -34,7 +34,6 @@ from .erzeugt import (  # noqa: F401
     Anlagentyp,
     Anzahl,
     Betriebsstatus,
-    Bezugspunkt,
     Bodenbelag,
     Einheit,
     Energiebereich,
@@ -182,7 +181,6 @@ def _regeln_anlegen(modell: type[BaseModel]) -> None:
 KLASSEN = (
     Adresse,
     Lage,
-    Bezugspunkt,
     Energietraeger,
     Verbrauch,
     Sanierung,

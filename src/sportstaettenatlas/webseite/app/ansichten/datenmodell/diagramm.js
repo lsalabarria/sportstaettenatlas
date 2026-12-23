@@ -10,7 +10,7 @@ const BREITE = 235, LUECKE = 95, ZEILE = 19, KOPF = 30, ABSTAND = 34, RAND = 16,
 
 export function diagramm(el, d) {
   const offen = new Set();
-  const klassen = Object.fromEntries(d.klassen.filter(k => !k.vorschlag).map(k => [k.name, k]));
+  const klassen = Object.fromEntries(d.klassen.map(k => [k.name, k]));
   const spalten = SPALTEN.map(s => s.filter(n => klassen[n]));
   for (const n of Object.keys(klassen)) if (!spalten.flat().includes(n) && d.beziehungen.some(b => b.von === n || b.zu === n)) spalten[2].push(n);
   const linien = d.beziehungen.filter(b => spalten.flat().includes(b.von) && spalten.flat().includes(b.zu));

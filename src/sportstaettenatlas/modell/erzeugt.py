@@ -16,7 +16,7 @@ from pydantic import Field
 
 from .basis import JAHR, Basis
 
-version = "0.3.0"
+version = "0.4.0"
 
 Jahr = Annotated[int, JAHR, Field(ge=1800, le=2100)]
 Anzahl = Annotated[int, Field(ge=0, le=10000)]
@@ -630,13 +630,6 @@ class Adresse(Basis):
 
 class Lage(Basis):
     """Immer WGS84 (EPSG:4326), Grad mit Dezimalstellen."""
-
-    lon: float = Field(title="Längengrad", description="WGS84", ge=-180, le=180)
-    lat: float = Field(title="Breitengrad", description="WGS84", ge=-90, le=90)
-
-
-class Bezugspunkt(Basis):
-    """Punkt eines Eintrags einer Datenquelle (WGS84) – ohne Mindestzahl an Nachkommastellen, er kommt aus der Quelle."""
 
     lon: float = Field(title="Längengrad", description="WGS84", ge=-180, le=180)
     lat: float = Field(title="Breitengrad", description="WGS84", ge=-90, le=90)

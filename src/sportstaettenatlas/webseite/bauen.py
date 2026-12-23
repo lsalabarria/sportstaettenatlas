@@ -23,6 +23,7 @@
     docs/daten/schema.json              Datenmodell (modell.schema) für Formular, Popup, Liste
     docs/daten/datenmodell.json         Datenmodell zum Ansehen (Reiter „Datenmodell“), dazu
     docs/daten/sportstaetten.yaml       das LinkML-Schema
+    docs/daten/vorschlagsformat.json    Format der Vorschläge (dort Unterreiter „Vorschläge“)
 
 Kontaktdaten werden nicht veröffentlicht (`oeffentlich`, Regeln: README „Kontaktdaten“).
 """
@@ -380,9 +381,10 @@ def schreibe_webseite(
     if datenstand:
         schema["atlas"]["datenstand"] = datenstand
     schreiben.append(("schema.json", "Datenmodell (JSON Schema)", schema))
-    schreiben.append(
-        ("datenmodell.json", "Datenmodell: Begriffe, Klassen, Attribute", modell.datenmodell())
-    )
+    schreiben += [
+        ("datenmodell.json", "Datenmodell: Begriffe, Klassen, Attribute", modell.datenmodell()),
+        ("vorschlagsformat.json", "Format der Vorschläge", modell.vorschlagsformat()),
+    ]
     (daten / linkml.DATEI).write_bytes(linkml.roh())  # zum Herunterladen im Reiter „Datenmodell“
     if gebiete:
         schreiben.append(

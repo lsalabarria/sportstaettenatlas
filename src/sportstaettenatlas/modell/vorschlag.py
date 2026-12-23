@@ -13,7 +13,6 @@ from pydantic import ConfigDict, model_validator
 from .definition import (
     UUID_MUSTER,
     Basis,
-    Bezugspunkt,
     Jahr,
     Organisation,
     Sportanlage,
@@ -23,6 +22,7 @@ from .definition import (
     _auswahl,
     _field,
 )
+from .profil import LAGE_IM_LAND
 
 # Warum eine Sportstätte gelöscht werden soll (Vorschlag); die Reihenfolge zählt (Doppelung: 2.)
 LOESCHGRUENDE = ("abgerissen oder aufgegeben", "Doppelung", "nie vorhanden oder falsch eingetragen")
@@ -61,6 +61,13 @@ BEFUNDE = tuple(b for q in QUELLEN.values() for b in q["befunde"])
 Befund = _auswahl("Befund", BEFUNDE)
 # Auswahllisten des Vorschlags (im Diagramm und in den Feldtabellen nach denen der Definition)
 AUSWAHL_VORSCHLAG: tuple[type[Enum], ...] = (Loeschgrund, Datenquelle, Befund)
+
+
+class Bezugspunkt(Basis):
+    """Punkt eines Eintrags einer Datenquelle (WGS84) – ohne Mindestzahl an Nachkommastellen, er kommt aus der Quelle."""
+
+    lon: float = _field("Längengrad", "WGS84", pflicht=True, **LAGE_IM_LAND["lon"])
+    lat: float = _field("Breitengrad", "WGS84", pflicht=True, **LAGE_IM_LAND["lat"])
 
 
 class NeueSportstaette(Basis):

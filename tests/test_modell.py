@@ -231,6 +231,12 @@ def test_datenmodell_fuer_die_webseite():
     # jeder Verweis führt zu einer Klasse oder Liste
     ziele = set(klassen) | {x["name"] for x in d["listen"]}
     assert {f["ziel"] for k in d["klassen"] for f in k["felder"]} - {""} <= ziele
+    # die Vorschläge stehen für sich und nutzen die Klassen des Modells
+    v = modell.vorschlagsformat()
+    eigene = {k["name"] for k in v["klassen"]}
+    assert eigene == {"Vorschlag", "NeueSportstaette", "Bezugspunkt"} and not eigene & set(klassen)
+    ziele |= eigene | {x["name"] for x in v["listen"]}
+    assert {f["ziel"] for k in v["klassen"] for f in k["felder"]} - {""} <= ziele
     linien = {(b["von"], b["feld"]): b for b in d["beziehungen"]}
     assert (
         linien["Sportstaette", "anlagen"]["viele"]
@@ -505,7 +511,15 @@ def test_definition_ohne_atlas():
     ]
     treffer = [t for t in texte if re.search(MUSTER, t)]
     assert treffer == []
-    for name in ("PRUEFUNG", "GRUPPEN", "Vorschlag", "LOESCHGRUENDE", "QUELLEN", "EMAIL_MUSTER"):
+    for name in (
+        "PRUEFUNG",
+        "GRUPPEN",
+        "Vorschlag",
+        "Bezugspunkt",
+        "LOESCHGRUENDE",
+        "QUELLEN",
+        "EMAIL_MUSTER",
+    ):
         assert not hasattr(definition, name), name
 
 

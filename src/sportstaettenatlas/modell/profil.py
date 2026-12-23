@@ -21,7 +21,6 @@ LAGE_IM_LAND = {"lon": {"ge": 5.8, "le": 9.0}, "lat": {"ge": 48.8, "le": 51.1}}
 # Klasse → Feld → Regeln (ge, le, pattern …) und Beschreibung, die hier statt der Definition gelten
 FELDER: dict[str, dict[str, dict[str, Any]]] = {
     "Lage": LAGE_IM_LAND,
-    "Bezugspunkt": LAGE_IM_LAND,
     "Organisation": {
         "lsb_nummer": {
             "beschreibung": "siebenstellig, nur bei Vereinen im LSB RLP",

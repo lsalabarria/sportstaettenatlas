@@ -29,7 +29,6 @@ from .definition import AUSWAHL as _AUSWAHL_DEFINITION
 from .definition import (
     JAHR,
     Adresse,
-    Bezugspunkt,
     Energietraeger,
     Foerderung,
     JaNein,
@@ -54,7 +53,6 @@ from .profil import EMAIL_MUSTER, KONTAKT_NAME, PRUEFUNG  # noqa: F401
 DEFINITION = (
     Adresse,
     Lage,
-    Bezugspunkt,
     Energietraeger,
     Verbrauch,
     Sanierung,

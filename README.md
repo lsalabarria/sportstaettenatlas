@@ -142,6 +142,8 @@ Daten stehen die Titel der Auswahllisten, nicht ihre Schlüssel. Ein Schnappschu
   nehmen Felder, Beschriftungen, Regeln und Zuordnungen von dort.
 - `seite` schreibt auch `docs/daten/datenmodell.json`. Der Reiter **Datenmodell** der Webseite
   zeigt daraus die Begriffe, das Klassendiagramm und alle Attribute.
+- `docs/daten/vorschlagsformat.json` beschreibt getrennt davon das Format der Vorschläge aus dem
+  Formular (`modell/vorschlag.py`, nicht Teil des LinkML-Modells), Unterreiter „Vorschläge“.
 
 Ein neues Feld ist ein Eintrag unter `attributes` seiner Klasse im YAML; ein Feld der Sportstätte oder
 Sportanlage kommt außerdem in einen Abschnitt in `modell/darstellung.py` (`ABSCHNITTE`, ein Test
@@ -225,7 +227,7 @@ liefert den Ordner aus, ohne Server und Datenbank. Lokal ansehen: `seite --vorsc
 | Reiter | Inhalt |
 |---|---|
 | **Karte** | ein Punkt je Sportstätte, herausgezoomt zusammengefasst je Kreis (bis Zoomstufe 11) und je Gemeinde (bis 13; jedes Gebiet mit Sportstätten, auch mit nur einer, dazu dünn die Kreisgrenzen), mit dem Umriss beim Darüberfahren; außerhalb von Rheinland-Pfalz grau; Filter nach Sportanlagen (nach Gruppen), Kategorie, Art des Betreibers, Sportarten, Sportkomplex und Stützpunkt (je Ebene oder einzeln); das Fenster einer Sportstätte listet ihre Anlagen und Stützpunkte; ist das Fenster einer Sportstätte offen, steht ihre ID in der Adresse (`#id=…`): Der Link öffnet die Karte herangezoomt mit diesem Fenster; nah herangezoomt (ab Stufe 14) tragen die Punkte ein Symbol ihrer Kategorie (dieselben Symbole in Filter, Liste und Änderungsliste, `src/sportstaettenatlas/webseite/app/karte/symbole.js`) |
-| **Datenmodell** | was die Daten bedeuten: Begriffe (Kategorien, Anlagentypen) mit Definition und Suche, Klassendiagramm, Attribute mit Typ und Regeln, Auswahllisten; „Diskutieren“ öffnet ein Issue bei `dsa-definition` auf openCode |
+| **Datenmodell** | was die Daten bedeuten: Begriffe (Kategorien, Anlagentypen) mit Definition und Suche, Klassendiagramm, Attribute mit Typ und Regeln, Auswahllisten; daneben das Format der Vorschläge aus dem Formular |
 | **Liste** | alle Sportstätten, Sportanlagen, Sportkomplexe, Stützpunkte bzw. Organisationen (als Eigentümer, Betreiber oder Nutzer), filterbar nach Sportart, Kategorie, Typ, Sportkomplex, Stützpunkt und Text, sortierbar (auch nach Befüllung); bei Sportstätten der Tag der letzten Änderung im Git mit Link auf ihren Ordner bei GitHub (dort die Historie; `webseite/versionen.py`, nicht Teil des Datenmodells); ein Klick zeigt alle Angaben, „Karte“ springt zum Punkt |
 | **Übersicht** | Zahlen (auch Olympia-, Bundes- und Landesstützpunkte), filterbar nach Sportart; Diagramme zum Bestand, nur gezählt (Baujahr und letzte Sanierung nach Jahrzehnt, Hallen nach Typ, Spielfelder nach Belag und Flutlicht, Bäder mit Becken und Wasserfläche, Art von Betreiber und Eigentümer je Kategorie, häufigste Organisationen und Sportarten, Sportkomplexe, Stützpunkte nach Sportart), je mit Basis „n von N mit Angabe“; Befüllung der Angaben von Sportstätten, Sportanlagen, Sportkomplexen und Organisationen nach Abschnitten (Felder nur unter den Einträgen, für die sie gedacht sind), Kategorien und Typen, je Kreis |
 | **Datenabgleich** | externe Quellen im Vergleich mit dem Bestand: Schulen (Sportstätte im Umkreis?) und ALKIS, je als Karte oder Liste; dazu die Regelverstöße des Bestands (siehe [Prüfungen](#prüfungen)) als Liste mit Link je Zeile ins Formular, ohne Verstöße die Liste der geprüften Regeln (Gruppen: bestätigt, bestätigt – aber nicht aktuell, Lage prüfen, nicht in ALKIS, nur in ALKIS, Fehler in ALKIS, unklar; auf der ALKIS-Karte filtert „Befund“ nach ohne Befund, unklar und Fehler in ALKIS); lädt erst beim Öffnen (alte Links `#ansicht=analysen&analyse=alkis` führen hierher) |
@@ -622,7 +624,7 @@ src/sportstaettenatlas/
     anlagen.py         Schreibweisen der Anlagentypen bereinigen (Typen selbst: linkml/)
     werte.py           Werte aus Text lesen und bereinigen
     export.py          schema.json für die Webseite
-    doku.py            datenmodell.json für den Reiter „Datenmodell“
+    doku.py            datenmodell.json und vorschlagsformat.json für den Reiter „Datenmodell“
   bestand/           Daten: daten/ lesen, schreiben, prüfen (Befehle `pruefen`, `einordnen`,
                      `sportkomplex`)
     ablage.py          Ordner, Dateien, Organisationen, Sportkomplexe, Stützpunkte

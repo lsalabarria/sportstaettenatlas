@@ -2336,16 +2336,15 @@ def test_keine_vorschau_bei_offenem_fenster(oeffne):
 
 
 def test_datenmodell_begriffe(oeffne):
-    """Reiter zwischen Karte und Liste; Begriffe mit Definition, Suche, Navigation, Diskussion."""
+    """Reiter zwischen Karte und Liste; Begriffe mit Definition, Suche, Navigation."""
     page = oeffne()
     page.click("#ansichten [data-ansicht=datenmodell]")
     unter = page.locator("#datenmodellwahl button")
-    expect(unter).to_have_text(["Begriffe", "Diagramm", "Attribute"])
+    expect(unter).to_have_text(["Begriffe", "Diagramm", "Attribute", "Vorschläge"])
     bad = page.locator("#typ-hallenbad")
     expect(bad).to_contain_text("dauerhaft überdachten Wasserflächen")
     expect(page.locator("#dm-gruppe-bad .dm-karte")).to_have_count(10)
-    assert "/dsa-definition/-/issues/new" in page.locator(".dm-knopf").get_attribute("href")
-    assert "Hallenbad" in bad.locator("a", has_text="Diskutieren").get_attribute("href")
+    expect(page.locator("#seite-datenmodell a[href*=opencode]")).to_have_count(0)
     # ein Typ kann für mehrere Kategorien typisch sein; an der Kategorie stehen ihre Typen
     golf = page.locator("#typ-bahnengolf")
     expect(golf).to_contain_text(
@@ -2411,3 +2410,19 @@ def test_datenmodell_attribute(oeffne):
     kategorie.locator("a", has_text="Auswahl").click()
     expect(page.locator("#dm-liste-Sportstaettenkategorie")).to_be_in_viewport()
     expect(page.locator("#dm-liste-Sportstaettenkategorie")).to_contain_text("Schwimmsportstätte")
+    expect(page.locator("#dm-klasse-Vorschlag")).to_have_count(0)
+
+
+def test_datenmodell_vorschlaege(oeffne):
+    """Das Format der Vorschläge steht für sich; Klassen des Modells führen zu den Attributen."""
+    page = oeffne("#ansicht=datenmodell&modell=vorschlaege")
+    klassen = page.locator("#seite-datenmodell section h3")
+    expect(klassen).to_have_text(["Vorschlag", "Neue Sportstätte", "Bezugspunkt", "Auswahllisten"])
+    tabelle = page.locator("#dm-klasse-Vorschlag")
+    tabelle.locator("tr", has_text="Grund des Löschens").locator("a").click()
+    expect(page.locator("#dm-liste-Loeschgrund")).to_be_in_viewport()
+    tabelle.locator("tr", has_text="Angaben des Stützpunkts").locator("a").click()
+    gedrueckt = page.locator("#datenmodellwahl [aria-pressed=true]")
+    expect(gedrueckt).to_have_text("Attribute")
+    expect(page.locator("#dm-klasse-Stuetzpunkt h3")).to_be_in_viewport()
+    assert "modell=attribute" in page.evaluate("location.hash")

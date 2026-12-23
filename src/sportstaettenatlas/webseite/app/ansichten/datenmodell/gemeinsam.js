@@ -42,14 +42,19 @@ export function verdrahte(el) {
       z.parentElement.classList.toggle("leer", alle > 0 && !da);
     }
   };
+  const springe = id => {
+    if (feld.value) { feld.value = ""; filtern(); }  // das Ziel könnte gerade ausgeblendet sein
+    return springeZu(el, id);
+  };
   feld.addEventListener("input", filtern);
   wahl.addEventListener("change", () => { if (wahl.value) springeZu(el, wahl.value); wahl.value = ""; });
   el.addEventListener("click", ev => {
     const b = ev.target.closest("[data-ziel]");
     if (!b) return;
     ev.preventDefault();
-    if (feld.value) { feld.value = ""; filtern(); }  // das Ziel könnte gerade ausgeblendet sein
-    springeZu(el, b.dataset.ziel);
+    // steht das Ziel in einem anderen Unterreiter (Vorschläge → Attribute), wechselt datenmodell.js dorthin
+    if (!springe(b.dataset.ziel)) el.dispatchEvent(new CustomEvent("dm-ziel", { bubbles: true, detail: b.dataset.ziel }));
   });
   filtern();
+  return { springe };
 }

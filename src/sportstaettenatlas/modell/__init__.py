@@ -12,13 +12,13 @@
     anlagen.py   Schreibweisen der Anlagentypen bereinigen (die Typen: linkml/)
     werte.py     Werte aus Text lesen und bereinigen (CSV, Altdaten)
     export.py    Schema für die Webseite (schema.json)
-    doku.py      Reiter „Datenmodell“ der Webseite (datenmodell.json)
+    doku.py      Reiter „Datenmodell“ der Webseite (datenmodell.json, vorschlagsformat.json)
 
 Dieses Paket importiert nichts aus den anderen Teilen (bestand, pflege, abgleich, analysen,
 webseite).
 """
 
-from .doku import datenmodell, fuer_text  # noqa: F401
+from .doku import datenmodell, fuer_text, vorschlagsformat  # noqa: F401
 from .export import schema  # noqa: F401
 from .hinweise import abstand_m, finde_hinweise, norm_name  # noqa: F401
 from .klassen import *

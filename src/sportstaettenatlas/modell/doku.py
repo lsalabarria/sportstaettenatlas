@@ -1,9 +1,10 @@
-"""Das Datenmodell zum Ansehen: Begriffe, Klassendiagramm und Attribute für den Reiter
-„Datenmodell“ der Webseite (docs/daten/datenmodell.json, webseite/app/ansichten/datenmodell/)."""
+"""Das Datenmodell zum Ansehen: Begriffe, Klassendiagramm und Attribute, daneben das
+Format der Vorschläge, für den Reiter „Datenmodell“ der Webseite (docs/daten/datenmodell.json und vorschlagsformat.json, webseite/app/ansichten/datenmodell/)."""
 
 from __future__ import annotations
 
 import inspect
+from enum import Enum
 from typing import Any
 
 from pydantic import BaseModel
@@ -15,7 +16,6 @@ from .klassen import (
     AUSWAHL,
     MERKMALE,
     MODELLE,
-    Bezugspunkt,
     NeueSportstaette,
     Sportanlage,
     Sportstaette,
@@ -24,11 +24,11 @@ from .klassen import (
     fuer_von,
     kat_fuer_von,
 )
+from .vorschlag import AUSWAHL_VORSCHLAG, Bezugspunkt
 
-REPO = "https://gitlab.opencode.de/oc000184556061/dsa-definition"  # Diskussion der Begriffe
-# nicht Teil der Definition: das Format, in dem ein Vorschlag aus dem Formular kommt
-NUR_VORSCHLAG = (Vorschlag, NeueSportstaette, Bezugspunkt)
-TITEL_VORSCHLAG = {"Vorschlag": "Vorschlag", "NeueSportstaette": "Neue Sportstätte im Vorschlag"}
+# nicht Teil des Modells: das Format, in dem ein Vorschlag aus dem Formular kommt (eigener Unterreiter)
+KLASSEN_VORSCHLAG = (Vorschlag, NeueSportstaette, Bezugspunkt)
+TITEL_VORSCHLAG = {"Vorschlag": "Vorschlag", "NeueSportstaette": "Neue Sportstätte"}
 
 
 def _ref(t: dict) -> str:
@@ -151,7 +151,6 @@ def _klasse(modell: type[BaseModel]) -> dict[str, Any]:
         "ablage": (darstellung.ABLAGE_KLASSEN.get(modell.__name__) or "").replace("`", ""),
         "felder": _felder(modell),
         "beispiel": beispiel(modell) or None,
-        "vorschlag": modell in NUR_VORSCHLAG,
     }
 
 
@@ -179,29 +178,38 @@ def _beziehungen() -> list[dict[str, Any]]:
     return out
 
 
+def _liste(a: type[Enum]) -> dict[str, Any]:
+    titel = _listen_titel()[a.__name__]
+    return {"name": a.__name__, "titel": titel, "werte": [w.value for w in a]}
+
+
+def vorschlagsformat() -> dict[str, Any]:
+    """Inhalt von docs/daten/vorschlagsformat.json: das Format, in dem ein Vorschlag aus dem
+    Formular kommt. Nicht Teil des Modells; seine Klassen verweisen auf die von datenmodell()."""
+    return {
+        "klassen": [_klasse(m) for m in KLASSEN_VORSCHLAG],
+        "listen": [_liste(a) for a in AUSWAHL_VORSCHLAG],
+    }
+
+
 def datenmodell() -> dict[str, Any]:
     """Inhalt von docs/daten/datenmodell.json."""
     s = linkml.schema()
     typen = linkml.begriffe("Anlagentyp")
     titel = {k: f.title or k for k, f in Sportanlage.model_fields.items()}
     mit_liste = {t for namen, _ in MERKMALE for t in namen}
-    listen = _listen_titel()
     return {
         "titel": s["title"],
         "beschreibung": s["description"].strip(),
         "version": str(s["version"]),
         "lizenz": s["license"],
-        "repo": REPO,
         "kategorien": linkml.begriffe("Sportstaettenkategorie"),
         "kategorie_text": s["enums"]["Sportstaettenkategorie"]["description"].strip(),
         "gruppen": [t for t in typen if not t["oberbegriff"]],
         "typen": [t for t in typen if t["oberbegriff"]],
-        "klassen": [_klasse(m) for m in (*MODELLE, Bezugspunkt)],
+        "klassen": [_klasse(m) for m in MODELLE if m not in KLASSEN_VORSCHLAG],
         "beziehungen": _beziehungen(),
-        "listen": [
-            {"name": a.__name__, "titel": listen[a.__name__], "werte": [w.value for w in a]}
-            for a in AUSWAHL
-        ],
+        "listen": [_liste(a) for a in AUSWAHL if a not in AUSWAHL_VORSCHLAG],
         "merkmale": [
             {"typen": fuer_text(list(namen)), "felder": [titel[f] for f in felder]}
             for namen, felder in MERKMALE

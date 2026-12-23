@@ -17,7 +17,7 @@ description: >-
   ist der Standort (ein Punkt auf der Karte), eine Sportanlage eine Einheit darin (z. B. Großspielfeld,
   Rundlaufbahn, Halle, Becken). Kategorie und Anlagentyp sind getrennte Listen: Welcher Typ zu welcher
   Kategorie gehört, ist nicht festgelegt.
-version: 0.3.0
+version: 0.4.0
 license: https://creativecommons.org/licenses/by/4.0/
 in_language: de
 prefixes:
@@ -553,27 +553,6 @@ classes:
   Lage:
     title: Lage
     description: Immer WGS84 (EPSG:4326), Grad mit Dezimalstellen.
-    attributes:
-      lon:
-        title: Längengrad
-        description: WGS84
-        range: float
-        required: true
-        minimum_value: -180
-        maximum_value: 180
-      lat:
-        title: Breitengrad
-        description: WGS84
-        range: float
-        required: true
-        minimum_value: -90
-        maximum_value: 90
-
-  Bezugspunkt:
-    title: Bezugspunkt
-    description: >-
-      Punkt eines Eintrags einer Datenquelle (WGS84) – ohne Mindestzahl an Nachkommastellen, er kommt
-      aus der Quelle.
     attributes:
       lon:
         title: Längengrad
