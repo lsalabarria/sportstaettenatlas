@@ -3,7 +3,7 @@
 Die harten Regeln des Modells (Pflichtfelder, Formate, braucht, teil_von …) lehnen einen
 Datensatz ab. Hinweise dagegen melden nur – in daten/erzeugt/regelverstoesse.csv und im
 Formular vor der Übergabe eines Vorschlags. Sie stehen wie die harten Regeln am Feld
-(`hinweise=[…]` in definition.py) oder an der Klasse (model_config, „hinweise“) und landen so in
+(`hinweise=[…]` in regeln.py) oder an der Klasse (model_config, „hinweise“) und landen so in
 schema.json. Ausgewertet werden sie zweimal, mit derselben Rechnung: hier (hinweise) und im
 Formular (webseite/app/daten/hinweise.js); tests/regeln_faelle.json prüft beide.
 
@@ -32,7 +32,7 @@ from pydantic import BaseModel
 from ..hilfen import als_liste as _liste
 from ..hilfen import leer as _leer
 
-# --- Regeln (für definition.py) ---------------------------------------------------------
+# --- Regeln (für regeln.py) -------------------------------------------------------------
 
 
 def nicht_vor(bezug: str, pruefung: str, meldung: str) -> dict:

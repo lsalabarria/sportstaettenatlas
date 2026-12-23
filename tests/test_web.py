@@ -10,6 +10,7 @@ blockiert. Ohne Playwright oder ohne installiertes Chromium werden die Tests üb
 import functools
 import http.server
 import json
+import re
 import shutil
 import threading
 import urllib.parse
@@ -489,7 +490,15 @@ def test_reiter_datenabgleich(oeffne):
     page = oeffne("#ansicht=abgleich")
     reiter = page.locator("#ansichten button").all_inner_texts()
     # Datenabgleich und Analysen vor dem Vorschlag
-    assert reiter == ["Karte", "Liste", "Übersicht", "Datenabgleich", "Analysen", "Vorschlag"]
+    assert reiter == [
+        "Karte",
+        "Datenmodell",
+        "Liste",
+        "Übersicht",
+        "Datenabgleich",
+        "Analysen",
+        "Vorschlag",
+    ]
     expect(page.locator("#ansichten [aria-selected=true]")).to_have_text("Datenabgleich")
     expect(page.locator(".panel.filter h1")).to_have_text("ALKIS-Abgleich")
     # Unterreiter je Quelle; ALKIS zuerst
@@ -2270,3 +2279,75 @@ def test_keine_vorschau_bei_offenem_fenster(oeffne):
     page.evaluate("karte.closePopup()")
     page.evaluate(ueber % zweite)
     expect(page.locator(".leaflet-tooltip.vorschau")).to_be_visible()
+
+
+# --- Reiter „Datenmodell“ -------------------------------------------------------------------------
+
+
+def test_datenmodell_begriffe(oeffne):
+    """Reiter zwischen Karte und Liste; Begriffe mit Definition, Suche, Navigation, Diskussion."""
+    page = oeffne()
+    page.click("#ansichten [data-ansicht=datenmodell]")
+    unter = page.locator("#datenmodellwahl button")
+    expect(unter).to_have_text(["Begriffe", "Diagramm", "Attribute"])
+    bad = page.locator("#typ-hallenbad")
+    expect(bad).to_contain_text("dauerhaft überdachten Wasserflächen")
+    expect(page.locator("#dm-gruppe-bad .dm-karte")).to_have_count(10)
+    assert "/dsa-definition/-/issues/new" in page.locator(".dm-knopf").get_attribute("href")
+    assert "Hallenbad" in bad.locator("a", has_text="Diskutieren").get_attribute("href")
+    # Suche: nur passende Begriffe, leere Gruppen verschwinden
+    such = page.locator("#seite-datenmodell .dm-leiste input")
+    such.fill("rehabilitation")
+    expect(page.locator("#typ-klinikbad")).to_be_visible()
+    expect(bad).to_be_hidden()
+    expect(page.locator("#dm-gruppe-reiten")).to_be_hidden()
+    # Navigation hebt die Suche auf und springt
+    page.locator(".dm-nav [data-ziel=dm-gruppe-luft]").click()
+    expect(page.locator("#dm-gruppe-luft h4").first).to_be_in_viewport()
+    assert such.input_value() == ""
+    # zurück zur Karte
+    page.click("#ansichten [data-ansicht=bestand]")
+    expect(page.locator("#seite-datenmodell")).to_be_hidden()
+    expect(page.locator("#datenmodellwahl")).to_be_hidden()
+
+
+def test_datenmodell_link_auf_begriff(oeffne):
+    page = oeffne("#ansicht=datenmodell&modell=begriffe&begriff=typ-reithalle")
+    expect(page.locator("#typ-reithalle")).to_be_in_viewport()
+    expect(page.locator("#typ-reithalle")).to_have_class(re.compile("ziel"))
+
+
+def test_datenmodell_diagramm(oeffne):
+    """Klassendiagramm: alle Klassen, Linien, lange Klassen aufklappen (auch mit Enter)."""
+    page = oeffne("#ansicht=datenmodell&modell=diagramm")
+    titel = page.locator(".dm-klasse .titel")
+    expect(titel).to_have_count(11)
+    assert {"Sportstätte", "Sportanlage", "Stützpunkt"} <= set(titel.all_text_contents())
+    assert page.locator(".dm-linie").count() >= 15
+    assert page.locator(".dm-linie.verweis").count() >= 7
+    text = page.locator(".dm-klasse text")
+    expect(text.filter(has_text="sprungtuerme_10m")).to_have_count(0)
+    mehr = page.locator("[data-mehr=Sportanlage]")
+    mehr.focus()
+    page.keyboard.press("Enter")
+    expect(text.filter(has_text="sprungtuerme_10m")).to_have_count(1)
+    expect(mehr).to_have_text("weniger anzeigen")
+    # keine Klasse überdeckt eine andere
+    kaesten = page.eval_on_selector_all(
+        ".dm-klasse rect",
+        "els => els.map(e => [e.x, e.y, e.width, e.height].map(v => v.baseVal.value))",
+    )
+    for i, (x, y, b, h) in enumerate(kaesten):
+        for x2, y2, b2, h2 in kaesten[i + 1 :]:
+            assert x + b <= x2 or x2 + b2 <= x or y + h <= y2 or y2 + h2 <= y
+
+
+def test_datenmodell_attribute(oeffne):
+    """Alle Felder je Klasse; ein Typ führt zu seiner Auswahlliste."""
+    page = oeffne("#ansicht=datenmodell&modell=attribute")
+    plz = page.locator("#dm-klasse-Adresse tr", has_text="PLZ")
+    expect(plz).to_contain_text("fünf Ziffern")
+    kategorie = page.locator("#dm-klasse-Sportstaette tr", has_text="Sportstättenkategorie")
+    kategorie.locator("a", has_text="Auswahl").click()
+    expect(page.locator("#dm-liste-Sportstaettenkategorie")).to_be_in_viewport()
+    expect(page.locator("#dm-liste-Sportstaettenkategorie")).to_contain_text("Schwimmsportstätte")

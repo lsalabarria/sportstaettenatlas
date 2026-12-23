@@ -77,17 +77,6 @@ Optional:
 
 - **Node.js**: Die Tests prüfen damit die Skripte der Webseite.
 - **Chromium für Playwright**: Damit laufen die Browser-Tests (siehe [Tests](#tests)).
-- **Graphviz**: Damit wird das Diagramm des Datenmodells gezeichnet (siehe unten).
-
-Für das Diagramm des Datenmodells (`daten/erzeugt/datenmodell.svg`) zusätzlich Graphviz und erdantic:
-
-```bash
-sudo apt install graphviz graphviz-dev
-uv sync --extra doku
-```
-
-`uv sync` gleicht die Umgebung genau an: Ohne `--extra doku` entfernt es erdantic wieder.
-Wer das Diagramm zeichnet, nimmt also immer `uv sync --extra doku`.
 
 ## Befehle
 
@@ -101,7 +90,6 @@ Alle mit `uv run sportstaettenatlas …`; `--help` zeigt die Optionen.
 | `organisationen` | Stand des Verzeichnisses; `--gebiete` legt alle Landkreise, Städte, Verbands- und Ortsgemeinden an, `--aus-bestand` fehlende Eigentümer, Betreiber und Nutzer |
 | `einordnen` | Sportstätten und Sportkomplexe in den Ordner ihres Kreises, stillgelegte nach `daten/stillgelegt/` (und wieder geöffnete zurück), Organisationen in den Ordner ihrer Art verschieben |
 | `sportkomplex ID ID …` | Sportkomplex anlegen (`--name`) oder ergänzen (`--zu KOMPLEX`) und die Sportstätten zuordnen; `--entfernen` nimmt sie heraus (siehe [Sportkomplexe](daten/README.md#sportkomplexe)) |
-| `modell` | Feldtabellen (`daten/erzeugt/datenmodell.md`) und Diagramm schreiben |
 | `migrieren` | Felder in allen Dateien von `daten/` umbenennen oder entfernen (`--umbenennen ALT=NEU`, `--entfernen FELD`, `--probe`); `--bereinigen` behebt Formfehler (Hausnummer `6.0` oder als Datum wie `Aug 14` → `8-14`, PLZ ohne führende Null, Ort als Dict-Text, Webseite ohne `https://`, Fläche einer Halle, die nur Länge × Breite ist) und bringt Sanierungen und Förderungen auf Euro ohne Feld Währung (D-Mark zum amtlichen Kurs umgerechnet, mit Hinweis), `beschreibung` einer Sanierung heißt `kommentar` |
 | `pruefen` | Bestand prüfen, Liste nach `daten/erzeugt/regelverstoesse.csv` (auch als Pre-Commit-Hook) |
 | `seite` | Webseite nach `docs/` (`--vorschau`: lokal ansehen); liest nur, schreibt nur dorthin |
@@ -132,27 +120,33 @@ und lädt keine Seiten sozialer Netzwerke. Kontakt im User-Agent: `SPORTSTAETTEN
 
 ## Datenmodell im Code
 
-Das Modell steht an **einer** Stelle: `src/sportstaettenatlas/modell/` (Pydantic) – Felder,
-Auswahllisten, Regeln, die Felder je Anlagentyp (`MERKMALE`) und die Zuordnungen ohne eigenes
-Feld (Organisationstypen, Muster für Kontaktdaten). Darin sind vier Schichten getrennt
-(ADR-0009): die fachliche Definition (`definition.py`, soll eines Tages nach openCode), das
-Profil für Rheinland-Pfalz (`profil.py`), die Darstellung auf der Webseite (`darstellung.py`)
-und der Vorschlag (`vorschlag.py`); `klassen.py` setzt sie zusammen. Ein Schnappschuss-Test
-(`tests/test_schnappschuss.py`) meldet jede Änderung am Schema und an den Feldtabellen. Daraus
-folgt:
+Das Modell steht an **einer** Stelle: `src/sportstaettenatlas/modell/linkml/sportstaetten.yaml`
+([LinkML](https://linkml.io)) – Klassen, Felder, Auswahllisten, Begriffe mit ihren Definitionen,
+Pflicht, Wertebereiche und Muster, aufgebaut wie `dsa-definition` auf openCode (ADR-0010). Daraus
+entstehen die Pydantic-Klassen (`modell/erzeugt.py`, nicht von Hand ändern):
+
+```bash
+uv run python -m sportstaettenatlas.modellbau   # nach jeder Änderung am YAML; der Pre-Commit-Hook macht es auch
+```
+
+Was LinkML nicht ausdrücken kann, steht in `modell/regeln.py`: Textlängen, Hinweis-Regeln, „Teil
+von“ und die Felder je Anlagentyp (`MERKMALE`). Darüber liegen die Schichten des Atlas
+(ADR-0009): das Profil für Rheinland-Pfalz (`profil.py`), die Darstellung auf der Webseite
+(`darstellung.py`) und der Vorschlag (`vorschlag.py`); `klassen.py` setzt sie zusammen. In den
+Daten stehen die Titel der Auswahllisten, nicht ihre Schlüssel. Ein Schnappschuss-Test
+(`tests/test_schnappschuss.py`) meldet jede Änderung am Schema. Daraus folgt:
 
 - `bestand`, `seite` und `alkis` prüfen `daten/` beim Lesen. Ein Fehler im Aufbau bricht ab,
   ein Wert gegen die Regeln nicht; er steht in `daten/erzeugt/regelverstoesse.csv`.
 - `seite` schreibt `docs/daten/schema.json`. Formular, Popup, Liste und Übersicht der Webseite
   nehmen Felder, Beschriftungen, Regeln und Zuordnungen von dort.
-- `modell` erzeugt `daten/erzeugt/datenmodell.md` (alle Felder, Felder je Anlagentyp,
-  Auswahllisten) und das Diagramm daneben; ein Test meldet, wenn die Datei nicht mehr passt. Die Tabellen hängen von der Pydantic-Version ab – also mit der aus `uv.lock`
-  erzeugen.
+- `seite` schreibt auch `docs/daten/datenmodell.json`. Der Reiter **Datenmodell** der Webseite
+  zeigt daraus die Begriffe, das Klassendiagramm und alle Attribute.
 
-Ein neues Feld ist eine Zeile in `modell/definition.py`; ein Feld der Sportstätte oder
+Ein neues Feld ist ein Eintrag unter `attributes` seiner Klasse im YAML; ein Feld der Sportstätte oder
 Sportanlage kommt außerdem in einen Abschnitt in `modell/darstellung.py` (`ABSCHNITTE`, ein Test
 meldet es sonst). Eingaben wie Ja/Nein, Jahr oder „Anzahl je Wert“ folgen aus dem Typ; nur
-Besonderes (Karte, Organisation, URL …) steht in `BESONDERS`. Danach `modell` und `seite`. Wie
+Besonderes (Karte, Organisation, URL …) steht in `BESONDERS`. Danach `modellbau` und `seite`. Wie
 Definition, Profil, Darstellung und Vorschlag zusammenhängen: ADR-0009. Wird ein Feld
 umbenannt oder gestrichen, passt `migrieren` die Dateien an, z. B.
 `migrieren --umbenennen baukosten_eur=baukosten` oder `migrieren --entfernen quellen`.
@@ -230,6 +224,7 @@ liefert den Ordner aus, ohne Server und Datenbank. Lokal ansehen: `seite --vorsc
 | Reiter | Inhalt |
 |---|---|
 | **Karte** | ein Punkt je Sportstätte, herausgezoomt zusammengefasst je Kreis (bis Zoomstufe 11) und je Gemeinde (bis 13; jedes Gebiet mit Sportstätten, auch mit nur einer, dazu dünn die Kreisgrenzen), mit dem Umriss beim Darüberfahren; außerhalb von Rheinland-Pfalz grau; Filter nach Sportanlagen (nach Gruppen), Kategorie, Art des Betreibers, Sportarten, Sportkomplex und Stützpunkt (je Ebene oder einzeln); das Fenster einer Sportstätte listet ihre Anlagen und Stützpunkte; ist das Fenster einer Sportstätte offen, steht ihre ID in der Adresse (`#id=…`): Der Link öffnet die Karte herangezoomt mit diesem Fenster; nah herangezoomt (ab Stufe 14) tragen die Punkte ein Symbol ihrer Kategorie (dieselben Symbole in Filter, Liste und Änderungsliste, `src/sportstaettenatlas/webseite/app/karte/symbole.js`) |
+| **Datenmodell** | was die Daten bedeuten: Begriffe (Kategorien, Anlagentypen) mit Definition und Suche, Klassendiagramm, Attribute mit Typ und Regeln, Auswahllisten; „Diskutieren“ öffnet ein Issue bei `dsa-definition` auf openCode |
 | **Liste** | alle Sportstätten, Sportanlagen, Sportkomplexe, Stützpunkte bzw. Organisationen (als Eigentümer, Betreiber oder Nutzer), filterbar nach Sportart, Kategorie, Typ, Sportkomplex, Stützpunkt und Text, sortierbar (auch nach Befüllung); bei Sportstätten der Tag der letzten Änderung im Git mit Link auf ihren Ordner bei GitHub (dort die Historie; `webseite/versionen.py`, nicht Teil des Datenmodells); ein Klick zeigt alle Angaben, „Karte“ springt zum Punkt |
 | **Übersicht** | Zahlen (auch Olympia-, Bundes- und Landesstützpunkte), filterbar nach Sportart; Diagramme zum Bestand, nur gezählt (Baujahr und letzte Sanierung nach Jahrzehnt, Hallen nach Typ, Spielfelder nach Belag und Flutlicht, Bäder mit Becken und Wasserfläche, Art von Betreiber und Eigentümer je Kategorie, häufigste Organisationen und Sportarten, Sportkomplexe, Stützpunkte nach Sportart), je mit Basis „n von N mit Angabe“; Befüllung der Angaben von Sportstätten, Sportanlagen, Sportkomplexen und Organisationen nach Abschnitten (Felder nur unter den Einträgen, für die sie gedacht sind), Kategorien und Typen, je Kreis |
 | **Datenabgleich** | externe Quellen im Vergleich mit dem Bestand: Schulen (Sportstätte im Umkreis?) und ALKIS, je als Karte oder Liste; dazu die Regelverstöße des Bestands (siehe [Prüfungen](#prüfungen)) als Liste mit Link je Zeile ins Formular, ohne Verstöße die Liste der geprüften Regeln (Gruppen: bestätigt, bestätigt – aber nicht aktuell, Lage prüfen, nicht in ALKIS, nur in ALKIS, Fehler in ALKIS, unklar; auf der ALKIS-Karte filtert „Befund“ nach ohne Befund, unklar und Fehler in ALKIS); lädt erst beim Öffnen (alte Links `#ansicht=analysen&analyse=alkis` führen hierher) |
@@ -299,8 +294,8 @@ zeigt erst `vorschlaege` beim Übernehmen.
 Sportstätte, Sportkomplex, Stützpunkt oder Organisation, „Formular leeren“, ein Link aus Karte
 oder Liste), wird vorher gefragt („Hier bleiben“ oder „Verwerfen und wechseln“). Nach dem
 Übergeben fragt das Formular nicht mehr. Sie hat zwei Fragen: `data`
-(versteckt) bekommt den ganzen Vorschlag als JSON nach dem Modell `Vorschlag` (Felder in
-[daten/erzeugt/datenmodell.md](daten/erzeugt/datenmodell.md)), `kommentar` die Anmerkung. Ändert sich das
+(versteckt) bekommt den ganzen Vorschlag als JSON nach dem Modell `Vorschlag` (Felder im
+Reiter „Datenmodell“ der Webseite unter „Attribute“), `kommentar` die Anmerkung. Ändert sich das
 Datenmodell, bleibt die Umfrage, wie sie ist. Die Umfrage zum Importieren:
 `sportstaette_vorschlagen.lss` (nicht im Repository, enthält die Adresse der Verwaltung).
 
@@ -611,17 +606,22 @@ aus Aufsätzen oder Webseite; `tests/test_aufbau.py` meldet, wenn jemand das ver
 ```
 src/sportstaettenatlas/
   hilfen.py          Ordner, User-Agent – für alle
+  modellbau.py       modell/erzeugt.py aus dem LinkML-Schema erzeugen (braucht `linkml`)
   modell/            Daten: das Datenmodell (importiert nichts aus den anderen Teilen)
     klassen.py         setzt das Modell aus den Schichten zusammen (ADR-0009); hier liest der Rest
-    definition.py      fachliche Definition: Klassen, Felder, Auswahllisten, Regeln
+    linkml/            die Quelle: sportstaetten.yaml, dazu die Vorlagen für die Pydantic-Klassen
+    erzeugt.py         daraus erzeugte Pydantic-Klassen (modellbau.py)
+    basis.py           gemeinsame Basisklasse, Regeln zwischen Feldern
+    regeln.py          Regeln, die LinkML nicht ausdrücken kann; Felder je Anlagentyp
+    definition.py      fachliche Definition: erzeugte Klassen mit diesen Regeln
     profil.py          Profil Rheinland-Pfalz: Lage im Land, Arten von Organisationen,
                        Grenzwerte der Prüfungen, Datenschutz-Muster, Beispiele
     darstellung.py     Abschnitte und Eingaben im Formular, Übersicht, Ablage
     vorschlag.py       Vorschlag aus dem Formular, Löschgründe, Datenquellen und Befunde
-    anlagen.py         Schreibweisen der Anlagentypen bereinigen (Typen selbst: definition.py)
+    anlagen.py         Schreibweisen der Anlagentypen bereinigen (Typen selbst: linkml/)
     werte.py           Werte aus Text lesen und bereinigen
     export.py          schema.json für die Webseite
-    doku.py            daten/erzeugt/datenmodell.md und Diagramm (Befehl `modell`)
+    doku.py            datenmodell.json für den Reiter „Datenmodell“
   bestand/           Daten: daten/ lesen, schreiben, prüfen (Befehle `pruefen`, `einordnen`,
                      `sportkomplex`)
     ablage.py          Ordner, Dateien, Organisationen, Sportkomplexe, Stützpunkte
@@ -654,8 +654,8 @@ src/sportstaettenatlas/
   cli.py             verteilt auf die Befehle der Teile (jeder Teil hat seine cli.py)
 ```
 
-Erzeugte Dateien, die ins Git gehören, liegen in `daten/erzeugt/`
-(`regelverstoesse.csv` von `pruefen`, `datenmodell.md` und `datenmodell.svg` von `modell`); der
+Erzeugte Dateien, die ins Git gehören: `daten/erzeugt/regelverstoesse.csv` (von `pruefen`) und
+`src/sportstaettenatlas/modell/erzeugt.py` (von `modellbau`); der
 Rest von `daten/` ist der Bestand und von Hand geschriebener Text.
 
 ## Tests
@@ -672,10 +672,9 @@ Webseite (ESLint: undefinierte und unbenutzte Namen, doppelte Schlüssel … –
 Einstellungen in `eslint.config.js`, braucht Node.js). Dieselben
 Prüfungen laufen auf Wunsch vor jedem Commit (`.pre-commit-config.yaml`); ruff behebt dabei,
 was sicher geht, und der Commit muss dann noch einmal mit den Korrekturen. Zwei Hooks erzeugen
-bei jedem Commit Dateien neu: `datenmodell-doku` (`daten/erzeugt/datenmodell.md` und, wenn
-Graphviz da ist, das Diagramm) und `regelverstoesse` (`daten/erzeugt/regelverstoesse.csv`).
+bei jedem Commit Dateien neu: `datenmodell` (`modell/erzeugt.py`) und `regelverstoesse` (`daten/erzeugt/regelverstoesse.csv`).
 Ändert einer etwas, die Dateien mit `git add` aufnehmen und noch einmal committen – sonst
-scheitert in der CI `test_datenmodell_im_repository_ist_aktuell` bzw. die Prüfung der
+scheitert in der CI `test_erzeugte_klassen_sind_aktuell` bzw. die Prüfung der
 Regelverstöße:
 
 ```bash
@@ -709,7 +708,7 @@ Manches rechnen Python und das Formular je für sich. Gemeinsame Testfälle prü
 | `tests/felder_faelle.json` | Regeln je Feld: Pflicht, Zahl, Auswahlliste, Grenzen, Format, Länge – auch in Unterobjekten und Zählern | `modell.pruefe` (`test_regeln_faelle.py`) | objektFehler in daten/schema.js |
 | `tests/vorschlag_faelle.json` | der Weg vom Formular bis `daten/`: Werte des Formulars → Vorschlag → Bestand | `pflege/vorschlaege.py` (`test_vorschlaege.py`) | vorschlagDaten in ansichten/vorschlag/pruefung.js |
 
-Grenzwerte und Meldungen stehen nur in `modell/profil.py` (`PRUEFUNG`) und `modell/definition.py`
+Grenzwerte und Meldungen stehen nur in `modell/profil.py` (`PRUEFUNG`) und `modell/basis.py`
 (`MELDUNGEN`) und kommen
 über `schema.json` ins Formular.
 

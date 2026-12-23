@@ -28,21 +28,29 @@ stillgelegt/                              stillgelegte und abgerissene Sportstä
 entfernt.csv                              was gelöscht wurde, mit Datum und Begründung
 ```
 
-## Begriffe
+## Begriffe und Datenmodell
 
-- Eine **Sportstätte** ist der Standort, z. B. ein Sportpark, ein Schulsportzentrum oder ein
-  Freibad – ein Punkt auf der Karte. Ihre Angaben gelten für alle ihre Anlagen.
-- Eine **Sportanlage** ist eine Einheit einer Sportstätte, z. B. ein Großspielfeld, eine
-  Rundlaufbahn, eine Halle oder ein Becken. Zu welcher Sportstätte sie gehört, sagt allein der
-  Ordner, in dem ihre Datei liegt. Eine Sportstätte kann (noch) ohne Anlagen sein.
-- Eine **Organisation** ist ein Verein, eine Kommune, ein Verband oder ein Unternehmen, das
-  Sportstätten besitzt (`eigentuemer`), betreibt (`betreiber`) oder nutzt (`nutzer`). Sie steht
-  einmal in `organisationen/`; die Sportstätten nennen sie beim Namen, auch in einer ihrer
-  weiteren Schreibweisen. Ihre **Art** (Stadt/Gemeinde, Sportverein im LSB RLP …) steht bei der
-  Sportstätte (`betreiber_typ`, `eigentuemer_typ`) oder sonst im Verzeichnis; fehlt sie, ist
-  sie unbekannt – aus dem Namen wird nichts geschätzt. Auf der Karte zählt sie als Verein,
-  Kommune oder sonstige (`ORGANISATIONSTYPEN` in `modell/definition.py`, Titel für
-  Rheinland-Pfalz in `modell/profil.py`).
+Was eine Sportstätte, eine Sportanlage, ein Sportkomplex oder ein Stützpunkt ist, alle Kategorien
+und Anlagentypen mit ihren Definitionen, alle Felder mit Typ und Regeln, die Auswahllisten und das
+Klassendiagramm stehen auf der Webseite im Reiter
+**[Datenmodell](https://lsalabarria.github.io/sportstaettenatlas/#ansicht=datenmodell)** (Begriffe,
+Diagramm, Attribute). Geändert wird das Modell in
+`src/sportstaettenatlas/modell/linkml/sportstaetten.yaml`
+([README](../README.md#datenmodell-im-code)).
+
+Für die Ablage in diesem Ordner gilt:
+
+- Zu welcher Sportstätte eine **Sportanlage** gehört, sagt allein der Ordner, in dem ihre Datei
+  liegt. Eine Sportstätte kann (noch) ohne Anlagen sein.
+- Eine **Organisation** steht einmal in `organisationen/`; die Sportstätten nennen sie beim Namen,
+  auch in einer ihrer weiteren Schreibweisen. Ihre Art steht bei der Sportstätte (`betreiber_typ`,
+  `eigentuemer_typ`) oder sonst im Verzeichnis; fehlt sie, ist sie unbekannt – aus dem Namen wird
+  nichts geschätzt.
+- In den Dateien ist `id` Pflicht. Leere Angaben werden weggelassen; ein unbekanntes Feld ist ein
+  Regelverstoß.
+- Ein unbekannter **Anlagentyp** ist erlaubt und landet über Stichwörter in einer Gruppe oder unter
+  „Weitere“. Abweichende Schreibweisen aus Exporten stehen in `modell/anlagen.py`; beim Einlesen
+  wird daraus ein Typ.
 - Der **Kreis-Ordner** ergibt sich aus der Lage (Verwaltungsgebiete VG250). Sportstätten
   ohne passenden Kreis liegen in `ohne-kreis`; nach einer Änderung der Lage bringt
   `uv run sportstaettenatlas einordnen` den Ordner in den richtigen Kreis.
@@ -50,16 +58,6 @@ entfernt.csv                              was gelöscht wurde, mit Datum und Beg
   Sportkomplexe in `outside/<Land>/sportkomplexe/`. Sie erscheinen nicht auf der Webseite,
   `einordnen` lässt sie liegen, und die Prüfungen des Landes (Ort, Rheinland-Pfalz, PLZ,
   Kreis-Ordner, Eigentum der Kommune) entfallen.
-- Ein **Sportkomplex** fasst mehrere Sportstätten an einem Ort zusammen, z. B. ein
-  Sportzentrum mit Halle, Stadion und Freibad. Er ist optional: Die meisten Sportstätten
-  gehören zu keinem. Die Sportstätten verweisen in `sportkomplex` auf seine ID; er selbst hat
-  nur Name, Adresse und (optional) Lage – Eigentümer, Betreiber und Anlagen bleiben bei den
-  Sportstätten. Siehe [Sportkomplexe](#sportkomplexe).
-- Ein **Stützpunkt** ist die Anerkennung als Olympiastützpunkt, Bundesstützpunkt (auch
-  Nachwuchs, Para Sport), Landesleistungszentrum oder Landesstützpunkt für bestimmte Sportarten.
-  Er nennt seine Sportstätten in `sportstaetten` und, wenn alle Sportstätten eines Sportkomplexes
-  dazugehören, diesen in `sportkomplexe`. Eine Sportstätte kann zu mehreren Stützpunkten
-  gehören. Siehe [Stützpunkte](#stützpunkte).
 
 ## Sportkomplexe
 
@@ -114,7 +112,7 @@ Sportstätte ein neuer Ordner im Ordner ihres Kreises mit `<id>_meta.json`, eine
 Organisation eine Datei in `organisationen/`.
 
 `seite` und `alkis` prüfen den Aufbau beim Lesen und nennen die betroffene Datei, wenn etwas
-nicht passt. Werte gegen die Regeln des [Datenmodells](#datenmodell) (z. B. eine PLZ mit sechs
+nicht passt. Werte gegen die Regeln des [Datenmodells](#begriffe-und-datenmodell) (z. B. eine PLZ mit sechs
 Ziffern) brechen nichts ab und stehen in [`erzeugt/regelverstoesse.csv`](erzeugt/regelverstoesse.csv).
 
 ### Stillgelegte Sportstätten
@@ -267,37 +265,6 @@ Webseite heißen sie „Ausnahme“, in der Datei und im Code wie bei ALKIS „B
 
 Eine Schule kann eine Lage-Korrektur und eine der anderen Ausnahmen haben; sonst gilt die
 letzte Zeile. Steht die Schulnummer nicht mehr im Export, warnt das Log.
-
-## Datenmodell
-
-Alle Felder mit Typ und Regeln, die Felder je Anlagentyp, die Auswahllisten und das
-Diagramm stehen in **[erzeugt/datenmodell.md](erzeugt/datenmodell.md)**. Die Datei wird aus
-`src/sportstaettenatlas/modell/` erzeugt (`uv run sportstaettenatlas modell`) – bitte dort
-ändern, nicht in der erzeugten Datei.
-
-- **Pflicht:** ohne den Wert ist der Datensatz unvollständig. In den Dateien ist außerdem `id`
-  Pflicht. Leere Angaben werden weggelassen; ein unbekanntes
-  Feld ist ein Regelverstoß.
-- **nur für bestimmte Typen:** welche, steht unter [Felder je Anlagentyp](erzeugt/datenmodell.md#felder-je-anlagentyp)
-  (`MERKMALE` in `modell/definition.py`). Das Formular zeigt das Feld nur dort, die Übersicht zählt es nur
-  unter ihnen; erlaubt ist es überall.
-- **Auswahl:** die Werte stehen einmal unter [Auswahllisten](erzeugt/datenmodell.md#auswahllisten).
-
-
-## Typen und Gruppen der Sportanlagen
-
-`typ` kommt aus einer festen Liste in `src/sportstaettenatlas/modell/definition.py`
-(`ANLAGENGRUPPEN`, Typen in Gruppen,
-nach denen Karte, Formular und Übersicht ordnen). Exporte schreiben dieselbe Anlage oft
-verschieden („Nichtnormiertes Spielfeld“, „Großspielfeld (ab 5.000 m²)“); beim Einlesen wird
-daraus ein Typ. Ein unbekannter Typ ist
-erlaubt und landet über Stichwörter in einer Gruppe oder unter „Weitere“. Neue Typen kommen in
-`ANLAGENGRUPPEN`; abweichende Schreibweisen aus Exporten in `modell/anlagen.py`.
-
-Die **Kategorie** einer Sportstätte und der **Typ** einer Sportanlage sind getrennte Listen,
-ohne Regel, welcher Typ zu welcher Kategorie gehört: Ein „Sportplatz“ kann ein Großspielfeld,
-eine Rundlaufbahn und auch Tennisplätze enthalten. Das Formular schlägt zuerst die Typen vor, die im Bestand
-bei der gewählten Kategorie vorkommen.
 
 ## IDs
 

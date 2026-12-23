@@ -24,8 +24,7 @@ window.KONFIG = {
   impressum_url: "",
   datenschutz_url: "",
 
-  // Link zur Datendefinition (Begriffe, Felder, Typen) im Handbuch. Leer = die Datendefinition
-  // auf openCode: https://dsa-definition-acb5c2.usercontent.opencode.de/
+  // Link zum Datenmodell (Begriffe, Felder, Typen) im Handbuch. Leer = der Reiter „Datenmodell“
   datenmodell_url: "",
   // Kontakt für Rückfragen und Daten-Fehler, die kein GitHub-Ticket sein sollen (Handbuch).
   // Leer = kein E-Mail-Link. Beispiel: "mailto:vorname.nachname@hs-koblenz.de"

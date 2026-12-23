@@ -143,40 +143,103 @@ def test_vorschlag(daten, fehler):
     assert bool(modell.pruefe(modell.Vorschlag, daten)) is fehler
 
 
-def test_datenmodell_md(tmp_path):
-    ziel = tmp_path / "erzeugt" / "datenmodell.md"
-    assert modell.aktualisiere_readme(ziel)
-    text = ziel.read_text("utf-8")
-    assert text.startswith("<!-- erzeugt aus src/sportstaettenatlas/modell/")
-    assert "| `plz` | PLZ | Text |" in text and "datenmodell.svg" in text
-    assert not modell.aktualisiere_readme(ziel)  # zweiter Lauf: nichts zu tun
-    ziel.write_text(text.replace("| `plz` | PLZ", "| `plz` | Postleitzahl"), "utf-8")
-    assert modell.aktualisiere_readme(ziel)  # Handänderung wird ersetzt
-    assert ziel.read_text("utf-8") == text
+def test_erzeugte_klassen_sind_aktuell():
+    """modell/erzeugt.py muss zu modell/linkml/sportstaetten.yaml passen."""
+    pytest.importorskip("linkml.generators.pydanticgen")
+    from sportstaettenatlas import modellbau
 
-
-def test_alter_block_im_readme_wird_verweis(tmp_path):
-    readme = tmp_path / "README.md"
-    alt = (
-        "# Daten\n\nText.\n\n<!-- modell:anfang – erzeugt -->\nalt\n<!-- modell:ende -->\n\nNach.\n"
+    assert modellbau.erzeuge() == modellbau.ZIEL.read_text("utf-8"), (
+        "erzeugt.py passt nicht zum LinkML-Schema – "
+        "`uv run python -m sportstaettenatlas.modellbau` ausführen"
     )
-    readme.write_text(alt, "utf-8")
-    assert modell.alten_block_ersetzen(readme)
-    text = readme.read_text("utf-8")
-    assert "modell:anfang" not in text and "erzeugt/datenmodell.md" in text
-    assert text.startswith("# Daten\n\nText.") and text.endswith("Nach.\n")
-    assert not modell.alten_block_ersetzen(readme)  # nur einmal
 
 
-def test_datenmodell_im_repository_ist_aktuell():
-    """daten/erzeugt/datenmodell.md muss zum Modell passen: sonst `sportstaettenatlas modell`."""
-    pfad = Path(__file__).parents[1] / "daten" / "erzeugt" / "datenmodell.md"
-    if not pfad.exists():
-        pytest.skip("kein daten/erzeugt/datenmodell.md")
-    assert modell.readme_block() == pfad.read_text("utf-8"), (
-        "daten/erzeugt/datenmodell.md passt nicht zum Modell – "
-        "`uv run sportstaettenatlas modell` ausführen"
+def test_modellbau_ohne_modell():
+    """Der Generator muss auch laufen, wenn sich das Paket `modell` gerade nicht laden lässt."""
+    import ast
+
+    from sportstaettenatlas import modellbau
+
+    baum = ast.parse(Path(modellbau.__file__).read_text("utf-8"))
+    assert not [k for k in ast.walk(baum) if isinstance(k, ast.ImportFrom) and k.level]
+
+
+def test_modellbau_lehnt_unbekannte_regeln_ab():
+    from sportstaettenatlas import modellbau
+
+    regel = {
+        "title": "Test",
+        "preconditions": {"slot_conditions": {"a": {"equals_string": "x"}}},
+        "postconditions": {"slot_conditions": {"b": {"value_presence": "PRESENT"}}},
+    }
+    with pytest.raises(ValueError, match="Test"):
+        modellbau._braucht("Klasse", [regel])
+
+
+def test_linkml_begriffe():
+    """Schlüssel, eindeutige Titel und zweistufige Oberbegriffe wie in dsa-definition."""
+    from sportstaettenatlas.modell import linkml
+
+    for name, liste in linkml.schema()["enums"].items():
+        werte = liste["permissible_values"]
+        assert all(re.fullmatch(r"[a-z][a-z0-9_]*", k) for k in werte), name
+        titel = [w["title"] for w in werte.values()]
+        assert len(set(titel)) == len(titel), name
+    typen = {t["schluessel"]: t for t in linkml.begriffe("Anlagentyp")}
+    kategorien = {k["schluessel"] for k in linkml.begriffe("Sportstaettenkategorie")}
+    ober = {k for k, t in typen.items() if not t["oberbegriff"]}
+    assert {t["oberbegriff"] for t in typen.values()} - {""} == ober
+    assert all(set(t["kategorien"]) <= kategorien for t in typen.values())
+    # die Merkmale je Typ nennen nur Typen und Felder, die es gibt
+    for namen, felder in modell.MERKMALE:
+        assert set(namen) <= set(modell.ANLAGENGRUPPE_VON), namen
+        assert set(felder) <= set(modell.Sportanlage.model_fields), felder
+
+
+def test_alle_begriffe_haben_eine_definition():
+    """Kategorien, Oberbegriffe und Anlagentypen: keiner ohne Beschreibung im LinkML-Schema."""
+    from sportstaettenatlas.modell import linkml
+
+    ohne = [
+        f"{liste}.{b['schluessel']}"
+        for liste in ("Sportstaettenkategorie", "Anlagentyp")
+        for b in linkml.begriffe(liste)
+        if not b["beschreibung"]
+    ]
+    assert ohne == [], "description fehlt in modell/linkml/sportstaetten.yaml"
+
+
+def test_badtypen_haben_die_felder_der_baeder():
+    for typ in ("Schulbad", "Freizeitbad", "Hotelbad", "Klinikbad", "Natürliche Badestelle"):
+        assert modell.ANLAGENGRUPPE_VON[typ] == "bad"
+        assert typ in modell.fuer_von("wasserflaeche")
+
+
+def test_datenmodell_fuer_die_webseite():
+    d = modell.datenmodell()
+    klassen = {k["name"]: k for k in d["klassen"]}
+    felder = {f["name"]: f for f in klassen["Sportstaette"]["felder"]}
+    assert list(felder) == list(modell.Sportstaette.model_fields)
+    assert felder["kategorie"]["typ"] == "Auswahl" and felder["kategorie"]["pflicht"]
+    assert felder["kategorie"]["ziel"] == "Sportstaettenkategorie"
+    assert felder["anlagen"]["typ"] == "Liste: Sportanlage"
+    assert felder["wettkampfanlage"]["nur_kategorien"] == "Sportplatz"
+    anlage = {f["name"]: f for f in klassen["Sportanlage"]["felder"]}
+    assert "nur_typen" in anlage["bahnen"] and "nur_typen" not in anlage["baujahr"]
+    assert "braucht waehrung" in anlage["baukosten"]["regeln"]
+    assert anlage["felder_je_belag"]["typ"] == "Anzahl je Wert"
+    # jeder Verweis führt zu einer Klasse oder Liste
+    ziele = set(klassen) | {x["name"] for x in d["listen"]}
+    assert {f["ziel"] for k in d["klassen"] for f in k["felder"]} - {""} <= ziele
+    linien = {(b["von"], b["feld"]): b for b in d["beziehungen"]}
+    assert (
+        linien["Sportstaette", "anlagen"]["viele"]
+        and not linien["Sportstaette", "anlagen"]["verweis"]
     )
+    assert linien["Sportstaette", "betreiber"]["zu"] == "Organisation"
+    # Titel des Landes, wie sie in den Daten stehen
+    arten = next(x for x in d["listen"] if x["name"] == "Organisationstyp")["werte"]
+    assert "Sportverein im LSB RLP" in arten
 
 
 def test_regeln_zwischen_feldern():
@@ -303,9 +366,8 @@ def test_auswahllisten_einmal():
     p = s["$defs"]["Sportanlage"]["properties"]
     assert p["felder_je_belag"]["propertyNames"]["enum"][0] == "Sportparkett"
     assert p["lux"]["anyOf"][0]["enum"][0] == 100
-    b = modell.readme_block()
-    assert b.count("„Sportparkett“") == 1  # die Liste steht einmal, unter „Auswahllisten“
-    assert "Auswahl [Bodenbelag](#auswahllisten)" in b
+    listen = [x["werte"] for x in modell.datenmodell()["listen"]]
+    assert sum("Sportparkett" in w for w in listen) == 1  # im Reiter „Datenmodell“ einmal
 
 
 def test_bereinigen():
@@ -349,30 +411,6 @@ def test_bereinigen():
     assert werte.bereinige(anders) == []  # weicht ab: bleibt, die Prüfung meldet sie
     reitplatz = {"typ": "Reitplatz", "laenge": 40.0, "breite": 20.0, "flaeche": 800.0}
     assert werte.bereinige(reitplatz) == []
-
-
-def test_diagramm_zeigt_felder_je_typ(tmp_path, monkeypatch):
-    import sys
-    import types
-
-    gezeichnet = {}
-
-    def feld(name):
-        return types.SimpleNamespace(name=name, type_name="Optional[float]")
-
-    anlage = types.SimpleNamespace(
-        name="Sportanlage", fields={n: feld(n) for n in ("bezeichnung", "trennvorhang")}
-    )
-
-    def create(*_):
-        d = types.SimpleNamespace(models={"x.Sportanlage": anlage})
-        d.draw = lambda out: gezeichnet.setdefault("out", out)
-        return d
-
-    monkeypatch.setitem(sys.modules, "erdantic", types.SimpleNamespace(create=create))
-    assert modell.zeichne(tmp_path / "d.svg") is None and gezeichnet["out"] == tmp_path / "d.svg"
-    assert anlage.fields["trennvorhang"].type_name == "Optional[float] · nur Bühne"
-    assert anlage.fields["bezeichnung"].type_name == "Optional[float]"  # für alle Typen
 
 
 def test_migrieren_bereinigen(tmp_path):
@@ -442,14 +480,16 @@ def test_profil_liegt_ueber_der_definition():
 
 
 def test_definition_ohne_atlas():
-    """Die Definition (definition.py) soll eines Tages nach openCode: keine Werte, die nur der
+    """Die Definition (linkml/, regeln.py) soll eines Tages nach openCode: keine Werte, die nur der
     Atlas oder Rheinland-Pfalz kennt, und keine Pfade der Ablage – auch nicht in den
     Beschreibungen der Klassen (Kommentare und Docstrings von Modul und Funktionen ausgenommen)."""
     import ast
 
-    from sportstaettenatlas.modell import definition
+    from sportstaettenatlas.modell import definition, linkml, regeln
 
-    baum = ast.parse(Path(definition.__file__).read_text(encoding="utf-8"))
+    MUSTER = r"RLP|Rheinland|Koblenz|daten/|_meta\.json"
+    assert not re.search(MUSTER, linkml.roh().decode("utf-8"))
+    baum = ast.parse(Path(regeln.__file__).read_text(encoding="utf-8"))
     docstrings = {
         id(k.body[0].value)
         for k in ast.walk(baum)
@@ -463,7 +503,7 @@ def test_definition_ohne_atlas():
         for k in ast.walk(baum)
         if isinstance(k, ast.Constant) and isinstance(k.value, str) and id(k) not in docstrings
     ]
-    treffer = [t for t in texte if re.search(r"RLP|Rheinland|Koblenz|daten/|_meta\.json", t)]
+    treffer = [t for t in texte if re.search(MUSTER, t)]
     assert treffer == []
     for name in ("PRUEFUNG", "GRUPPEN", "Vorschlag", "LOESCHGRUENDE", "QUELLEN", "EMAIL_MUSTER"):
         assert not hasattr(definition, name), name

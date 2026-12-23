@@ -1,0 +1,4 @@
+class {{ name }}:
+{% for pv in values.values() %}
+    {{ pv.label }} = {{ pv.value }}
+{% endfor %}

@@ -18,14 +18,15 @@ Felder stehen. Stand: __STAND__.</p>
 
 <h2>Die Oberfläche</h2>
 <ul>
- <li><b>Reiter oben:</b> <b>Karte</b> (Sportstätten als Punkte), <b>Liste</b> (dieselben Objekte
+ <li><b>Reiter oben:</b> <b>Karte</b> (Sportstätten als Punkte), <b>Datenmodell</b>
+ (Begriffe, Klassendiagramm und Attribute), <b>Liste</b> (dieselben Objekte
  als sortier- und durchsuchbare Tabelle, als CSV herunterladbar), <b>Übersicht</b> (Zahlen zum
  Bestand), <b>Datenabgleich</b> (Abgleich mit externen Quellen und die Regelverstöße) und
  <b>Vorschlag</b>; je nach Verfügbarkeit auch <b>Analysen</b>.</li>
  <li><b>Suchen und eingrenzen:</b> oben nach Name oder Ort suchen und ein Gebiet (Kreis,
  Verbandsgemeinde, Gemeinde) wählen – Karte und Liste zeigen dann nur dieses Gebiet.</li>
  <li><b>Details:</b> ein Objekt auf der Karte oder in der Liste anklicken öffnet seine Angaben.
- Was die einzelnen Felder und Werte bedeuten, steht in der <a class="dm" href="https://dsa-definition-acb5c2.usercontent.opencode.de/" target="_blank" rel="noopener">Datendefinition</a>.</li>
+ Was die einzelnen Felder und Werte bedeuten, steht unter <a class="dm" href="./#ansicht=datenmodell">Datenmodell</a>.</li>
 </ul>
 
 <h2>Vorschläge machen</h2>
@@ -41,7 +42,7 @@ Felder stehen. Stand: __STAND__.</p>
 
 <h2>Definitionen</h2>
 <p>Alle Begriffe, Felder und Typen – was etwa eine Sportstätte, eine Sportanlage oder ein
-Sportkomplex ist – sind in der <a class="dm" href="https://dsa-definition-acb5c2.usercontent.opencode.de/" target="_blank" rel="noopener">Datendefinition</a>
+Sportkomplex ist – sind unter <a class="dm" href="./#ansicht=datenmodell">Datenmodell</a>
 beschrieben.</p>
 
 <h2>Fehler oder Unstimmigkeiten in den Daten</h2>
@@ -62,7 +63,7 @@ beschrieben.</p>
   const a = (href, text) => { const e = document.createElement("a"); e.href = href; e.textContent = text;
     if (/^https?:/.test(href)) { e.target = "_blank"; e.rel = "noopener"; } return e; };
 
-  // Datendefinition: anderer Link, wenn in konfig.js hinterlegt
+  // Datenmodell: anderer Link, wenn in konfig.js hinterlegt
   if (k.datenmodell_url) document.querySelectorAll("a.dm").forEach(e => { e.href = k.datenmodell_url; });
 
   // „Bitte melden": Bug-Ticket (GitHub) und/oder E-Mail, je nach konfig.js

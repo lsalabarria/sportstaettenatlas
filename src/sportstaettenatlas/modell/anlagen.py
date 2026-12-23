@@ -1,6 +1,6 @@
 """Schreibweisen der Anlagentypen bereinigen (Einlesen von Exporten und Altdaten).
 
-Die Typen und ihre Gruppen gehören zur fachlichen Definition (definition.py: ANLAGENGRUPPEN).
+Die Typen und ihre Gruppen gehören zur fachlichen Definition (linkml/sportstaetten.yaml).
 Exporte schreiben dieselbe Anlage oft verschieden ("Großspielfeld (ab 5.000 m²)",
 "Nichtnormiertes Spielfeld"); `typ` macht daraus einen einheitlichen Typ. Unbekannte
 Bezeichnungen bleiben, wie sie sind; `gruppe` ordnet sie über Stichwörter ein oder unter

@@ -1,6 +1,6 @@
 """Kommandozeile `sportstaettenatlas` – die Befehle stehen in README.md („Befehle“) und
 unter `sportstaettenatlas --help`. Jeder Teil bringt seine Befehle selbst mit (cli.py in
-pflege/, bestand/, webseite/, modell/, abgleich/, analysen/).
+pflege/, bestand/, webseite/, abgleich/, analysen/).
 """
 
 from __future__ import annotations
@@ -13,7 +13,6 @@ from .abgleich import cli as abgleich_cli
 from .analysen import cli as analysen_cli
 from .bestand import cli as bestand_cli
 from .hilfen import LAENDER, setze_land
-from .modell import cli as modell_cli
 from .pflege import cli as pflege_cli
 from .webseite import cli as webseite_cli
 
@@ -28,7 +27,7 @@ def main(argv: list[str] | None = None) -> None:
         help="Bundesland (Standard: rp bzw. SPORTSTAETTENATLAS_LAND)",
     )
     sub = p.add_subparsers(dest="befehl", required=True)
-    for teil in (pflege_cli, bestand_cli, webseite_cli, modell_cli, analysen_cli, abgleich_cli):
+    for teil in (pflege_cli, bestand_cli, webseite_cli, analysen_cli, abgleich_cli):
         teil.befehle(sub)
 
     args = p.parse_args(argv)

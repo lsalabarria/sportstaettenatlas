@@ -14,6 +14,7 @@
     ansichten/      umschalten.js (welche Ansicht gezeigt wird) und je Ansicht eine Datei:
                     bestand.js (Karte), liste.js, uebersicht.js (Diagramme zum Bestand:
                     uebersicht_themen.js), bereich.js (Reiter mit Unterreitern) für
+                    datenmodell.js (Begriffe, Diagramm, Attribute in datenmodell/),
                     abgleich.js (Datenabgleich, je Quelle abgleich/<name>.js, Listen mit
                     abgleich/liste.js) und analysen.js (je Analyse analysen/<name>.js);
                     karte_liste.js: Karte ↔ Liste, eigene Unterseite, Summen je Gebiet,

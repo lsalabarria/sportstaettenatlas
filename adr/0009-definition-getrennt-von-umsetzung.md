@@ -5,6 +5,7 @@
 - Beteiligte: Lennart (Entwurf); Abstimmung offen
 - Folgt aus: ADR-0001
 - Verwandt: ADR-0006, ADR-0008
+- Ergänzt durch: ADR-0010 (die Definition steht jetzt in LinkML)
 - Ersetzt: –
 
 ## Kontext und Problem

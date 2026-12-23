@@ -1,6 +1,6 @@
 """Datenmodell des Sportstättenatlas, zusammengesetzt aus seinen Schichten (ADR-0009):
 
-  definition.py   fachliche Definition: Klassen, Felder, Auswahllisten, Regeln
+  definition.py   fachliche Definition: Klassen aus LinkML (linkml/, erzeugt.py) mit regeln.py
   profil.py       Profil des Atlas für Rheinland-Pfalz (legt Regeln und Titel fest)
   darstellung.py  Abschnitte und Eingaben im Formular, Übersicht, Ablage
   vorschlag.py    Vorschlag aus dem Formular, Löschgründe, Datenquellen
@@ -8,7 +8,7 @@
 Hier werden Profil und Darstellung über die Klassen der Definition gelegt und die Klassen neu
 gebaut; danach entsteht der Vorschlag aus den fertigen Klassen. Der übrige Code liest alles von
 hier (über `modell`). Was daraus abgeleitet wird: README.md („Datenmodell im Code“); was die
-Felder bedeuten: daten/README.md (zum Teil aus diesem Modul erzeugt).
+Felder bedeuten: Reiter „Datenmodell“ der Webseite (doku.py).
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ import types
 from enum import Enum
 from typing import Any, Union, get_args, get_origin
 
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, ValidationError
 from pydantic.fields import FieldInfo
 
 from . import darstellung, profil
@@ -44,6 +44,7 @@ from .definition import (
     _auswahl,
     feld_angaben,
     fuer_von,
+    regeln_setzen,
 )
 from .definition import ORGANISATIONSTYPEN as _ORGANISATIONSTYPEN_DEFINITION
 from .definition import Organisationstyp as _OrganisationstypDefinition
@@ -70,7 +71,7 @@ ORGANISATIONSTYPEN = {
     profil.ORGANISATIONSTYPEN_TITEL.get(art, art): karte
     for art, karte in _ORGANISATIONSTYPEN_DEFINITION.items()
 }
-Organisationstyp = _auswahl("Organisationstyp", ORGANISATIONSTYPEN)
+Organisationstyp = _auswahl("Organisationstyp", ORGANISATIONSTYPEN)  # type: ignore[assignment,misc]
 
 
 def _ersetze_typ(typ: Any, alt: Any, neu: Any) -> Any:
@@ -85,13 +86,6 @@ def _ersetze_typ(typ: Any, alt: Any, neu: Any) -> Any:
     if herkunft in (Union, types.UnionType):
         return functools.reduce(operator.or_, neue)
     return herkunft[neue]
-
-
-def _regeln_setzen(feld: FieldInfo, regeln: dict[str, Any]) -> None:
-    """Regeln (ge, le, pattern …) eines Feldes ersetzen: gleichartige Einträge in
-    feld.metadata weichen denen aus `regeln`."""
-    neu = Field(**regeln).metadata
-    feld.metadata = [m for m in feld.metadata if not any(type(m) is type(n) for n in neu)] + neu
 
 
 def ueberlagere(
@@ -112,7 +106,7 @@ def ueberlagere(
             k: rest.pop(k) for k in ("ge", "le", "pattern", "min_length", "max_length") if k in rest
         }
         if regeln:
-            _regeln_setzen(feld, regeln)
+            regeln_setzen(feld, regeln)
         if rest:
             feld.json_schema_extra = {**feld_angaben(feld), **rest}
     if klasse:

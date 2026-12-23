@@ -9,21 +9,18 @@ dependencies = [
     "pydantic>=2.6",
     "pyogrio>=0.10",
     "pyproj>=3.6",
+    "pyyaml>=6",
     "requests>=2.31",
     "shapely>=2.0",
     "tqdm>=4.66",
 ]
-
-[project.optional-dependencies]
-# Diagramm des Datenmodells (daten/datenmodell.svg); braucht Graphviz:
-# sudo apt install graphviz graphviz-dev && uv sync --extra doku
-doku = ["erdantic>=1.0"]
 
 [project.scripts]
 sportstaettenatlas = "sportstaettenatlas.cli:main"
 
 [dependency-groups]
 dev = [
+    "linkml==1.12.1",  # Pydantic-Klassen aus dem Datenmodell (sportstaettenatlas.modellbau)
     "mypy>=1.11",  # Typprüfung (uv run mypy; Einstellungen unten)
     "playwright>=1.40",  # Browser-Tests (tests/test_web.py); danach: playwright install chromium
     "pre-commit>=3.7",  # Prüfungen vor jedem Commit (.pre-commit-config.yaml)
@@ -60,14 +57,15 @@ warn_redundant_casts = true
 [[tool.mypy.overrides]]
 # ohne Typangaben (oder nur mit Zusatzpaketen): als Any behandeln, überall gleich
 module = [
-    "erdantic.*",
     "geopandas.*",
+    "linkml.generators.*",
     "pandas.*",
     "playwright.*",
     "pyogrio.*",
     "pyproj.*",
     "requests.*",
     "shapely.*",
+    "yaml.*",
     "tqdm.*",
 ]
 ignore_missing_imports = true

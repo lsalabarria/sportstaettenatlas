@@ -1,0 +1,92 @@
+// Datenmodell → Diagramm: Klassendiagramm als SVG, gezeichnet aus denselben Daten. Durchgezogen:
+// eine Klasse enthält die andere; gestrichelt: sie nennt sie über ID oder Namen. Lange Klassen
+// zeigen erst die wichtigsten Felder (die ersten und alle mit einer Linie).
+import { esc } from "../../lib/text.js";
+
+// Spalten von links nach rechts; Klassen, die hier fehlen, kommen in die dritte
+const SPALTEN = [["Organisation", "Stuetzpunkt"], ["Sportkomplex", "Sportstaette"],
+  ["Adresse", "Lage", "Energietraeger", "Verbrauch", "Sanierung", "Foerderung"], ["Sportanlage"]];
+const BREITE = 235, LUECKE = 95, ZEILE = 19, KOPF = 30, ABSTAND = 34, RAND = 16, ZUERST = 8;
+
+export function diagramm(el, d) {
+  const offen = new Set();
+  const klassen = Object.fromEntries(d.klassen.filter(k => !k.vorschlag).map(k => [k.name, k]));
+  const spalten = SPALTEN.map(s => s.filter(n => klassen[n]));
+  for (const n of Object.keys(klassen)) if (!spalten.flat().includes(n) && d.beziehungen.some(b => b.von === n || b.zu === n)) spalten[2].push(n);
+  const linien = d.beziehungen.filter(b => spalten.flat().includes(b.von) && spalten.flat().includes(b.zu));
+
+  function zeichne() {
+    const kasten = {};
+    const hoehen = spalten.map((namen, s) => {
+      let y = RAND;
+      for (const n of namen) {
+        const k = klassen[n], mitLinie = new Set(linien.filter(b => b.von === n).map(b => b.feld));
+        const lang = k.felder.length > ZUERST + mitLinie.size + 2;
+        const felder = !lang || offen.has(n) ? k.felder : k.felder.filter((f, i) => i < ZUERST || mitLinie.has(f.name));
+        const h = KOPF + (felder.length + (lang ? 1 : 0)) * ZEILE + 8;
+        kasten[n] = { s, x: RAND + s * (BREITE + LUECKE), y, h, felder, lang, titel: k.titel, zahl: k.felder.length };
+        y += h + ABSTAND;
+      }
+      return y;
+    });
+    // die Sportanlagen so tief, dass die Linie der Sportstätte unter Spalte 3 hindurchpasst
+    const unten = hoehen[2] + 10, a = kasten.Sportanlage;
+    if (a && a.y + a.h < unten + 40) a.y = unten + 40 - a.h;
+    const breite = RAND * 2 + spalten.length * BREITE + (spalten.length - 1) * LUECKE;
+    const hoehe = Math.max(...Object.values(kasten).map(k => k.y + k.h), unten) + RAND;
+    const anzahl = b => (b.viele ? "0..n" : b.pflicht ? "1" : "0..1");
+    const linie = b => {
+      const v = kasten[b.von], z = kasten[b.zu];
+      const y1 = v.y + KOPF + (v.felder.findIndex(f => f.name === b.feld) + 0.5) * ZEILE + 2;
+      const klasse = `dm-linie${b.verweis ? " verweis" : ""}`, ende = `marker-end="url(#dm-spitze)"`;
+      const text = (x, y, anker) => `<text class="dm-anzahl" x="${x}" y="${y - 5}" text-anchor="${anker}">${anzahl(b)}</text>`;
+      if (v.s === z.s) {  // dieselbe Spalte: außen herum
+        const x = v.x + BREITE, y2 = b.von === b.zu ? y1 - 2 * ZEILE : z.y + (z.y < v.y ? z.h - 12 : KOPF / 2);
+        return `<path class="${klasse}" d="M${x},${y1} C${x + 45},${y1} ${x + 45},${y2} ${x + 2},${y2}" ${ende}/>` + text(x + 12, y2, "start");
+      }
+      const rechts = z.s > v.s, x1 = rechts ? v.x + BREITE : v.x, x2 = rechts ? z.x - 2 : z.x + BREITE + 2;
+      const r = rechts ? 1 : -1, anker = rechts ? "end" : "start";
+      if (Math.abs(z.s - v.s) > 1) {  // über eine Spalte hinweg: darunter hindurch
+        const xa = kasten[spalten[v.s + r][0]].x + (rechts ? 0 : BREITE), xb = xa + r * BREITE;
+        const y2 = Math.min(Math.max(unten, z.y + KOPF), z.y + z.h - 12);
+        return `<path class="${klasse}" d="M${x1},${y1} C${x1 + r * 60},${y1} ${xa - r * 60},${unten} ${xa},${unten} L${xb},${unten} `
+          + `C${xb + r * 40},${unten} ${x2 - r * 40},${y2} ${x2},${y2}" ${ende}/>` + text(x2 - r * 10, y2, anker);
+      }
+      // mehrere Linien auf dieselbe Klasse: untereinander ankommen
+      const gleiche = linien.filter(l => l.zu === b.zu && kasten[l.von].s === v.s), i = gleiche.indexOf(b);
+      const y2 = Math.min(z.y + KOPF / 2 + i * 20, z.y + z.h - 8);
+      return `<path class="${klasse}" d="M${x1},${y1} C${x1 + r * 55},${y1} ${x2 - r * 55},${y2} ${x2},${y2}" ${ende}/>` + text(x2 - r * 10, y2, anker);
+    };
+    const kaestchen = n => {
+      const k = kasten[n], innen = k.y + KOPF;
+      const typ = f => (f.ziel && klassen[f.ziel] ? "" : f.typ.replace("Liste von Text", "Texte").replace("Anzahl je Wert", "Anzahl je …"));
+      return `<g class="dm-klasse"><rect x="${k.x}" y="${k.y}" width="${BREITE}" height="${k.h}" rx="8"/>`
+        + `<path class="kopf" d="M${k.x},${innen - 4} v${-(KOPF - 12)} a8,8 0 0 1 8,-8 h${BREITE - 16} a8,8 0 0 1 8,8 v${KOPF - 12} z"/>`
+        + `<text class="titel" x="${k.x + 12}" y="${k.y + 18}">${esc(k.titel)}</text>`
+        + k.felder.map((f, i) => `<text x="${k.x + 12}" y="${innen + i * ZEILE + 15}"${f.pflicht ? ' class="pflicht"' : ""}>${esc(f.name)}`
+          + `<title>${esc([f.titel, f.beschreibung].filter(Boolean).join(" – "))}</title></text>`
+          + `<text class="typ" x="${k.x + BREITE - 12}" y="${innen + i * ZEILE + 15}" text-anchor="end">${esc(typ(f))}</text>`).join("")
+        + (k.lang ? `<text class="mehr" role="button" tabindex="0" data-mehr="${esc(n)}" x="${k.x + 12}" y="${innen + k.felder.length * ZEILE + 15}">`
+          + `${offen.has(n) ? "weniger anzeigen" : `+ ${k.zahl - k.felder.length} weitere anzeigen`}</text>` : "") + `</g>`;
+    };
+    el.querySelector(".dm-diagramm").innerHTML = `<svg viewBox="0 0 ${breite} ${hoehe}" width="${breite}" height="${hoehe}" role="group" aria-label="Klassendiagramm">`
+      + `<defs><marker id="dm-spitze" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>`
+      + linien.map(linie).join("") + spalten.flat().map(kaestchen).join("") + `</svg>`;
+  }
+  el.classList.add("breit");
+  el.innerHTML = `<h2>Diagramm</h2><p class="dm-text">Durchgezogene Linie: Die Klasse enthält die andere. Gestrichelt: Sie nennt sie über ihre ID `
+    + `oder ihren Namen. <b>Fett</b>: Pflicht. Die Zahl am Pfeil sagt, wie viele es sein können.</p>`
+    + `<div class="dm-diagramm"></div>`;
+  zeichne();
+  const umschalten = ev => {
+    const m = ev.target.closest("[data-mehr]");
+    if (!m || (ev.type === "keydown" && ev.key !== "Enter" && ev.key !== " ")) return;
+    ev.preventDefault();
+    const n = m.dataset.mehr;
+    if (offen.has(n)) offen.delete(n); else offen.add(n);
+    zeichne();
+    if (ev.type === "keydown") el.querySelector(`[data-mehr="${n}"]`).focus();
+  };
+  el.addEventListener("click", umschalten);
+  el.addEventListener("keydown", umschalten);
+}

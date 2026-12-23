@@ -182,7 +182,7 @@ ABLAGE: dict[str, dict[str, str]] = {
         "typ": "bestimmt den Ordner in daten/organisationen/",
     },
 }
-# … und zu einer Klasse (in daten/erzeugt/datenmodell.md nach ihrer Beschreibung)
+# … und zu einer Klasse (im Reiter „Datenmodell“ nach ihrer Beschreibung)
 ABLAGE_KLASSEN: dict[str, str] = {
     "Sportanlage": "Zu welcher Sportstätte sie gehört, sagt der Ordner, in dem ihre Datei liegt.",
 }

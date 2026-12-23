@@ -520,3 +520,70 @@ svg.sym { width: 1.15em; height: 1.15em; vertical-align: -0.2em; margin-right: 5
 .tabelle.regeln td:first-child, .tabelle.regelverstoesse td:first-child { white-space: nowrap; }
 .regeln-alle { margin-top: 18px; }
 .regeln-alle summary { cursor: pointer; font-weight: 600; }
+
+/* Reiter „Datenmodell“ (ansichten/datenmodell/): Begriffe, Diagramm, Attribute */
+.dm.inhalt { max-width: 1240px; }
+.dm.breit { max-width: none; }
+.dm .klein { color: var(--leise); font-size: 12.5px; }
+.dm a { color: var(--akzent); }
+.dm [hidden] { display: none !important; }
+.dm-text { max-width: 760px; margin: 0 0 14px; line-height: 1.5; }
+.dm-kopf { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.dm .dm-knopf { flex: none; background: var(--akzent); color: #fff; border-radius: 6px; padding: 5px 11px;
+  font-weight: 600; font-size: 13px; text-decoration: none; }
+.dm .dm-knopf:hover { text-decoration: underline; }
+.dm-meta { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 12px; }
+.dm-rahmen { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 28px; margin-top: 20px; align-items: start; }
+.dm-nav { position: sticky; top: 12px; max-height: calc(100vh - 170px); overflow: auto; display: flex;
+  flex-direction: column; border-left: 1px solid var(--linie); }
+.dm-nav button { font: inherit; font-size: 13.5px; font-weight: 600; text-align: left; border: 0; background: none;
+  padding: 4px 10px; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; color: var(--text); }
+.dm-nav button.unterpunkt { font-weight: 400; padding-left: 22px; }
+.dm-nav button:hover { color: var(--akzent); background: #faf6f7; }
+.dm-nav button.leer { opacity: .4; }
+.dm-nav .anz { color: var(--leise); font-weight: 400; font-variant-numeric: tabular-nums; }
+.dm-leiste { position: sticky; top: 0; z-index: 3; background: #fff; padding: 10px 0; display: flex; flex-wrap: wrap;
+  gap: 8px 14px; align-items: center; border-bottom: 1px solid var(--linie); }
+.dm-leiste input { flex: 1 1 240px; font: inherit; padding: 7px 10px; border: 1px solid #bbb; border-radius: 6px; }
+.dm-leiste select { display: none; font: inherit; padding: 6px 8px; border: 1px solid #bbb; border-radius: 6px; max-width: 100%; }
+.dm-gruppe { font-size: 14.5px; margin: 22px 0 8px; }
+.dm code { font: 12px ui-monospace, Menlo, Consolas, monospace; background: #f4f1f1; color: #555; padding: 1px 5px;
+  border-radius: 5px; font-weight: 400; }
+.dm-gitter { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+.dm-karte { border: 1px solid var(--linie); border-radius: 8px; padding: 11px 13px; display: flex; flex-direction: column; gap: 6px; }
+.dm-karte.ziel { outline: 2px solid var(--akzent); }
+.dm-karte h4, .dm-karte p, .dm-karte ul { margin: 0; }
+.dm-karte h4 { font-size: 14.5px; }
+.dm-karte code { align-self: flex-start; overflow-wrap: anywhere; }
+.dm-karte ul { padding-left: 17px; color: #555; font-size: 12.5px; }
+.dm-karte .aktionen { margin-top: auto; padding-top: 4px; display: flex; gap: 14px; font-size: 12.5px; }
+.dm-karte .aktionen a, .dm-karte .aktionen button { font: inherit; color: var(--akzent); background: none; border: 0;
+  padding: 0; cursor: pointer; text-decoration: none; }
+.dm-karte .aktionen a:hover, .dm-karte .aktionen button:hover { text-decoration: underline; }
+.dm-tabelle { overflow-x: auto; }
+.dm-tabelle table { font-size: 13px; }
+.dm-tabelle th { position: static; cursor: default; }
+.dm-tabelle td { overflow-wrap: break-word; }
+.dm-tabelle td:nth-child(2) { min-width: 125px; }
+.dm-tabelle td:first-child code { overflow-wrap: normal; white-space: nowrap; }
+.dm details { margin: 8px 0; }
+.dm summary { cursor: pointer; color: var(--akzent); font-size: 13px; }
+.dm pre { background: #f8f6f6; border-radius: 6px; padding: 10px 12px; overflow: auto; font-size: 12px; }
+.dm-diagramm { overflow: auto; border: 1px solid var(--linie); border-radius: 8px; background: #fcfbfb; }
+.dm-diagramm svg { display: block; margin: 0 auto; font-family: var(--schrift); font-size: 12px; }
+.dm-klasse rect { fill: #fff; stroke: #cfc6c8; }
+.dm-klasse .kopf { fill: #f6ecee; }
+.dm-klasse .titel { font-weight: 700; font-size: 13.5px; fill: var(--akzent); }
+.dm-klasse .pflicht { font-weight: 700; }
+.dm-klasse .typ { fill: #777; font-size: 11px; }
+.dm-klasse .mehr { fill: var(--akzent); cursor: pointer; }
+.dm-klasse .mehr:hover, .dm-klasse .mehr:focus-visible { text-decoration: underline; }
+.dm-linie { fill: none; stroke: #8a7f82; stroke-width: 1.4; }
+.dm-linie.verweis { stroke-dasharray: 5 4; }
+#dm-spitze path { fill: #8a7f82; }
+.dm-anzahl { fill: #6b6b6b; font-size: 10.5px; }
+@media (max-width: 900px) {
+  .dm-rahmen { display: block; }
+  .dm-nav { display: none; }
+  .dm-leiste select { display: block; }
+}

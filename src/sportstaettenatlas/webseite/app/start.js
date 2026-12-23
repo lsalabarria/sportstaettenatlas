@@ -3,6 +3,7 @@ import { ABGLEICH } from "./ansichten/abgleich.js";
 import { ANALYSEN } from "./ansichten/analysen.js";
 import { ansichtBereich } from "./ansichten/bereich.js";
 import { ansichtBestand } from "./ansichten/bestand.js";
+import { DATENMODELL } from "./ansichten/datenmodell.js";
 import { ansichtListe } from "./ansichten/liste.js";
 import { ansichtUebersicht } from "./ansichten/uebersicht.js";
 import {
@@ -45,6 +46,9 @@ karte.on("moveend", () => { const a = ANSICHTEN[AKTIV]; if (a && a.aktualisiere)
     setzeAnlagengruppen(bestand);
     setzeVersionen(bestand);
     const b = ANSICHTEN.bestand = ansichtBestand(bestand);
+    ANSICHTEN.datenmodell = ansichtBereich({ ansicht: "datenmodell", titel: "Datenmodell", eintraege: DATENMODELL,
+      namen: Object.keys(DATENMODELL), schluessel: "modell", gewuenscht: hash.get("modell"),
+      wahl: document.getElementById("datenmodellwahl"), start: hash.get("ansicht") === "datenmodell" ? hash : null });
     ANSICHTEN.liste = ansichtListe(b, hash.get("ansicht") === "liste" ? hash : new URLSearchParams());
     ANSICHTEN.uebersicht = ansichtUebersicht(b);
   }

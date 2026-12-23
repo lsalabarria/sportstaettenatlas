@@ -21,6 +21,8 @@
     docs/daten/organisationen.json      Verzeichnis der Organisationen
     docs/.nojekyll                      GitHub Pages soll die Dateien unverändert ausliefern
     docs/daten/schema.json              Datenmodell (modell.schema) für Formular, Popup, Liste
+    docs/daten/datenmodell.json         Datenmodell zum Ansehen (Reiter „Datenmodell“), dazu
+    docs/daten/sportstaetten.yaml       das LinkML-Schema
 
 Kontaktdaten werden nicht veröffentlicht (`oeffentlich`, Regeln: README „Kontaktdaten“).
 """
@@ -41,6 +43,7 @@ from ..bestand import OUTSIDE, adresse_text
 from ..bestand.ergebnisse import oeffentlich
 from ..hilfen import lade_einmal, land
 from ..modell import anlagen as anlagen_typen
+from ..modell import linkml
 from . import app as web
 
 LEAFLET_DATEIEN = (
@@ -377,6 +380,10 @@ def schreibe_webseite(
     if datenstand:
         schema["atlas"]["datenstand"] = datenstand
     schreiben.append(("schema.json", "Datenmodell (JSON Schema)", schema))
+    schreiben.append(
+        ("datenmodell.json", "Datenmodell: Begriffe, Klassen, Attribute", modell.datenmodell())
+    )
+    (daten / linkml.DATEI).write_bytes(linkml.roh())  # zum Herunterladen im Reiter „Datenmodell“
     if gebiete:
         schreiben.append(
             (

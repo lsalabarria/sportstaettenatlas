@@ -1,5 +1,5 @@
-"""Schnappschuss des Datenmodells: das Schema für die Webseite (schema.json) und die Feldtabellen
-(datenmodell.md), so wie sie aus modell/ entstehen.
+"""Schnappschuss des Datenmodells: das Schema für die Webseite (schema.json), so wie es aus modell/
+entsteht.
 
 Der Test sichert Umbauten ab, die am Ergebnis nichts ändern sollen (ADR-0009: Definition,
 Profil, Darstellung und Vorschlag getrennt). Ändert sich das Modell gewollt, die Schnappschüsse
@@ -36,7 +36,3 @@ def _vergleiche(name: str, text: str) -> None:
 def test_schema():
     text = json.dumps(modell.schema(), ensure_ascii=False, indent=1, sort_keys=True) + "\n"
     _vergleiche("schema.json", text)
-
-
-def test_datenmodell_md():
-    _vergleiche("datenmodell.md", modell.readme_block())

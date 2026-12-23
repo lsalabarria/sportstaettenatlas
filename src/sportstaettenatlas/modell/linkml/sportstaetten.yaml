@@ -1,0 +1,2195 @@
+# Datenmodell der Sportstätten (LinkML) – einzige Quelle für Klassen, Merkmale und Begriffe
+#
+# Daraus erzeugt `uv run python -m sportstaettenatlas.modellbau` die Pydantic-Klassen
+# (modell/erzeugt.py); der Reiter „Datenmodell“ der Webseite zeigt Begriffe, Merkmale und Klassendiagramm. Die Begriffe
+# (Kategorien, Anlagentypen) sind aufgebaut wie in dsa-definition auf openCode.
+# Regeln, die LinkML nicht ausdrücken kann, stehen in modell/regeln.py.
+# In den Daten stehen die Titel der Auswahllisten, nicht die Schlüssel.
+
+id: https://gitlab.opencode.de/oc000184556061/dsa-definition
+name: sportstaetten
+title: Sportstätten – Datenmodell
+description: >-
+  Gemeinsame Begriffe und Merkmale für die Erfassung von Sportstätten: Sportstätten mit ihrer Kategorie,
+  ihre Sportanlagen mit ihrem Typ, Sportkomplexe, Stützpunkte und Organisationen. Eine Sportstätte
+  ist der Standort (ein Punkt auf der Karte), eine Sportanlage eine Einheit darin (z. B. Großspielfeld,
+  Rundlaufbahn, Halle, Becken). Kategorie und Anlagentyp sind getrennte Listen: Welcher Typ zu welcher
+  Kategorie gehört, ist nicht festgelegt.
+version: 0.2.0
+license: https://creativecommons.org/licenses/by/4.0/
+in_language: de
+prefixes:
+  linkml: https://w3id.org/linkml/
+  dsa: https://gitlab.opencode.de/oc000184556061/dsa-definition/
+  schema: http://schema.org/
+default_prefix: dsa
+default_range: string
+imports:
+  - linkml:types
+
+types:
+  Jahr:
+    title: Jahr
+    description: Ein Kalenderjahr.
+    typeof: integer
+    minimum_value: 1800
+    maximum_value: 2100
+
+  Anzahl:
+    title: Anzahl
+    description: Wie viele es gibt.
+    typeof: integer
+    minimum_value: 0
+    maximum_value: 10000
+
+classes:
+  Sportstaette:
+    title: Sportstätte
+    description: Der Standort, z. B. ein Sportpark, ein Schulsportzentrum oder ein Freibad.
+    close_mappings:
+      - schema:SportsActivityLocation
+    tree_root: true
+    attributes:
+      id:
+        title: ID
+        description: UUID, eindeutig und dauerhaft
+        range: string
+      name:
+        title: Name
+        range: string
+        required: true
+      kategorie:
+        title: Sportstättenkategorie
+        range: Sportstaettenkategorie
+        required: true
+      adresse:
+        title: Adresse
+        range: Adresse
+        inlined: true
+        annotations:
+          leer_statt_fehlt: true
+      lage:
+        title: Lage
+        description: bestimmt Kreis und Gemeinde
+        range: Lage
+        required: true
+        inlined: true
+      entfernung_oepnv:
+        title: Entfernung zum ÖPNV
+        description: zur nächsten Haltestelle
+        range: integer
+        minimum_value: 0
+        maximum_value: 100000
+        unit:
+          symbol: m
+      oeffentlicher_zugang:
+        title: Öffentlicher Zugang
+        range: JaNein
+      schulsport:
+        title: Schulsport
+        range: JaNein
+      wlan:
+        title: WLAN
+        range: JaNein
+      zuschauerplaetze:
+        title: Zuschauerplätze
+        range: integer
+        minimum_value: 0
+        maximum_value: 100000
+      betriebsstatus:
+        title: Betriebsstatus
+        range: Betriebsstatus
+      stillgelegt_seit:
+        title: Stillgelegt seit
+        description: Jahr des Abrisses bzw. der Schließung
+        range: Jahr
+      sportkomplex:
+        title: Sportkomplex
+        description: ID eines Sportkomplexes, nur wenn mehrere Sportstätten an einem Ort zusammengehören
+        range: string
+        pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+        annotations:
+          verweist_auf: Sportkomplex
+      eigentuemer:
+        title: Eigentümer
+        description: Name einer Organisation aus dem Verzeichnis der Organisationen, keine Personen
+        range: string
+        annotations:
+          verweist_auf: Organisation
+      eigentuemer_typ:
+        title: Art des Eigentümers
+        range: Organisationstyp
+      betreiber:
+        title: Betreiber
+        description: Name einer Organisation aus dem Verzeichnis der Organisationen, keine Personen
+        range: string
+        annotations:
+          verweist_auf: Organisation
+      betreiber_typ:
+        title: Art des Betreibers
+        range: Organisationstyp
+      website:
+        title: Webseite
+        description: vollständige Adresse mit https://
+        range: string
+        pattern: ^https?://\S+\.\S+$
+      nutzer:
+        title: Nutzer
+        description: >-
+          Vereine und andere Organisationen, die die Sportstätte nutzen (Namen aus dem Verzeichnis
+          der Organisationen)
+        range: string
+        multivalued: true
+        annotations:
+          verweist_auf: Organisation
+      sportarten:
+        title: Sportarten
+        range: string
+        multivalued: true
+      wettkampfanlage:
+        title: Wettkampfanlage
+        range: Wettkampfanlage
+      baujahr:
+        title: Baujahr
+        description: des Gebäudes bzw. Geländes
+        range: Jahr
+      letzte_sanierung:
+        title: Letzte Sanierung
+        description: Jahr
+        range: Jahr
+      fassadenmaterial:
+        title: Fassadenmaterial
+        range: Fassade
+      funktionsraeume:
+        title: Funktionsräume
+        description: Anzahl je Art, z. B. 4 Umkleiden
+        range: AnzahlJeFunktionsraum
+        multivalued: true
+        inlined: true
+      energietraeger:
+        title: Energieträger
+        range: Energietraeger
+        multivalued: true
+        inlined_as_list: true
+      verbraeuche:
+        title: Jahresverbräuche
+        range: Verbrauch
+        multivalued: true
+        inlined_as_list: true
+      sanierungen:
+        title: Sanierungen
+        range: Sanierung
+        multivalued: true
+        inlined_as_list: true
+      foerderungen:
+        title: Förderungen
+        range: Foerderung
+        multivalued: true
+        inlined_as_list: true
+      anlagen:
+        title: Sportanlagen
+        description: Einheiten der Sportstätte, z. B. Spielfelder, Hallen, Becken
+        range: Sportanlage
+        multivalued: true
+        inlined_as_list: true
+    rules:
+      - title: Art des Eigentümers braucht Eigentümer
+        preconditions:
+          slot_conditions:
+            eigentuemer_typ:
+              value_presence: PRESENT
+        postconditions:
+          slot_conditions:
+            eigentuemer:
+              value_presence: PRESENT
+      - title: Art des Betreibers braucht Betreiber
+        preconditions:
+          slot_conditions:
+            betreiber_typ:
+              value_presence: PRESENT
+        postconditions:
+          slot_conditions:
+            betreiber:
+              value_presence: PRESENT
+
+  Sportanlage:
+    title: Sportanlage
+    description: Eine Einheit einer Sportstätte, z. B. ein Großspielfeld, eine Halle oder ein Becken.
+    attributes:
+      id:
+        title: ID
+        description: UUID, eindeutig und dauerhaft
+        range: string
+      typ:
+        title: Typ
+        description: einheitlicher Typ einer Sportanlage, z. B. „Großspielfeld“
+        any_of:
+          - range: Anlagentyp
+          - range: string
+        required: true
+        comments:
+          - Ein Typ, der nicht in der Liste steht, ist erlaubt.
+      bezeichnung:
+        title: Name
+        description: eigener Name der Anlage, z. B. „Halle 1“, „Kunstrasen B“
+        range: string
+      betriebsstatus:
+        title: Betriebsstatus
+        range: Betriebsstatus
+      baujahr:
+        title: Baujahr
+        range: Jahr
+      letzte_sanierung:
+        title: Letzte Sanierung
+        description: Jahr
+        range: Jahr
+      sportarten:
+        title: Sportarten
+        range: string
+        multivalued: true
+      wettkampf:
+        title: Wettkampfeignung
+        description: Sportarten, für die die Anlage wettkampfgeeignet ist (müssen unter Sportarten
+          stehen)
+        range: string
+        multivalued: true
+      laenge:
+        title: Länge
+        description: der Sportfläche
+        range: float
+        minimum_value: 0
+        unit:
+          symbol: m
+      breite:
+        title: Breite
+        description: der Sportfläche
+        range: float
+        minimum_value: 0
+        unit:
+          symbol: m
+      hoehe:
+        title: Höhe
+        description: lichte Höhe der Halle
+        range: float
+        minimum_value: 0
+        unit:
+          symbol: m
+      flaeche:
+        title: Fläche
+        description: nutzbare Sportfläche, wenn nicht Länge × Breite (z. B. Reitplatz)
+        range: float
+        minimum_value: 0
+        unit:
+          symbol: m²
+      bahnlaenge:
+        title: Bahnlänge
+        range: float
+        minimum_value: 0
+        unit:
+          symbol: m
+      bahnen:
+        title: Bahnen
+        description: Zahl der Lauf-, Schwimm-, Kegel- oder Schießbahnen
+        range: integer
+        minimum_value: 0
+      bodenbelag:
+        title: Bodenbelag
+        range: Bodenbelag
+      felder_je_belag:
+        title: Felder je Belag
+        description: 'z. B. Tennisplätze: 3 Sand, 1 Kunstrasen'
+        range: AnzahlJeBodenbelag
+        multivalued: true
+        inlined: true
+      spielfelder:
+        title: Spielfelder
+        description: Zahl, wenn nicht nach Sportart bekannt
+        range: integer
+        minimum_value: 0
+      felder_je_sportart:
+        title: Spielfelder je Sportart
+        description: markierte Felder, z. B. 3 Badminton, 1 Handball
+        range: AnzahlJeSpielfeldart
+        multivalued: true
+        inlined: true
+      kleinfelder_je_sportart:
+        title: Kleinfelder je Sportart
+        range: AnzahlJeKleinfeldart
+        multivalued: true
+        inlined: true
+      loecher:
+        title: Löcher
+        description: Golf, Bahnengolf
+        range: integer
+        minimum_value: 0
+      wasserflaeche:
+        title: Wasserfläche
+        description: gesamt
+        range: float
+        minimum_value: 0
+        unit:
+          symbol: m²
+      wasserflaeche_relevant:
+        title: Relevante Wasserfläche
+        description: ohne Kaltwassertret-, Warmsprudelbecken usw.
+        range: float
+        minimum_value: 0
+        unit:
+          symbol: m²
+      wasserflaeche_lehrbecken:
+        title: Wasserfläche Lern- und Kursbecken
+        range: float
+        minimum_value: 0
+        unit:
+          symbol: m²
+      becken_bis_25m:
+        title: Becken bis 25 m
+        range: integer
+        minimum_value: 0
+      becken_25_bis_50m:
+        title: Becken 25 bis 50 m
+        range: integer
+        minimum_value: 0
+      becken_ueber_50m:
+        title: Becken über 50 m
+        range: integer
+        minimum_value: 0
+      becken_tiefer_3m:
+        title: Becken tiefer als 3 m
+        range: integer
+        minimum_value: 0
+      nichtschwimmerbecken:
+        title: Nichtschwimmerbecken
+        range: integer
+        minimum_value: 0
+      lehrbecken:
+        title: Lehrbecken
+        range: integer
+        minimum_value: 0
+      kinderbecken:
+        title: Kinderbecken
+        range: integer
+        minimum_value: 0
+      erholungsbecken:
+        title: Erholungsbecken
+        range: integer
+        minimum_value: 0
+      sprungturm:
+        title: Sprungturm
+        description: mindestens einer
+        range: JaNein
+      sprungtuerme_3m:
+        title: Sprungtürme 3 m
+        range: integer
+        minimum_value: 0
+      sprungtuerme_5m:
+        title: Sprungtürme 5 m
+        range: integer
+        minimum_value: 0
+      sprungtuerme_10m:
+        title: Sprungtürme 10 m
+        range: integer
+        minimum_value: 0
+      baederleben_id:
+        title: ID bei baederleben.de
+        range: string
+      trennvorhang:
+        title: Trennvorhang
+        description: zur Hallenteilung oder für eine Bühne
+        range: JaNein
+      bewaesserung:
+        title: Bewässerung
+        range: JaNein
+      hoehenverstellbares_netz:
+        title: Höhenverstellbares Netz
+        range: JaNein
+      kletterwand:
+        title: Kletterwand
+        range: JaNein
+      boulderwand:
+        title: Boulderwand
+        range: JaNein
+      dressurplatz:
+        title: Dressurplatz
+        range: JaNein
+      springplatz:
+        title: Springplatz
+        range: JaNein
+      schiessstaende_gedeckt:
+        title: Schießstände gedeckt
+        range: integer
+        minimum_value: 0
+      schiessstaende_teilgedeckt:
+        title: Schießstände teilgedeckt
+        range: integer
+        minimum_value: 0
+      schiessstaende_offen:
+        title: Schießstände offen
+        range: integer
+        minimum_value: 0
+      lifte:
+        title: Lifte
+        range: integer
+        minimum_value: 0
+      spielgeraete:
+        title: Spielgeräte
+        range: integer
+        minimum_value: 0
+      ausstattung:
+        title: Weitere Ausstattung
+        description: z. B. Umkleiden, Anzeigetafel
+        range: string
+        multivalued: true
+      flutlicht:
+        title: Flutlicht
+        range: JaNein
+      leuchtmittel:
+        title: Leuchtmittel
+        range: Leuchtmittel
+      lux:
+        title: Beleuchtungsstärke
+        range: Luxwert
+        unit:
+          symbol: lx
+      oeffnungsstunden:
+        title: Öffnungsstunden
+        description: im Jahr, insgesamt
+        range: integer
+        minimum_value: 0
+        maximum_value: 8784
+        unit:
+          symbol: h
+      oeffnungsstunden_schule:
+        title: davon Schulsport
+        description: Stunden im Jahr
+        range: integer
+        minimum_value: 0
+        maximum_value: 8784
+        unit:
+          symbol: h
+      oeffnungsstunden_verein:
+        title: davon Vereine
+        description: Stunden im Jahr
+        range: integer
+        minimum_value: 0
+        maximum_value: 8784
+        unit:
+          symbol: h
+      altersempfehlung:
+        title: Altersempfehlung
+        description: z. B. 6–12 Jahre
+        range: string
+      barrierefrei_erreichbar:
+        title: Barrierefrei erreichbar
+        range: JaNein
+      geeignet_mobilitaet:
+        title: Geeignet bei eingeschränkter Mobilität
+        range: JaNein
+      geeignet_sehen:
+        title: Geeignet bei Sehbeeinträchtigung
+        range: JaNein
+      geeignet_kleinwuchs:
+        title: Geeignet für Kleinwüchsige
+        range: JaNein
+      geeignet_mental:
+        title: Geeignet bei geistiger Beeinträchtigung
+        range: JaNein
+      baukosten:
+        title: Baukosten
+        description: damalige Kosten
+        range: float
+        minimum_value: 0
+      waehrung:
+        title: Währung
+        description: der Baukosten
+        range: Waehrung
+      sanierungen:
+        title: Sanierungen
+        range: Sanierung
+        multivalued: true
+        inlined_as_list: true
+      foerderungen:
+        title: Förderungen
+        range: Foerderung
+        multivalued: true
+        inlined_as_list: true
+    rules:
+      - title: Baukosten braucht Währung
+        preconditions:
+          slot_conditions:
+            baukosten:
+              value_presence: PRESENT
+        postconditions:
+          slot_conditions:
+            waehrung:
+              value_presence: PRESENT
+
+  Adresse:
+    title: Adresse
+    attributes:
+      strasse:
+        title: Straße
+        range: string
+      hausnummer:
+        title: Hausnummer
+        description: z. B. 12, 12a oder 2-4
+        range: string
+        pattern: ^\d+\s?[a-zA-Z]?(\s?[-/]\s?\d+\s?[a-zA-Z]?)?$
+      adresszusatz:
+        title: Adresszusatz
+        description: z. B. Eingang Schulhof
+        range: string
+      plz:
+        title: PLZ
+        description: fünf Ziffern
+        range: string
+        pattern: ^\d{5}$
+      ort:
+        title: Ort
+        range: string
+
+  Lage:
+    title: Lage
+    description: Immer WGS84 (EPSG:4326), Grad mit Dezimalstellen.
+    attributes:
+      lon:
+        title: Längengrad
+        description: WGS84
+        range: float
+        required: true
+        minimum_value: -180
+        maximum_value: 180
+      lat:
+        title: Breitengrad
+        description: WGS84
+        range: float
+        required: true
+        minimum_value: -90
+        maximum_value: 90
+
+  Bezugspunkt:
+    title: Bezugspunkt
+    description: >-
+      Punkt eines Eintrags einer Datenquelle (WGS84) – ohne Mindestzahl an Nachkommastellen, er kommt
+      aus der Quelle.
+    attributes:
+      lon:
+        title: Längengrad
+        description: WGS84
+        range: float
+        required: true
+        minimum_value: -180
+        maximum_value: 180
+      lat:
+        title: Breitengrad
+        description: WGS84
+        range: float
+        required: true
+        minimum_value: -90
+        maximum_value: 90
+
+  Energietraeger:
+    title: Energieträger
+    description: Ein Energieträger einer Sportstätte, z. B. Erdgas für die Heizung.
+    attributes:
+      bereich:
+        title: Bereich
+        description: Heizung, Warmwasser oder Strom
+        range: Energiebereich
+      art:
+        title: Art
+        range: Energietraegerart
+        required: true
+      einbaujahr:
+        title: Einbaujahr
+        range: Jahr
+      beschreibung:
+        title: Beschreibung
+        range: string
+
+  Verbrauch:
+    title: Jahresverbrauch
+    description: Ein Jahresverbrauch einer Sportstätte (Menge und Einheit).
+    attributes:
+      art:
+        title: Art
+        range: Verbrauchsart
+        required: true
+      menge:
+        title: Menge
+        range: float
+        required: true
+        minimum_value: 0
+      einheit:
+        title: Einheit
+        range: Einheit
+      jahr:
+        title: Jahr
+        range: Jahr
+        minimum_value: 1990
+
+  Sanierung:
+    title: Sanierung
+    description: Eine Sanierung (Sportstätte oder Sportanlage).
+    attributes:
+      objekt:
+        title: Objekt der Sanierung
+        description: was saniert wurde, z. B. „Dach der Halle“
+        range: string
+      kosten:
+        title: Sanierungskosten
+        description: in Euro
+        range: float
+        minimum_value: 0
+        unit:
+          symbol: €
+      jahr:
+        title: Sanierungsjahr
+        range: Jahr
+      kommentar:
+        title: Kommentar
+        description: was wurde saniert
+        range: string
+
+  Foerderung:
+    title: Förderung
+    description: Eine Förderung (Sportstätte oder Sportanlage).
+    attributes:
+      objekt:
+        title: Objekt der Förderung
+        description: was gefördert wurde, z. B. „Kunstrasenplatz“
+        range: string
+      hoehe:
+        title: Förderhöhe
+        description: in Euro
+        range: float
+        minimum_value: 0
+        unit:
+          symbol: €
+      jahr:
+        title: Förderjahr
+        range: Jahr
+      programm:
+        title: Förderprogramm
+        range: string
+
+  Sportkomplex:
+    title: Sportkomplex
+    description: >-
+      Optionale Klammer um mehrere Sportstätten an einem Ort, z. B. ein Sportzentrum mit Halle, Stadion
+      und Freibad. Die Sportstätten verweisen in `sportkomplex` auf ihn; Eigentümer, Betreiber und
+      Anlagen stehen weiter bei den Sportstätten. Nur anlegen, wenn mindestens zwei Sportstätten dazugehören.
+    attributes:
+      id:
+        title: ID
+        description: UUID, eindeutig und dauerhaft
+        range: string
+      name:
+        title: Name
+        range: string
+        required: true
+      adresse:
+        title: Adresse
+        range: Adresse
+        inlined: true
+        annotations:
+          leer_statt_fehlt: true
+      lage:
+        title: Lage
+        description: Mittelpunkt
+        range: Lage
+        inlined: true
+
+  Stuetzpunkt:
+    title: Stützpunkt
+    description: >-
+      Anerkennung als Stützpunkt des Leistungssports (Olympia-, Bundes-, Landesstützpunkt, Landesleistungszentrum)
+      für Sportarten an einer oder mehreren Sportstätten. Eine Sportstätte kann zu mehreren Stützpunkten
+      gehören. Statt einzelner Sportstätten kann ein Sportkomplex stehen, wenn alle seine Sportstätten
+      dazugehören.
+    attributes:
+      id:
+        title: ID
+        description: UUID, eindeutig und dauerhaft
+        range: string
+      name:
+        title: Name
+        range: string
+        required: true
+      art:
+        title: Art
+        range: Stuetzpunktart
+        required: true
+      sportarten:
+        title: Sportarten
+        range: string
+        multivalued: true
+      traeger:
+        title: Träger
+        description: Name einer Organisation aus dem Verzeichnis der Organisationen
+        range: string
+        annotations:
+          verweist_auf: Organisation
+      anerkannt_von:
+        title: Anerkannt von
+        description: z. B. BMI und DOSB, MdI und LSB
+        range: string
+      gueltig_ab:
+        title: Gültig ab
+        range: date
+      gueltig_bis:
+        title: Gültig bis
+        description: Ende der Anerkennung
+        range: date
+      quelle:
+        title: Quelle
+        description: Veröffentlichung der Anerkennung, vollständige Adresse mit https://
+        range: string
+        pattern: ^https?://\S+\.\S+$
+      sportstaetten:
+        title: Sportstätten
+        description: IDs der Sportstätten
+        range: string
+        multivalued: true
+        annotations:
+          verweist_auf: Sportstaette
+      sportkomplexe:
+        title: Sportkomplexe
+        description: IDs von Sportkomplexen, deren Sportstätten alle dazugehören
+        range: string
+        multivalued: true
+        annotations:
+          verweist_auf: Sportkomplex
+
+  Organisation:
+    title: Organisation
+    description: >-
+      Verein, Kommune, Verband, Unternehmen … als Eigentümer, Betreiber oder Nutzer von Sportstätten,
+      zusammen das Verzeichnis der Organisationen. Sportstätten nennen sie in `eigentuemer`, `betreiber`
+      und `nutzer` beim Namen; auch die weiteren Schreibweisen gelten. Keine Personen, keine Kontaktdaten.
+    attributes:
+      id:
+        title: ID
+        description: UUID, eindeutig und dauerhaft
+        range: string
+      name:
+        title: Name
+        description: wie er bei den Sportstätten steht
+        range: string
+        required: true
+      typ:
+        title: Art
+        range: Organisationstyp
+      ars:
+        title: Regionalschlüssel
+        description: >-
+          amtlicher Schlüssel einer Gebietskörperschaft: Kreis 5, Verbandsgemeinde 9, Gemeinde 12
+          Stellen
+        range: string
+        pattern: ^\d{5}(\d{4}(\d{3})?)?$
+      website:
+        title: Webseite
+        description: vollständige Adresse mit https://
+        range: string
+        pattern: ^https?://\S+\.\S+$
+      lsb_nummer:
+        title: Vereinsnummer im LSB
+        description: Vereinsnummer beim Landessportbund, nur bei Vereinen darin
+        range: string
+      uebergeordnet:
+        title: Übergeordnet
+        description: Name der übergeordneten Organisation, z. B. des Verbands
+        range: string
+        annotations:
+          verweist_auf: Organisation
+      weitere_namen:
+        title: Weitere Schreibweisen
+        description: andere Namen, unter denen Sportstätten sie nennen
+        range: string
+        multivalued: true
+
+  AnzahlJeBodenbelag:
+    title: Anzahl je Bodenbelag
+    description: Ein Eintrag je Wert der Liste Bodenbelag mit seiner Anzahl.
+    attributes:
+      art:
+        title: Art
+        range: Bodenbelag
+        key: true
+      anzahl:
+        title: Anzahl
+        range: Anzahl
+        required: true
+
+  AnzahlJeSpielfeldart:
+    title: Anzahl je Spielfeldart
+    description: Ein Eintrag je Wert der Liste Spielfeldart mit seiner Anzahl.
+    attributes:
+      art:
+        title: Art
+        range: Spielfeldart
+        key: true
+      anzahl:
+        title: Anzahl
+        range: Anzahl
+        required: true
+
+  AnzahlJeKleinfeldart:
+    title: Anzahl je Kleinfeldart
+    description: Ein Eintrag je Wert der Liste Kleinfeldart mit seiner Anzahl.
+    attributes:
+      art:
+        title: Art
+        range: Kleinfeldart
+        key: true
+      anzahl:
+        title: Anzahl
+        range: Anzahl
+        required: true
+
+  AnzahlJeFunktionsraum:
+    title: Anzahl je Funktionsraum
+    description: Ein Eintrag je Wert der Liste Funktionsraum mit seiner Anzahl.
+    attributes:
+      art:
+        title: Art
+        range: Funktionsraum
+        key: true
+      anzahl:
+        title: Anzahl
+        range: Anzahl
+        required: true
+
+enums:
+  Sportstaettenkategorie:
+    title: Sportstättenkategorie
+    description: >-
+      Kategorie einer Sportstätte, also des Standorts als Ganzes. Jede Sportstätte hat genau eine
+      Kategorie. Die Kategorie richtet sich nach der Sportanlage, die den Standort prägt  (nach Größe
+      oder Hauptnutzung). Eine Schule mit Turnhalle und kleinem Sportplatz ist danach  eine Sporthalle,
+      ein Vereinsgelände mit Großspielfeld und Vereinsheim ein Sportplatz.
+    permissible_values:
+      sportplatz:
+        title: Sportplatz
+        description: >-
+          Sportstätte im Freien, die vor allem von Spielfeldern oder Leichtathletikanlagen geprägt
+          ist.
+        comments:
+          - 'Dazu: Vereins- und Schulsportplätze, Stadien, Sportparks mit mehreren Feldern.'
+          - >-
+            Nicht dazu: reine Tennisanlagen (→ Tennissportstätte), frei zugängliche Bolz- und Bewegungsflächen
+            ohne Betrieb (→ Öffentlicher Sport- und Bewegungsraum).
+        annotations:
+          quelle: DIN 18035-1 (Sportplätze – Freianlagen für Spiele und Leichtathletik)
+      sporthalle:
+        title: Sporthalle
+        description: Sportstätte, die vor allem von gedeckten Sporthallen oder Sporträumen geprägt
+          ist.
+        comments:
+          - >-
+            Dazu: Schul- und Vereinssporthallen, Turnhallen, Mehrzweckhallen mit Sportnutzung als
+            Hauptzweck.
+          - >-
+            Nicht dazu: Schwimmhallen, Tennis-, Reit-, Eis- und Kletterhallen (→ jeweilige Kategorie);
+            Säle, die nur nebenbei für Sport genutzt werden (→ Sportgelegenheiten in sonstigen Gebäuden).
+        annotations:
+          quelle: DIN 18032-1 (Sporthallen – Hallen und Räume für Sport und Mehrzwecknutzung)
+      tennissportstaette:
+        title: Tennissportstätte
+        description: Sportstätte, die vor allem von Tennisplätzen oder Tennishallen geprägt ist.
+        comments:
+          - 'Dazu: Tennisvereinsanlagen, auch mit Padelplätzen.'
+          - >-
+            Nicht dazu: einzelne Tennisplätze auf einem Sportplatz (→ Sportplatz mit Anlage Tennisplatz).
+      oeffentlicher_sport_und_bewegungsraum:
+        title: Öffentlicher Sport- und Bewegungsraum
+        description: >-
+          Frei zugänglicher Ort im öffentlichen Raum, an dem ohne Anmeldung und Eintritt Sport und
+          Bewegung möglich sind.
+        comments:
+          - 'Dazu: Bolzplätze, Calisthenicsanlagen, Bewegungsparcours.'
+          - 'Nicht dazu: Anlagen mit Zugangskontrolle oder Vereinsbetrieb.'
+      reitsportstaette:
+        title: Reitsportstätte
+        description: Sportstätte, die vor allem von Reitplätzen, Reithallen oder Parcours geprägt
+          ist.
+        comments:
+          - 'Dazu: Reitvereine, Reitställe mit Reitplatz oder Reithalle.'
+          - 'Nicht dazu: reine Pferdehaltung ohne Anlage zum Reiten.'
+      schwimmsportstaette:
+        title: Schwimmsportstätte
+        description: Sportstätte, die vor allem von Becken zum Schwimmen geprägt ist.
+        comments:
+          - 'Dazu: Frei-, Hallen-, Natur- und Kombibäder, Lehrschwimmbecken.'
+          - 'Nicht dazu: Bootssport (→ Wassersportstätte).'
+      schiesssportstaette:
+        title: Schießsportstätte
+        description: >-
+          Sportstätte, die vor allem von Anlagen für das Schießen mit Feuer-, Luftdruck- oder Bogenwaffen
+          geprägt ist.
+        comments:
+          - 'Dazu: Schützenhäuser mit Schießständen, Bogenplätze, Wurfscheibenanlagen.'
+      fitnessstudio:
+        title: Fitnessstudio
+        description: >-
+          Einrichtung, die vor allem Kraft- und Ausdauertraining an Geräten sowie Kurse anbietet und
+          meist gegen Mitgliedsbeitrag zugänglich ist.
+        comments:
+          - 'Dazu: gewerbliche Studios, vereinseigene Fitnesszentren.'
+      golfsportstaette:
+        title: Golfsportstätte
+        description: Sportstätte, die vor allem von einem Golfplatz und seinen Übungsanlagen geprägt
+          ist.
+      roll_und_skatesportstaette:
+        title: Roll- und Skatesportstätte
+        description: Sportstätte, die vor allem von Anlagen für Roll- und Skatesport geprägt ist.
+        comments:
+          - >-
+            Dazu: Skateparks, Skatehallen, Rollsportplätze und -hallen für Rollhockey oder Rollkunstlauf.
+      sportgelegenheiten_in_sonstigen_gebaeuden:
+        title: Sportgelegenheiten in sonstigen Gebäuden
+        description: >-
+          Räume in Gebäuden, die nicht in erster Linie für Sport gebaut wurden, aber regelmäßig dafür
+          genutzt werden.
+        comments:
+          - 'Dazu: Gemeindesäle, Bürgerhäuser, Mehrzweckräume, Gymnastikräume in Gemeindezentren.'
+          - >-
+            Nicht dazu: Sporthallen und Sporträume, auch wenn sie mehrfach genutzt werden (→ Sporthalle).
+      radsportstaette:
+        title: Radsportstätte
+        description: Sportstätte, die vor allem von Anlagen für den Radsport geprägt ist.
+        comments:
+          - 'Dazu: Radrennbahnen, BMX-Strecken, Mountainbikestrecken, Radsporthallen.'
+          - 'Nicht dazu: Radwege und touristische Radrouten.'
+      flugsportstaette:
+        title: Flugsportstätte
+        description: >-
+          Sportstätte, die vor allem dem Luftsport dient, also Start und Landung von Sport- oder Segelflugzeugen,
+          Fallschirmsprung oder Modellflug.
+        comments:
+          - 'Dazu: Sport- und Segelfluggelände, Modellflugplätze.'
+          - 'Nicht dazu: Verkehrsflughäfen.'
+      wintersportstaette:
+        title: Wintersportstätte
+        description: Sportstätte, die vor allem von Anlagen für den Schneesport geprägt ist.
+        comments:
+          - 'Dazu: Skipisten, Loipen, Sprungschanzen, Rodelbahnen.'
+          - 'Nicht dazu: Eisflächen (→ Eissportstätte).'
+      wassersportstaette:
+        title: Wassersportstätte
+        description: >-
+          Sportstätte an einem Gewässer, die vor allem dem Rudern, Kanufahren oder anderem Bootssport
+          dient.
+        comments:
+          - 'Dazu: Bootshäuser mit Steg, Regattastrecken, Wildwasseranlagen.'
+          - 'Nicht dazu: Segeln (→ Segelsportstätte), Schwimmen (→ Schwimmsportstätte).'
+      klettersportstaette:
+        title: Klettersportstätte
+        description: Sportstätte, die vor allem von Kletter- oder Boulderanlagen geprägt ist.
+        comments:
+          - 'Dazu: Kletter- und Boulderhallen, Kletteranlagen im Freien.'
+      motorsportstaette:
+        title: Motorsportstätte
+        description: >-
+          Sportstätte, die vor allem von Strecken für Motorsport mit Autos, Motorrädern oder Karts
+          geprägt ist.
+        comments:
+          - 'Dazu: Motocross- und Endurostrecken, Kartbahnen, Rennstrecken.'
+          - 'Nicht dazu: Motorbootsport (→ Wassersportstätte).'
+      eissportstaette:
+        title: Eissportstätte
+        description: >-
+          Sportstätte, die vor allem von Eisflächen für Eislauf, Eishockey, Curling oder Eisschnelllauf
+          geprägt ist.
+        comments:
+          - 'Dazu: Eishallen, Eisflächen im Freien, Eisschnelllaufbahnen.'
+      leistungsstuetzpunkt:
+        title: Leistungsstützpunkt
+        description: >-
+          Sportstätte, die vor allem dem Training im Leistungssport dient, z. B. als Bundes- oder
+          Landesstützpunkt.
+        comments:
+          - 'Die Anerkennung als Stützpunkt steht getrennt davon in der Klasse Stützpunkt; auch Sportstätten anderer Kategorien können Stützpunkt sein.'
+      segelsportstaette:
+        title: Segelsportstätte
+        description: Sportstätte an einem Gewässer, die vor allem dem Segeln oder Windsurfen dient.
+        comments:
+          - 'Dazu: Segelvereine mit Steg oder Slipanlage, Segelhäfen.'
+          - 'Nicht dazu: Rudern und Kanu (→ Wassersportstätte).'
+
+  Anlagentyp:
+    title: Typ der Sportanlage
+    description: >-
+      Typ einer einzelnen Sportanlage. Die Liste ist zweistufig: Oberbegriffe (Gruppen wie Spielfelder
+      oder Bäder) und darunter die einzelnen Typen, die mit is_a auf ihren Oberbegriff verweisen.
+    permissible_values:
+      spielfeld:
+        title: Spielfelder
+        description: Spielfelder im Freien für Ballspiele.
+      grossspielfeld:
+        title: Großspielfeld
+        description: Spielfeld im Freien für Fußball und andere Großfeldspiele mit einer Fläche ab
+          5.000 m².
+        is_a: spielfeld
+        comments:
+          - 'Dazu: Rasen-, Kunstrasen- und Tennenfelder dieser Größe.'
+          - 'Nicht dazu: Felder unter 5.000 m² (→ Kleinspielfeld).'
+          - Eine Laufbahn um das Feld ist eine eigene Sportanlage (→ Rundlaufbahn).
+        annotations:
+          quelle: DIN 18035-1 (Sportplätze – Freianlagen für Spiele und Leichtathletik)
+          kategorien: sportplatz
+      kleinspielfeld:
+        title: Kleinspielfeld
+        description: Spielfeld im Freien für Ballspiele mit einer Fläche unter 5.000 m².
+        is_a: spielfeld
+        comments:
+          - >-
+            Dazu: Felder für Handball, Basketball, Kleinfeldfußball, Multifunktionsfelder, Soccer-Courts.
+          - >-
+            Nicht dazu: Felder nur für Volleyball oder Beachvolleyball (→ eigene Typen), Spielflächen
+            ohne normgerechte Maße (→ Nicht normiertes Spielfeld).
+        annotations:
+          quelle: DIN 18035-1 (Sportplätze – Freianlagen für Spiele und Leichtathletik)
+          kategorien: sportplatz
+      nicht_normiertes_spielfeld:
+        title: Nicht normiertes Spielfeld
+        description: >-
+          Spielfläche im Freien für Ballspiele, deren Maße oder Ausstattung keinem Spielfeld nach
+          DIN 18035-1 entsprechen.
+        is_a: spielfeld
+        comments:
+          - 'Dazu: Spiel- und Bolzwiesen, Restflächen mit Toren.'
+          - 'Nicht dazu: normgerechte Klein- und Großspielfelder.'
+        annotations:
+          quelle: DIN 18035-1 (Sportplätze – Freianlagen für Spiele und Leichtathletik)
+          kategorien: oeffentlicher_sport_und_bewegungsraum, sportplatz
+      volleyballfeld:
+        title: Volleyballfeld
+        description: Spielfeld im Freien mit festem Belag oder Rasen für Volleyball.
+        is_a: spielfeld
+        comments:
+          - 'Nicht dazu: Felder mit Sandbelag (→ Beachvolleyballfeld).'
+      beachvolleyballfeld:
+        title: Beachvolleyballfeld
+        description: Spielfeld mit Sandbelag für Beachvolleyball und andere Beachsportarten.
+        is_a: spielfeld
+        comments:
+          - 'Dazu: Felder für Beachhandball, Beachsoccer, Beachtennis.'
+          - Auch in Hallen (Beachhalle) – ob eigener Typ, ist offen.
+      rollsportplatz:
+        title: Rollsportplatz
+        description: >-
+          Freifläche mit glattem Belag und Bande für Rollsport wie Rollhockey, Inlinehockey oder Rollkunstlauf.
+        is_a: spielfeld
+        comments:
+          - 'Nicht dazu: Anlagen mit Rampen und Hindernissen (→ Skateplatz).'
+        annotations:
+          kategorien: roll_und_skatesportstaette
+      tennis:
+        title: Tennis
+        description: Anlagen für Tennis und verwandte Rückschlagspiele.
+      tennisplatz:
+        title: Tennisplatz
+        description: Spielfeld im Freien für Tennis.
+        is_a: tennis
+        comments:
+          - >-
+            Dazu: Sand-, Kunstrasen-, Hart- und Granulatplätze, auch wenn sie im Winter mit einer
+            Traglufthalle überdacht werden.
+        annotations:
+          kategorien: tennissportstaette
+      tennishalle:
+        title: Tennishalle
+        description: Halle mit einem oder mehreren Tennisplätzen.
+        is_a: tennis
+        comments:
+          - 'Dazu: dauerhafte Tennishallen. Saisonale Traglufthallen über Freiplätzen: offen.'
+        annotations:
+          kategorien: tennissportstaette
+      ballwand:
+        title: Ballwand
+        description: Wand im Freien zum Üben von Schlägen gegen eine Prallfläche, meist für Tennis.
+        is_a: tennis
+        annotations:
+          kategorien: tennissportstaette
+      padelplatz:
+        title: Padelplatz
+        description: >-
+          Spielfeld für Padel, umgeben von Glas- und Gitterwänden, die ins Spiel einbezogen werden.
+        is_a: tennis
+        annotations:
+          kategorien: tennissportstaette
+      halle:
+        title: Hallen und Räume
+        description: Gedeckte Hallen und Räume für Sport, ohne Schwimm-, Reit-, Eis- und Tennishallen.
+      sporthalle_groesse_unbekannt:
+        title: Sporthalle (Größe unbekannt)
+        description: >-
+          Platzhalter für eine Sporthalle, deren Größe (I bis VI) bzw. Zahl der Hallenteile nicht
+          bekannt ist.
+        is_a: halle
+        comments:
+          - Soll durch einen genaueren Typ ersetzt werden, sobald die Größe bekannt ist.
+        annotations:
+          kategorien: sporthalle
+          quelle: DIN 18032-1 (Sporthallen – Hallen und Räume für Sport und Mehrzwecknutzung)
+      sport_turnhalle:
+        title: Sport-/Turnhalle
+        description: Sport- oder Turnhalle, deren Größe (I bis VI) nicht angegeben ist.
+        is_a: halle
+        annotations:
+          quelle: DIN 18032-1 (Sporthallen – Hallen und Räume für Sport und Mehrzwecknutzung)
+      sport_turnhalle_untermassig:
+        title: Sport-/Turnhalle untermaßig
+        description: >-
+          Halle für Turnen und Hallensport der Größe I oder II, also kleiner als eine Einfachsporthalle.
+        is_a: halle
+        comments:
+          - Häufig ohne genormte Linierungen.
+          - 'Dazu: Turnhallen von Grundschulen, Gemeindehallen und Ähnliches.'
+        annotations:
+          quelle: DIN 18032-1 (Sporthallen – Hallen und Räume für Sport und Mehrzwecknutzung)
+          kategorien: sporthalle
+      einfachsporthalle:
+        title: Einfachsporthalle
+        description: Sporthalle der Größe III, ca. 15 × 27 m (405 m²), ohne Trennvorhang.
+        is_a: halle
+        annotations:
+          quelle: DIN 18032-1 (Sporthallen – Hallen und Räume für Sport und Mehrzwecknutzung)
+          kategorien: sporthalle
+      zweifachsporthalle:
+        title: Zweifachsporthalle
+        description: >-
+          Sporthalle der Größe IV, ca. 22 × 45 m (990 m²), oder eine Halle, die sich durch einen Trennvorhang
+          in zwei Hallenteile trennen lässt.
+        is_a: halle
+        annotations:
+          quelle: DIN 18032-1 (Sporthallen – Hallen und Räume für Sport und Mehrzwecknutzung)
+          kategorien: sporthalle
+      dreifachsporthalle:
+        title: Dreifachsporthalle
+        description: >-
+          Sporthalle der Größe V, ca. 27 × 45 m (1.215 m²), oder eine Halle, die sich durch Trennvorhänge
+          in drei Hallenteile trennen lässt.
+        is_a: halle
+        annotations:
+          quelle: DIN 18032-1 (Sporthallen – Hallen und Räume für Sport und Mehrzwecknutzung)
+          kategorien: sporthalle
+      grosssporthalle:
+        title: Großsporthalle
+        description: >-
+          Sporthalle der Größe VI, größer als eine Dreifachsporthalle, meist mit Zuschauerplätzen
+          für Wettkämpfe.
+        is_a: halle
+        comments:
+          - 'Dazu: Arenen und Großsporthallen mit Tribünen.'
+        annotations:
+          quelle: DIN 18032-1 (Sporthallen – Hallen und Räume für Sport und Mehrzwecknutzung)
+          kategorien: sporthalle
+      sporthalle_sondermasse:
+        title: Sporthalle Sondermaße
+        description: >-
+          Halle für Sport, deren Maße nicht den genormten Hallengrößen nach DIN 18032-1 entsprechen.
+        is_a: halle
+        comments:
+          - >-
+            Dazu: Gymnastik-, Fecht-, Ringer- oder Gewichtheberhallen und ältere Hallen mit abweichenden
+            Maßen.
+        annotations:
+          quelle: DIN 18032-1 (Sporthallen – Hallen und Räume für Sport und Mehrzwecknutzung)
+          kategorien: sporthalle
+      freilufthalle:
+        title: Freilufthalle
+        description: >-
+          Überdachte, seitlich ganz oder teilweise offene und nicht beheizte Anlage für Hallensport
+          (Kalthalle).
+        is_a: halle
+        comments:
+          - Maßgeblich ist die Bauform, die Größe der Halle spielt keine Rolle.
+        annotations:
+          kategorien: sporthalle
+      uebungsraum:
+        title: Übungsraum
+        description: Raum für Sport ohne Spielfeldmaße, z. B. für Gymnastik, Tanz oder Kampfsport.
+        is_a: halle
+        annotations:
+          quelle: DIN 18032-1 (Sporthallen – Hallen und Räume für Sport und Mehrzwecknutzung)
+      kurs_uebungsraum:
+        title: Kurs-/Übungsraum
+        description: >-
+          Raum für angeleitete Sport- und Gesundheitskurse in kleinen Gruppen. Raum für Sport ohne
+          Spielfeldmaße, z. B. für Gymnastik, Tanz oder Kampfsport.
+        is_a: halle
+        annotations:
+          kategorien: fitnessstudio, sportgelegenheiten_in_sonstigen_gebaeuden, sporthalle
+      kraftraum:
+        title: Kraftraum
+        description: Raum mit Geräten für Kraft- und Ausdauertraining.
+        is_a: halle
+        comments:
+          - 'Dazu: Krafträume in Sporthallen und Vereinsheimen.'
+        annotations:
+          kategorien: fitnessstudio
+      squashhalle:
+        title: Squashhalle
+        description: Halle mit einem oder mehreren Squashcourts.
+        is_a: halle
+        annotations:
+          kategorien: sporthalle
+      leichtathletik:
+        title: Leichtathletik
+        description: Anlagen für Laufen, Springen, Stoßen und Werfen.
+      rundlaufbahn:
+        title: Rundlaufbahn
+        description: Laufbahn als geschlossener Rundkurs mit mehreren Bahnen, in der Regel 400 m lang.
+        is_a: leichtathletik
+        comments:
+          - 'Dazu: auch kürzere Rundbahnen (z. B. 200 m oder 333 m).'
+          - Das Feld im Innenraum ist eine eigene Sportanlage (→ Großspielfeld).
+        annotations:
+          quelle: DIN 18035-1 (Sportplätze – Freianlagen für Spiele und Leichtathletik)
+          kategorien: sportplatz
+      kurzstreckenbahn:
+        title: Kurzstreckenbahn
+        description: Gerade Laufbahn für Sprint- und Hürdenlauf, meist 100 bzw. 110 m lang.
+        is_a: leichtathletik
+        comments:
+          - >-
+            Dazu: die Gerade einer Rundlaufbahn nur, wenn sie über die Rundbahn hinaus verlängert
+            ist.
+        annotations:
+          quelle: DIN 18035-1 (Sportplätze – Freianlagen für Spiele und Leichtathletik)
+          kategorien: sportplatz
+      weit_und_dreisprunganlage:
+        title: Weit- und Dreisprunganlage
+        description: Anlage aus Anlaufbahn, Absprungbalken und Sprunggrube für Weit- und Dreisprung.
+        is_a: leichtathletik
+        annotations:
+          quelle: DIN 18035-1 (Sportplätze – Freianlagen für Spiele und Leichtathletik)
+          kategorien: sportplatz
+      hochsprunganlage:
+        title: Hochsprunganlage
+        description: Anlage aus Anlauffläche und Sprungmatte für Hochsprung.
+        is_a: leichtathletik
+        annotations:
+          quelle: DIN 18035-1 (Sportplätze – Freianlagen für Spiele und Leichtathletik)
+          kategorien: sportplatz
+      stabhochsprunganlage:
+        title: Stabhochsprunganlage
+        description: Anlage aus Anlaufbahn, Einstichkasten und Sprungmatte für Stabhochsprung.
+        is_a: leichtathletik
+        annotations:
+          quelle: DIN 18035-1 (Sportplätze – Freianlagen für Spiele und Leichtathletik)
+          kategorien: sportplatz
+      kugelstossanlage:
+        title: Kugelstoßanlage
+        description: Anlage aus Stoßkreis mit Stoßbalken und Aufschlagsektor für Kugelstoßen.
+        is_a: leichtathletik
+        annotations:
+          quelle: DIN 18035-1 (Sportplätze – Freianlagen für Spiele und Leichtathletik)
+          kategorien: sportplatz
+      speerwurfanlage:
+        title: Speerwurfanlage
+        description: Anlage aus Anlaufbahn mit Abwurfbogen und Aufschlagsektor für Speerwurf.
+        is_a: leichtathletik
+        annotations:
+          quelle: DIN 18035-1 (Sportplätze – Freianlagen für Spiele und Leichtathletik)
+          kategorien: sportplatz
+      diskus_und_hammerwurfanlage:
+        title: Diskus- und Hammerwurfanlage
+        description: Anlage aus Wurfkreis mit Schutzgitter und Aufschlagsektor für Diskus- und Hammerwurf.
+        is_a: leichtathletik
+        annotations:
+          quelle: DIN 18035-1 (Sportplätze – Freianlagen für Spiele und Leichtathletik)
+          kategorien: sportplatz
+      hindernislauf_mit_wassergraben:
+        title: Hindernislauf mit Wassergraben
+        description: Wassergraben mit festem Hindernis an oder in einer Rundlaufbahn für den Hindernislauf.
+        is_a: leichtathletik
+        annotations:
+          quelle: DIN 18035-1 (Sportplätze – Freianlagen für Spiele und Leichtathletik)
+          kategorien: sportplatz
+      bad:
+        title: Bäder
+        description: Bäder mit Becken zum Schwimmen.
+      freibad:
+        title: Freibad
+        description: Bad mit künstlich angelegten, nicht überdachten Wasserflächen.
+        is_a: bad
+        comments:
+          - 'Dazu: auch Bäder mit biologischer Wasseraufbereitung in künstlich angelegten Becken.'
+          - 'Nicht dazu: Bäder an natürlichen Gewässern (→ Naturbad, Natürliche Badestelle).'
+        annotations:
+          kategorien: schwimmsportstaette
+      hallenbad:
+        title: Hallenbad
+        description: Bad mit künstlich angelegten, dauerhaft überdachten Wasserflächen.
+        is_a: bad
+        comments:
+          - Ein kleiner Außenbereich macht daraus noch kein Kombibad.
+          - >-
+            Dazu: Lehrschwimmbecken in Schulen und Therapiebecken, wenn sie für Schwimmsport genutzt
+            werden (offen, siehe Schulbad und Klinikbad).
+        annotations:
+          kategorien: schwimmsportstaette
+      naturbad:
+        title: Naturbad
+        description: >-
+          Bad an einer natürlichen Wasserfläche (See, Fluss, Sand- oder Kiesgrube) mit badtypischer
+          Infrastruktur wie Einstiegen, Aufsicht, Umkleiden oder Sanitäranlagen.
+        is_a: bad
+        comments:
+          - >-
+            Nicht dazu: natürliche Gewässer ohne solche Infrastruktur (→ Natürliche Badestelle), künstlich
+            angelegte Becken mit biologischer Aufbereitung (→ Freibad).
+        annotations:
+          kategorien: schwimmsportstaette
+      kombibad:
+        title: Kombibad
+        description: >-
+          Hallen- und Freibad an einem Standort, bei dem jeder Teil auch für sich betrieben werden
+          kann.
+        is_a: bad
+      cabriobad:
+        title: Cabriobad
+        description: Bad, dessen Dach sich je nach Witterung öffnen und schließen lässt.
+        is_a: bad
+        annotations:
+          kategorien: schwimmsportstaette
+      schulbad:
+        title: Schulbad
+        description: Bad, das an eine Schule angegliedert ist und vor allem von ihr genutzt wird.
+        is_a: bad
+        annotations:
+          kategorien: schwimmsportstaette
+      freizeitbad:
+        title: Freizeitbad
+        description: >-
+          Bad, das vor allem der Freizeit und Erholung dient, z. B. mit Rutschen, Wellenbecken oder
+          Saunabereich.
+        is_a: bad
+        annotations:
+          kategorien: schwimmsportstaette
+      natuerliche_badestelle:
+        title: Natürliche Badestelle
+        description: >-
+          Badestelle an einer natürlichen Wasserfläche (See, Fluss, Sand- oder Kiesgrube) ohne
+          badtypische Infrastruktur.
+        is_a: bad
+        comments:
+          - 'Nicht dazu: natürliche Gewässer mit Einstiegen, Aufsicht oder Sanitäranlagen (→ Naturbad).'
+        annotations:
+          kategorien: schwimmsportstaette
+      hotelbad:
+        title: Hotelbad
+        description: Bad, das an ein Hotel angeschlossen ist, innen oder außen.
+        is_a: bad
+        annotations:
+          kategorien: schwimmsportstaette
+      klinikbad:
+        title: Klinikbad
+        description: >-
+          Bad, das an eine medizinische Einrichtung angeschlossen ist und der Heilung oder Linderung
+          dient.
+        is_a: bad
+        comments:
+          - 'Dazu: Therapie- und Bewegungsbecken in Kliniken und Rehabilitationseinrichtungen.'
+        annotations:
+          kategorien: schwimmsportstaette
+      reiten:
+        title: Reiten
+        description: Anlagen für Reitsport und den Umgang mit Pferden.
+      reitplatz:
+        title: Reitplatz
+        description: Freifläche mit Reitboden für Dressur, Reitunterricht und Training.
+        is_a: reiten
+        comments:
+          - 'Dazu: Dressurvierecke.'
+          - 'Nicht dazu: Plätze mit fest aufgebauten Hindernissen (→ Springparcours).'
+        annotations:
+          kategorien: reitsportstaette
+      reithalle:
+        title: Reithalle
+        description: Halle mit Reitboden für Dressur, Springen und Reitunterricht.
+        is_a: reiten
+        annotations:
+          kategorien: reitsportstaette
+      springparcours:
+        title: Springparcours
+        description: Platz mit Hindernissen für Springreiten.
+        is_a: reiten
+        annotations:
+          kategorien: reitsportstaette
+      gelaendeparcours:
+        title: Geländeparcours
+        description: Strecke im Gelände mit festen Hindernissen für Vielseitigkeitsreiten.
+        is_a: reiten
+        annotations:
+          kategorien: reitsportstaette
+      fuehr_und_longierplatz:
+        title: Führ- und Longierplatz
+        description: Kleinere, oft runde Freifläche zum Führen und Longieren von Pferden.
+        is_a: reiten
+        annotations:
+          kategorien: reitsportstaette
+      fuehr_und_longierhalle:
+        title: Führ- und Longierhalle
+        description: Überdachte Fläche zum Führen und Longieren von Pferden.
+        is_a: reiten
+        comments:
+          - 'Dazu: Führanlagen mit Antrieb (offen).'
+        annotations:
+          kategorien: reitsportstaette
+      polofeld:
+        title: Polofeld
+        description: Rasenfläche für Polo.
+        is_a: reiten
+        annotations:
+          kategorien: reitsportstaette
+      schiessen:
+        title: Schießen
+        description: Anlagen für Schießsport.
+      schiessstand:
+        title: Schießstand
+        description: >-
+          Anlage mit Schießbahnen und Kugelfang für das Schießen mit Feuer- oder Luftdruckwaffen auf
+          Scheiben.
+        is_a: schiessen
+        comments:
+          - 'Dazu: Luftgewehr-, Kleinkaliber-, Pistolen- und Großkaliberstände.'
+        annotations:
+          kategorien: schiesssportstaette
+      bogenschiessanlage:
+        title: Bogenschießanlage
+        description: Anlage mit Zielscheiben und Sicherheitsbereich für Bogenschießen.
+        is_a: schiessen
+        comments:
+          - 'Dazu: Parcours mit 3D-Zielen im Gelände.'
+        annotations:
+          kategorien: schiesssportstaette
+      wurfscheibenanlage:
+        title: Wurfscheibenanlage
+        description: Anlage zum Schießen mit Flinten auf geworfene Wurfscheiben (Trap, Skeet).
+        is_a: schiessen
+        annotations:
+          kategorien: schiesssportstaette
+      freizeit:
+        title: Freizeit und Bewegung
+        description: Anlagen für Freizeitsport und Bewegung, oft frei zugänglich.
+      bouleanlage:
+        title: Bouleanlage
+        description: Bahn oder Fläche mit Splitt- oder Sandbelag für Boule bzw. Pétanque.
+        is_a: freizeit
+        annotations:
+          kategorien: sportgelegenheiten_in_sonstigen_gebaeuden
+      skateplatz:
+        title: Skateplatz
+        description: >-
+          Anlage im Freien mit Rampen und Hindernissen für Skateboard, Inlineskates, BMX- Freestyle
+          oder Scooter.
+        is_a: freizeit
+        comments:
+          - 'Nicht dazu: ebene Flächen für Rollhockey oder Rollkunstlauf (→ Rollsportplatz).'
+        annotations:
+          kategorien: roll_und_skatesportstaette
+      skatehalle:
+        title: Skatehalle
+        description: >-
+          Halle mit Rampen und Hindernissen für Skateboard, Inlineskates, BMX-Freestyle oder Scooter.
+        is_a: freizeit
+        annotations:
+          kategorien: roll_und_skatesportstaette
+      bahnengolf:
+        title: Bahnengolf
+        description: Anlage mit festen Bahnen für Minigolf bzw. Bahnengolf.
+        is_a: freizeit
+        comments:
+          - 'Nicht dazu: Golfplätze (→ Golfplatz).'
+        annotations:
+          kategorien: oeffentlicher_sport_und_bewegungsraum
+      calisthenicsanlage:
+        title: Calisthenicsanlage
+        description: >-
+          Anlage im Freien mit Stangen, Barren und Ringen für Training mit dem eigenen Körpergewicht.
+        is_a: freizeit
+        annotations:
+          kategorien: oeffentlicher_sport_und_bewegungsraum
+      bewegungsparcours:
+        title: Bewegungsparcours
+        description: Folge von Stationen mit Geräten für Bewegung und Fitness im Freien.
+        is_a: freizeit
+        comments:
+          - 'Dazu: Trimm-dich-Pfade, Fitness- und Mehrgenerationenparcours.'
+          - 'Nicht dazu: einzelne Calisthenicsanlagen (→ Calisthenicsanlage).'
+        annotations:
+          kategorien: oeffentlicher_sport_und_bewegungsraum
+      klettersportanlage_outdoor:
+        title: Klettersportanlage Outdoor
+        description: Kletter- oder Boulderanlage im Freien.
+        is_a: freizeit
+        annotations:
+          kategorien: klettersportstaette
+      klettersporthalle:
+        title: Klettersporthalle
+        description: Halle mit künstlichen Kletter- oder Boulderwänden.
+        is_a: freizeit
+        annotations:
+          kategorien: klettersportstaette
+      freestyleanlage:
+        title: Freestyleanlage
+        description: Anlage für Freestyle-Wintersport mit Sprüngen, Rails und Halfpipes, z. B. ein
+          Snowpark.
+        is_a: freizeit
+        annotations:
+          kategorien: wintersportstaette
+      rollsporthalle:
+        title: Rollsporthalle
+        description: >-
+          Halle mit glattem Boden und Bande für Rollsport wie Rollhockey, Inlinehockey oder Rollkunstlauf.
+        is_a: freizeit
+        annotations:
+          kategorien: roll_und_skatesportstaette
+      tischtennistisch:
+        title: Tischtennistisch
+        description: Fest installierter Tischtennistisch im Freien.
+        is_a: freizeit
+        comments:
+          - 'Nicht dazu: Tischtennis in Hallen (→ Hallentypen).'
+      spielplatz:
+        title: Spielplatz
+        description: Spielplatz für Kinder.
+        is_a: freizeit
+        annotations:
+          kategorien: oeffentlicher_sport_und_bewegungsraum
+      rad_motor:
+        title: Rad- und Motorsport
+        description: Strecken und Hallen für Rad- und Motorsport.
+      mountainbikestrecke:
+        title: Mountainbikestrecke
+        description: >-
+          Ausgewiesene Strecke im Gelände für Mountainbike, z. B. Cross-Country, Downhill oder Flowtrail.
+        is_a: rad_motor
+        comments:
+          - 'Nicht dazu: allgemeine Wander- und Radwege.'
+        annotations:
+          kategorien: radsportstaette
+      bmx_strecke:
+        title: BMX-Strecke
+        description: Rennstrecke für BMX mit Startrampe, Sprüngen und Steilkurven.
+        is_a: rad_motor
+        annotations:
+          kategorien: radsportstaette
+      radrennbahn:
+        title: Radrennbahn
+        description: Bahn mit überhöhten Kurven für Bahnradsport im Freien.
+        is_a: rad_motor
+        comments:
+          - 'Nicht dazu: Bahnen in Hallen (→ Radsporthalle).'
+        annotations:
+          kategorien: radsportstaette
+      rennbahn:
+        title: Rennbahn
+        description: Bahn für Pferderennen (Galopp oder Trab).
+        is_a: rad_motor
+        annotations:
+          kategorien: reitsportstaette
+      motocross_strecke:
+        title: Motocross-Strecke
+        description: Geschlossene Geländestrecke mit Sprüngen und Steilkurven für Motocross.
+        is_a: rad_motor
+        annotations:
+          kategorien: motorsportstaette
+      kartbahn:
+        title: Kartbahn
+        description: Asphaltierte Rundstrecke für Kartsport.
+        is_a: rad_motor
+        annotations:
+          kategorien: motorsportstaette
+      motorsport_rennstrecke:
+        title: Motorsport-Rennstrecke
+        description: Asphaltierte Rundstrecke für Auto- oder Motorradrennen.
+        is_a: rad_motor
+        annotations:
+          kategorien: motorsportstaette
+      enduro_strecke:
+        title: Enduro-Strecke
+        description: Strecke im Gelände für Enduro-Motorradsport.
+        is_a: rad_motor
+        annotations:
+          kategorien: motorsportstaette
+      supermoto_strecke:
+        title: SuperMoto-Strecke
+        description: Strecke mit Asphalt- und Geländeabschnitten für Supermoto.
+        is_a: rad_motor
+        annotations:
+          kategorien: motorsportstaette
+      radsporthalle:
+        title: Radsporthalle
+        description: Halle für Hallenradsport (Kunstradfahren, Radball) oder Bahnradsport.
+        is_a: rad_motor
+        annotations:
+          kategorien: radsportstaette
+      fahrparcours:
+        title: Fahrparcours
+        description: Parcours für den Fahrsport mit Pferdegespannen (Kutschen).
+        is_a: rad_motor
+        annotations:
+          kategorien: reitsportstaette
+      wasser:
+        title: Wassersport
+        description: Anlagen auf oder an Gewässern für Bootssport.
+      regattastrecke:
+        title: Regattastrecke
+        description: Abgegrenzte Strecke auf einem Gewässer für Wettkämpfe im Rudern oder Kanu.
+        is_a: wasser
+        annotations:
+          kategorien: wassersportstaette
+      rudersportanlage:
+        title: Rudersportanlage
+        description: Anlage an einem Gewässer mit Steg und Bootslager für Rudern oder Kanu.
+        is_a: wasser
+      sporthafen:
+        title: Sporthafen
+        description: Hafen oder Steganlage für Sportboote.
+        is_a: wasser
+        comments:
+          - 'Dazu: Segel- und Motorboothäfen von Vereinen.'
+        annotations:
+          kategorien: wassersportstaette
+      wildwasseranlage:
+        title: Wildwasseranlage
+        description: Natürliche oder künstliche Strecke mit Wildwasser für Kanuslalom und Wildwassersport.
+        is_a: wasser
+        annotations:
+          kategorien: wassersportstaette
+      rundrennstrecke_motorboot:
+        title: Rundrennstrecke (Motorboot)
+        description: Strecke auf einem Gewässer für Motorbootrennen.
+        is_a: wasser
+        annotations:
+          kategorien: wassersportstaette
+      winter:
+        title: Eis- und Wintersport
+        description: Anlagen für Eis- und Schneesport.
+      eissporthalle:
+        title: Eissporthalle
+        description: Halle mit Kunsteisfläche für Eislauf, Eishockey, Curling oder Eisstockschießen.
+        is_a: winter
+        annotations:
+          kategorien: eissportstaette
+      eissportanlage_ungedeckt:
+        title: Eissportanlage ungedeckt
+        description: Eisfläche im Freien, mit Kunsteis oder Natureis.
+        is_a: winter
+        comments:
+          - 'Dazu: saisonale Eisbahnen auf festen Flächen (offen).'
+        annotations:
+          kategorien: eissportstaette
+      skilanglauf_und_biathlonanlage:
+        title: Skilanglauf- und Biathlonanlage
+        description: Gespurte Loipen für Skilanglauf, bei Biathlon mit Schießstand.
+        is_a: winter
+        annotations:
+          kategorien: wintersportstaette
+      alpine_skianlage:
+        title: Alpine Skianlage
+        description: Präparierte Skipisten mit Liftanlage für alpinen Skisport.
+        is_a: winter
+        annotations:
+          kategorien: wintersportstaette
+      skisprungschanze:
+        title: Skisprungschanze
+        description: Schanze mit Anlauf, Schanzentisch und Aufsprunghang für Skispringen.
+        is_a: winter
+        comments:
+          - 'Dazu: Mattenschanzen für den Sommerbetrieb.'
+        annotations:
+          kategorien: wintersportstaette
+      eisschnelllaufbahn:
+        title: Eisschnelllaufbahn
+        description: Eisbahn als Rundkurs für Eisschnelllauf, in der Regel 400 m lang.
+        is_a: winter
+        annotations:
+          kategorien: eissportstaette
+      bob_rodelbahn:
+        title: Bob-/Rodelbahn
+        description: Bahn für Bob, Rennrodeln oder Skeleton.
+        is_a: winter
+        comments:
+          - 'Dazu: Naturrodelbahnen.'
+        annotations:
+          kategorien: wintersportstaette
+      luft:
+        title: Luftsport
+        description: Flugplätze und Gelände für Luftsport.
+      sportflugplatz:
+        title: Sportflugplatz
+        description: >-
+          Flugplatz, der vorrangig dem Luftsport dient, z. B. Motorflug, Segelflug oder Fallschirmsprung.
+        is_a: luft
+        annotations:
+          kategorien: flugsportstaette
+      segelfluggelaende:
+        title: Segelfluggelände
+        description: Gelände für Start und Landung von Segelflugzeugen.
+        is_a: luft
+        annotations:
+          kategorien: flugsportstaette
+      sonderlandeplatz:
+        title: Sonderlandeplatz
+        description: >-
+          Landeplatz mit Zulassung als Sonderlandeplatz nach Luftrecht, der für Luftsport genutzt
+          wird.
+        is_a: luft
+        annotations:
+          kategorien: flugsportstaette
+      neben:
+        title: Nebenräume und Zubehör
+        description: >-
+          Räume und Einrichtungen, die zu einer Sportstätte gehören, aber nicht selbst dem Sport dienen.
+      geraeteraum:
+        title: Geräteraum
+        description: Raum zur Aufbewahrung von Sportgeräten, der zu einer Sportanlage gehört.
+        is_a: neben
+      geraetebereich:
+        title: Gerätebereich
+        description: Trainingsfläche mit Kraft- und Ausdauergeräten in einem Fitnessstudio.
+        is_a: neben
+        annotations:
+          kategorien: fitnessstudio
+      stall:
+        title: Stall
+        description: Stall für Pferde einer Reitsportstätte.
+        is_a: neben
+        annotations:
+          kategorien: reitsportstaette
+      bootshaus_halle:
+        title: Bootshaus/-halle
+        description: Gebäude oder Halle zur Lagerung von Sportbooten.
+        is_a: neben
+        annotations:
+          kategorien: wassersportstaette
+      buehne:
+        title: Bühne
+        description: Bühne in einer Sport- oder Mehrzweckhalle.
+        is_a: neben
+        annotations:
+          kategorien: sportgelegenheiten_in_sonstigen_gebaeuden, sporthalle
+      weitere:
+        title: Weitere
+        description: Typen, die keiner anderen Gruppe angehören, und Platzhalter.
+      golfplatz:
+        title: Golfplatz
+        description: Golfplatz mit Spielbahnen, in der Regel 9 oder 18 Löchern.
+        is_a: weitere
+        comments:
+          - 'Dazu: zugehörige Übungsanlagen wie Driving Range und Putting Green.'
+          - 'Nicht dazu: Minigolf (→ Bahnengolf).'
+        annotations:
+          kategorien: golfsportstaette
+      kegelbahn:
+        title: Kegelbahn
+        description: Bahn für Kegeln (Classic, Bohle, Schere).
+        is_a: weitere
+        comments:
+          - 'Nicht dazu: Bowling (→ Bowlingbahn).'
+        annotations:
+          kategorien: sportgelegenheiten_in_sonstigen_gebaeuden
+      bowlingbahn:
+        title: Bowlingbahn
+        description: Bahn für Bowling mit zehn Pins.
+        is_a: weitere
+        annotations:
+          kategorien: sportgelegenheiten_in_sonstigen_gebaeuden
+      sportkindergarten:
+        title: Sportkindergarten
+        description: Kindertagesstätte mit Schwerpunkt auf Sport und Bewegung.
+        is_a: weitere
+        annotations:
+          kategorien: sportgelegenheiten_in_sonstigen_gebaeuden
+      sonstige_sportanlage:
+        title: sonstige Sportanlage
+        description: Platzhalter für Sportanlagen, die keinem anderen Typ zugeordnet werden können.
+        is_a: weitere
+        comments:
+          - >-
+            Die ursprüngliche Bezeichnung im Datenbestand festhalten. Häufige Fälle sind Kandidaten
+            für einen neuen Typ.
+
+  Betriebsstatus:
+    title: Betriebsstatus
+    permissible_values:
+      in_betrieb:
+        title: in Betrieb
+      voruebergehend_geschlossen:
+        title: vorübergehend geschlossen
+      stillgelegt_geschlossen:
+        title: stillgelegt/geschlossen
+      im_bau:
+        title: im Bau
+      in_planung:
+        title: in Planung
+
+  Organisationstyp:
+    title: Art der Organisation
+    permissible_values:
+      bund:
+        title: Bund
+        annotations:
+          traegerart: sonstige
+      land:
+        title: Land
+        annotations:
+          traegerart: sonstige
+      landkreis:
+        title: Landkreis
+        annotations:
+          traegerart: Kommune
+      kreisfreie_stadt:
+        title: Kreisfreie Stadt
+        annotations:
+          traegerart: Kommune
+      verbandsgemeinde:
+        title: Verbandsgemeinde
+        annotations:
+          traegerart: Kommune
+      verbandsfreie_gemeinde:
+        title: Verbandsfreie Gemeinde
+        annotations:
+          traegerart: Kommune
+      verbandsangehoerige_stadt:
+        title: Verbandsangehörige Stadt
+        annotations:
+          traegerart: Kommune
+      ortsgemeinde:
+        title: Ortsgemeinde
+        annotations:
+          traegerart: Kommune
+      stadt_gemeinde:
+        title: Stadt/Gemeinde
+        annotations:
+          traegerart: Kommune
+      kommunales_unternehmen:
+        title: Kommunales Unternehmen
+        annotations:
+          traegerart: Kommune
+      zweckverband:
+        title: Zweckverband
+        annotations:
+          traegerart: Kommune
+      sportverein_im_landessportbund:
+        title: Sportverein im Landessportbund
+        annotations:
+          traegerart: Verein
+      sonstiger_sportverein:
+        title: Sonstiger Sportverein
+        annotations:
+          traegerart: Verein
+      sportverband_im_landessportbund:
+        title: Sportverband im Landessportbund
+        annotations:
+          traegerart: sonstige
+      sonstiger_sportverband:
+        title: Sonstiger Sportverband
+        annotations:
+          traegerart: sonstige
+      privatwirtschaftlich_kommerziell:
+        title: Privatwirtschaftlich/kommerziell
+        annotations:
+          traegerart: sonstige
+      sonstige:
+        title: Sonstige
+        annotations:
+          traegerart: sonstige
+
+  Stuetzpunktart:
+    title: Art des Stützpunkts
+    permissible_values:
+      olympiastuetzpunkt:
+        title: Olympiastützpunkt
+        annotations:
+          ebene: Olympia
+      bundesstuetzpunkt:
+        title: Bundesstützpunkt
+        annotations:
+          ebene: Bund
+      bundesstuetzpunkt_nachwuchs:
+        title: Bundesstützpunkt Nachwuchs
+        annotations:
+          ebene: Bund
+      bundesstuetzpunkt_para_sport:
+        title: Bundesstützpunkt Para Sport
+        annotations:
+          ebene: Bund
+      landesleistungszentrum:
+        title: Landesleistungszentrum
+        annotations:
+          ebene: Land
+      landesstuetzpunkt:
+        title: Landesstützpunkt
+        annotations:
+          ebene: Land
+
+  Fassade:
+    title: Fassadenmaterial
+    permissible_values:
+      klinker:
+        title: Klinker
+      vorhangfassade:
+        title: Vorhangfassade
+      putz:
+        title: Putz
+      sichtbeton:
+        title: Sichtbeton
+      glas:
+        title: Glas
+      waermedaemmverbundsystem:
+        title: Wärmedämmverbundsystem
+      holz:
+        title: Holz
+      mauerwerk_mit_anstrich:
+        title: Mauerwerk mit Anstrich
+      sonstiges:
+        title: Sonstiges
+      nicht_zutreffend:
+        title: nicht zutreffend
+
+  Wettkampfanlage:
+    title: Wettkampfanlage
+    permissible_values:
+      keine_wettkampfanlage:
+        title: keine Wettkampfanlage
+      wettkampfanlage_typ_a:
+        title: Wettkampfanlage Typ A
+      wettkampfanlage_typ_b:
+        title: Wettkampfanlage Typ B
+      wettkampfanlage_typ_c:
+        title: Wettkampfanlage Typ C
+
+  Funktionsraum:
+    title: Funktionsräume
+    permissible_values:
+      umkleide_und_sanitaerraeume_sporttreibende:
+        title: Umkleide- und Sanitärräume - Sporttreibende
+      umkleide_und_sanitaerraeume_personal:
+        title: Umkleide- und Sanitärräume - Personal
+      sanitaerraeume_publikum:
+        title: Sanitärräume - Publikum
+      erste_hilfe_raeume:
+        title: Erste-Hilfe-Räume
+      buero_und_verwaltungsraeume:
+        title: Büro- und Verwaltungsräume
+      material_und_lagerraeume:
+        title: Material- und Lagerräume
+      geraeteraeume:
+        title: Geräteräume
+      technikraeume:
+        title: Technikräume
+      schulungs_seminarraum:
+        title: Schulungs- / Seminarraum
+      gastronomie:
+        title: Gastronomie
+      sauna:
+        title: Sauna
+
+  Energiebereich:
+    title: Bereich der Energie
+    permissible_values:
+      heizung:
+        title: Heizung
+      warmwasser:
+        title: Warmwasser
+      strom:
+        title: Strom
+
+  Energietraegerart:
+    title: Energieträger
+    permissible_values:
+      erdgas:
+        title: Erdgas
+      fluessiggas:
+        title: Flüssiggas
+      heizoel:
+        title: Heizöl
+      holz_pellets_hackschnitzel:
+        title: Holz/Pellets/Hackschnitzel
+      fernwaerme:
+        title: Fernwärme
+      umweltwaerme_waermepumpe:
+        title: Umweltwärme (Wärmepumpe)
+      solarthermie:
+        title: Solarthermie
+      strom_z_b_nachtspeicherofen_konvektoren_etc:
+        title: Strom (z.B. Nachtspeicherofen, Konvektoren etc.)
+      strom_z_b_durchlauferhitzer_boiler:
+        title: Strom (z.B. Durchlauferhitzer, Boiler)
+      betrieb_ueber_heizanlage:
+        title: Betrieb über Heizanlage
+      photovoltaik_anlage:
+        title: Photovoltaik-Anlage
+      windkraftanlage:
+        title: Windkraftanlage
+      sonstige:
+        title: Sonstige
+
+  Verbrauchsart:
+    title: Verbrauchsart
+    permissible_values:
+      erdgas:
+        title: Erdgas
+      fernwaerme:
+        title: Fernwärme
+      fluessiggas:
+        title: Flüssiggas
+      heizoel:
+        title: Heizöl
+      holz_pellets_hackschnitzel:
+        title: Holz/Pellets/Hackschnitzel
+      strom:
+        title: Strom
+
+  Einheit:
+    title: Einheit
+    permissible_values:
+      kwh:
+        title: kWh
+      liter:
+        title: Liter
+      kubikmeter:
+        title: m³
+      festmeter:
+        title: Festmeter
+      tonnen:
+        title: Tonnen
+      schuettraummeter:
+        title: Schüttraummeter
+
+  JaNein:
+    title: Ja/Nein
+    permissible_values:
+      ja:
+        title: ja
+      nein:
+        title: nein
+
+  Waehrung:
+    title: Währung
+    permissible_values:
+      euro:
+        title: €
+      dm:
+        title: DM
+      ddr_mark:
+        title: DDR-Mark
+      rm:
+        title: RM
+
+  Bodenbelag:
+    title: Bodenbelag
+    permissible_values:
+      sportparkett:
+        title: Sportparkett
+      rasen:
+        title: Rasen
+      kunstrasen:
+        title: Kunstrasen
+      hartplatz_tenne:
+        title: Hartplatz/Tenne
+      beton:
+        title: Beton
+      sand:
+        title: Sand
+      kunststoff:
+        title: Kunststoff
+      teppich:
+        title: Teppich
+      granulat:
+        title: Granulat
+      linoleum:
+        title: Linoleum
+      sonstiges:
+        title: Sonstiges
+
+  Spielfeldart:
+    title: Spielfelder je Sportart
+    permissible_values:
+      fussball:
+        title: Fußball
+      handball:
+        title: Handball
+      basketball:
+        title: Basketball
+      volleyball:
+        title: Volleyball
+      beachvolleyball:
+        title: Beachvolleyball
+      badminton:
+        title: Badminton
+      futsal:
+        title: Futsal
+      funino:
+        title: Funino
+      hallenhockey:
+        title: Hallenhockey
+      feldhockey:
+        title: Feldhockey
+      faustball:
+        title: Faustball
+      american_football:
+        title: American Football
+      rugby:
+        title: Rugby
+      baseball:
+        title: Baseball
+      softball:
+        title: Softball
+      cricket:
+        title: Cricket
+      streetball:
+        title: Streetball
+      sonstige:
+        title: Sonstige
+
+  Kleinfeldart:
+    title: Kleinfelder je Sportart
+    permissible_values:
+      fussball:
+        title: Fußball
+      hockey:
+        title: Hockey
+      basketball:
+        title: Basketball
+      streetball:
+        title: Streetball
+      sonstige:
+        title: Sonstige
+
+  Leuchtmittel:
+    title: Leuchtmittel
+    permissible_values:
+      led:
+        title: LED
+      leuchtroehren:
+        title: Leuchtröhren
+      sonstige:
+        title: Sonstige
+
+  Luxwert:
+    title: Beleuchtungsstärke (Lux)
+    permissible_values:
+      w100:
+        title: '100'
+      w150:
+        title: '150'
+      w200:
+        title: '200'
+      w300:
+        title: '300'
+      w500:
+        title: '500'
+      w750:
+        title: '750'
+      w1000:
+        title: '1000'
+    annotations:
+      ganze_zahlen: true
