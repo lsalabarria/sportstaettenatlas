@@ -16,7 +16,7 @@ from pydantic import Field
 
 from .basis import JAHR, Basis
 
-version = "0.4.0"
+version = "0.5.0"
 
 Jahr = Annotated[int, JAHR, Field(ge=1800, le=2100)]
 Anzahl = Annotated[int, Field(ge=0, le=10000)]

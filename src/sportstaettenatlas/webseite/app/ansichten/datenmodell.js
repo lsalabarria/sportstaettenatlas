@@ -9,7 +9,7 @@ import { diagramm } from "./datenmodell/diagramm.js";
 import { vorschlaege } from "./datenmodell/vorschlaege.js";
 
 const geladen = {};
-let sprung = "";  // sprung: Ziel im Unterreiter „Attribute“, wenn er sich öffnet
+let sprung = "";  // sprung: Ziel in einem anderen Unterreiter, wenn er sich öffnet
 const lade = datei => (geladen[datei] = geladen[datei] || holeJson(datei).then(d => {
   if (!d) { delete geladen[datei]; throw new Error(`${datei} fehlt`); }
   return d;
@@ -23,7 +23,8 @@ const unterseite = (baue, datei = "datenmodell.json") => start => {
   seite.append(el);
   el.addEventListener("dm-ziel", ev => {
     sprung = ev.detail;
-    document.querySelector("#datenmodellwahl [data-unter=attribute]").click();
+    const unter = /^(typ|kategorie)-/.test(sprung) ? "begriffe" : "attribute";
+    document.querySelector(`#datenmodellwahl [data-unter=${unter}]`).click();
   });
   let teil = {};
   return {

@@ -67,7 +67,6 @@ from .regeln import (  # noqa: F401
     GESCHLOSSEN,
     KATEGORIE_MERKMALE,
     MERKMALE,
-    MERKMALE_ALLE,
     fuer_von,
     kat_fuer_von,
 )

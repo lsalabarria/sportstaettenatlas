@@ -52,7 +52,7 @@ export function verdrahte(el) {
     const b = ev.target.closest("[data-ziel]");
     if (!b) return;
     ev.preventDefault();
-    // steht das Ziel in einem anderen Unterreiter (Vorschläge → Attribute), wechselt datenmodell.js dorthin
+    // steht das Ziel in einem anderen Unterreiter (z. B. Vorschläge → Attribute), wechselt datenmodell.js dorthin
     if (!springe(b.dataset.ziel)) el.dispatchEvent(new CustomEvent("dm-ziel", { bubbles: true, detail: b.dataset.ziel }));
   });
   filtern();

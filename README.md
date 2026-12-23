@@ -130,7 +130,8 @@ uv run python -m sportstaettenatlas.modellbau   # nach jeder Änderung am YAML; 
 ```
 
 Was LinkML nicht ausdrücken kann, steht in `modell/regeln.py`: Textlängen, Hinweis-Regeln, „Teil
-von“ und die Felder je Anlagentyp (`MERKMALE`). Darüber liegen die Schichten des Atlas
+von“ und Felder, die es nur bei einer Kategorie gibt. Welche Merkmale es bei welchem Anlagentyp gibt,
+steht im YAML beim Typ (Annotation `felder`). Darüber liegen die Schichten des Atlas
 (ADR-0009): das Profil für Rheinland-Pfalz (`profil.py`), die Darstellung auf der Webseite
 (`darstellung.py`) und der Vorschlag (`vorschlag.py`); `klassen.py` setzt sie zusammen. In den
 Daten stehen die Titel der Auswahllisten, nicht ihre Schlüssel. Ein Schnappschuss-Test
@@ -189,7 +190,7 @@ stehen in `src/sportstaettenatlas/bestand/pruefung.py`:
 - **Sanierung:** Die letzte Sanierung liegt nicht vor dem Baujahr. *(Modell)*
 - **Stilllegung:** Das Jahr der Stilllegung liegt nicht vor dem Baujahr. *(Modell)*
 - **Baujahr:** Keine Sportanlage ist älter als ihre Sportstätte (gleiches Jahr ist in Ordnung, fehlende Jahre zählen nicht). *(Modell)*
-- **Anlagentyp:** Kein Feld ist befüllt, das nicht zum Typ der Sportanlage passt (`MERKMALE`). *(Modell)*
+- **Anlagentyp:** Kein Feld ist befüllt, das nicht zum Typ der Sportanlage passt (Annotation `felder` am Typ). *(Modell)*
 - **Kategorie:** Kein Feld ist befüllt, das nicht zur Sportstättenkategorie passt (`KATEGORIE_MERKMALE`). *(Modell)*
 - **Wettkampfanlage:** Eine Wettkampfanlage Typ A/B/C (am Sportplatz) hat eine Rundlaufbahn als Anlage. *(Modell)*
 - **Typische Anlage:** Jede Sportstätte hat mindestens eine Sportanlage, und mindestens eine hat einen Typ, der für ihre Kategorie typisch ist (Reiter „Datenmodell“, Begriffe). Typen ohne Zuordnung zählen nicht als Verstoß. *(Modell)*

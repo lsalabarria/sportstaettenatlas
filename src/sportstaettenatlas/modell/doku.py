@@ -11,7 +11,6 @@ from pydantic import BaseModel
 
 from . import darstellung, linkml
 from .klassen import (
-    ANLAGENGRUPPE_VON,
     ANLAGENGRUPPEN,
     AUSWAHL,
     MERKMALE,
@@ -136,7 +135,7 @@ def _felder(modell: type[BaseModel]) -> list[dict[str, Any]]:
             "beschreibung": p.get("description") or "",
         }
         if modell is Sportanlage and (fuer := fuer_von(name)):
-            eintrag["nur_typen"] = fuer_text(fuer)
+            eintrag["nur_typen"] = {"anzahl": len(fuer), "text": fuer_text(fuer)}
         if modell is Sportstaette and (kat := kat_fuer_von(name)):
             eintrag["nur_kategorien"] = ", ".join(kat)
         felder.append(eintrag)
@@ -196,8 +195,7 @@ def datenmodell() -> dict[str, Any]:
     """Inhalt von docs/daten/datenmodell.json."""
     s = linkml.schema()
     typen = linkml.begriffe("Anlagentyp")
-    titel = {k: f.title or k for k, f in Sportanlage.model_fields.items()}
-    mit_liste = {t for namen, _ in MERKMALE for t in namen}
+    schluessel = {t["titel"]: t["schluessel"] for t in typen}
     return {
         "titel": s["title"],
         "beschreibung": s["description"].strip(),
@@ -211,8 +209,7 @@ def datenmodell() -> dict[str, Any]:
         "beziehungen": _beziehungen(),
         "listen": [_liste(a) for a in AUSWAHL if a not in AUSWAHL_VORSCHLAG],
         "merkmale": [
-            {"typen": fuer_text(list(namen)), "felder": [titel[f] for f in felder]}
+            {"typen": [schluessel[t] for t in namen], "felder": list(felder)}
             for namen, felder in MERKMALE
         ],
-        "ohne_merkmale": [t for t in ANLAGENGRUPPE_VON if t not in mit_liste],
     }

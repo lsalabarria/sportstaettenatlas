@@ -2356,14 +2356,23 @@ def test_datenmodell_begriffe(oeffne):
     expect(kategorie).to_contain_text("Typische Anlagentypen: Bahnengolf, Golfplatz")
     golf.locator("a", has_text="Golfsportstätte").click()
     expect(kategorie).to_be_in_viewport()
+    # Merkmale je Typ; ein Merkmal führt zu den Attributen und dort ein Typ zurück
+    expect(golf).to_contain_text("Merkmale: Bahnen")
+    expect(page.locator("#typ-ballwand")).to_contain_text("Merkmale: nur die allgemeinen")
+    expect(page.locator("#typ-spielplatz")).to_contain_text("noch nicht festgelegt")
+    expect(page.locator("#dm-typen > .dm-text")).to_contain_text("Baujahr")
+    golf.locator("a", has_text="Bahnen").click()
+    expect(page.locator("#dm-feld-Sportanlage-bahnen")).to_be_in_viewport()
+    page.locator("#dm-merkmale a", has_text="Bahnengolf").click()
+    expect(golf).to_be_in_viewport()
     # Suche: nur passende Begriffe, leere Gruppen verschwinden
-    such = page.locator("#seite-datenmodell .dm-leiste input")
+    such = page.locator("#seite-datenmodell .dm-leiste input:visible")
     such.fill("rehabilitation")
     expect(page.locator("#typ-klinikbad")).to_be_visible()
     expect(bad).to_be_hidden()
     expect(page.locator("#dm-gruppe-reiten")).to_be_hidden()
     # Navigation hebt die Suche auf und springt
-    page.locator(".dm-nav [data-ziel=dm-gruppe-luft]").click()
+    page.locator(".dm-nav [data-ziel=dm-gruppe-luft]:visible").click()
     expect(page.locator("#dm-gruppe-luft h4").first).to_be_in_viewport()
     assert such.input_value() == ""
     # zurück zur Karte

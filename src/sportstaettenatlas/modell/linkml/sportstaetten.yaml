@@ -6,6 +6,9 @@
 # Regeln, die LinkML nicht ausdrücken kann, stehen in modell/regeln.py.
 # Annotation `kategorien` am Anlagentyp: für welche Sportstättenkategorien er typisch ist (mehrere mit
 # Komma); danach prüft die Regel „Typische Anlage“.
+# Annotation `felder` am Anlagentyp: welche Merkmale der Sportanlage es bei ihm gibt (`keine`: nur die
+# allgemeinen; ohne Angabe: noch nicht festgelegt, alle möglich). Ein Merkmal, das bei keinem Typ steht,
+# ist allgemein und gilt für alle.
 # In den Daten stehen die Titel der Auswahllisten, nicht die Schlüssel.
 
 id: https://gitlab.opencode.de/oc000184556061/dsa-definition
@@ -17,7 +20,7 @@ description: >-
   ist der Standort (ein Punkt auf der Karte), eine Sportanlage eine Einheit darin (z. B. Großspielfeld,
   Rundlaufbahn, Halle, Becken). Kategorie und Anlagentyp sind getrennte Listen: Zu den
   meisten Kategorien gibt es typische Anlagentypen; andere Typen sind zusätzlich erlaubt.
-version: 0.4.0
+version: 0.5.0
 license: https://creativecommons.org/licenses/by/4.0/
 in_language: de
 prefixes:
@@ -1019,6 +1022,7 @@ enums:
         annotations:
           quelle: DIN 18035-1 (Sportplätze – Freianlagen für Spiele und Leichtathletik)
           kategorien: sportplatz
+          felder: laenge, breite, bodenbelag, bewaesserung, felder_je_sportart, kleinfelder_je_sportart
       kleinspielfeld:
         title: Kleinspielfeld
         description: Spielfeld im Freien für Ballspiele mit einer Fläche unter 5.000 m².
@@ -1032,6 +1036,7 @@ enums:
         annotations:
           quelle: DIN 18035-1 (Sportplätze – Freianlagen für Spiele und Leichtathletik)
           kategorien: sportplatz, oeffentlicher_sport_und_bewegungsraum
+          felder: laenge, breite, bodenbelag, bewaesserung, felder_je_sportart
       nicht_normiertes_spielfeld:
         title: Nicht normiertes Spielfeld
         description: >-
@@ -1044,6 +1049,7 @@ enums:
         annotations:
           quelle: DIN 18035-1 (Sportplätze – Freianlagen für Spiele und Leichtathletik)
           kategorien: oeffentlicher_sport_und_bewegungsraum, sportplatz
+          felder: laenge, breite, bodenbelag, bewaesserung, felder_je_sportart
       volleyballfeld:
         title: Volleyballfeld
         description: Spielfeld im Freien mit festem Belag oder Rasen für Volleyball.
@@ -1052,6 +1058,7 @@ enums:
           - 'Nicht dazu: Felder mit Sandbelag (→ Beachvolleyballfeld).'
         annotations:
           kategorien: sportplatz, oeffentlicher_sport_und_bewegungsraum
+          felder: bodenbelag, bewaesserung, hoehenverstellbares_netz
       beachvolleyballfeld:
         title: Beachvolleyballfeld
         description: Spielfeld mit Sandbelag für Beachvolleyball und andere Beachsportarten.
@@ -1068,6 +1075,7 @@ enums:
           - 'Nicht dazu: Anlagen mit Rampen und Hindernissen (→ Skateplatz).'
         annotations:
           kategorien: roll_und_skatesportstaette
+          felder: bodenbelag, flaeche
       tennis:
         title: Tennis
         description: Anlagen für Tennis und verwandte Rückschlagspiele.
@@ -1081,6 +1089,7 @@ enums:
             Traglufthalle überdacht werden.
         annotations:
           kategorien: tennissportstaette
+          felder: bodenbelag, bewaesserung, felder_je_belag
       tennishalle:
         title: Tennishalle
         description: Halle mit einem oder mehreren Tennisplätzen.
@@ -1089,12 +1098,14 @@ enums:
           - 'Dazu: dauerhafte Tennishallen. Saisonale Traglufthallen über Freiplätzen: offen.'
         annotations:
           kategorien: tennissportstaette
+          felder: laenge, breite, hoehe, felder_je_belag
       ballwand:
         title: Ballwand
         description: Wand im Freien zum Üben von Schlägen gegen eine Prallfläche, meist für Tennis.
         is_a: tennis
         annotations:
           kategorien: tennissportstaette
+          felder: keine
       padelplatz:
         title: Padelplatz
         description: >-
@@ -1102,6 +1113,7 @@ enums:
         is_a: tennis
         annotations:
           kategorien: tennissportstaette
+          felder: laenge, breite, hoehe, bodenbelag, spielfelder
       halle:
         title: Hallen und Räume
         description: Gedeckte Hallen und Räume für Sport, ohne Schwimm-, Reit-, Eis- und Tennishallen.
@@ -1116,6 +1128,7 @@ enums:
         annotations:
           kategorien: sporthalle
           quelle: DIN 18032-1 (Sporthallen – Hallen und Räume für Sport und Mehrzwecknutzung)
+          felder: laenge, breite, hoehe, bodenbelag, felder_je_sportart
       sport_turnhalle_untermassig:
         title: Sport-/Turnhalle untermaßig
         description: >-
@@ -1127,6 +1140,7 @@ enums:
         annotations:
           quelle: DIN 18032-1 (Sporthallen – Hallen und Räume für Sport und Mehrzwecknutzung)
           kategorien: sporthalle
+          felder: laenge, breite, hoehe, bodenbelag, felder_je_sportart
       einfachsporthalle:
         title: Einfachsporthalle
         description: Sporthalle der Größe III, ca. 15 × 27 m (405 m²), ohne Trennvorhang.
@@ -1134,6 +1148,7 @@ enums:
         annotations:
           quelle: DIN 18032-1 (Sporthallen – Hallen und Räume für Sport und Mehrzwecknutzung)
           kategorien: sporthalle
+          felder: laenge, breite, hoehe, bodenbelag, felder_je_sportart
       zweifachsporthalle:
         title: Zweifachsporthalle
         description: >-
@@ -1143,6 +1158,7 @@ enums:
         annotations:
           quelle: DIN 18032-1 (Sporthallen – Hallen und Räume für Sport und Mehrzwecknutzung)
           kategorien: sporthalle
+          felder: laenge, breite, hoehe, bodenbelag, felder_je_sportart
       dreifachsporthalle:
         title: Dreifachsporthalle
         description: >-
@@ -1152,6 +1168,7 @@ enums:
         annotations:
           quelle: DIN 18032-1 (Sporthallen – Hallen und Räume für Sport und Mehrzwecknutzung)
           kategorien: sporthalle
+          felder: laenge, breite, hoehe, bodenbelag, felder_je_sportart
       grosssporthalle:
         title: Großsporthalle
         description: >-
@@ -1163,6 +1180,7 @@ enums:
         annotations:
           quelle: DIN 18032-1 (Sporthallen – Hallen und Räume für Sport und Mehrzwecknutzung)
           kategorien: sporthalle
+          felder: laenge, breite, hoehe, bodenbelag, felder_je_sportart
       sporthalle_sondermasse:
         title: Sporthalle Sondermaße
         description: >-
@@ -1175,6 +1193,7 @@ enums:
         annotations:
           quelle: DIN 18032-1 (Sporthallen – Hallen und Räume für Sport und Mehrzwecknutzung)
           kategorien: sporthalle
+          felder: laenge, breite, hoehe, bodenbelag, felder_je_sportart
       freilufthalle:
         title: Freilufthalle
         description: >-
@@ -1185,6 +1204,7 @@ enums:
           - Maßgeblich ist die Bauform, die Größe der Halle spielt keine Rolle.
         annotations:
           kategorien: sporthalle
+          felder: laenge, breite, hoehe, bodenbelag, felder_je_sportart
       kurs_uebungsraum:
         title: Kurs-/Übungsraum
         description: >-
@@ -1193,6 +1213,7 @@ enums:
         is_a: halle
         annotations:
           kategorien: fitnessstudio, sportgelegenheiten_in_sonstigen_gebaeuden, sporthalle
+          felder: bodenbelag, flaeche
       kraftraum:
         title: Kraftraum
         description: Raum mit Geräten für Kraft- und Ausdauertraining.
@@ -1201,12 +1222,14 @@ enums:
           - 'Dazu: Krafträume in Sporthallen und Vereinsheimen.'
         annotations:
           kategorien: fitnessstudio
+          felder: bodenbelag, flaeche
       squashhalle:
         title: Squashhalle
         description: Halle mit einem oder mehreren Squashcourts.
         is_a: halle
         annotations:
           kategorien: sporthalle
+          felder: laenge, breite, hoehe, bodenbelag, spielfelder
       leichtathletik:
         title: Leichtathletik
         description: Anlagen für Laufen, Springen, Stoßen und Werfen.
@@ -1220,6 +1243,7 @@ enums:
         annotations:
           quelle: DIN 18035-1 (Sportplätze – Freianlagen für Spiele und Leichtathletik)
           kategorien: sportplatz
+          felder: bodenbelag, laenge, bahnen
       kurzstreckenbahn:
         title: Kurzstreckenbahn
         description: Gerade Laufbahn für Sprint- und Hürdenlauf, meist 100 bzw. 110 m lang.
@@ -1231,6 +1255,7 @@ enums:
         annotations:
           quelle: DIN 18035-1 (Sportplätze – Freianlagen für Spiele und Leichtathletik)
           kategorien: sportplatz
+          felder: bodenbelag, laenge, bahnen
       weit_und_dreisprunganlage:
         title: Weit- und Dreisprunganlage
         description: Anlage aus Anlaufbahn, Absprungbalken und Sprunggrube für Weit- und Dreisprung.
@@ -1238,6 +1263,7 @@ enums:
         annotations:
           quelle: DIN 18035-1 (Sportplätze – Freianlagen für Spiele und Leichtathletik)
           kategorien: sportplatz
+          felder: keine
       hochsprunganlage:
         title: Hochsprunganlage
         description: Anlage aus Anlauffläche und Sprungmatte für Hochsprung.
@@ -1245,6 +1271,7 @@ enums:
         annotations:
           quelle: DIN 18035-1 (Sportplätze – Freianlagen für Spiele und Leichtathletik)
           kategorien: sportplatz
+          felder: keine
       stabhochsprunganlage:
         title: Stabhochsprunganlage
         description: Anlage aus Anlaufbahn, Einstichkasten und Sprungmatte für Stabhochsprung.
@@ -1252,6 +1279,7 @@ enums:
         annotations:
           quelle: DIN 18035-1 (Sportplätze – Freianlagen für Spiele und Leichtathletik)
           kategorien: sportplatz
+          felder: keine
       kugelstossanlage:
         title: Kugelstoßanlage
         description: Anlage aus Stoßkreis mit Stoßbalken und Aufschlagsektor für Kugelstoßen.
@@ -1259,6 +1287,7 @@ enums:
         annotations:
           quelle: DIN 18035-1 (Sportplätze – Freianlagen für Spiele und Leichtathletik)
           kategorien: sportplatz
+          felder: keine
       speerwurfanlage:
         title: Speerwurfanlage
         description: Anlage aus Anlaufbahn mit Abwurfbogen und Aufschlagsektor für Speerwurf.
@@ -1266,6 +1295,7 @@ enums:
         annotations:
           quelle: DIN 18035-1 (Sportplätze – Freianlagen für Spiele und Leichtathletik)
           kategorien: sportplatz
+          felder: keine
       diskus_und_hammerwurfanlage:
         title: Diskus- und Hammerwurfanlage
         description: Anlage aus Wurfkreis mit Schutzgitter und Aufschlagsektor für Diskus- und Hammerwurf.
@@ -1273,6 +1303,7 @@ enums:
         annotations:
           quelle: DIN 18035-1 (Sportplätze – Freianlagen für Spiele und Leichtathletik)
           kategorien: sportplatz
+          felder: keine
       hindernislauf_mit_wassergraben:
         title: Hindernislauf mit Wassergraben
         description: Wassergraben mit festem Hindernis an oder in einer Rundlaufbahn für den Hindernislauf.
@@ -1280,6 +1311,7 @@ enums:
         annotations:
           quelle: DIN 18035-1 (Sportplätze – Freianlagen für Spiele und Leichtathletik)
           kategorien: sportplatz
+          felder: keine
       bad:
         title: Bäder
         description: Bäder mit Becken zum Schwimmen.
@@ -1292,6 +1324,11 @@ enums:
           - 'Nicht dazu: Bäder an natürlichen Gewässern (→ Naturbad, Natürliche Badestelle).'
         annotations:
           kategorien: schwimmsportstaette
+          felder: >-
+            becken_bis_25m, becken_25_bis_50m, becken_ueber_50m, nichtschwimmerbecken,
+            kinderbecken, erholungsbecken, lehrbecken, wasserflaeche,
+            wasserflaeche_lehrbecken, bahnlaenge, wasserflaeche_relevant, becken_tiefer_3m,
+            sprungturm, sprungtuerme_3m, sprungtuerme_5m, sprungtuerme_10m, baederleben_id
       hallenbad:
         title: Hallenbad
         description: Bad mit künstlich angelegten, dauerhaft überdachten Wasserflächen.
@@ -1303,6 +1340,11 @@ enums:
             werden (offen, siehe Schulbad und Klinikbad).
         annotations:
           kategorien: schwimmsportstaette
+          felder: >-
+            becken_bis_25m, becken_25_bis_50m, becken_ueber_50m, nichtschwimmerbecken,
+            kinderbecken, erholungsbecken, lehrbecken, wasserflaeche,
+            wasserflaeche_lehrbecken, bahnlaenge, wasserflaeche_relevant, becken_tiefer_3m,
+            sprungturm, sprungtuerme_3m, sprungtuerme_5m, sprungtuerme_10m, baederleben_id
       naturbad:
         title: Naturbad
         description: >-
@@ -1315,24 +1357,44 @@ enums:
             angelegte Becken mit biologischer Aufbereitung (→ Freibad).
         annotations:
           kategorien: schwimmsportstaette
+          felder: >-
+            wasserflaeche, nichtschwimmerbecken, kinderbecken, bahnlaenge,
+            wasserflaeche_relevant, becken_tiefer_3m, sprungturm, sprungtuerme_3m,
+            sprungtuerme_5m, sprungtuerme_10m, baederleben_id
       kombibad:
         title: Kombibad
         description: >-
           Hallen- und Freibad an einem Standort, bei dem jeder Teil auch für sich betrieben werden
           kann.
         is_a: bad
+        annotations:
+          felder: >-
+            becken_bis_25m, becken_25_bis_50m, becken_ueber_50m, nichtschwimmerbecken,
+            kinderbecken, erholungsbecken, lehrbecken, wasserflaeche,
+            wasserflaeche_lehrbecken, bahnlaenge, wasserflaeche_relevant, becken_tiefer_3m,
+            sprungturm, sprungtuerme_3m, sprungtuerme_5m, sprungtuerme_10m, baederleben_id
       cabriobad:
         title: Cabriobad
         description: Bad, dessen Dach sich je nach Witterung öffnen und schließen lässt.
         is_a: bad
         annotations:
           kategorien: schwimmsportstaette
+          felder: >-
+            becken_bis_25m, becken_25_bis_50m, becken_ueber_50m, nichtschwimmerbecken,
+            kinderbecken, erholungsbecken, lehrbecken, wasserflaeche,
+            wasserflaeche_lehrbecken, bahnlaenge, wasserflaeche_relevant, becken_tiefer_3m,
+            sprungturm, sprungtuerme_3m, sprungtuerme_5m, sprungtuerme_10m, baederleben_id
       schulbad:
         title: Schulbad
         description: Bad, das an eine Schule angegliedert ist und vor allem von ihr genutzt wird.
         is_a: bad
         annotations:
           kategorien: schwimmsportstaette
+          felder: >-
+            becken_bis_25m, becken_25_bis_50m, becken_ueber_50m, nichtschwimmerbecken,
+            kinderbecken, erholungsbecken, lehrbecken, wasserflaeche,
+            wasserflaeche_lehrbecken, bahnlaenge, wasserflaeche_relevant, becken_tiefer_3m,
+            sprungturm, sprungtuerme_3m, sprungtuerme_5m, sprungtuerme_10m, baederleben_id
       freizeitbad:
         title: Freizeitbad
         description: >-
@@ -1341,6 +1403,11 @@ enums:
         is_a: bad
         annotations:
           kategorien: schwimmsportstaette
+          felder: >-
+            becken_bis_25m, becken_25_bis_50m, becken_ueber_50m, nichtschwimmerbecken,
+            kinderbecken, erholungsbecken, lehrbecken, wasserflaeche,
+            wasserflaeche_lehrbecken, bahnlaenge, wasserflaeche_relevant, becken_tiefer_3m,
+            sprungturm, sprungtuerme_3m, sprungtuerme_5m, sprungtuerme_10m, baederleben_id
       natuerliche_badestelle:
         title: Natürliche Badestelle
         description: >-
@@ -1351,12 +1418,21 @@ enums:
           - 'Nicht dazu: natürliche Gewässer mit Einstiegen, Aufsicht oder Sanitäranlagen (→ Naturbad).'
         annotations:
           kategorien: schwimmsportstaette
+          felder: >-
+            wasserflaeche, nichtschwimmerbecken, kinderbecken, bahnlaenge,
+            wasserflaeche_relevant, becken_tiefer_3m, sprungturm, sprungtuerme_3m,
+            sprungtuerme_5m, sprungtuerme_10m, baederleben_id
       hotelbad:
         title: Hotelbad
         description: Bad, das an ein Hotel angeschlossen ist, innen oder außen.
         is_a: bad
         annotations:
           kategorien: schwimmsportstaette
+          felder: >-
+            becken_bis_25m, becken_25_bis_50m, becken_ueber_50m, nichtschwimmerbecken,
+            kinderbecken, erholungsbecken, lehrbecken, wasserflaeche,
+            wasserflaeche_lehrbecken, bahnlaenge, wasserflaeche_relevant, becken_tiefer_3m,
+            sprungturm, sprungtuerme_3m, sprungtuerme_5m, sprungtuerme_10m, baederleben_id
       klinikbad:
         title: Klinikbad
         description: >-
@@ -1367,6 +1443,11 @@ enums:
           - 'Dazu: Therapie- und Bewegungsbecken in Kliniken und Rehabilitationseinrichtungen.'
         annotations:
           kategorien: schwimmsportstaette
+          felder: >-
+            becken_bis_25m, becken_25_bis_50m, becken_ueber_50m, nichtschwimmerbecken,
+            kinderbecken, erholungsbecken, lehrbecken, wasserflaeche,
+            wasserflaeche_lehrbecken, bahnlaenge, wasserflaeche_relevant, becken_tiefer_3m,
+            sprungturm, sprungtuerme_3m, sprungtuerme_5m, sprungtuerme_10m, baederleben_id
       reiten:
         title: Reiten
         description: Anlagen für Reitsport und den Umgang mit Pferden.
@@ -1379,30 +1460,35 @@ enums:
           - 'Nicht dazu: Plätze mit fest aufgebauten Hindernissen (→ Springparcours).'
         annotations:
           kategorien: reitsportstaette
+          felder: bodenbelag, flaeche, bewaesserung, dressurplatz
       reithalle:
         title: Reithalle
         description: Halle mit Reitboden für Dressur, Springen und Reitunterricht.
         is_a: reiten
         annotations:
           kategorien: reitsportstaette
+          felder: laenge, breite, hoehe, bodenbelag
       springparcours:
         title: Springparcours
         description: Platz mit Hindernissen für Springreiten.
         is_a: reiten
         annotations:
           kategorien: reitsportstaette
+          felder: keine
       gelaendeparcours:
         title: Geländeparcours
         description: Strecke im Gelände mit festen Hindernissen für Vielseitigkeitsreiten.
         is_a: reiten
         annotations:
           kategorien: reitsportstaette
+          felder: keine
       fuehr_und_longierplatz:
         title: Führ- und Longierplatz
         description: Kleinere, oft runde Freifläche zum Führen und Longieren von Pferden.
         is_a: reiten
         annotations:
           kategorien: reitsportstaette
+          felder: flaeche
       fuehr_und_longierhalle:
         title: Führ- und Longierhalle
         description: Überdachte Fläche zum Führen und Longieren von Pferden.
@@ -1411,24 +1497,28 @@ enums:
           - 'Dazu: Führanlagen mit Antrieb (offen).'
         annotations:
           kategorien: reitsportstaette
+          felder: laenge, breite, hoehe
       polofeld:
         title: Polofeld
         description: Rasenfläche für Polo.
         is_a: reiten
         annotations:
           kategorien: reitsportstaette
+          felder: keine
       pferderennbahn:
         title: Pferde-Rennbahn
         description: Bahn für Pferderennen (Galopp oder Trab).
         is_a: reiten
         annotations:
           kategorien: reitsportstaette
+          felder: laenge, bahnen
       pferdefahrparcours:
         title: Pferde-Fahrparcours
         description: Parcours für den Fahrsport mit Pferdegespannen (Kutschen).
         is_a: reiten
         annotations:
           kategorien: reitsportstaette
+          felder: laenge
       schiessen:
         title: Schießen
         description: Anlagen für Schießsport.
@@ -1442,6 +1532,7 @@ enums:
           - 'Dazu: Luftgewehr-, Kleinkaliber-, Pistolen- und Großkaliberstände.'
         annotations:
           kategorien: schiesssportstaette
+          felder: schiessstaende_gedeckt, schiessstaende_offen, schiessstaende_teilgedeckt
       bogenschiessanlage:
         title: Bogenschießanlage
         description: Anlage mit Zielscheiben und Sicherheitsbereich für Bogenschießen.
@@ -1450,12 +1541,14 @@ enums:
           - 'Dazu: Parcours mit 3D-Zielen im Gelände.'
         annotations:
           kategorien: schiesssportstaette
+          felder: schiessstaende_gedeckt, schiessstaende_offen, schiessstaende_teilgedeckt
       wurfscheibenanlage:
         title: Wurfscheibenanlage
         description: Anlage zum Schießen mit Flinten auf geworfene Wurfscheiben (Trap, Skeet).
         is_a: schiessen
         annotations:
           kategorien: schiesssportstaette
+          felder: schiessstaende_gedeckt, schiessstaende_offen, schiessstaende_teilgedeckt
       freizeit:
         title: Freizeit und Bewegung
         description: Anlagen für Freizeitsport und Bewegung, oft frei zugänglich.
@@ -1465,6 +1558,7 @@ enums:
         is_a: freizeit
         annotations:
           kategorien: oeffentlicher_sport_und_bewegungsraum, sportgelegenheiten_in_sonstigen_gebaeuden
+          felder: bodenbelag, bahnen
       skateplatz:
         title: Skateplatz
         description: >-
@@ -1475,6 +1569,7 @@ enums:
           - 'Nicht dazu: ebene Flächen für Rollhockey oder Rollkunstlauf (→ Rollsportplatz).'
         annotations:
           kategorien: roll_und_skatesportstaette, oeffentlicher_sport_und_bewegungsraum
+          felder: bodenbelag, flaeche
       skatehalle:
         title: Skatehalle
         description: >-
@@ -1482,6 +1577,7 @@ enums:
         is_a: freizeit
         annotations:
           kategorien: roll_und_skatesportstaette
+          felder: laenge, breite, hoehe, bodenbelag
       bahnengolf:
         title: Bahnengolf
         description: Anlage mit festen Bahnen für Minigolf bzw. Bahnengolf.
@@ -1490,6 +1586,7 @@ enums:
           - 'Nicht dazu: Golfplätze (→ Golfplatz).'
         annotations:
           kategorien: oeffentlicher_sport_und_bewegungsraum, golfsportstaette
+          felder: bahnen
       calisthenicsanlage:
         title: Calisthenicsanlage
         description: >-
@@ -1497,6 +1594,7 @@ enums:
         is_a: freizeit
         annotations:
           kategorien: oeffentlicher_sport_und_bewegungsraum
+          felder: keine
       bewegungsparcours:
         title: Bewegungsparcours
         description: Folge von Stationen mit Geräten für Bewegung und Fitness im Freien.
@@ -1506,18 +1604,21 @@ enums:
           - 'Nicht dazu: einzelne Calisthenicsanlagen (→ Calisthenicsanlage).'
         annotations:
           kategorien: oeffentlicher_sport_und_bewegungsraum
+          felder: keine
       klettersportanlage_outdoor:
         title: Klettersportanlage Outdoor
         description: Kletter- oder Boulderanlage im Freien.
         is_a: freizeit
         annotations:
           kategorien: klettersportstaette
+          felder: boulderwand, kletterwand
       klettersporthalle:
         title: Klettersporthalle
         description: Halle mit künstlichen Kletter- oder Boulderwänden.
         is_a: freizeit
         annotations:
           kategorien: klettersportstaette
+          felder: laenge, breite, hoehe, boulderwand, kletterwand
       rollsporthalle:
         title: Rollsporthalle
         description: >-
@@ -1525,6 +1626,7 @@ enums:
         is_a: freizeit
         annotations:
           kategorien: roll_und_skatesportstaette
+          felder: laenge, breite, hoehe, bodenbelag
       tischtennistisch:
         title: Tischtennistisch
         description: Fest installierter Tischtennistisch im Freien.
@@ -1549,12 +1651,14 @@ enums:
           - 'Nicht dazu: allgemeine Wander- und Radwege.'
         annotations:
           kategorien: radsportstaette
+          felder: laenge
       bmx_strecke:
         title: BMX-Strecke
         description: Rennstrecke für BMX mit Startrampe, Sprüngen und Steilkurven.
         is_a: rad_motor
         annotations:
           kategorien: radsportstaette
+          felder: laenge
       radrennbahn:
         title: Radrennbahn
         description: Bahn mit überhöhten Kurven für Bahnradsport im Freien.
@@ -1563,42 +1667,49 @@ enums:
           - 'Nicht dazu: Bahnen in Hallen (→ Radsporthalle).'
         annotations:
           kategorien: radsportstaette
+          felder: bodenbelag, laenge, bahnen
       motocross_strecke:
         title: Motocross-Strecke
         description: Geschlossene Geländestrecke mit Sprüngen und Steilkurven für Motocross.
         is_a: rad_motor
         annotations:
           kategorien: motorsportstaette
+          felder: laenge
       kartbahn:
         title: Kartbahn
         description: Asphaltierte Rundstrecke für Kartsport.
         is_a: rad_motor
         annotations:
           kategorien: motorsportstaette
+          felder: laenge
       motorsport_rennstrecke:
         title: Motorsport-Rennstrecke
         description: Asphaltierte Rundstrecke für Auto- oder Motorradrennen.
         is_a: rad_motor
         annotations:
           kategorien: motorsportstaette
+          felder: laenge
       enduro_strecke:
         title: Enduro-Strecke
         description: Strecke im Gelände für Enduro-Motorradsport.
         is_a: rad_motor
         annotations:
           kategorien: motorsportstaette
+          felder: laenge
       supermoto_strecke:
         title: SuperMoto-Strecke
         description: Strecke mit Asphalt- und Geländeabschnitten für Supermoto.
         is_a: rad_motor
         annotations:
           kategorien: motorsportstaette
+          felder: laenge
       radsporthalle:
         title: Radsporthalle
         description: Halle für Hallenradsport (Kunstradfahren, Radball) oder Bahnradsport.
         is_a: rad_motor
         annotations:
           kategorien: radsportstaette
+          felder: laenge, breite, hoehe, bodenbelag
       wasser:
         title: Wassersport
         description: Anlagen auf oder an Gewässern für Bootssport.
@@ -1608,6 +1719,7 @@ enums:
         is_a: wasser
         annotations:
           kategorien: wassersportstaette
+          felder: wasserflaeche, flaeche, bahnen
       rudersportanlage:
         title: Rudersportanlage
         description: Anlage an einem Gewässer mit Steg und Bootslager für Rudern oder Kanu.
@@ -1620,18 +1732,21 @@ enums:
           - 'Dazu: Segel- und Motorboothäfen von Vereinen.'
         annotations:
           kategorien: wassersportstaette
+          felder: wasserflaeche, flaeche
       wildwasseranlage:
         title: Wildwasseranlage
         description: Natürliche oder künstliche Strecke mit Wildwasser für Kanuslalom und Wildwassersport.
         is_a: wasser
         annotations:
           kategorien: wassersportstaette
+          felder: laenge, breite, wasserflaeche
       rundrennstrecke_motorboot:
         title: Rundrennstrecke (Motorboot)
         description: Strecke auf einem Gewässer für Motorbootrennen.
         is_a: wasser
         annotations:
           kategorien: wassersportstaette
+          felder: laenge, wasserflaeche
       winter:
         title: Eis- und Wintersport
         description: Anlagen für Eis- und Schneesport.
@@ -1641,6 +1756,7 @@ enums:
         is_a: winter
         annotations:
           kategorien: eissportstaette
+          felder: laenge, breite, hoehe
       eissportanlage_ungedeckt:
         title: Eissportanlage ungedeckt
         description: Eisfläche im Freien, mit Kunsteis oder Natureis.
@@ -1649,18 +1765,21 @@ enums:
           - 'Dazu: saisonale Eisbahnen auf festen Flächen (offen).'
         annotations:
           kategorien: eissportstaette
+          felder: laenge, breite
       skilanglauf_und_biathlonanlage:
         title: Skilanglauf- und Biathlonanlage
         description: Gespurte Loipen für Skilanglauf, bei Biathlon mit Schießstand.
         is_a: winter
         annotations:
           kategorien: wintersportstaette
+          felder: keine
       alpine_skianlage:
         title: Alpine Skianlage
         description: Präparierte Skipisten mit Liftanlage für alpinen Skisport.
         is_a: winter
         annotations:
           kategorien: wintersportstaette
+          felder: laenge, lifte
       skisprungschanze:
         title: Skisprungschanze
         description: Schanze mit Anlauf, Schanzentisch und Aufsprunghang für Skispringen.
@@ -1669,12 +1788,14 @@ enums:
           - 'Dazu: Mattenschanzen für den Sommerbetrieb.'
         annotations:
           kategorien: wintersportstaette
+          felder: laenge, hoehe
       eisschnelllaufbahn:
         title: Eisschnelllaufbahn
         description: Eisbahn als Rundkurs für Eisschnelllauf, in der Regel 400 m lang.
         is_a: winter
         annotations:
           kategorien: eissportstaette
+          felder: laenge, bahnen
       bob_rodelbahn:
         title: Bob-/Rodelbahn
         description: Bahn für Bob, Rennrodeln oder Skeleton.
@@ -1683,6 +1804,7 @@ enums:
           - 'Dazu: Naturrodelbahnen.'
         annotations:
           kategorien: wintersportstaette
+          felder: laenge
       freestyleanlage:
         title: Freestyleanlage
         description: Anlage für Freestyle-Wintersport mit Sprüngen, Rails und Halfpipes, z. B. ein
@@ -1690,6 +1812,7 @@ enums:
         is_a: winter
         annotations:
           kategorien: wintersportstaette
+          felder: keine
       luft:
         title: Luftsport
         description: Flugplätze und Gelände für Luftsport.
@@ -1700,12 +1823,14 @@ enums:
         is_a: luft
         annotations:
           kategorien: flugsportstaette
+          felder: laenge, breite
       segelfluggelaende:
         title: Segelfluggelände
         description: Gelände für Start und Landung von Segelflugzeugen.
         is_a: luft
         annotations:
           kategorien: flugsportstaette
+          felder: laenge, breite
       sonderlandeplatz:
         title: Sonderlandeplatz
         description: >-
@@ -1714,6 +1839,7 @@ enums:
         is_a: luft
         annotations:
           kategorien: flugsportstaette
+          felder: laenge, breite
       neben:
         title: Nebenräume und Zubehör
         description: >-
@@ -1728,18 +1854,21 @@ enums:
         is_a: neben
         annotations:
           kategorien: reitsportstaette
+          felder: laenge, breite, hoehe
       bootshaus_halle:
         title: Bootshaus/-halle
         description: Gebäude oder Halle zur Lagerung von Sportbooten.
         is_a: neben
         annotations:
           kategorien: wassersportstaette
+          felder: laenge, breite, hoehe
       buehne:
         title: Bühne
         description: Bühne in einer Sport- oder Mehrzweckhalle.
         is_a: neben
         annotations:
           kategorien: sportgelegenheiten_in_sonstigen_gebaeuden, sporthalle
+          felder: laenge, breite, hoehe, trennvorhang
       weitere:
         title: Weitere
         description: Typen, die keiner anderen Gruppe angehören, und Platzhalter.
@@ -1752,6 +1881,7 @@ enums:
           - 'Nicht dazu: Minigolf (→ Bahnengolf).'
         annotations:
           kategorien: golfsportstaette
+          felder: loecher
       kegelbahn:
         title: Kegelbahn
         description: Bahn für Kegeln (Classic, Bohle, Schere).
@@ -1760,18 +1890,21 @@ enums:
           - 'Nicht dazu: Bowling (→ Bowlingbahn).'
         annotations:
           kategorien: sportgelegenheiten_in_sonstigen_gebaeuden
+          felder: bahnen
       bowlingbahn:
         title: Bowlingbahn
         description: Bahn für Bowling mit zehn Pins.
         is_a: weitere
         annotations:
           kategorien: sportgelegenheiten_in_sonstigen_gebaeuden
+          felder: bahnen
       sportkindergarten:
         title: Sportkindergarten
         description: Kindertagesstätte mit Schwerpunkt auf Sport und Bewegung.
         is_a: weitere
         annotations:
           kategorien: sportgelegenheiten_in_sonstigen_gebaeuden
+          felder: flaeche
       sonstige_sportanlage:
         title: sonstige Sportanlage
         description: Platzhalter für Sportanlagen, die keinem anderen Typ zugeordnet werden können.

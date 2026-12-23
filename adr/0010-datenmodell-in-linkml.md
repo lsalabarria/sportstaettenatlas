@@ -24,7 +24,8 @@ Klassen und Merkmale, Auswahllisten mit Schlüssel, Titel und Definition, Anlage
   Vorlagen und schreibt `modell/erzeugt.py`. Die Datei liegt im Git; `linkml` ist nur für die
   Entwicklung nötig (Gruppe `dev`), nicht zum Bauen der Webseite. Ein Test vergleicht beides.
 - **Regeln, die LinkML nicht ausdrücken kann,** stehen in `modell/regeln.py` und werden über die
-  erzeugten Klassen gelegt: Textlängen, Hinweise, Teilmengen, Merkmale je Anlagentyp.
+  erzeugten Klassen gelegt: Textlängen, Hinweise, Teilmengen. Die Merkmale je Anlagentyp stehen
+  als Annotation `felder` am Typ im Schema.
 - **In den Daten bleiben die Titel.** Der Generator macht sie zu den Werten der Auswahllisten.
 - **Der Reiter „Datenmodell“** der Webseite ersetzt die erzeugte Datei
   `daten/erzeugt/datenmodell.md` und das mit Graphviz gezeichnete Diagramm.

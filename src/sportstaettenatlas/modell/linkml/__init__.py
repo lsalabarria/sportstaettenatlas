@@ -42,6 +42,11 @@ def typisch_fuer() -> dict[str, list[str]]:
     }
 
 
+def _liste(wert: Any) -> list[str]:
+    """Annotation mit mehreren Schlüsseln, durch Komma getrennt; „keine“: leer."""
+    return [x.strip() for x in str(wert or "").split(",") if x.strip() not in ("", "keine")]
+
+
 def begriffe(liste: str) -> list[dict[str, Any]]:
     """Werte einer Auswahlliste mit Definition, in der Reihenfolge des Schemas."""
     return [
@@ -53,9 +58,9 @@ def begriffe(liste: str) -> list[dict[str, Any]]:
             "synonyme": w.get("aliases") or [],
             "grenzfaelle": w.get("comments") or [],
             "quelle": annotation(w, "quelle") or "",
-            "kategorien": [
-                k.strip() for k in str(annotation(w, "kategorien") or "").split(",") if k.strip()
-            ],
+            "kategorien": _liste(annotation(w, "kategorien")),
+            # Merkmale, die es bei diesem Anlagentyp gibt; None: nicht festgelegt
+            "felder": _liste(f) if (f := annotation(w, "felder")) else None,
         }
         for schluessel, w in schema()["enums"][liste]["permissible_values"].items()
     ]

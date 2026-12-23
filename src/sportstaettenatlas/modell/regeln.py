@@ -9,8 +9,8 @@ von hier über die daraus erzeugten Klassen (erzeugt.py):
   teil_von                 Werte müssen auch im genannten Feld stehen (Wettkampf → Sportarten)
   einheit_aus              Einheit steht in einem anderen Feld (Baukosten → Währung)
   hinweise                 Regeln aus hinweise.py; sie machen den Datensatz nicht ungültig
-  MERKMALE                 welche Felder es bei welchem Anlagentyp gibt, KATEGORIE_MERKMALE
-                           ebenso je Kategorie
+  KATEGORIE_MERKMALE       welche Felder es nur bei bestimmten Kategorien gibt (je Anlagentyp steht es
+                           im Schema, Annotation `felder`; hier nur gelesen: MERKMALE)
 
 Hier steht nichts, was nur der Atlas festlegt (dafür: profil.py, darstellung.py).
 """
@@ -40,181 +40,24 @@ OFFEN = tuple(
     b["titel"] for b in linkml.begriffe("Betriebsstatus") if b["titel"] not in GESCHLOSSEN
 )
 
-# Welche Felder es je Anlagentyp gibt (MERKMALE); MERKMALE_ALLE und jedes Feld, das dort
-# nicht steht, gelten für alle Typen. Daraus folgt die Angabe „fuer“ im Schema (fuer_von): das
+
+# Welche Felder es je Anlagentyp gibt, aus der Annotation `felder` im LinkML-Schema: Typen mit
+# denselben Feldern stehen zusammen. Ein Feld, das bei keinem Typ steht, gilt für alle; ein Typ ohne
+# Angabe fehlt hier (alle Felder möglich). Daraus folgt die Angabe „fuer“ im Schema (fuer_von): das
 # Formular zeigt ein Feld nur bei diesen Typen, die Übersicht zählt es nur unter ihnen.
-MERKMALE_ALLE = (
-    "bezeichnung",
-    "betriebsstatus",
-    "baujahr",
-    "letzte_sanierung",
-    "baukosten",
-    "waehrung",
-    "oeffnungsstunden",
-    "oeffnungsstunden_schule",
-    "oeffnungsstunden_verein",
-    "flutlicht",
-    "leuchtmittel",
-    "lux",
-    "barrierefrei_erreichbar",
-)
-MERKMALE: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...] = (
-    (
-        (
-            "Sport-/Turnhalle untermaßig",
-            "Einfachsporthalle",
-            "Zweifachsporthalle",
-            "Dreifachsporthalle",
-            "Großsporthalle",
-            "Freilufthalle",
-            "Sporthalle Sondermaße",
-            "Sporthalle (Größe unbekannt)",
-        ),
-        ("laenge", "breite", "hoehe", "bodenbelag", "felder_je_sportart"),
-    ),
-    (("Bühne",), ("laenge", "breite", "hoehe", "trennvorhang")),
-    (("Squashhalle", "Padelplatz"), ("laenge", "breite", "hoehe", "bodenbelag", "spielfelder")),
-    (
-        ("Kurs-/Übungsraum", "Kraftraum", "Skateplatz", "Rollsportplatz"),
-        ("bodenbelag", "flaeche"),
-    ),
-    (
-        ("Großspielfeld",),
-        (
-            "laenge",
-            "breite",
-            "bodenbelag",
-            "bewaesserung",
-            "felder_je_sportart",
-            "kleinfelder_je_sportart",
-        ),
-    ),
-    (
-        ("Kleinspielfeld", "Nicht normiertes Spielfeld"),
-        ("laenge", "breite", "bodenbelag", "bewaesserung", "felder_je_sportart"),
-    ),
-    (("Rundlaufbahn", "Kurzstreckenbahn", "Radrennbahn"), ("bodenbelag", "laenge", "bahnen")),
-    (("Tennishalle",), ("laenge", "breite", "hoehe", "felder_je_belag")),
-    (("Tennisplatz",), ("bodenbelag", "bewaesserung", "felder_je_belag")),
-    (
-        ("Bogenschießanlage", "Schießstand", "Wurfscheibenanlage"),
-        ("schiessstaende_gedeckt", "schiessstaende_offen", "schiessstaende_teilgedeckt"),
-    ),
-    (("Führ- und Longierplatz", "Sportkindergarten"), ("flaeche",)),
-    (
-        ("Führ- und Longierhalle", "Stall", "Eissporthalle", "Bootshaus/-halle"),
-        ("laenge", "breite", "hoehe"),
-    ),
-    (("Pferde-Rennbahn", "Eisschnelllaufbahn"), ("laenge", "bahnen")),
-    (
-        (
-            "Pferde-Fahrparcours",
-            "Bob-/Rodelbahn",
-            "Mountainbikestrecke",
-            "BMX-Strecke",
-            "Enduro-Strecke",
-            "Kartbahn",
-            "Motocross-Strecke",
-            "Motorsport-Rennstrecke",
-            "SuperMoto-Strecke",
-        ),
-        ("laenge",),
-    ),
-    (("Reitplatz",), ("bodenbelag", "flaeche", "bewaesserung", "dressurplatz")),
-    (
-        ("Reithalle", "Radsporthalle", "Rollsporthalle", "Skatehalle"),
-        ("laenge", "breite", "hoehe", "bodenbelag"),
-    ),
-    (
-        (
-            "Hallenbad",
-            "Freibad",
-            "Cabriobad",
-            "Kombibad",
-            "Schulbad",
-            "Freizeitbad",
-            "Hotelbad",
-            "Klinikbad",
-        ),
-        (
-            "becken_bis_25m",
-            "becken_25_bis_50m",
-            "becken_ueber_50m",
-            "nichtschwimmerbecken",
-            "kinderbecken",
-            "erholungsbecken",
-            "lehrbecken",
-            "wasserflaeche",
-            "wasserflaeche_lehrbecken",
-            "bahnlaenge",
-            "wasserflaeche_relevant",
-            "becken_tiefer_3m",
-            "sprungturm",
-            "sprungtuerme_3m",
-            "sprungtuerme_5m",
-            "sprungtuerme_10m",
-            "baederleben_id",
-        ),
-    ),
-    (
-        ("Naturbad", "Natürliche Badestelle"),
-        (
-            "wasserflaeche",
-            "nichtschwimmerbecken",
-            "kinderbecken",
-            "bahnlaenge",
-            "wasserflaeche_relevant",
-            "becken_tiefer_3m",
-            "sprungturm",
-            "sprungtuerme_3m",
-            "sprungtuerme_5m",
-            "sprungtuerme_10m",
-            "baederleben_id",
-        ),
-    ),
-    (("Golfplatz",), ("loecher",)),
-    (("Bahnengolf", "Bowlingbahn", "Kegelbahn"), ("bahnen",)),
-    (
-        ("Eissportanlage ungedeckt", "Segelfluggelände", "Sonderlandeplatz", "Sportflugplatz"),
-        ("laenge", "breite"),
-    ),
-    (("Alpine Skianlage",), ("laenge", "lifte")),
-    (("Skisprungschanze",), ("laenge", "hoehe")),
-    (("Klettersporthalle",), ("laenge", "breite", "hoehe", "boulderwand", "kletterwand")),
-    (("Klettersportanlage Outdoor",), ("boulderwand", "kletterwand")),
-    (("Sporthafen",), ("wasserflaeche", "flaeche")),
-    (("Regattastrecke",), ("wasserflaeche", "flaeche", "bahnen")),
-    (("Wildwasseranlage",), ("laenge", "breite", "wasserflaeche")),
-    (("Rundrennstrecke (Motorboot)",), ("laenge", "wasserflaeche")),
-    (("Bouleanlage",), ("bodenbelag", "bahnen")),
-    (("Volleyballfeld",), ("bodenbelag", "bewaesserung", "hoehenverstellbares_netz")),
-    (
-        (
-            "Weit- und Dreisprunganlage",
-            "Kugelstoßanlage",
-            "Hindernislauf mit Wassergraben",
-            "Hochsprunganlage",
-            "Stabhochsprunganlage",
-            "Diskus- und Hammerwurfanlage",
-            "Speerwurfanlage",
-            "Ballwand",
-            "Polofeld",
-            "Springparcours",
-            "Geländeparcours",
-            "Freestyleanlage",
-            "Skilanglauf- und Biathlonanlage",
-            "Bewegungsparcours",
-            "Calisthenicsanlage",
-        ),
-        (),
-    ),
-)
+def _merkmale() -> tuple[tuple[tuple[str, ...], tuple[str, ...]], ...]:
+    gruppen: dict[tuple[str, ...], list[str]] = {}
+    for t in linkml.begriffe("Anlagentyp"):
+        if t["felder"] is not None:
+            gruppen.setdefault(tuple(t["felder"]), []).append(t["titel"])
+    return tuple((tuple(typen), felder) for felder, typen in gruppen.items())
+
+
+MERKMALE = _merkmale()
 
 
 def fuer_von(feld: str) -> list[str] | None:
     """Anlagentypen, für die ein Feld gedacht ist (MERKMALE); None: für alle."""
-    if feld in MERKMALE_ALLE:
-        return None
     typen = [t for typen_, felder in MERKMALE if feld in felder for t in typen_]
     return list(dict.fromkeys(typen)) or None
 

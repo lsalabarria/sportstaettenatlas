@@ -495,7 +495,7 @@ PRUEFUNGEN: dict[str, tuple[str, bool]] = {
         True,
     ),
     "Anlagentyp": (
-        "Kein Feld ist befüllt, das nicht zum Typ der Sportanlage passt (`MERKMALE`).",
+        "Kein Feld ist befüllt, das nicht zum Typ der Sportanlage passt (Annotation `felder` am Typ).",
         True,
     ),
     "Kategorie": (
