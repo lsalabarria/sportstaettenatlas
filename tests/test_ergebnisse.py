@@ -179,7 +179,7 @@ def test_seite_rechnet_ohne_quellen_neu(im_ordner, capsys):
     r = abgleich["regeln"][1]["regelverstoesse.json"]
     assert [v["pruefung"] for v in r["verstoesse"]] == ["PLZ"]
     assert vermerke == ["ALKIS: Q", "Schulen: Quelle", "EW"]
-    assert "Schulen: 1 Sportstätte im Umkreis" in capsys.readouterr().out
+    assert "Schulen: 1 Sporthalle im Umkreis" in capsys.readouterr().out
 
 
 def _staetten(daten):
@@ -236,7 +236,7 @@ def test_befehl_schulen_und_seite(im_ordner, monkeypatch):
         ("10001", "nah"),
         ("10002", "ohne_lage"),
     ]
-    assert props[0]["naechste"][0]["id"] == SID and props[0]["halle_nah"]
+    assert props[0]["naechste"][0]["id"] == SID and props[0]["naechste_halle"]["id"] == SID
 
 
 def test_versorgung_speichert_einwohner(im_ordner):

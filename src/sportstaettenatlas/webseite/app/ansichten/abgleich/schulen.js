@@ -1,7 +1,7 @@
 // Datenabgleich Schulen: Schulen der Schuldatenbank und die Sportstätten des Atlas in ihrem
 // Umkreis (Code: src/sportstaettenatlas/abgleich/schulen/, Dateien in docs/daten/abgleich/schulen/).
-// Auf der Karte: Farbe = Status (Sportstätte im Umkreis, keine, Ausnahmen), dunkler Rand = eine
-// Halle im Umkreis; als Liste nach Status. „Ausnahme melden“ führt ins Formular (Vorschlag
+// Auf der Karte: Farbe = Status (Sporthalle im Umkreis, nur andere Sportstätten, keine,
+// Ausnahmen); als Liste nach Status. „Ausnahme melden“ führt ins Formular (Vorschlag
 // „quelle“, vorschlag/quelle.js). Liefert ein Objekt wie eine Ansicht (siehe bereich.js).
 import { GEBIET, gebietName, gemeindeName, imGebiet } from "../../karte/gebiete.js";
 import { einpassen, info, karte, koord, nSpan, panelDiv, punktGrenzen, setzeZahlen, svgRenderer } from "../../karte/karte.js";
@@ -16,11 +16,12 @@ import { abgleichListe } from "./liste.js";
 export let SCHULEN = {};
 
 // Status (abgleich/schulen/umkreis.py: STATUS) → Farbe; die Texte stehen in zusammenfassung.json
-const FARBEN = { fehlt: "#A32D2D", nah: "#3B6D11", nutzt: "#185FA5", ausnahme: "#888780", ohne_lage: "#5F5E5A" };
+const FARBEN = { fehlt: "#A32D2D", ohne_halle: "#D98200", nah: "#3B6D11", nutzt: "#185FA5", ausnahme: "#888780", ohne_lage: "#5F5E5A" };
 let TEXT = {};
 const GRUPPEN = [
   ["fehlt", "Keine im Umkreis", "Schulen ohne Sportstätte des Atlas im Umkreis"],
-  ["nah", "Mit Sportstätte", "Schulen mit mindestens einer Sportstätte im Umkreis"],
+  ["ohne_halle", "Ohne Halle", "Schulen mit Sportstätten im Umkreis, aber ohne Sporthalle"],
+  ["nah", "Mit Halle", "Schulen mit mindestens einer Sporthalle im Umkreis"],
   ["nutzt", "Nutzt weiter entfernte", "Ausnahme: die Schule nutzt eine weiter entfernte Sportstätte"],
   ["ausnahme", "Keine eigene", "Ausnahme: die Schule hat keine eigene Sportstätte"],
   ["ohne_lage", "Ohne Lage", "Für die Adresse fand sich keine Lage – als Ausnahme „Lage korrigiert“ nachtragen"],
@@ -33,9 +34,8 @@ export function abgleichSchulen(start = new URLSearchParams()) {
   const seite = unterseite("abgleich", "schulen");
   let liste = null;
   let legende = null, ZUSAMMEN = null, umkreis = 1000;
-  const punkte = [];  // { status, halle, ars, layer }
+  const punkte = [];  // { status, ars, layer }
   const an = Object.fromEntries(Object.keys(FARBEN).map(k => [k, true]));
-  const halleAn = { ja: true, nein: true };
   const such = [];
   let erstmals = true;
 
@@ -61,7 +61,9 @@ export function abgleichSchulen(start = new URLSearchParams()) {
     });
   }
   function hinweis(p) {
-    if (p.status === "nah") return `${zahl(p.anzahl_umkreis)} im Umkreis${p.halle_nah ? ", davon Halle" : ""}: ${p.naechste[0].name} (${meter(p.naechste[0].m)})`;
+    const halle = p.naechste_halle ? `nächste Halle: ${p.naechste_halle.name} (${meter(p.naechste_halle.m)})` : "keine Halle in 5 km";
+    if (p.status === "nah") return halle;
+    if (p.status === "ohne_halle") return `${zahl(p.anzahl_umkreis)} im Umkreis: ${p.naechste[0].name} (${meter(p.naechste[0].m)}); ${halle}`;
     if (p.status === "fehlt") return p.naechste_weiter ? `nächste: ${p.naechste_weiter.name} (${meter(p.naechste_weiter.m)})` : "keine in 5 km";
     if (p.status === "nutzt") return `nutzt ${p.nutzt.name} (${meter(p.nutzt.m)})`;
     if (p.status === "ausnahme") return `${p.befund}${p.befund_datum ? ` (${p.befund_datum})` : ""}`;
@@ -85,7 +87,7 @@ export function abgleichSchulen(start = new URLSearchParams()) {
       + zeile("Schulart", esc(p.schulart_text)) + zeile("Schulnummer", esc(p.schulnummer)) + zeile("Adresse", esc(p.adresse))
       + zeile("Webseite", p.url ? `<a href="${esc(url(p.url))}" target="_blank" rel="noopener">${esc(p.url)}</a>` : "")
       + zeile(`Im Umkreis (${zahl(umkreis)} m)`, umk ? `<ul class="kurz">${umk}${mehr}</ul>` : "keine Sportstätte des Atlas")
-      + zeile("Halle im Umkreis", p.status === "ohne_lage" ? "" : p.halle_nah ? "ja" : "nein")
+      + zeile("Nächste Halle", p.status === "ohne_lage" ? "" : p.naechste_halle ? staette(p.naechste_halle) : "keine in 5 km")
       + zeile("Nächste", p.naechste_weiter ? staette(p.naechste_weiter) : "")
       + zeile("Ausnahme", p.befund ? `${esc(p.befund)}${p.nutzt ? ": " + staette(p.nutzt) : ""}`
         + (p.befund_datum ? ` <span class="q">(${esc(p.befund_datum)})</span>` : "") : "")
@@ -102,35 +104,29 @@ export function abgleichSchulen(start = new URLSearchParams()) {
       SCHULEN[p.schulnummer] = { ...p, lat, lon };
       such.push({ titel: p.name, sub: verbinde(["Schule", p.schulart_text, p.adresse]), ars: p.ars,
         text: suchtext([p.name, p.schulnummer, p.adresse]), grenzen: () => punktGrenzen(lat ?? 49.95, lon ?? 7.45) });
-      if (lat == null) { punkte.push({ status: p.status, halle: false, ars: p.ars, layer: null }); continue; }
+      if (lat == null) { punkte.push({ status: p.status, ars: p.ars, layer: null }); continue; }
       const st = { farbe: FARBEN[p.status] || FARBEN.fehlt };
       const m = info(L.circleMarker([lat, lon], { radius: 6, renderer: svgRenderer, fillColor: st.farbe,
-        fillOpacity: 0.9, color: p.halle_nah ? "#1a1a1a" : "#fff", weight: p.halle_nah ? 2.5 : 1.5 }), () => popup(p, lat, lon));
+        fillOpacity: 0.9, color: "#fff", weight: 1.5 }), () => popup(p, lat, lon));
       m.on("popupopen", () => { kreisEbene.clearLayers(); L.circle([lat, lon], { radius: umkreis, color: st.farbe,
         weight: 1.5, fillOpacity: 0.05, interactive: false }).addTo(kreisEbene); });
       m.on("popupclose", () => kreisEbene.clearLayers());
-      punkte.push({ status: p.status, halle: !!p.halle_nah, ars: p.ars, layer: m });
+      punkte.push({ status: p.status, ars: p.ars, layer: m });
     }
     legende = L.control({ position: "leiste" });
     legende.onAdd = () => {
       const div = panelDiv("filter");
       div.innerHTML = `<h1>Schulen</h1>`
         + `<button type="button" class="knopf2" data-schulen-modus="liste">Als Liste zeigen</button>`
-        + `<div class="zusammenfassung"></div><h2>Sportstätte im Umkreis von ${zahl(umkreis)} m</h2>`
+        + `<div class="zusammenfassung"></div><h2>Sporthalle im Umkreis von ${zahl(umkreis)} m</h2>`
         + Object.entries(FARBEN).filter(([k]) => k !== "ohne_lage").map(([k, farbe]) => `<label><input type="checkbox" data-st="${k}" checked>`
           + `<span class="swatch" style="border-radius:50%;background:${farbe}"></span>${esc(TEXT[k] || k)}${nSpan("s:" + k)}</label>`).join("")
-        + `<h2>Halle im Umkreis</h2>`
-        + `<label><input type="checkbox" data-halle="ja" checked><span class="swatch" style="border-radius:50%;background:#ccc;`
-        + `border:2.5px solid #1a1a1a;box-sizing:border-box"></span>ja (dunkler Rand)${nSpan("h:ja")}</label>`
-        + `<label><input type="checkbox" data-halle="nein" checked><span class="swatch" style="border-radius:50%;background:#ccc;`
-        + `border:1.5px solid #fff;box-sizing:border-box"></span>nein${nSpan("h:nein")}</label>`
         + `<hr><span style="color:#666">Klick auf eine Schule zeigt den Umkreis und die Sportstätten darin.`
         + ` Lage der Schulen: OpenStreetMap (Nominatim).</span>`;
       div.querySelector("[data-schulen-modus]").addEventListener("click", () => modus.wechsle("liste"));
       div.addEventListener("change", ev => {
         const d = ev.target.dataset;
         if (d.st) an[d.st] = ev.target.checked;
-        if (d.halle) halleAn[d.halle] = ev.target.checked;
         aktualisiere();
       });
       return div;
@@ -139,7 +135,7 @@ export function abgleichSchulen(start = new URLSearchParams()) {
   function aktualisiere() {
     ebene.clearLayers();
     for (const e of punkte) {
-      if (e.layer && an[e.status] && halleAn[e.halle ? "ja" : "nein"] && imGebiet(e.ars)) ebene.addLayer(e.layer);
+      if (e.layer && an[e.status] && imGebiet(e.ars)) ebene.addLayer(e.layer);
     }
     zeigeZahlen();
   }
@@ -150,7 +146,6 @@ export function abgleichSchulen(start = new URLSearchParams()) {
     for (const e of punkte) {
       if (!imGebiet(e.ars)) continue;
       zaehler["s:" + e.status] = (zaehler["s:" + e.status] || 0) + 1;
-      if (e.layer) zaehler["h:" + (e.halle ? "ja" : "nein")] = (zaehler["h:" + (e.halle ? "ja" : "nein")] || 0) + 1;
     }
     setzeZahlen(div, zaehler);
     const el = div.querySelector(".zusammenfassung");

@@ -592,8 +592,9 @@ ab (`lagen.json`, ins Git), was nicht gefunden wurde zum Prüfen in
 
 `seite` sucht bei jedem Lauf (auch in der GitHub Action) je Schule die Sportstätten des Atlas im Umkreis
 von 1 km (`PRUEFUNG["schule_m"]`). Im Reiter „Datenabgleich“ → Schulen
-sind Schulen ohne Sportstätte im Umkreis rot, ein dunkler Rand heißt: Halle im Umkreis
-(Sporthalle oder eine Anlage, deren Typ eine Halle ist). Klick auf eine Schule zeigt den Umkreis
+sind Schulen mit einer Sporthalle im Umkreis grün, mit anderen Sportstätten, aber ohne Halle orange,
+ohne Sportstätte rot. Als Halle zählen die Kategorie Sporthalle und Anlagen mit einem Hallentyp
+(`HALLEN` in `umkreis.py`; keine Reit-, Tennis- oder Eissporthallen). Klick auf eine Schule zeigt den Umkreis
 und die Sportstätten darin; als Liste nach Status. **Ausnahmen** („Ausnahme melden“, über
 LimeSurvey) stehen in `daten/abgleich/schulen.csv` – keine eigene Sportstätte, nutzt eine weiter
 entfernte Sportstätte, Lage korrigiert (siehe [daten/README.md](daten/README.md#befunde-zu-datenquellen)).

@@ -3,12 +3,14 @@
 (nach Schulnummer). Ohne Geo-Bibliotheken.
 
 Status je Schule (STATUS):
-- nah:       mindestens eine Sportstätte im Umkreis
-- fehlt:     keine – auf der Karte hervorgehoben
-- nutzt:     Ausnahme „nutzt Sportstätte“ (eine weiter entfernte, mit Abstand)
-- ausnahme:  Ausnahme „keine eigene Sportstätte“
-- ohne_lage: keine Lage gefunden (nur in der Liste)
-Dazu `halle_nah`: ob unter den Sportstätten im Umkreis (bzw. der genutzten) eine Halle ist.
+- nah:         mindestens eine Sporthalle im Umkreis
+- ohne_halle:  Sportstätten im Umkreis, aber keine mit Sporthalle
+- fehlt:       gar keine Sportstätte im Umkreis
+- nutzt:       Ausnahme „nutzt Sportstätte“ (eine weiter entfernte, mit Abstand); hat die Schule
+               andere Sportstätten im Umkreis, nur wenn die genutzte eine Sporthalle hat
+- ausnahme:    Ausnahme „keine eigene Sportstätte“
+- ohne_lage:   keine Lage gefunden (nur in der Liste)
+Dazu `naechste_halle`: die nächste Sportstätte mit Sporthalle, auch außerhalb des Umkreises.
 „Lage korrigiert“ ersetzt die Lage aus Nominatim, bevor gesucht wird.
 """
 
@@ -21,7 +23,8 @@ from ..raum import Raster, je_gemeinde
 from .quelle import SCHULARTEN
 
 STATUS = {
-    "nah": "Sportstätte im Umkreis",
+    "nah": "Sporthalle im Umkreis",
+    "ohne_halle": "Sportstätte ohne Halle im Umkreis",
     "fehlt": "keine Sportstätte im Umkreis",
     "nutzt": "nutzt eine weiter entfernte (Ausnahme)",
     "ausnahme": "keine eigene Sportstätte (Ausnahme)",
@@ -29,14 +32,18 @@ STATUS = {
 }
 KEINE_EIGENE, NUTZT, LAGE = modell.QUELLEN["schulen"]["befunde"]
 NAECHSTE_HOECHSTENS = 5  # so viele Sportstätten im Umkreis stehen bei einer Schule
-SUCHE_M = 5000  # so weit wird die nächste Sportstätte gesucht (Hinweis bei „fehlt“)
+SUCHE_M = 5000  # so weit werden die nächste Sportstätte und die nächste Sporthalle gesucht
+# Anlagentypen, die für den Schulsport als Sporthalle zählen (nicht: Reit-, Tennis-, Eishalle …)
+HALLEN = frozenset(
+    t for t in modell.ANLAGENGRUPPEN["halle"][1] if "halle" in t.lower() and t != "Squashhalle"
+)
 
 
 def ist_halle(st: dict) -> bool:
-    """Sporthalle als Kategorie oder eine Anlage, deren Typ eine Halle ist."""
-    if "halle" in str(st.get("kategorie") or "").lower():
+    """Sporthalle als Kategorie oder mindestens eine Anlage aus HALLEN."""
+    if st.get("kategorie") == "Sporthalle":
         return True
-    return any("halle" in str(a.get("typ") or "").lower() for a in st.get("anlagen") or [])
+    return any(a.get("typ") in HALLEN for a in st.get("anlagen") or [])
 
 
 def staetten_raster(bestand: list[dict]) -> tuple[Raster, dict[str, dict]]:
@@ -121,9 +128,12 @@ def webdaten(
             props["naechste"] = [_kurz(d, p) for d, p in umkreis[:NAECHSTE_HOECHSTENS]]
             props["anzahl_umkreis"] = len(umkreis)
             halle = any(p["halle"] for _, p in umkreis)
-            if not umkreis and (weiter := raster.umkreis(lat, lon, SUCHE_M)):
+            weiter = raster.umkreis(lat, lon, SUCHE_M)
+            if not umkreis and weiter:
                 props["naechste_weiter"] = _kurz(*weiter[0])
-            status = "nah" if umkreis else "fehlt"
+            if naechste_halle := next((x for x in weiter if x[1]["halle"]), None):
+                props["naechste_halle"] = _kurz(*naechste_halle)
+            status = "nah" if halle else "ohne_halle" if umkreis else "fehlt"
             if befund := b.get("befund"):
                 props["befund"], props["befund_datum"] = befund["befund"], befund["datum"]
                 if befund["befund"] == KEINE_EIGENE:
@@ -131,9 +141,8 @@ def webdaten(
                 else:  # nutzt Sportstätte
                     p = staetten[befund["sportstaette_id"]]
                     props["nutzt"] = _kurz(modell.abstand_m(lat, lon, p["lat"], p["lon"]), p)
-                    status = "nutzt" if not umkreis else status
-                    halle = halle or p["halle"]
-            props["halle_nah"] = halle
+                    if status == "fehlt" or (status == "ohne_halle" and p["halle"]):
+                        status = "nutzt"
             if ars_von and (ars := ars_von(lon, lat)):
                 props["ars"] = ars
         props["status"] = status

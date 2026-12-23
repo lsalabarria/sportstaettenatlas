@@ -104,7 +104,7 @@ def _ausnahme(nr, befund, sid="", lat=None, lon=None):
 def test_umkreis_und_ausnahmen():
     bestand = [
         _staette(SID, 50.0, 7.0),
-        _staette(HALLE, 50.002, 7.0, "Sportplatz", anlagen=[{"typ": "Einfeldhalle"}]),
+        _staette(HALLE, 50.002, 7.0, "Sportplatz", anlagen=[{"typ": "Einfachsporthalle"}]),
         _staette(WEIT, 50.05, 7.0),
     ]
     schulen = [
@@ -131,11 +131,12 @@ def test_umkreis_und_ausnahmen():
         f["properties"]["schulnummer"]: f["properties"]
         for f in dateien["schulen.geojson"]["features"]
     }
-    assert p["1"]["status"] == "nah" and p["1"]["anzahl_umkreis"] == 2 and p["1"]["halle_nah"]
+    assert p["1"]["status"] == "nah" and p["1"]["anzahl_umkreis"] == 2
+    assert p["1"]["naechste_halle"]["id"] == HALLE
     assert [n["id"] for n in p["1"]["naechste"]] == [SID, HALLE]
-    assert p["2"]["status"] == "fehlt" and not p["2"]["halle_nah"]
+    assert p["2"]["status"] == "fehlt" and p["2"]["naechste_halle"]["m"] > 1000
     assert p["2"]["naechste_weiter"]["m"] > 1000
-    assert p["7"]["status"] == "nah" and p["7"]["anzahl_umkreis"] == 1
+    assert p["7"]["status"] == "ohne_halle" and p["7"]["anzahl_umkreis"] == 1
     assert p["8"]["status"] == "fehlt"
     assert p["3"]["status"] == "ausnahme" and p["3"]["befund"] == "keine eigene Sportstätte"
     assert p["4"]["status"] == "nutzt" and p["4"]["nutzt"]["id"] == WEIT
@@ -143,7 +144,8 @@ def test_umkreis_und_ausnahmen():
     assert p["6"]["status"] == "nah" and p["6"]["lage_quelle"] == "von Hand korrigiert"
     assert dateien["schulen.geojson"]["features"][4]["geometry"] is None
     z = dateien["zusammenfassung.json"]
-    assert z["je_gemeinde"]["071110000000"] == [3, 2, 1, 1, 0] and z["ohne_gemeinde"] == [
+    assert z["je_gemeinde"]["071110000000"] == [2, 1, 2, 1, 1, 0] and z["ohne_gemeinde"] == [
+        0,
         0,
         0,
         0,
@@ -153,6 +155,26 @@ def test_umkreis_und_ausnahmen():
     assert len(warnungen) == 2 and "99" in warnungen[0]
     assert "44444444" in warnungen[1] and "fehlt im Bestand" in warnungen[1]  # wirkt nicht
     assert abgleich.ist_halle({"kategorie": "Sporthalle"})
+    assert not abgleich.ist_halle(
+        {"kategorie": "Reitsportstätte", "anlagen": [{"typ": "Reithalle"}]}
+    )
+
+
+def test_genutzte_sportstaette_ohne_halle_im_umkreis():
+    """„nutzt Sportstätte“ klärt eine fehlende Halle nur, wenn die genutzte eine hat."""
+    bestand = [
+        _staette(SID, 50.0, 7.0),
+        _staette(HALLE, 50.05, 7.0, "Sporthalle"),
+        _staette(WEIT, 50.06, 7.0),
+    ]
+    schulen = [_schule(nr, 50.001, 7.0) for nr in ("1", "2", "3")]
+    befunde = [
+        _ausnahme("1", "nutzt Sportstätte", HALLE),
+        _ausnahme("2", "nutzt Sportstätte", WEIT),
+    ]
+    dateien, _ = abgleich.webdaten(schulen, bestand, befunde)
+    status = [f["properties"]["status"] for f in dateien["schulen.geojson"]["features"]]
+    assert status == ["nutzt", "ohne_halle", "ohne_halle"]
 
 
 def test_lage_bei_stoerung_des_dienstes(tmp_path):
