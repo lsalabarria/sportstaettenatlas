@@ -849,6 +849,42 @@ def test_regelverstoesse(oeffne):
     expect(page.locator("#v-form [name=name]")).to_have_value("Sportplatz Berg")
 
 
+def test_regelverstoesse_sortieren_und_filtern(oeffne):
+    """Spaltenköpfe sortieren (zweiter Klick: absteigend), eine Prüfung in der Zeile filtert;
+    beides steht in der Adresse."""
+    page = oeffne("#ansicht=abgleich&quelle=regeln")
+    seite = page.locator("#seite-abgleich [data-unterseite=regeln]")
+    zeilen = seite.locator("table.regelverstoesse tbody tr")
+    spalte = lambda i: [z.locator("td").nth(i).inner_text().split("\n")[0] for z in zeilen.all()]
+    kopf = seite.locator("th[data-sort=pruefung]")
+    expect(kopf).to_have_attribute("aria-sort", "none")
+    alle = zeilen.count()
+    kopf.locator("button").click()
+    expect(kopf).to_have_attribute("aria-sort", "ascending")
+    auf = spalte(0)
+    assert auf == sorted(auf, key=str.lower) and len(set(auf)) > 1
+    page.keyboard.press("Enter")  # der Kopf behält den Fokus
+    expect(kopf).to_have_attribute("aria-sort", "descending")
+    assert spalte(0) == sorted(auf, key=str.lower, reverse=True)
+    seite.locator("th[data-sort=name] button").click()
+    assert spalte(1) == sorted(spalte(1), key=str.lower)
+    # Filter aus der Zeile
+    name = spalte(0)[0]
+    zeilen.first.locator("[data-pruefung]").click()
+    assert set(spalte(0)) == {name}
+    assert seite.locator("select[data-f=pruefung]").input_value() == name
+    adresse = page.evaluate("location.hash")
+    assert "pruefung=" in adresse and "rsort=name" in adresse
+    # dieselbe Ansicht über die Adresse
+    page = oeffne(adresse)
+    seite = page.locator("#seite-abgleich [data-unterseite=regeln]")
+    zeilen = seite.locator("table.regelverstoesse tbody tr")
+    expect(seite.locator("th[data-sort=name]")).to_have_attribute("aria-sort", "ascending")
+    assert set(spalte(0)) == {name}
+    seite.locator("button", has_text="alle Prüfungen zeigen").click()
+    expect(zeilen).to_have_count(alle)
+
+
 def test_keine_regelverstoesse(oeffne):
     """Ohne Verstöße: die Liste der geprüften Regeln."""
     page = oeffne()
