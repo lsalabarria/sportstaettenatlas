@@ -122,9 +122,13 @@ export function diagramm(el, d) {
     });
   }
   el.classList.add("breit");
-  el.innerHTML = `<h2>Diagramm</h2><p class="dm-text">Durchgezogene Linie: Die Klasse enthält die andere. Gestrichelt: Sie nennt sie über ihre ID `
-    + `oder ihren Namen. <b>Fett</b>: Pflicht. <i>Kursiv</i>: nur bei bestimmten Anlagentypen, siehe unten. Die Zahl am Pfeil sagt, wie viele es sein können. `
-    + `Fahre mit der Maus über einen Pfeil, um zu sehen, was er verbindet, oder über den Namen einer Klasse für alle ihre Pfeile.</p>`
+  el.innerHTML = `<h2>Diagramm</h2><ul class="dm-text">`
+    + `<li><b>Durchgezogene Linie:</b> Die Klasse enthält die andere.</li>`
+    + `<li><b>Gestrichelte Linie:</b> Die Klasse nennt die andere über ihre ID oder ihren Namen.</li>`
+    + `<li><b>Zahl am Pfeil:</b> So viele können es sein.</li>`
+    + `<li><b>Fettes Feld:</b> Pflicht.</li>`
+    + `<li><b><i>Kursives Feld:</i></b> Nur bei bestimmten Anlagentypen, siehe unten.</li>`
+    + `<li><b>Maus über einem Pfeil:</b> Zeigt, was er verbindet. Über dem Namen einer Klasse: alle ihre Pfeile.</li></ul>`
     + `<div class="dm-diagramm"></div>${baumHtml(d)}`;
   zeichne();
   const umschalten = ev => {
